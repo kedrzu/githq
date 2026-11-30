@@ -30,3 +30,27 @@ Asked: the owner, on W55's run summary: the summary and actions belong in the un
 structure and the summary line's hierarchy are weak (event, branch and pull request indistinguishable, no link to the
 pull request). Brief `.context/run-view-structure-brief.md`: three layout variants, each on a page (the never-started
 job) and in the panel (a pull request's run with a log); fix the tooltips of W63 and W64.
+Changed: a new amber variants frame below W63–W65, a new component group, two tooltips moved. W55–W62 and W65 left as
+they are, to be redrawn once a layout is picked.
+
+- [ ] Components · Workflows (`olSuI`): new group `Run view layout` (`F9KT4J`): `Workflow / Run head` (`M5IHUv`: the
+  commit's or pull request's title, the workflow and run number, a state pill with how long it took and when),
+  `Workflow / Run facts` (`dx4Pl`: labelled rows from `Workflow / Property` for workflow with its file, event, branch,
+  pull request, commit, who started it, attempt; pull request and attempt hidden) and `· pull request` (`ZUiGo`),
+  `Workflow / Run facts · compact` (`YhYK0`: the same facts as icon lines, no labels) and `· compact, pull request`
+  (`o2qRVR`), `Workflow / Job tab` (`TdXzf`) and `· current` (`GYruH`).
+- [ ] App · Workflows (`IEyTW`): new `Variants · How a run's view is laid out` (`axPf1`), one row per variant:
+  - A, recommended: `W66 · Variant A · The run in one column, full page` (`n8We6n`) and `W67 · … in the panel`
+    (`tjwBT`). The left column holds the head, the labelled facts, the run's actions and the jobs with the selected
+    job's steps; the right side is only the selected job.
+  - B: `W68 · Variant B · Jobs only, steps in the log, full page` (`s7yk65`) and `W69 · … in the panel` (`h8dU2u`).
+    The facts as icon lines, the jobs without steps; the steps become the log's folds.
+  - C: `W70 · Variant C · A run sidebar, jobs as tabs, full page` (`nbcdi`) and `W71 · … in the panel` (`WTTeV`). The
+    left column holds only the head, the facts and the actions; the jobs become tabs above the job, overflowing into
+    "3 more ▾".
+  - In all six the run summary line and the actions bar across the pane are gone, and the toolbar's breadcrumb reads
+    repository / workflow, then the run number, with no state icon.
+- [ ] W63 (`LJ3d5`): tooltip `Re-run failed jobs` (`QeTxk`) moved from over run #4822 to beside the hovered row's
+  (#4821) button.
+- [ ] W64 (`kx0Bv`): tooltip `Re-run job` (`bhYOI`) moved from beside the Vercel row to beside the hovered
+  `ci / e2e (chromium)` row's button.
