@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import { expect, test } from 'bun:test';
 import type { RouteRecordRaw } from 'vue-router';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
 import routerOptions from '@/app/router.options.js';
 import { GITHUB_RESERVED_SEGMENTS } from '@/tracking/trackingRoutes.js';
@@ -73,4 +74,16 @@ test('redirects carry no access rules of their own: the guard applies those of w
         expect(route.redirect, route.path).toBeDefined();
         expect(route.meta?.auth, route.path).toBeUndefined();
     }
+});
+
+test('`/login` leads home keeping where to go and why the last sign-in failed, which home then lets in', () => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    const login = routes.find(route => route.path === '/login');
+    const from = router.resolve('/login?failed=tokenRejected&next=/pulls');
+    const redirect =
+        typeof login?.redirect === 'function' ? login.redirect(from, router.currentRoute.value) : undefined;
+    expect(redirect).toEqual({ path: '/', query: { failed: 'tokenRejected', next: '/pulls' } });
+
+    const home = router.resolve({ path: '/', query: { failed: 'tokenRejected', next: '/pulls' } });
+    expect(resolveRouteAccess(home, { ...SIGNED_OUT, failure: 'tokenRejected' }, 'web')).toBeUndefined();
 });

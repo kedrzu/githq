@@ -23,3 +23,6 @@ export const MissingScopes: Story = { args: { failure: 'missingScopes' } };
 
 /** Signed out because GitHub stopped accepting the stored token. */
 export const TokenRejected: Story = { args: { failure: 'tokenRejected' } };
+
+/** Signed out because GitHub stopped accepting the token of the organization's own app (G30's notice). */
+export const OrganizationAppRejected: Story = { args: { failure: 'organizationAppRejected' } };

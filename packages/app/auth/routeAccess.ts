@@ -34,9 +34,21 @@ declare module 'vue-router' {
 
 /**
  * GitHub's own sign-in address, which leads to the landing page (`/`) keeping where to go after signing in — so
- * GitHub's sign-in links (`/login?return_to=…`) work here too.
+ * GitHub's sign-in links (`/login?return_to=…`) work here too. On the web every sign-in failure lands here.
  */
 export const SIGN_IN_PATH = '/login';
+
+/**
+ * Signing in through the user's organization's own OAuth App (G20–G31), open to everyone; where a session of such an
+ * app lands once GitHub rejects its token (G30), on the web and the desktop alike.
+ */
+export const ORGANIZATION_APP_PATH = '/auth/organization-app';
+
+/**
+ * Which app the guard decides for: the desktop app's signed-out `/` is its sign-in, so its failures stay there and
+ * its `/login` leads there too (otherwise `/` and `/login` would send to each other).
+ */
+export type AppPlatform = 'web' | 'desktop';
 
 /** Home: "my work" signed in, the landing page with "Sign in with GitHub" signed out. */
 export const HOME_PATH = '/';
@@ -67,21 +79,28 @@ export interface GuardedRoute {
 /**
  * Where to send the user instead of `to`, or `undefined` to let them in:
  *
- * - signed out, to the app → the landing page (`/`), with `next` to come back to and `failed` when the session
- *   ended for a reason (a token GitHub rejected);
+ * - signed out, to the app → the landing page (`/`), with `next` to come back to; when the session ended for a reason
+ *   (a token GitHub rejected), where that reason is explained ({@link getSignInFailurePath}) with `failed`;
  * - signed out, to `/` → the landing page; when the session ended for a reason its address does not carry yet,
- *   with that reason (`failed`), so it is explained — after a reload too;
+ *   where that reason is explained, with it (`failed`) — so it is explained after a reload too;
  * - signed in, to `/` with `next` or GitHub's `return_to` → there, see {@link readSignInReturnPath};
  * - signed in without having chosen what to track, to the app → choosing it (G2), with `next` to go on to after
  *   (none for "My work", where it goes anyway);
  * - signed in having chosen, to choosing (G2) → Settings, where what is tracked changes (G8).
  */
-export function resolveRouteAccess(to: GuardedRoute, session: GuardedSession): RouteLocationRaw | undefined {
+export function resolveRouteAccess(
+    to: GuardedRoute,
+    session: GuardedSession,
+    platform: AppPlatform = __DESKTOP__ ? 'desktop' : 'web',
+): RouteLocationRaw | undefined {
     switch (to.meta.auth) {
         case 'home':
             if (!session.signedIn && to.path === HOME_PATH) {
                 return session.failure && readSignInFailure(to.query.failed) === null
-                    ? { path: HOME_PATH, query: { ...to.query, failed: session.failure } }
+                    ? {
+                          path: getSignInFailurePath(session.failure, platform),
+                          query: { ...to.query, failed: session.failure },
+                      }
                     : undefined;
             }
 
@@ -92,18 +111,24 @@ export function resolveRouteAccess(to: GuardedRoute, session: GuardedSession): R
                 }
             }
 
-            return resolveAppAccess(to, session);
+            return resolveAppAccess(to, session, platform);
         case 'signedIn':
-            return resolveAppAccess(to, session);
+            return resolveAppAccess(to, session, platform);
         default:
             return undefined;
     }
 }
 
-function resolveAppAccess(to: GuardedRoute, session: GuardedSession): RouteLocationRaw | undefined {
+function resolveAppAccess(
+    to: GuardedRoute,
+    session: GuardedSession,
+    platform: AppPlatform,
+): RouteLocationRaw | undefined {
     if (!session.signedIn) {
         const query = to.fullPath === HOME_PATH ? {} : { next: to.fullPath };
-        return { path: HOME_PATH, query: session.failure ? { ...query, failed: session.failure } : query };
+        return session.failure
+            ? { path: getSignInFailurePath(session.failure, platform), query: { ...query, failed: session.failure } }
+            : { path: HOME_PATH, query };
     }
 
     if (session.trackingChosen) {
@@ -118,6 +143,19 @@ function resolveAppAccess(to: GuardedRoute, session: GuardedSession): RouteLocat
 }
 
 /**
+ * Where a sign-in failure is explained: a rejected organization app's session on that app's page (G30); any other on
+ * the web's sign-in address, on the desktop at `/` — its sign-in.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function getSignInFailurePath(failure: SignInFailure, platform: AppPlatform): string {
+    if (failure === 'organizationAppRejected') {
+        return ORGANIZATION_APP_PATH;
+    }
+
+    return platform === 'desktop' ? HOME_PATH : SIGN_IN_PATH;
+}
+
+/**
  * The `failed` of the landing page's address (`/?failed=…`) when it is a reason its banner explains; anything
  * else — a hand-edited link — shows no banner.
  * @__NO_SIDE_EFFECTS__
@@ -129,6 +167,7 @@ export function readSignInFailure(failed: LocationQuery[string] | undefined): Si
         case 'failed':
         case 'missingScopes':
         case 'tokenRejected':
+        case 'organizationAppRejected':
             return value;
         default:
             return null;

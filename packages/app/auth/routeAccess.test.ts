@@ -9,6 +9,11 @@ const SIGNED_IN: GuardedSession = { signedIn: true, failure: null, trackingChose
 const SIGNED_OUT: GuardedSession = { signedIn: false, failure: null, trackingChosen: false };
 const FIRST_SIGN_IN: GuardedSession = { signedIn: true, failure: null, trackingChosen: false };
 const TOKEN_REJECTED: GuardedSession = { signedIn: false, failure: 'tokenRejected', trackingChosen: false };
+const ORGANIZATION_APP_REJECTED: GuardedSession = {
+    signedIn: false,
+    failure: 'organizationAppRejected',
+    trackingChosen: false,
+};
 
 test('signed out, an app route sends to the landing page with the way back', () => {
     expect(resolveRouteAccess(route('/settings', 'signedIn'), SIGNED_OUT)).toEqual({
@@ -47,35 +52,73 @@ test('signed out, home is the landing page, whatever its address carries — nev
     expect(resolveRouteAccess(route('/?next=/acme/web', 'home', { next: '/acme/web' }), SIGNED_OUT)).toBeUndefined();
 });
 
-test('a session that ended for a reason carries it to the landing page, next to the way back', () => {
-    expect(resolveRouteAccess(route('/acme/web', 'signedIn'), TOKEN_REJECTED)).toEqual({
-        path: '/',
+test('on the web, a session that ended for a reason carries it to the sign-in address, next to the way back', () => {
+    expect(resolveRouteAccess(route('/acme/web', 'signedIn'), TOKEN_REJECTED, 'web')).toEqual({
+        path: '/login',
         query: { next: '/acme/web', failed: 'tokenRejected' },
     });
-    expect(resolveRouteAccess(route('/pulls', 'home'), TOKEN_REJECTED)).toEqual({
-        path: '/',
+    expect(resolveRouteAccess(route('/pulls', 'home'), TOKEN_REJECTED, 'web')).toEqual({
+        path: '/login',
         query: { next: '/pulls', failed: 'tokenRejected' },
     });
-    // Ended at home itself: the reason goes into its address, once.
-    expect(resolveRouteAccess(route('/', 'home'), TOKEN_REJECTED)).toEqual({
-        path: '/',
+    // Ended at home itself: the reason goes into the address, once.
+    expect(resolveRouteAccess(route('/', 'home'), TOKEN_REJECTED, 'web')).toEqual({
+        path: '/login',
         query: { failed: 'tokenRejected' },
     });
-    expect(resolveRouteAccess(route('/?next=/pulls', 'home', { next: '/pulls' }), TOKEN_REJECTED)).toEqual({
-        path: '/',
+    expect(resolveRouteAccess(route('/?next=/pulls', 'home', { next: '/pulls' }), TOKEN_REJECTED, 'web')).toEqual({
+        path: '/login',
         query: { next: '/pulls', failed: 'tokenRejected' },
     });
+    // `/login` leads back home keeping `failed` (`routes.test.ts`): home with the reason lets the visitor in.
     expect(
-        resolveRouteAccess(route('/?failed=tokenRejected', 'home', { failed: 'tokenRejected' }), TOKEN_REJECTED),
+        resolveRouteAccess(route('/?failed=tokenRejected', 'home', { failed: 'tokenRejected' }), TOKEN_REJECTED, 'web'),
     ).toBeUndefined();
-    expect(resolveRouteAccess(route('/?failed=x', 'home', { failed: 'x' }), TOKEN_REJECTED)).toEqual({
-        path: '/',
+    expect(resolveRouteAccess(route('/?failed=x', 'home', { failed: 'x' }), TOKEN_REJECTED, 'web')).toEqual({
+        path: '/login',
         query: { failed: 'tokenRejected' },
     });
 });
 
+test('on the desktop, a session that ended for a reason carries it to `/`, its sign-in — never to `/login`', () => {
+    expect(resolveRouteAccess(route('/acme/web', 'signedIn'), TOKEN_REJECTED, 'desktop')).toEqual({
+        path: '/',
+        query: { next: '/acme/web', failed: 'tokenRejected' },
+    });
+    expect(resolveRouteAccess(route('/', 'home'), TOKEN_REJECTED, 'desktop')).toEqual({
+        path: '/',
+        query: { failed: 'tokenRejected' },
+    });
+    expect(
+        resolveRouteAccess(
+            route('/?failed=tokenRejected', 'home', { failed: 'tokenRejected' }),
+            TOKEN_REJECTED,
+            'desktop',
+        ),
+    ).toBeUndefined();
+});
+
+test('a rejected organization app’s session goes to that app’s page, on the web and the desktop alike', () => {
+    for (const platform of ['web', 'desktop'] as const) {
+        expect(resolveRouteAccess(route('/acme/web', 'signedIn'), ORGANIZATION_APP_REJECTED, platform)).toEqual({
+            path: '/auth/organization-app',
+            query: { next: '/acme/web', failed: 'organizationAppRejected' },
+        });
+        expect(resolveRouteAccess(route('/', 'home'), ORGANIZATION_APP_REJECTED, platform)).toEqual({
+            path: '/auth/organization-app',
+            query: { failed: 'organizationAppRejected' },
+        });
+    }
+});
+
 test('the landing page explains only the reasons it knows', () => {
-    const reasons: SignInFailure[] = ['cancelled', 'failed', 'missingScopes', 'tokenRejected'];
+    const reasons: SignInFailure[] = [
+        'cancelled',
+        'failed',
+        'missingScopes',
+        'tokenRejected',
+        'organizationAppRejected',
+    ];
     for (const reason of reasons) {
         expect(readSignInFailure(reason)).toBe(reason);
     }

@@ -1,4 +1,4 @@
-<!-- G1: the landing page's one line on why the user is back from a sign-in — cancelled or failed on the way back from GitHub, granted too little, or signed out because GitHub stopped accepting the token — with "Try again" and a way to dismiss it. -->
+<!-- G1: the landing page's one line on why the user is back from a sign-in — cancelled or failed on the way back from GitHub, granted too little, or signed out because GitHub stopped accepting the token (through githq's app or the organization's own) — with "Try again" and a way to dismiss it. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -33,6 +33,8 @@ const text = computed(() => {
       return { title: t(l.missingScopesTitle), detail: t(l.missingScopes) };
     case 'tokenRejected':
       return { title: t(l.tokenRejectedTitle), detail: t(l.tokenRejected) };
+    case 'organizationAppRejected':
+      return { title: t(l.organizationAppRejectedTitle), detail: t(l.organizationAppRejected) };
     default:
       return assertNever(failure, 'Unknown sign-in failure');
   }
