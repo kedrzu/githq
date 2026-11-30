@@ -46,7 +46,7 @@ export const OAUTH_APPROVAL_PATH = '/api/auth/approval';
 /**
  * The Worker's endpoint that starts GitHub's Device Flow for an organisation's own OAuth App, which GitHub sends no
  * CORS for: `POST` JSON `{ clientId }`, answering an {@link OAuthDeviceCode}. An ID that is not
- * an {@link OAUTH_APP_CLIENT_ID_PATTERN} match answers `400` `bad_request`; an app GitHub does not know, or one
+ * an {@link OAUTH_APP_CLIENT_ID_PATTERN} match answers `400` `invalid_request`; an app GitHub does not know, or one
  * with the Device Flow off, answers `error: 'unknown_app'`.
  */
 export const OAUTH_DEVICE_CODE_PATH = '/api/auth/device/code';
