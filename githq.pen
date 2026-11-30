@@ -107003,7 +107003,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "The page behind \"Sign in with your organization's app\" on the Sign in page (G32) and its \"Use another app\" (G34, G35), at githq.dev/auth/organization-app; \"Other ways to sign in\" goes back to the Sign in page. A sign-in here remembers the app on this device for next time (G34). Three steps in order. Step 1 is for whoever creates the app: the organization's login builds the link to GitHub's new OAuth App page, to open or send to an owner, then the values to paste and the two settings to change. Someone whose app already exists follows \"Enter its client ID\", which folds step 1 and focuses the field. Continue asks GitHub for a code with the client ID alone (Device Flow): githq never has the secret. GitHub's Device Flow endpoints answer browsers no CORS, so githq's sign-in service (the Worker on githq.dev) passes the two requests to GitHub and the token back to this browser, keeping nothing; the lead says so.",
+                      "content": "The page behind \"Sign in with your organization's app\" on the Sign in page (G32) and its \"Use another app\" (G34, G35), at githq.dev/auth/organization-app; \"Other ways to sign in\" goes back to the Sign in page. A sign-in here remembers the app on this device for next time (G34). Three steps in order. Step 1 is for whoever creates the app: the organization's login builds the link to GitHub's new OAuth App page, to open or send to an owner, then the values to paste and the two settings to change. Someone whose app already exists follows \"Enter its client ID\", which folds step 1 and focuses the field. Continue asks GitHub for a code with the client ID alone (Device Flow): githq never has the secret. GitHub's Device Flow endpoints answer browsers no CORS, so githq's sign-in service (the Worker on githq.dev) passes the two requests to GitHub and the token back to this browser, keeping nothing; the lead says so. An organization login that isn't a GitHub login turns the field red with 'That isn't a GitHub login: letters, digits and single hyphens, as in github.com/acme-health.' and hides the link box.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -107308,7 +107308,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Checked as it's typed, before GitHub is asked: a GitHub App's client ID (Iv…) or anything else that isn't an OAuth App's (Ov23li… now, 20 hexadecimal characters for older apps). The field turns red and its hint says what's wrong; Continue does nothing until it's fixed. A pasted client secret (40 hex characters) gets its own hint: \"This is the client secret. githq doesn't need it: paste the client ID.\"",
+                      "content": "Checked as it's typed, before GitHub is asked: a GitHub App's client ID (Iv…) or anything else that isn't an OAuth App's (Ov23li… now, 20 hexadecimal characters for older apps). The field turns red and its hint says what's wrong; Continue does nothing until it's fixed. A pasted client secret (40 hex characters) gets its own hint: \"This is the client secret. githq doesn't need it: paste the client ID.\" An empty field: 'Paste the client ID from the app's page on GitHub.' Anything else: 'This isn't an OAuth App's client ID, which looks like Ov23li… (20 hexadecimal characters for older apps). Copy it from the app's page on GitHub.'",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -107678,7 +107678,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "The connection dropped while waiting. The code stays, since it still works on GitHub from another device; githq keeps trying and carries on once it reaches GitHub. Offline before a code was given: the same notice on step 2, and Continue tries again.",
+                      "content": "The connection dropped while waiting for GitHub. The code is dropped; Get a new code (Enter) asks again with the same client ID. Offline before a code was given: the same notice on step 2 with 'Check your connection, then continue again.', and Continue tries again.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -107753,7 +107753,19 @@
                               "content": "githq can't reach GitHub."
                             },
                             "PTlmh/QWy4W/sV1zj": {
-                              "content": "Check your connection. The code still works for 11 minutes, and githq carries on by itself once GitHub answers."
+                              "content": "Check your connection, then get a new code."
+                            },
+                            "PTlmh/CtJLK": {
+                              "enabled": false
+                            },
+                            "PTlmh/dhYug/v1vM9": {
+                              "icon": "rotate-cw"
+                            },
+                            "PTlmh/dhYug/ct37E": {
+                              "content": "Get a new code"
+                            },
+                            "PTlmh/EmEC4": {
+                              "enabled": false
                             },
                             "PTlmh/Jzdzd": {
                               "icon": "wifi-off"
@@ -108161,7 +108173,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "The page opened again while signed in, through the organization's app. It says so, shows the client ID, and leads back to the app (Enter). Signing in another way needs signing out first, in Settings · Account (T31).",
+                      "content": "The page opened again while signed in, through the organization's app. It says so, shows the client ID, and leads back to the app (Enter). Signing in another way needs signing out first, in Settings · Account (T31). Signed in through githq's own app: 'You're signed in through githq's own app', 'This browser is signed in through githq's own OAuth App, not an app of your organization's.', and the App row reads 'githq's own' instead of the Client ID row.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,

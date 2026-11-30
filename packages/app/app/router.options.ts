@@ -4,7 +4,7 @@ import { stringifyQuery } from 'vue-router';
 
 import { OAUTH_CALLBACK_PATH } from '@githq/github/oauth.js';
 
-import { HOME_PATH, SIGN_IN_PATH, TRACKING_CHOICE_PATH } from '@/auth/routeAccess.js';
+import { HOME_PATH, ORGANIZATION_APP_PATH, SIGN_IN_PATH, TRACKING_CHOICE_PATH } from '@/auth/routeAccess.js';
 import { COMMIT_PAGE_PATH } from '@/commits/commitRoutes.js';
 import HomePage from '@/home/HomePage.vue';
 import { DOWNLOAD_PATH } from '@/landing/desktopBuilds.js';
@@ -30,7 +30,7 @@ import { WORKFLOW_PAGE_PATH } from '@/workflows/workflowRoutes.js';
 // the build if any exist). Who may open each one is its `meta.auth` (`auth/routeAccess.ts`); the app's screens
 // sit in the shell (`meta.layout: 'shell'`, `layouts/shell.vue`).
 //
-// Every address but `/download` is GitHub's: swap the host and the same thing opens on github.com, and the other way round. The
+// Every address but `/download` and `/auth/organization-app` is GitHub's: swap the host and the same thing opens on github.com, and the other way round. The
 // app's own pages sit under first segments GitHub reserves (`/settings/…`), so none is ever an owner's
 // or a repository's address, and an address githq does not show is handed off to github.com
 // (`shell/GitHubHandOffPage.vue`). A static first segment outranks a parameter, so `/orgs/acme` is never taken
@@ -231,6 +231,13 @@ function* getRoutes(): Generator<RouteRecordRaw> {
         path: OAUTH_CALLBACK_PATH,
         name: 'auth-callback',
         component: () => import('@/auth/AuthCallbackPage.vue'),
+    };
+    // Signing in through the user's organization's own OAuth App (G20–G31), on the web and the desktop; open to everyone:
+    // signed in, it says through which app. A static path, so it is never handed off to github.com.
+    yield {
+        path: ORGANIZATION_APP_PATH,
+        name: 'organization-app',
+        component: () => import('@/auth/OrganizationAppPage.vue'),
     };
     // GitHub's own pages githq does not show, and any other address it does not know (a profile, a repository's
     // code), hand off to the same address on github.com — signed out too.

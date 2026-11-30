@@ -24,6 +24,8 @@ const NOT_SIGNED_IN = new Map<string, RouteAuth | undefined>([
     // Home: the landing page signed out.
     ['/', 'home'],
     ['/auth/callback', undefined],
+    // Signing in through an organization's own app; signed in, it says through which.
+    ['/auth/organization-app', undefined],
     // Every desktop build, for anyone.
     ['/download', undefined],
     // The hand-off to github.com: nothing of the user's is shown, so signed out too.

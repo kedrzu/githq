@@ -10,19 +10,8 @@ codeHeadline:
   en: Enter this code on GitHub
 codeLead:
   en: githq opens github.com/login/device in your browser. Paste the code there and approve githq, and this window carries on by itself.
-codeLabel:
-  en: Your code
 copyAndOpen:
   en: Copy code and open GitHub
-cancel:
-  en: Cancel
-waiting:
-  en: Waiting for GitHub…
-codeWorksFor:
-  plural: minutes
-  en:
-    one: the code works for 1 minute
-    many: 'the code works for {minutes} minutes'
 noKeychain:
   en: githq can't reach your system keychain, so you'll sign in again next time you open it.
 expired:

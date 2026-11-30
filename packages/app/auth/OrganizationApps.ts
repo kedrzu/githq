@@ -8,14 +8,13 @@ import { shallowRef } from 'vue';
 import { Browser } from '@/services/Browser.js';
 import { Clock } from '@/services/Clock.js';
 
+import { isGitHubLogin } from './utils/isGitHubLogin.js';
+
 /** Where the remembered apps are kept: per browser, not per user, and left alone by sign-out. */
 export const ORGANIZATION_APPS_KEY = 'githq.organizationApps';
 
 /** How many apps are remembered; the least recently used one makes room for a new one. */
 const MAX_REMEMBERED = 5;
-
-/** A GitHub login: letters, digits and single hyphens, at most 39 characters. */
-const LOGIN_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 
 /** An organization's OAuth App the user signed in through before, offered again on the Sign in page. */
 export interface OrganizationApp {
@@ -109,7 +108,7 @@ function parseApp(entry: unknown): OrganizationApp | null {
         !isOAuthAppClientId(clientId) ||
         typeof lastUsedAt !== 'number' ||
         !Number.isFinite(lastUsedAt) ||
-        (organization !== null && (typeof organization !== 'string' || !LOGIN_PATTERN.test(organization)))
+        (organization !== null && (typeof organization !== 'string' || !isGitHubLogin(organization)))
     ) {
         return null;
     }

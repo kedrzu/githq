@@ -1,20 +1,11 @@
-<!-- The desktop app's sign-in with a device code (S1–S4), a screen of its own (D21: the web has no such screen): what githq is, what GitHub will ask for and "Sign in with GitHub" (S1); then the code, large, with "Copy code and open GitHub" and "Cancel" while githq waits for GitHub (S2); after a failed attempt one line on why, "Get a new code", and the explanation behind "Why?" (S3). A quiet line says when there is no system keychain to keep the token in (S4). Enter runs the main action, Esc cancels a code. -->
+<!-- The desktop app's sign-in with a device code (S1–S4), a screen of its own (D21: the web has no such screen): what githq is, what GitHub will ask for and "Sign in with GitHub" (S1); then the code (`auth/DeviceCodePanel.vue`) while githq waits for GitHub (S2); after a failed attempt one line on why, "Get a new code", and the explanation behind "Why?" (S3). A quiet line says when there is no system keychain to keep the token in (S4). Enter runs the main action, Esc cancels a code. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import {
-  BookLock,
-  CircleAlert,
-  Copy,
-  Github,
-  HardDrive,
-  KeyRound,
-  LoaderCircle,
-  RotateCw,
-  SquareKanban,
-} from 'lucide-vue-next';
+import { BookLock, CircleAlert, Github, HardDrive, KeyRound, RotateCw, SquareKanban } from 'lucide-vue-next';
 import { computed, ref, useId } from 'vue';
 
+import DeviceCodePanel from '@/auth/DeviceCodePanel.vue';
 import type { DeviceSignInState } from '@/auth/DeviceSignIn.js';
 import { bindCommand } from '@/commands/bindCommand.js';
 import { cancelSignIn, signIn } from '@/commands/definitions/index.js';
@@ -71,9 +62,6 @@ const notice = computed(() => {
       return assertNever(failure, 'Unknown device sign-in failure');
   }
 });
-const minutes = computed(() =>
-  props.state.kind === 'waiting' ? Math.max(1, Math.round(props.state.code.expiresIn / 60)) : 0,
-);
 // After a failure the explainer waits behind "Why?"; before signing in it is shown up front.
 const explainerOpen = ref(false);
 const showExplainer = computed(() => !notice.value || explainerOpen.value);
@@ -149,51 +137,11 @@ function runMainAction() {
           <h1 :class="css.desktopSignIn_headline">{{ t(l.codeHeadline) }}</h1>
           <p :class="css.desktopSignIn_lead">{{ t(l.codeLead) }}</p>
 
-          <div :class="css.desktopSignIn_code">
-            <p :class="css.desktopSignIn_codeLabel">{{ t(l.codeLabel) }}</p>
-            <p
-              :class="css.desktopSignIn_codeValue"
-              tid="device-code"
-            >
-              {{ state.code.userCode }}
-            </p>
-          </div>
-
-          <div :class="css.desktopSignIn_actions">
-            <div :class="css.desktopSignIn_buttons">
-              <Button
-                variant="light"
-                size="lg"
-                :icon="Copy"
-                :kbd="keyOf(signIn)"
-                :keyshortcuts="keyOf(signIn)"
-                @click="emit('open')"
-              >
-                {{ t(l.copyAndOpen) }}
-              </Button>
-              <Button
-                size="lg"
-                :kbd="keyOf(cancelSignIn)"
-                :keyshortcuts="keyOf(cancelSignIn)"
-                @click="emit('cancel')"
-              >
-                {{ t(l.cancel) }}
-              </Button>
-            </div>
-
-            <p
-              :class="css.desktopSignIn_waiting"
-              role="status"
-            >
-              <LoaderCircle
-                :class="css.desktopSignIn_waitingIcon"
-                aria-hidden="true"
-              />
-              <span :class="css.desktopSignIn_waitingText">{{ t(l.waiting) }}</span>
-              <span aria-hidden="true">·</span>
-              <span>{{ t(l.codeWorksFor, { minutes }) }}</span>
-            </p>
-          </div>
+          <DeviceCodePanel
+            :code="state.code"
+            @open="emit('open')"
+            @cancel="emit('cancel')"
+          />
         </template>
 
         <template v-else>
@@ -381,68 +329,12 @@ function runMainAction() {
   color: $color-fg-2;
 }
 
-.desktopSignIn_code {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-8;
-  padding: 18px 20px;
-  background: $color-bg-2;
-  border: 1px solid $color-border;
-  border-radius: $radius-xl;
-}
-
-.desktopSignIn_codeLabel {
-  font-size: $font-size-sm;
-  color: $color-fg-dim;
-}
-
-.desktopSignIn_codeValue {
-  font-family: $font-family-mono;
-  font-size: 40px;
-  font-weight: $font-weight-medium;
-  line-height: $line-height-tight;
-  letter-spacing: 6px;
-  color: $color-fg;
-  user-select: all;
-}
-
 .desktopSignIn_actions {
   display: flex;
   flex-direction: column;
   gap: $spacing-12;
   align-items: flex-start;
   padding-top: $spacing-6;
-}
-
-.desktopSignIn_buttons {
-  display: flex;
-  gap: $spacing-8;
-  align-items: center;
-}
-
-.desktopSignIn_waiting {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  padding-top: $spacing-4;
-  font-size: $font-size-sm;
-  color: $color-fg-dim;
-}
-
-.desktopSignIn_waitingIcon {
-  flex: none;
-  width: 13px;
-  height: 13px;
-  color: $color-fg-3;
-  animation: desktop-sign-in-spin 1.6s linear infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-.desktopSignIn_waitingText {
-  color: $color-fg-2;
 }
 
 .desktopSignIn_note {
@@ -530,11 +422,5 @@ function runMainAction() {
   padding: $spacing-16 $spacing-24;
   font-size: $font-size-xs;
   color: $color-fg-dim;
-}
-
-@keyframes desktop-sign-in-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 </style>

@@ -34,41 +34,41 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
 ### Components
 
 - [ ] Components · First sign-in (`kXJQ5`): new row `Row · Own app sign-in` (`WB3Aq`) with the components below.
-- [ ] Own app / Step head (`rH93S`), · done (`LTDez`), · later (`yDfYc`): new; a step's number (a check when done),
+- [x] Own app / Step head (`rH93S`), · done (`LTDez`), · later (`yDfYc`): new; a step's number (a check when done),
   title, summary or client ID (mono) and an action link (Change, Show the steps).
-- [ ] Own app / Field (`bQMgp`), · mono (`Wz6jD`), · mono, error (`k43Z2`): new text field with label, optional prefix,
+- [x] Own app / Field (`bQMgp`), · mono (`Wz6jD`), · mono, error (`k43Z2`): new text field with label, optional prefix,
   value and hint; the error variant has a red outline and hint.
-- [ ] Own app / Value row (`OZ765`): new; a value to paste into GitHub's form, mono, with a copy button.
-- [ ] Own app / Setting row (`WCVtb`): new; a setting to change on the app, with why.
-- [ ] Own app / Notice (`YEvdw`): new; an inline notice with title, what to do and an optional action link.
-- [ ] Own app / Step 1 · open (`uJ8ax`): new; the organization's login building the link to
+- [x] Own app / Value row (`OZ765`): new; a value to paste into GitHub's form, mono, with a copy button.
+- [x] Own app / Setting row (`WCVtb`): new; a setting to change on the app, with why.
+- [x] Own app / Notice (`YEvdw`): new; an inline notice with title, what to do and an optional action link.
+- [x] Own app / Step 1 · open (`uJ8ax`): new; the organization's login building the link to
   `github.com/organizations/<org>/settings/applications/new` with Open on GitHub and Copy link, "The app already
   exists? Enter its client ID", the three values (Application name `githq`, Homepage URL `https://githq.dev`,
   Authorization callback URL `https://githq.dev/auth/callback`) and the two settings (Enable Device Flow; opt out of
   expiring user tokens in Optional features); a hidden notice at its top.
-- [ ] Own app / Step 1 · done (`A7oo9`): new; step 1 folded, "Created once, by an owner · Show the steps".
-- [ ] Own app / Step 2 · open (`XHpYS`), · done (`E5wnXp`): new; the client ID field (mono) with its hint "An OAuth
+- [x] Own app / Step 1 · done (`A7oo9`): new; step 1 folded, "Created once, by an owner · Show the steps".
+- [x] Own app / Step 2 · open (`XHpYS`), · done (`E5wnXp`): new; the client ID field (mono) with its hint "An OAuth
   App's client ID, like Ov23li… Not the client secret: githq never asks for it.", a hidden notice and Continue;
   folded, the client ID and Change.
-- [ ] Own app / Step 3 · later (`rRIhi`), · open (`MdZ0S`): new; the code step, dim until reached; open, as desktop S2:
+- [x] Own app / Step 3 · later (`rRIhi`), · open (`MdZ0S`): new; the code step, dim until reached; open, as desktop S2:
   the code large, Copy code and open GitHub, Cancel, waiting and expiry, a hidden notice.
-- [ ] Own app / Intro (`gCkUr`), Own app / Footnote (`vq3nl`): new; back link, headline and lead (web: "githq never
+- [x] Own app / Intro (`gCkUr`), Own app / Footnote (`vq3nl`): new; back link, headline and lead (web: "githq never
   has the app's client secret. Its sign-in service only passes the code and your token between GitHub and this
   browser, and keeps nothing."); the revoking note and How it works.
-- [ ] Own app / Column (`VRdEr`): new; the whole page column (intro, top notice, signed-in block, the three steps in
+- [x] Own app / Column (`VRdEr`): new; the whole page column (intro, top notice, signed-in block, the three steps in
   both states, footnote), every state of G20–G31 and S6–S7 is an instance of it with visibility and text overrides.
 - [ ] Own app / Option (`hrsiS`): new; the block under Sign in with GitHub on the desktop's first screen, with
   Sign in with your organization's app.
 
 ### App · First sign-in and choosing what to track (`Zk4sa`)
 
-- [ ] New row `Row of screens · Own app sign-in` (`iiCNw`): `G20 · … · fresh` (`f9ZsHG`), `G22 · … · code shown,
+- [x] New row `Row of screens · Own app sign-in` (`iiCNw`): `G20 · … · fresh` (`f9ZsHG`), `G22 · … · code shown,
       waiting for GitHub` (`m5U6c`). (`G21 · … · client ID from last time` was drawn here and deleted in round 3.)
-- [ ] New row `Row of screens · Own app sign-in, when it fails` (`WzXi8`): `G23 · … · GitHub doesn't accept the client
+- [x] New row `Row of screens · Own app sign-in, when it fails` (`WzXi8`): `G23 · … · GitHub doesn't accept the client
       ID` (`dpUMy`), `G24 · … · not an OAuth App's client ID` (`a5iVX`), `G25 · … · the code expired` (`X7uLsk`).
-- [ ] New row (`l1G2d`): `G26 · … · cancelled on GitHub` (`dhncT`), `G27 · … · offline` (`zhqh0`), `G28 · … · the app
+- [x] New row (`l1G2d`): `G26 · … · cancelled on GitHub` (`dhncT`), `G27 · … · offline` (`zhqh0`), `G28 · … · the app
       gives expiring tokens` (`irnlk`).
-- [ ] New row `Row of screens · Own app sign-in, afterwards` (`onLPF`): `G29 · … · less access than githq needs`
+- [x] New row `Row of screens · Own app sign-in, afterwards` (`onLPF`): `G29 · … · less access than githq needs`
   (`q13G7Z`), `G30 · … · the app stopped working` (`Z9Zfe9`), `G31 · … · already signed in` (`I4PxF`).
 
 ### Desktop · Sign in with a device code (`rV6qN`)
@@ -76,9 +76,9 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
 - [ ] New row `Row of screens · Your organization's app` (`nX5bS`).
 - [ ] New `S5 · Before signing in · with your organization's app` (`P66ET`): S1 with `Own app / Option` under Sign in
   with GitHub. S1 (`GsOTA`) changes to S5; S1 itself stays drawn as it was.
-- [ ] New `S6 · Sign in through your organization's app` (`KvL2r`): the own-app steps in the desktop window, without
+- [x] New `S6 · Sign in through your organization's app` (`KvL2r`): the own-app steps in the desktop window, without
   the landing page, Back to S5, the token into the system keychain.
-- [ ] New `S7 · Sign in through your organization's app · code shown` (`xHuuY`).
+- [x] New `S7 · Sign in through your organization's app · code shown` (`xHuuY`).
 
 ### App · Settings (`i3VkT`)
 
@@ -105,22 +105,22 @@ page's address is `githq.dev/auth/organization-app`. Older OAuth Apps have a 20-
 Changed: copy only; no layout, component structure or screen added. Round-1 entries above corrected in place where
 they describe the same text.
 
-- [ ] Own app / Intro lead (`Z8UJZs`), so G20–G30's lead: "…githq never sees the app's client secret: your token goes
+- [x] Own app / Intro lead (`Z8UJZs`), so G20–G30's lead: "…githq never sees the app's client secret: your token goes
   from GitHub straight to this browser." → "…githq never has the app's client secret. Its sign-in service only
   passes the code and your token between GitHub and this browser, and keeps nothing."
-- [ ] S6 (`JP1zv`), S7 (`L8GRTw`) lead overrides: "githq never sees the app's client secret: your token goes…" →
+- [x] S6 (`JP1zv`), S7 (`L8GRTw`) lead overrides: "githq never sees the app's client secret: your token goes…" →
   "githq never has the app's client secret, and your token goes from GitHub straight to this computer, into the
   system keychain." (wording aligned with the web; the claim stays).
-- [ ] Own app / Step 2 · open (`XHpYS`) field hint (`s059F/OZkbS`), so G20, G22, S6, S7: "An OAuth App's client ID:
+- [x] Own app / Step 2 · open (`XHpYS`) field hint (`s059F/OZkbS`), so G20, G22, S6, S7: "An OAuth App's client ID:
   Ov23li and 14 more letters and digits. Not the client secret: githq never asks for it." → "An OAuth App's client
   ID, like Ov23li… Not the client secret: githq never asks for it."
-- [ ] G24 (`a5iVX`) error hint (`YUtlD/DR0Mo/qFLgW/OZkbS`): "…whose client ID starts with Ov23li: create one in step
+- [x] G24 (`a5iVX`) error hint (`YUtlD/DR0Mo/qFLgW/OZkbS`): "…whose client ID starts with Ov23li: create one in step
   1." → "…whose client ID looks like Ov23li… Create one in step 1." (no longer claims every OAuth App's ID starts
   with Ov23li).
-- [ ] G20 caption (`n3XzaF`): address `githq.dev/sign-in/organization` → `githq.dev/auth/organization-app`; adds that
+- [x] G20 caption (`n3XzaF`): address `githq.dev/sign-in/organization` → `githq.dev/auth/organization-app`; adds that
   the sign-in service passes the two Device Flow requests and the token because GitHub answers browsers no CORS,
   and keeps nothing.
-- [ ] G24 caption (`Jnaxo`): "anything else that isn't an OAuth App's" → adds "(Ov23li… now, 20 hexadecimal characters
+- [x] G24 caption (`Jnaxo`): "anything else that isn't an OAuth App's" → adds "(Ov23li… now, 20 hexadecimal characters
   for older apps)".
 
 ## Round 3 · agent brief
@@ -170,10 +170,10 @@ Choices the brief left open, made here (correct them in the next round if wrong)
 
 ### Components
 
-- [ ] Own app / Value row (`OZ765`): the value moves into a new `Value column` (`k7OcE`) with a `Note` (`r0oj4`),
+- [x] Own app / Value row (`OZ765`): the value moves into a new `Value column` (`k7OcE`) with a `Note` (`r0oj4`),
   hidden by default. Homepage URL (`hueNt`) and Authorization callback URL (`F0cgVu`) value overrides re-set after
   the move.
-- [ ] Own app / Step 1 · open, `Value Authorization callback URL` (`F0cgVu`): note shown, "GitHub's form requires it;
+- [x] Own app / Step 1 · open, `Value Authorization callback URL` (`F0cgVu`): note shown, "GitHub's form requires it;
   githq doesn't use it, since signing in uses a code (Device Flow)." Reaches G20, G28, S6.
 - [ ] Components · First sign-in (`kXJQ5`): new row `Row · Sign in page` (`ULBIz`) with the components below.
 - [ ] Sign in / Remembered app (`lXTzc`): new; a light 54 px row: building-2 tile, the organization's login, the client
@@ -196,9 +196,9 @@ Choices the brief left open, made here (correct them in the next round if wrong)
   (`D62VN`), with the forget tooltip shown; `G35 · Sign in · two remembered apps` (`oiK0p`).
 - [ ] `G21 · Sign in through your organization's app · client ID from last time` (`fz9vb`): deleted; a remembered
   app's row goes straight to the code (G22). G22 moves left in its row.
-- [ ] G20 caption (`n3XzaF`): opened from the Sign in page (G32) and Use another app (G34, G35) instead of LP31 and G1;
+- [x] G20 caption (`n3XzaF`): opened from the Sign in page (G32) and Use another app (G34, G35) instead of LP31 and G1;
   "Other ways to sign in" goes back to the Sign in page; a sign-in remembers the app.
-- [ ] G22 caption: adds that a remembered app's row opens this state directly.
+- [x] G22 caption: adds that a remembered app's row opens this state directly.
 
 ### Desktop · Sign in with a device code (`rV6qN`)
 
@@ -206,10 +206,29 @@ Choices the brief left open, made here (correct them in the next round if wrong)
 - [ ] New row `Row of screens · A returning user` (`VfnBh`): `S8 · Before signing in · one remembered app` (`UDx80`)
   and `S9 · Before signing in · two remembered apps` (`G3e9T`), S5 with the remembered apps as G34 and G35; the row
   opens S7.
-- [ ] S6 caption (`sbjUo`): Back returns to S5, or S8/S9 once an app is remembered; its web states no longer list G21.
+- [x] S6 caption (`sbjUo`): Back returns to S5, or S8/S9 once an app is remembered; its web states no longer list G21.
 
 ### Canvas layout
 
 - [ ] The platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`) and the web and brand row (`JJOFX`, `ucqck`, `XCfAD`,
   `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`, `tFRm7`): moved down 3269 px, 96174 → 99443 and
   138469 → 141738, as App · First sign-in grew to 17772 px.
+
+## Round 4 · implementation (the organization-app page)
+
+Forced by: building G20–G31 and S6–S7 (`packages/app/auth/OrganizationAppScreen.vue`). The device sign-in ends an
+attempt when GitHub can't be reached (`DeviceSignIn`, failure `offline`): the code is gone, nothing keeps retrying, so
+G27's "the code still works, githq carries on by itself" can't be true. States the round left undrawn got copy from
+the existing patterns (brief `.context/own-oauth-app-brief-impl-t7.md`).
+
+- [x] G27 (`zhqh0`): drawn as G25 — step 3 without the code and the waiting line, the notice "githq can't reach
+  GitHub." / "Check your connection, then get a new code." and Get a new code (↵); offline before a code: the notice on
+  step 2, "…then continue again.", and Continue. Caption says so.
+- [x] G24 caption (`Jnaxo`): adds the empty field's hint and the hint for anything else that isn't an OAuth App's
+  client ID.
+- [x] G31 caption (`RMP3e`): adds the session through githq's own app (headline, lead, an App row "githq's own" instead of the
+  Client ID row).
+- [x] G20 caption (`n3XzaF`): adds the organization field's error for a login that isn't a GitHub login, which hides
+  the link box.
+- [x] Own app / Setting row (`WCVtb`): built as part of step 1 (`OrganizationAppCreateStep.vue`), not a component of
+  its own; the drawing is unchanged.

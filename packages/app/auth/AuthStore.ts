@@ -211,6 +211,13 @@ export const AuthStore = defineService({
             get token() {
                 return credentialsRef.value?.accessToken ?? null;
             },
+            /**
+             * The client ID of the organization's own OAuth App the session signed in through; `null` for githq's own
+             * app, and signed out; reactive.
+             */
+            get clientId() {
+                return credentialsRef.value?.clientId ?? null;
+            },
             /** Why the last sign-in failed or the session ended, for the landing page's banner; reactive. */
             get failure() {
                 return failureRef.value;
