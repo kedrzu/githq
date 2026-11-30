@@ -38,6 +38,7 @@ test('a token with every scope githq asks for signs in and is kept, with what re
         accessToken: 'gho_octocat',
         refreshToken: 'ghr_octocat',
         expiresAt: TEST_START + 28_800_000,
+        clientId: null,
     };
     expect(vault.read()).toEqual(expected);
 });

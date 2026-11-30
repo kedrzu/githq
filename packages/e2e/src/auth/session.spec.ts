@@ -123,6 +123,7 @@ test('a token GitHub stops accepting is renewed with its refresh token through t
         accessToken: SAMPLE_TOKEN,
         refreshToken: SAMPLE_REFRESH_TOKEN,
         expiresAt: Date.now() + SAMPLE_TOKEN_LIFETIME_SECONDS * 1000,
+        clientId: null,
     };
     await page.evaluate(([key, text]) => localStorage.setItem(key, text), [
         TOKEN_KEY,

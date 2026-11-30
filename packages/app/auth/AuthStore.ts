@@ -471,6 +471,7 @@ export const AuthStore = defineService({
                 accessToken: grant.accessToken,
                 refreshToken: grant.refreshToken,
                 expiresAt: grant.expiresIn === null ? null : clock.now() + grant.expiresIn * 1000,
+                clientId: null,
             };
         }
 

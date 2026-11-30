@@ -61,6 +61,7 @@ test('a renewed token is the same account: still current, and its next request c
             accessToken: 'gho_octocat',
             refreshToken: 'ghr_octocat',
             expiresAt: TEST_START + 3_600_000,
+            clientId: null,
         }),
     );
     const accounts = session.container.resolve(AccountSession);

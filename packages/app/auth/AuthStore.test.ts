@@ -64,6 +64,7 @@ test('signing in leaves for the Worker with a fresh state kept in this tab, and 
         accessToken: 'gho_new',
         refreshToken: 'ghr_new',
         expiresAt: expect.any(Number),
+        clientId: null,
     });
     expect(auth.signedIn).toBe(true);
     expect(auth.viewer).toEqual(VIEWER);
@@ -399,7 +400,12 @@ test('every GitHub answer reports its allowance', async () => {
 const START = Date.UTC(2026, 10, 13, 9, 0, 0);
 const HOUR = 3_600_000;
 /** A session GitHub's web flow signed in: its access token expires in an hour. */
-const EXPIRING: OAuthCredentials = { accessToken: 'gho_old', refreshToken: 'ghr_old', expiresAt: START + HOUR };
+const EXPIRING: OAuthCredentials = {
+    accessToken: 'gho_old',
+    refreshToken: 'ghr_old',
+    expiresAt: START + HOUR,
+    clientId: null,
+};
 
 test('the token is renewed on a timer 5 minutes before it expires, kept only in the vault and never logged', async () => {
     const github = fakeGitHub({ scopes: ALL_SCOPES });
@@ -416,6 +422,7 @@ test('the token is renewed on a timer 5 minutes before it expires, kept only in 
         accessToken: 'gho_renewed1',
         refreshToken: 'ghr_renewed1',
         expiresAt: clock.now() + 28_800_000,
+        clientId: null,
     };
     expect(JSON.parse(browser.local.get(TOKEN_KEY) ?? '')).toEqual(expected);
     expect(auth.signedIn).toBe(true);
