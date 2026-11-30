@@ -1,17 +1,18 @@
-<!-- The desktop app's sign-in with a device code (S1–S4), a screen of its own (D21: the web has no such screen): what githq is, what GitHub will ask for and "Sign in with GitHub" (S1); then the code (`auth/DeviceCodePanel.vue`) while githq waits for GitHub (S2); after a failed attempt one line on why, "Get a new code", and the explanation behind "Why?" (S3). A quiet line says when there is no system keychain to keep the token in (S4). Enter runs the main action, Esc cancels a code. -->
+<!-- The desktop app's sign-in with a device code (S2–S9), a screen of its own: the sign-in's column (`auth/SignInColumn.vue`) — what githq is, "Sign in with GitHub", the organization's own app and the apps remembered on this computer, and what GitHub will ask for (S5, S8, S9); then the code (`auth/DeviceCodePanel.vue`) while githq waits for GitHub (S2); after a failed attempt one line on why, "Get a new code", and the explanation behind "Why?" (S3). A quiet line says when there is no system keychain to keep the token in (S4). Enter runs the main action, Esc cancels a code. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { BookLock, CircleAlert, Github, HardDrive, KeyRound, RotateCw, SquareKanban } from 'lucide-vue-next';
-import { computed, ref, useId } from 'vue';
+import { CircleAlert, KeyRound } from 'lucide-vue-next';
+import { computed } from 'vue';
+import type { LocationQueryRaw } from 'vue-router';
 
 import DeviceCodePanel from '@/auth/DeviceCodePanel.vue';
 import type { DeviceSignInState } from '@/auth/DeviceSignIn.js';
+import type { OrganizationApp } from '@/auth/OrganizationApps.js';
+import SignInColumn from '@/auth/SignInColumn.vue';
 import { bindCommand } from '@/commands/bindCommand.js';
 import { cancelSignIn, signIn } from '@/commands/definitions/index.js';
-import { keyOf } from '@/commands/keyOf.js';
 import { useCommands } from '@/commands/useCommands.js';
-import Button from '@/components/Button.vue';
 import Wordmark from '@/components/Wordmark.vue';
 import { WINDOW_CONTROLS_OVERLAID } from '@/shell/windowControls.js';
 
@@ -23,6 +24,10 @@ const props = defineProps<{
   persistent: boolean;
   /** Signed out because GitHub stopped accepting the kept token. */
   signedOut?: boolean;
+  /** The organization apps remembered on this computer, most recent first (S8, S9). */
+  apps?: readonly OrganizationApp[];
+  /** Where the sign-in is heading (`next`), kept on the way to the organization-app page. */
+  returnQuery?: LocationQueryRaw;
 }>();
 
 const emit = defineEmits<{
@@ -32,10 +37,11 @@ const emit = defineEmits<{
   open: [];
   /** "Cancel" or Esc: abandon the code. */
   cancel: [];
+  /** × on a remembered app: forget it on this computer. */
+  forget: [clientId: string];
 }>();
 
 const t = useTranslate();
-const explainerId = useId();
 
 const notice = computed(() => {
   if (props.state.kind !== 'failed') {
@@ -62,24 +68,14 @@ const notice = computed(() => {
       return assertNever(failure, 'Unknown device sign-in failure');
   }
 });
-// After a failure the explainer waits behind "Why?"; before signing in it is shown up front.
-const explainerOpen = ref(false);
-const showExplainer = computed(() => !notice.value || explainerOpen.value);
 
-// Enter anywhere on the page runs the main action — but on a button or a link, whose own it is (`CommandRegistry`); Esc
-// abandons the code, also while it is being asked for. Each once per press: a held Enter must not ask for code after code.
+// While the code is shown, Enter copies it and opens GitHub (before it, the column's own Enter signs in); Esc abandons
+// the code, also while it is being asked for. Each once per press.
 useCommands(() => [
-  bindCommand(
-    signIn,
-    {
-      title: getMainActionTitle(),
-      section: 'view',
-      once: true,
-      when: () => props.state.kind !== 'requesting',
-      run: runMainAction,
-    },
-    t,
-  ),
+  // Only while the column, which binds it otherwise, is not shown.
+  ...(props.state.kind === 'waiting'
+    ? [bindCommand(signIn, { title: t(l.copyAndOpen), section: 'view', once: true, run: () => emit('open') }, t)]
+    : []),
   bindCommand(
     cancelSignIn,
     {
@@ -91,34 +87,6 @@ useCommands(() => [
     t,
   ),
 ]);
-
-function getMainActionTitle() {
-  switch (props.state.kind) {
-    case 'waiting':
-      return t(l.copyAndOpen);
-    case 'failed':
-      return t(l.newCode);
-    default:
-      return t(l.signIn);
-  }
-}
-
-/** Enter: the main action of the screen shown. */
-function runMainAction() {
-  switch (props.state.kind) {
-    case 'idle':
-    case 'failed':
-      emit('start');
-      break;
-    case 'waiting':
-      emit('open');
-      break;
-    case 'requesting':
-      break;
-    default:
-      assertNever(props.state, 'Unknown device sign-in state');
-  }
-}
 </script>
 
 <template>
@@ -130,23 +98,37 @@ function runMainAction() {
       data-tauri-drag-region
     />
     <main :class="css.desktopSignIn_body">
-      <div :class="css.desktopSignIn_column">
+      <div
+        v-if="state.kind === 'waiting'"
+        :class="css.desktopSignIn_column"
+      >
         <Wordmark :class="css.desktopSignIn_logo" />
+        <h1 :class="css.desktopSignIn_headline">{{ t(l.codeHeadline) }}</h1>
+        <p :class="css.desktopSignIn_lead">{{ t(l.codeLead) }}</p>
 
-        <template v-if="state.kind === 'waiting'">
-          <h1 :class="css.desktopSignIn_headline">{{ t(l.codeHeadline) }}</h1>
-          <p :class="css.desktopSignIn_lead">{{ t(l.codeLead) }}</p>
+        <DeviceCodePanel
+          :code="state.code"
+          @open="emit('open')"
+          @cancel="emit('cancel')"
+        />
+      </div>
 
-          <DeviceCodePanel
-            :code="state.code"
-            @open="emit('open')"
-            @cancel="emit('cancel')"
-          />
-        </template>
-
-        <template v-else>
+      <SignInColumn
+        v-else
+        :class="css.desktopSignIn_column"
+        desktop
+        :apps="apps ?? []"
+        :return-query="returnQuery"
+        :busy="state.kind === 'requesting'"
+        :retry="state.kind === 'failed'"
+        @sign-in="emit('start')"
+        @forget="emit('forget', $event)"
+      >
+        <template
+          v-if="notice"
+          #notice
+        >
           <div
-            v-if="notice"
             :class="css.desktopSignIn_notice"
             role="status"
           >
@@ -156,92 +138,20 @@ function runMainAction() {
             />
             <p :class="css.desktopSignIn_noticeText">{{ notice }}</p>
           </div>
-
-          <h1 :class="css.desktopSignIn_headline">{{ t(l.headline) }}</h1>
-          <p :class="css.desktopSignIn_lead">{{ t(l.lead) }}</p>
-
-          <div :class="css.desktopSignIn_actions">
-            <Button
-              variant="light"
-              size="lg"
-              :icon="state.kind === 'failed' ? RotateCw : Github"
-              :kbd="keyOf(signIn)"
-              :keyshortcuts="keyOf(signIn)"
-              :busy="state.kind === 'requesting'"
-              @click="emit('start')"
-            >
-              {{ state.kind === 'failed' ? t(l.newCode) : t(l.signIn) }}
-            </Button>
-
-            <p
-              v-if="!persistent"
-              :class="css.desktopSignIn_note"
-            >
-              <KeyRound
-                :class="css.desktopSignIn_noteIcon"
-                aria-hidden="true"
-              />
-              <span>{{ t(l.noKeychain) }}</span>
-            </p>
-
-            <p
-              v-if="notice"
-              :class="css.desktopSignIn_asksShort"
-            >
-              {{ t(l.asksShort) }}
-              <Button
-                variant="link"
-                :class="css.desktopSignIn_why"
-                :aria-expanded="explainerOpen"
-                :aria-controls="explainerId"
-                @click="explainerOpen = !explainerOpen"
-              >
-                {{ t(l.why) }}
-              </Button>
-            </p>
-          </div>
-
-          <section
-            v-if="showExplainer"
-            :id="explainerId"
-            :class="css.desktopSignIn_explainer"
-          >
-            <h2 :class="css.desktopSignIn_explainerTitle">{{ t(l.asksTitle) }}</h2>
-            <ul :class="css.desktopSignIn_asks">
-              <li :class="css.desktopSignIn_ask">
-                <BookLock
-                  :class="css.desktopSignIn_askIcon"
-                  aria-hidden="true"
-                />
-                <div :class="css.desktopSignIn_askText">
-                  <h3 :class="css.desktopSignIn_askTitle">{{ t(l.asksRepositories) }}</h3>
-                  <p :class="css.desktopSignIn_askDetail">{{ t(l.asksRepositoriesDetail) }}</p>
-                </div>
-              </li>
-              <li :class="css.desktopSignIn_ask">
-                <SquareKanban
-                  :class="css.desktopSignIn_askIcon"
-                  aria-hidden="true"
-                />
-                <div :class="css.desktopSignIn_askText">
-                  <h3 :class="css.desktopSignIn_askTitle">{{ t(l.asksProjects) }}</h3>
-                  <p :class="css.desktopSignIn_askDetail">{{ t(l.asksProjectsDetail) }}</p>
-                </div>
-              </li>
-              <li :class="css.desktopSignIn_ask">
-                <HardDrive
-                  :class="css.desktopSignIn_askIcon"
-                  aria-hidden="true"
-                />
-                <div :class="css.desktopSignIn_askText">
-                  <h3 :class="css.desktopSignIn_askTitle">{{ t(l.asksData) }}</h3>
-                  <p :class="css.desktopSignIn_askDetail">{{ t(l.asksDataDetail) }}</p>
-                </div>
-              </li>
-            </ul>
-          </section>
         </template>
-      </div>
+        <template
+          v-if="!persistent"
+          #note
+        >
+          <p :class="css.desktopSignIn_note">
+            <KeyRound
+              :class="css.desktopSignIn_noteIcon"
+              aria-hidden="true"
+            />
+            <span>{{ t(l.noKeychain) }}</span>
+          </p>
+        </template>
+      </SignInColumn>
     </main>
 
     <footer :class="css.desktopSignIn_footer">
@@ -329,14 +239,6 @@ function runMainAction() {
   color: $color-fg-2;
 }
 
-.desktopSignIn_actions {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-12;
-  align-items: flex-start;
-  padding-top: $spacing-6;
-}
-
 .desktopSignIn_note {
   display: flex;
   gap: 7px;
@@ -352,68 +254,6 @@ function runMainAction() {
   height: 13px;
   margin-top: 3px;
   color: $color-fg-3;
-}
-
-.desktopSignIn_asksShort {
-  font-size: $font-size-sm;
-  color: $color-fg-dim;
-}
-
-.desktopSignIn_why {
-  margin-left: $spacing-4;
-}
-
-.desktopSignIn_explainer {
-  background: $color-bg-2;
-  border: 1px solid $color-border;
-  border-radius: $radius-xl;
-}
-
-.desktopSignIn_explainerTitle {
-  padding: $spacing-12 $spacing-16;
-  font-size: $font-size-sm;
-  font-weight: $font-weight-medium;
-  color: $color-fg-2;
-  border-bottom: 1px solid $color-border;
-}
-
-.desktopSignIn_asks {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.desktopSignIn_ask {
-  display: flex;
-  gap: $spacing-12;
-  padding: $spacing-12 $spacing-16;
-}
-
-.desktopSignIn_askIcon {
-  flex: none;
-  width: 15px;
-  height: 15px;
-  margin-top: $spacing-2;
-  color: $color-fg-2;
-}
-
-.desktopSignIn_askText {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-4;
-}
-
-.desktopSignIn_askTitle {
-  margin: 0;
-  font-size: $font-size-md;
-  font-weight: $font-weight-medium;
-  color: $color-fg;
-}
-
-.desktopSignIn_askDetail {
-  font-size: $font-size-sm;
-  line-height: $line-height-normal;
-  color: $color-fg-dim;
 }
 
 .desktopSignIn_footer {

@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useId, useTemplateRef } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
 
 import Sygnet from '@/components/Sygnet.vue';
 
@@ -13,11 +14,8 @@ import { useReveal } from './useReveal.js';
 defineProps<{
   /** The visitor's system, `null` while unknown or when there is nothing to install on it. */
   system: DesktopSystem | null;
-}>();
-
-const emit = defineEmits<{
-  /** "Sign in with GitHub". */
-  signIn: [];
+  /** Where every "Sign in" leads: the Sign in page (`/login`), keeping where the sign-in is heading. */
+  signInLink: RouteLocationRaw;
 }>();
 
 const t = useTranslate();
@@ -43,7 +41,7 @@ const reveal = useReveal(useTemplateRef<HTMLElement>('section'));
     <LandingActions
       :class="css.landingFinalCta_actions"
       :system="system"
-      @sign-in="emit('signIn')"
+      :sign-in-link="signInLink"
     />
   </section>
 </template>

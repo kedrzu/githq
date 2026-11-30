@@ -1,7 +1,8 @@
-<!-- The landing page's hero (githq.pen "Landing — githq.dev"): at its top, on its gradient, the banner of a sign-in that didn't finish, then "Star on GitHub" as a pill above the headline, what githq is, the call to action (`LandingActions`), over the app (`LandingHeroDemo`): a still — the one image the page loads first, which rises in once as the page opens — and then a recording of it in use. Under the call to action the development sign-in. -->
+<!-- The landing page's hero (githq.pen "Landing — githq.dev"): on its gradient, "Star on GitHub" as a pill above the headline, what githq is, the call to action (`LandingActions`), over the app (`LandingHeroDemo`): a still — the one image the page loads first, which rises in once as the page opens — and then a recording of it in use. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { ArrowRight, Star } from 'lucide-vue-next';
+import type { RouteLocationRaw } from 'vue-router';
 
 import type { DesktopSystem } from './desktopBuilds.js';
 import LandingActions from './LandingActions.vue';
@@ -12,32 +13,15 @@ import { REPOSITORY_URL } from './landingLinks.js';
 defineProps<{
   /** The visitor's system, `null` while unknown or when there is nothing to install on it. */
   system: DesktopSystem | null;
-}>();
-
-const emit = defineEmits<{
-  /** "Sign in with GitHub". */
-  signIn: [];
-}>();
-
-defineSlots<{
-  /** Why the visitor is back from a sign-in (`SignInBanner`). */
-  banner?(): unknown;
-  /** The development sign-in (`DevTokenForm`), under `nuxt dev` and in the local build only. */
-  dev?(): unknown;
+  /** Where every "Sign in" leads: the Sign in page (`/login`), keeping where the sign-in is heading. */
+  signInLink: RouteLocationRaw;
 }>();
 
 const t = useTranslate();
 </script>
 
 <template>
-  <section :class="[css.landingHero, $slots.banner && css.landingHero__banner]">
-    <div
-      v-if="$slots.banner"
-      :class="css.landingHero_banner"
-    >
-      <slot name="banner" />
-    </div>
-
+  <section :class="css.landingHero">
     <a
       :class="css.landingHero_star"
       :href="REPOSITORY_URL"
@@ -60,15 +44,8 @@ const t = useTranslate();
 
     <LandingActions
       :system="system"
-      @sign-in="emit('signIn')"
+      :sign-in-link="signInLink"
     />
-
-    <div
-      v-if="$slots.dev"
-      :class="css.landingHero_dev"
-    >
-      <slot name="dev" />
-    </div>
 
     <div :class="css.landingHero_stage">
       <LandingHeroDemo />
@@ -94,22 +71,6 @@ const t = useTranslate();
     padding-top: 32px;
     padding-bottom: 56px;
   }
-}
-
-// The banner takes the room the headline has above it otherwise, so it sits close under the navigation.
-.landingHero__banner {
-  padding-top: 40px;
-
-  @include landing-mobile {
-    padding-top: 20px;
-  }
-}
-
-.landingHero_banner {
-  width: 100%;
-  max-width: 760px;
-  margin-bottom: $spacing-16;
-  text-align: left;
 }
 
 .landingHero_star {
@@ -174,12 +135,6 @@ const t = useTranslate();
   @include landing-mobile {
     font-size: 17px;
   }
-}
-
-.landingHero_dev {
-  width: 100%;
-  max-width: 440px;
-  text-align: left;
 }
 
 .landingHero_stage {

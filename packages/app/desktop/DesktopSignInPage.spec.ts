@@ -7,6 +7,7 @@ import { IocPlugin } from '@nzyme/vue-ioc/IocPlugin.js';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createApp } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { AuthStore } from '@/auth/AuthStore.js';
 import { DeviceFlow } from '@/auth/DeviceFlow.js';
@@ -124,6 +125,13 @@ function mount() {
     document.body.append(host);
     const app = createApp(DesktopSignInPage, { signedOut: false });
     app.use(IocPlugin, { container });
+    // The organization apps' links need a router; any path renders nothing.
+    app.use(
+        createRouter({
+            history: createMemoryHistory(),
+            routes: [{ path: '/:path(.*)*', component: { render: () => null } }],
+        }),
+    );
     app.mount(host);
     onTestFinished(leave);
 

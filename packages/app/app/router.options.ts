@@ -220,12 +220,22 @@ function* getRoutes(): Generator<RouteRecordRaw> {
             meta: { auth: 'signedIn', layout: 'shell', ownTopBar: true },
         };
     }
-    // GitHub's sign-in address leads home — the landing page, or the app signed in — keeping where to go after
-    // signing in (`next`, GitHub's `return_to`) and why the last sign-in failed.
-    yield {
-        path: SIGN_IN_PATH,
-        redirect: getSignInRedirect,
-    };
+    // GitHub's sign-in address. On the web the Sign in page (G32–G35), for signed-out visitors; the desktop app's
+    // sign-in is its signed-out home, so there it leads home keeping where to go after signing in (`next`, GitHub's
+    // `return_to`) and why the last sign-in failed.
+    if (__DESKTOP__) {
+        yield {
+            path: SIGN_IN_PATH,
+            redirect: getDesktopSignInRedirect,
+        };
+    } else {
+        yield {
+            path: SIGN_IN_PATH,
+            name: 'sign-in',
+            component: () => import('@/auth/SignInPage.vue'),
+            meta: { auth: 'signedOut' },
+        };
+    }
     // Where GitHub sends the browser back; open to everyone, it finishes the sign-in itself.
     yield {
         path: OAUTH_CALLBACK_PATH,
@@ -267,7 +277,10 @@ function getWorkflowRunKey(to: RouteLocation) {
     return `workflow-run:${getRouteNameWithOwner(to)}:${String(to.params.run)}`;
 }
 
-function getSignInRedirect(to: RouteLocation): RouteLocationRaw {
+/**
+ * The desktop app's `/login`: home, its sign-in, keeping where to go after signing in and why the last sign-in failed.
+ */
+export function getDesktopSignInRedirect(to: RouteLocation): RouteLocationRaw {
     const query: LocationQueryRaw = {};
     for (const key of ['next', 'return_to', 'failed']) {
         const value = to.query[key];

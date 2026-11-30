@@ -50,7 +50,7 @@ test('usage statistics turned off in Settings keep this device out of the counts
     // The flag outlives the account: the next sign-in with GitHub is not counted either.
     const authorize = answerAuthorize(github, state => ({ code: 'e2e-code', state }));
     github.tokenExchange({ accessToken: SAMPLE_TOKEN, scopes: OAUTH_SCOPES });
-    await new LandingHarness(page).signInButton.click();
+    await (await new LandingHarness(page).openSignIn()).signInButton.click();
     await authorize;
     await expect(new FirstSignInHarness(page).continueButton).toBeVisible();
     expect(github.tokenExchangeBodies).toEqual([

@@ -1,4 +1,4 @@
-import type { LocationQuery, RouteLocationRaw } from 'vue-router';
+import type { LocationQuery, LocationQueryRaw, RouteLocationRaw } from 'vue-router';
 
 import { SETTINGS_PATH } from '@/settings/settingsRoutes.js';
 import { GITHUB_ORIGIN } from '@/tracking/trackingRoutes.js';
@@ -16,7 +16,12 @@ export type RouteAuth =
      * Home (`/`, and "my work" narrowed to a group): the app for a signed-in user, who goes on to where a sign-in
      * link was heading (`next`, `return_to`); at `/` itself the landing page for a signed-out visitor.
      */
-    | 'home';
+    | 'home'
+    /**
+     * Signed-out visitors only: the web's Sign in page (`/login`). A signed-in user goes home, which goes on to where
+     * the sign-in was heading.
+     */
+    | 'signedOut';
 
 /**
  * A step of the first sign-in (D20): choosing what to track (G2), which a user who made the choice no longer
@@ -33,8 +38,8 @@ declare module 'vue-router' {
 }
 
 /**
- * GitHub's own sign-in address, which leads to the landing page (`/`) keeping where to go after signing in — so
- * GitHub's sign-in links (`/login?return_to=…`) work here too. On the web every sign-in failure lands here.
+ * GitHub's own sign-in address — so GitHub's sign-in links (`/login?return_to=…`) work here too. On the web the Sign
+ * in page (G32–G35), where every sign-in failure lands; the desktop app's leads to `/`, its sign-in.
  */
 export const SIGN_IN_PATH = '/login';
 
@@ -50,7 +55,7 @@ export const ORGANIZATION_APP_PATH = '/auth/organization-app';
  */
 export type AppPlatform = 'web' | 'desktop';
 
-/** Home: "my work" signed in, the landing page with "Sign in with GitHub" signed out. */
+/** Home: "my work" signed in, the landing page signed out (the sign-in itself in the desktop app). */
 export const HOME_PATH = '/';
 
 /** Where a user who has not chosen what to track yet goes first (G2), under GitHub's reserved `/settings`. */
@@ -81,9 +86,11 @@ export interface GuardedRoute {
  *
  * - signed out, to the app → the landing page (`/`), with `next` to come back to; when the session ended for a reason
  *   (a token GitHub rejected), where that reason is explained ({@link getSignInFailurePath}) with `failed`;
- * - signed out, to `/` → the landing page; when the session ended for a reason its address does not carry yet,
- *   where that reason is explained, with it (`failed`) — so it is explained after a reload too;
+ * - signed out, to `/` or the Sign in page → in; but when the session ended for a reason (or the address carries
+ *   one) that is explained elsewhere or not in the address yet, where it is explained, with it (`failed`) — so it is
+ *   explained after a reload too;
  * - signed in, to `/` with `next` or GitHub's `return_to` → there, see {@link readSignInReturnPath};
+ * - signed in, to the Sign in page → home, keeping `next` and `return_to`;
  * - signed in without having chosen what to track, to the app → choosing it (G2), with `next` to go on to after
  *   (none for "My work", where it goes anyway);
  * - signed in having chosen, to choosing (G2) → Settings, where what is tracked changes (G8).
@@ -96,12 +103,7 @@ export function resolveRouteAccess(
     switch (to.meta.auth) {
         case 'home':
             if (!session.signedIn && to.path === HOME_PATH) {
-                return session.failure && readSignInFailure(to.query.failed) === null
-                    ? {
-                          path: getSignInFailurePath(session.failure, platform),
-                          query: { ...to.query, failed: session.failure },
-                      }
-                    : undefined;
+                return resolveSignedOutFailure(to, session, platform);
             }
 
             if (session.signedIn && to.path === HOME_PATH) {
@@ -114,9 +116,29 @@ export function resolveRouteAccess(
             return resolveAppAccess(to, session, platform);
         case 'signedIn':
             return resolveAppAccess(to, session, platform);
+        case 'signedOut':
+            return session.signedIn
+                ? { path: HOME_PATH, query: pickSignInReturnQuery(to.query) }
+                : resolveSignedOutFailure(to, session, platform);
         default:
             return undefined;
     }
+}
+
+/** Where a signed-out visitor goes to have the reason the session ended explained, if not where `to` is. */
+function resolveSignedOutFailure(
+    to: GuardedRoute,
+    session: GuardedSession,
+    platform: AppPlatform,
+): RouteLocationRaw | undefined {
+    const inAddress = readSignInFailure(to.query.failed);
+    const failure = session.failure ?? inAddress;
+    if (failure === null) {
+        return undefined;
+    }
+
+    const path = getSignInFailurePath(failure, platform);
+    return path === to.path && inAddress !== null ? undefined : { path, query: { ...to.query, failed: failure } };
 }
 
 function resolveAppAccess(
@@ -194,6 +216,23 @@ function safeReturnToPath(returnTo: LocationQuery[string] | undefined): string |
     }
 
     return safeNextPath(value);
+}
+
+/**
+ * Where a sign-in is heading (`next`, GitHub's `return_to`) out of an address's query, as it stands, to carry on to
+ * another sign-in address.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function pickSignInReturnQuery(query: LocationQuery): LocationQueryRaw {
+    const picked: LocationQueryRaw = {};
+    for (const key of ['next', 'return_to']) {
+        const value = query[key];
+        if (value !== undefined) {
+            picked[key] = value;
+        }
+    }
+
+    return picked;
 }
 
 /**

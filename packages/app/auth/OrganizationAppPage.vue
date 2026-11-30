@@ -4,7 +4,6 @@ import { isOAuthAppClientId } from '@githq/github/oauth.js';
 import { useLogger } from '@nzyme/vue-ioc/useLogger.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { LocationQueryRaw } from 'vue-router';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Browser } from '@/services/Browser.js';
@@ -14,7 +13,13 @@ import { DeviceSignIn } from './DeviceSignIn.js';
 import { OrganizationApps } from './OrganizationApps.js';
 import OrganizationAppScreen from './OrganizationAppScreen.vue';
 import type { OrganizationAppSession } from './OrganizationAppScreen.vue';
-import { HOME_PATH, SIGN_IN_PATH, readSignInFailure, readSignInReturnPath } from './routeAccess.js';
+import {
+  HOME_PATH,
+  SIGN_IN_PATH,
+  pickSignInReturnQuery,
+  readSignInFailure,
+  readSignInReturnPath,
+} from './routeAccess.js';
 
 /**
  * The origin the desktop app's organization apps name as their Homepage and callback URLs: githq.dev's, since its
@@ -31,7 +36,7 @@ const route = useRoute();
 const router = useRouter();
 
 // Where to go once signed in (`next`, GitHub's `return_to`), kept on every way out of the page.
-const returnQuery = readReturnQuery();
+const returnQuery = pickSignInReturnQuery(route.query);
 const rejected = readSignInFailure(route.query.failed) === 'organizationAppRejected';
 const requestedClientId = readQueryValue(route.query.client_id);
 // A remembered app's link starts with its client ID; after a rejection, the app signed in through last.
@@ -108,18 +113,6 @@ function getInitialApp() {
 
   const last = rejected ? organizationApps.apps[0] : undefined;
   return { clientId: last?.clientId ?? null, organization: last?.organization ?? null };
-}
-
-function readReturnQuery() {
-  const query: LocationQueryRaw = {};
-  for (const key of ['next', 'return_to']) {
-    const value = route.query[key];
-    if (value !== undefined) {
-      query[key] = value;
-    }
-  }
-
-  return query;
 }
 
 function readQueryValue(value: (typeof route.query)[string] | undefined) {

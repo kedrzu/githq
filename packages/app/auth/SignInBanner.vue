@@ -1,4 +1,4 @@
-<!-- G1: the landing page's one line on why the user is back from a sign-in — cancelled or failed on the way back from GitHub, granted too little, or signed out because GitHub stopped accepting the token (through githq's app or the organization's own) — with "Try again" and a way to dismiss it. -->
+<!-- G33 (githq.pen "Sign in / Notice banner"): the Sign in page's one line under the top bar on why the user is back from a sign-in — cancelled or failed on the way back from GitHub, granted too little, or signed out because GitHub stopped accepting the token (through githq's app or the organization's own) — with "Try again" and a way to dismiss it. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -55,7 +55,8 @@ const text = computed(() => {
       {{ text.detail }}
     </p>
     <Button
-      size="sm"
+      :class="css.signInBanner_tryAgain"
+      variant="link"
       @click="emit('tryAgain')"
     >
       {{ t(l.tryAgain) }}
@@ -73,10 +74,10 @@ const text = computed(() => {
   display: flex;
   gap: $spacing-10;
   align-items: center;
-  padding: $spacing-8 $spacing-12;
+  justify-content: center;
+  padding: $spacing-10 $spacing-24;
   background: $color-bg-2;
-  border: 1px solid $color-border-2;
-  border-radius: $radius-lg;
+  border-bottom: 1px solid $color-border;
 }
 
 .signInBanner_icon {
@@ -87,9 +88,15 @@ const text = computed(() => {
 }
 
 .signInBanner_text {
-  flex: 1;
   font-size: $font-size-md;
   color: $color-fg-2;
+}
+
+// The design's 16px before the dismiss button, on top of the gap; one class deeper than the button's own look.
+.signInBanner .signInBanner_tryAgain {
+  margin-right: $spacing-16;
+  font-weight: $font-weight-medium;
+  color: $color-fg;
 }
 
 .signInBanner_title {

@@ -3,7 +3,7 @@ didntFinish:
 cancelled:
   en: Access was cancelled on GitHub's screen, so nothing was shared with githq.
 failed:
-  en: Something went wrong on the way back from GitHub, so githq isn't signed in.
+  en: GitHub couldn't complete the sign-in. Try again in a moment.
 missingScopesTitle:
   en: githq didn't get the access it needs.
 missingScopes:

@@ -18,11 +18,14 @@ const routes: RouteRecordRaw[] = routerOptions.routes();
 const APP_AUTH: readonly (RouteAuth | undefined)[] = ['signedIn', 'home'];
 
 const SIGNED_OUT = { signedIn: false, failure: null, trackingChosen: false };
+const SIGNED_IN = { signedIn: true, failure: null, trackingChosen: true };
 
 /** The screens open without signing in, by what they are for; redirects show nothing and are left out. */
 const NOT_SIGNED_IN = new Map<string, RouteAuth | undefined>([
     // Home: the landing page signed out.
     ['/', 'home'],
+    // The web's Sign in page, for signed-out visitors only.
+    ['/login', 'signedOut'],
     ['/auth/callback', undefined],
     // Signing in through an organization's own app; signed in, it says through which.
     ['/auth/organization-app', undefined],
@@ -78,14 +81,12 @@ test('redirects carry no access rules of their own: the guard applies those of w
     }
 });
 
-test('`/login` leads home keeping where to go and why the last sign-in failed, which home then lets in', () => {
+test('signed in, the Sign in page goes home keeping where the sign-in was heading, which home then follows', () => {
     const router = createRouter({ history: createMemoryHistory(), routes });
-    const login = routes.find(route => route.path === '/login');
-    const from = router.resolve('/login?failed=tokenRejected&next=/pulls');
-    const redirect =
-        typeof login?.redirect === 'function' ? login.redirect(from, router.currentRoute.value) : undefined;
-    expect(redirect).toEqual({ path: '/', query: { failed: 'tokenRejected', next: '/pulls' } });
+    const login = router.resolve('/login?next=/pulls&failed=cancelled');
+    expect(resolveRouteAccess(login, SIGNED_OUT, 'web')).toBeUndefined();
 
-    const home = router.resolve({ path: '/', query: { failed: 'tokenRejected', next: '/pulls' } });
-    expect(resolveRouteAccess(home, { ...SIGNED_OUT, failure: 'tokenRejected' }, 'web')).toBeUndefined();
+    const sent = resolveRouteAccess(login, SIGNED_IN, 'web');
+    expect(sent).toEqual({ path: '/', query: { next: '/pulls' } });
+    expect(resolveRouteAccess(router.resolve('/?next=/pulls'), SIGNED_IN, 'web')).toBe('/pulls');
 });

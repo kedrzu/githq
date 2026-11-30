@@ -202,10 +202,6 @@ async function changeClientId() {
   clientIdForm.value?.focus();
 }
 
-function signInElsewhere() {
-  void router.push(props.otherWaysLink);
-}
-
 /** Which step a failure is explained on: 1 the app's settings, 2 the client ID, 3 the code. */
 function getFailureStep(value: DeviceSignInFailure) {
   switch (value) {
@@ -261,7 +257,7 @@ function getNotice(value: DeviceSignInFailure) {
       v-else
       elsewhere
       :signed-in="!!session"
-      @sign-in="signInElsewhere()"
+      :sign-in-link="otherWaysLink"
     />
 
     <main :class="css.organizationAppScreen_main">

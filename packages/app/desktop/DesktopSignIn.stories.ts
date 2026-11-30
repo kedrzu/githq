@@ -18,7 +18,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** S1: before signing in, with what GitHub will ask for and that the data stays on this computer. */
+/** S5: before signing in, with the organization's own app, what GitHub will ask for and that the data stays on this computer. */
 export const BeforeSigningIn: Story = {};
 
 /** Asking GitHub for a code: the button is busy. */
@@ -54,3 +54,18 @@ export const NoKeychain: Story = { args: { persistent: false } };
 
 /** Signed out because GitHub stopped accepting the kept token. */
 export const SignedOut: Story = { args: { signedOut: true } };
+
+/** S8: one organization app remembered on this computer. */
+export const OneRememberedApp: Story = {
+    args: { apps: [{ clientId: 'Ov23liA7fQk2mZ9xWb4e', organization: 'acme-health', lastUsedAt: 2 }] },
+};
+
+/** S9: two remembered, the one typed in as a client ID alone second. */
+export const TwoRememberedApps: Story = {
+    args: {
+        apps: [
+            { clientId: 'Ov23liA7fQk2mZ9xWb4e', organization: 'acme-health', lastUsedAt: 2 },
+            { clientId: 'Ov23liKd3sP8vYt1nQ6r', organization: null, lastUsedAt: 1 },
+        ],
+    },
+};

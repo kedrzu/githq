@@ -13,6 +13,7 @@ import {
 import { AppShellHarness } from '../harnesses/AppShell.harness.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
 import { LandingHarness } from '../harnesses/Landing.harness.js';
+import { SignInPageHarness } from '../harnesses/SignInPage.harness.js';
 import { readStoredCredentials, signIn, skipTokenRechecks } from '../session.js';
 
 const LOGIN = SAMPLE_VIEWER.viewer.login;
@@ -32,8 +33,8 @@ test('signing out at home shows the landing page, forgets the token and revokes 
 
     const landing = new LandingHarness(page);
     await expect(page).toHaveURL('/');
-    await expect(landing.signInButton).toBeVisible();
-    await expect(landing.banner).toBeHidden();
+    await expect(landing.signInLink).toBeVisible();
+    await expect(page.getByRole('status')).toBeHidden();
     await expect(shell.account(LOGIN)).toBeHidden();
     expect(await readStoredCredentials(page)).toBeNull();
 });
@@ -47,7 +48,7 @@ test('signing out in one tab signs out the others too', async ({ page, context, 
     await shell.signOut(LOGIN);
 
     await expect(otherTab).toHaveURL('/');
-    await expect(new LandingHarness(otherTab).signInButton).toBeVisible();
+    await expect(new LandingHarness(otherTab).signInLink).toBeVisible();
 });
 
 test('a token GitHub rejects while the app is still starting on a slow device signs out to the banner, not an error page', async ({
@@ -64,12 +65,11 @@ test('a token GitHub rejects while the app is still starting on a slow device si
     await page.reload();
     await skipTokenRechecks(page);
 
-    const landing = new LandingHarness(page);
-    await expect(page).toHaveURL('/?failed=tokenRejected');
-    await expect(landing.banner).toContainText('You were signed out.', { timeout: 15_000 });
+    await expect(page).toHaveURL('/login?failed=tokenRejected');
+    await expect(new SignInPageHarness(page).banner).toContainText('You were signed out.', { timeout: 15_000 });
 });
 
-test('a token GitHub stops accepting while "my work" is open signs out to the landing page, saying why; dismissed, the banner stays away', async ({
+test('a token GitHub stops accepting while "my work" is open signs out to the Sign in page, saying why; dismissed, the notice stays away', async ({
     page,
     github,
 }) => {
@@ -81,20 +81,20 @@ test('a token GitHub stops accepting while "my work" is open signs out to the la
     await page.reload();
     await skipTokenRechecks(page);
 
-    const landing = new LandingHarness(page);
-    await expect(page).toHaveURL('/?failed=tokenRejected');
-    await expect(landing.banner).toContainText('You were signed out.');
+    const signInPage = new SignInPageHarness(page);
+    await expect(page).toHaveURL('/login?failed=tokenRejected');
+    await expect(signInPage.banner).toContainText('You were signed out.');
     expect(await readStoredCredentials(page)).toBeNull();
 
-    await landing.dismissButton.click();
-    await expect(landing.banner).toBeHidden();
-    await expect(page).toHaveURL('/');
+    await signInPage.dismissButton.click();
+    await expect(signInPage.banner).toBeHidden();
+    await expect(page).toHaveURL('/login');
     await page.reload();
-    await expect(landing.signInButton).toBeVisible();
-    await expect(landing.banner).toBeHidden();
+    await expect(signInPage.signInButton).toBeVisible();
+    await expect(signInPage.banner).toBeHidden();
 });
 
-test('a token GitHub no longer accepts at app start lands on the landing page, saying why', async ({
+test('a token GitHub no longer accepts at app start lands on the Sign in page, saying why', async ({
     page,
     github,
 }) => {
@@ -107,9 +107,8 @@ test('a token GitHub no longer accepts at app start lands on the landing page, s
     await page.goto('/pulls');
     await skipTokenRechecks(page);
 
-    const landing = new LandingHarness(page);
-    await expect(page).toHaveURL('/?next=/pulls&failed=tokenRejected');
-    await expect(landing.banner).toContainText('You were signed out.');
+    await expect(page).toHaveURL('/login?next=/pulls&failed=tokenRejected');
+    await expect(new SignInPageHarness(page).banner).toContainText('You were signed out.');
     expect(await readStoredCredentials(page)).toBeNull();
 });
 
@@ -153,7 +152,7 @@ test('a token GitHub stops accepting is renewed with its refresh token through t
     expect(stored?.refreshToken).toBe(renewedRefreshToken);
     await expect(page).toHaveURL('/');
     await expect(new AppShellHarness(page).account(LOGIN)).toBeVisible();
-    await expect(new LandingHarness(page).signInButton).toBeHidden();
+    await expect(new LandingHarness(page).signInLink).toBeHidden();
 });
 
 test('signed out, an app address opens the landing page, and signing in there returns to it', async ({
@@ -166,7 +165,7 @@ test('signed out, an app address opens the landing page, and signing in there re
 
     await page.goto('/settings');
     const landing = new LandingHarness(page);
-    await expect(landing.signInButton).toBeVisible();
+    await expect(landing.signInLink).toBeVisible();
     await expect(page).toHaveURL('/?next=/settings');
 
     // Signed out, this browser's copy of the user's work is gone: what to track is chosen again first.

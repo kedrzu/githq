@@ -7,6 +7,7 @@ import { SAMPLE_TOKEN, SAMPLE_VIEWER } from '../github/sampleViewer.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
 import { LandingHarness } from '../harnesses/Landing.harness.js';
 import { MyWorkScreenHarness } from '../harnesses/MyWorkScreen.harness.js';
+import { SignInPageHarness } from '../harnesses/SignInPage.harness.js';
 import { E2E_BASE_URL } from '../localApp.js';
 import { signIn, skipTokenRechecks } from '../session.js';
 import { answerTrackingCandidates } from '../tracking/answerTracking.js';
@@ -33,14 +34,17 @@ test('/download is open to everyone: signed out it offers signing in, signed in 
     await page.goto('/download');
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Download githq');
-    await expect(main.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
     await expect(main).toContainText('GitHub will ask for full repository access.');
+    // Signing in from here opens the Sign in page, not GitHub.
+    await main.getByRole('link', { name: 'Sign in with GitHub' }).click();
+    await expect(page).toHaveURL('/login');
+    await expect(new SignInPageHarness(page).signInButton).toBeVisible();
 
     await signIn(page, github);
     await page.goto('/download');
     await expect(page).toHaveURL('/download');
     await expect(main.getByRole('link', { name: 'Open githq' })).toHaveAttribute('href', '/');
-    await expect(main.getByRole('button', { name: 'Sign in with GitHub' })).toBeHidden();
+    await expect(main.getByRole('link', { name: 'Sign in with GitHub' })).toBeHidden();
 });
 
 /**
@@ -57,7 +61,7 @@ async function readActionBoxes(page: Page) {
     const main = page.getByRole('main');
     return {
         download: await main.getByRole('link', { name: 'Download the app' }).first().boundingBox(),
-        signIn: await main.getByRole('button', { name: 'Sign in with GitHub' }).first().boundingBox(),
+        signIn: await main.getByRole('link', { name: 'Sign in with GitHub' }).first().boundingBox(),
         allDownloads: await main.getByRole('link', { name: 'All downloads' }).first().boundingBox(),
     };
 }
@@ -239,12 +243,12 @@ test('signing in sets the hint, as a plain non-identifying cookie for a year; si
 
     await shell.signOut(LOGIN);
 
-    await expect(new LandingHarness(page).signInButton).toBeVisible();
+    await expect(new LandingHarness(page).signInLink).toBeVisible();
     await expect.poll(() => readHint(context)).toBeUndefined();
     expect(await (await page.reload())?.text()).toContain(LANDING_HEADING);
 });
 
-test('a token GitHub rejects clears the hint, and the next visit is served the landing page with the banner', async ({
+test('a token GitHub rejects clears the hint and says so on the Sign in page; the next visit is served the landing page', async ({
     page,
     context,
     github,
@@ -257,29 +261,42 @@ test('a token GitHub rejects clears the hint, and the next visit is served the l
     await page.reload();
     await skipTokenRechecks(page);
 
-    const landing = new LandingHarness(page);
-    await expect(page).toHaveURL('/?failed=tokenRejected');
-    await expect(landing.banner).toContainText('You were signed out.');
+    const signInPage = new SignInPageHarness(page);
+    await expect(page).toHaveURL('/login?failed=tokenRejected');
+    await expect(signInPage.banner).toContainText('You were signed out.');
     await expect.poll(() => readHint(context)).toBeUndefined();
 
-    expect(await (await page.reload())?.text()).toContain(LANDING_HEADING);
-    await expect(landing.banner).toContainText('You were signed out.');
+    // The reason is in the address: a reload still explains it.
+    await page.reload();
+    await expect(signInPage.banner).toContainText('You were signed out.');
+    expect(await (await context.request.get('/')).text()).toContain(LANDING_HEADING);
 });
 
-test('"/login?next=" leads to the landing page keeping where to go, and signing in goes there', async ({
+test('every "Sign in" on the landing page opens the Sign in page keeping where to go, and signing in goes there', async ({
     page,
     github,
 }) => {
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerTrackingCandidates(github, { login: LOGIN });
 
-    await page.goto('/login?next=/pulls');
-
-    const landing = new LandingHarness(page);
-    await expect(landing.signInButton).toBeVisible();
+    // Signed out, an app address leads to the landing page, which keeps it.
+    await page.goto('/pulls');
     await expect(page).toHaveURL('/?next=/pulls');
 
-    await landing.signInWithToken(SAMPLE_TOKEN);
+    const landing = new LandingHarness(page);
+    const signIns = [
+        landing.navSignInLink,
+        ...(await landing.root.getByRole('link', { name: 'Sign in with GitHub' }).all()),
+        page.getByRole('contentinfo').getByRole('link', { name: 'Sign in', exact: true }),
+    ];
+    expect(signIns).toHaveLength(4);
+    for (const link of signIns) {
+        await expect(link).toHaveAttribute('href', '/login?next=/pulls');
+    }
+
+    const signInPage = await landing.openSignIn();
+    await expect(page).toHaveURL('/login?next=/pulls');
+    await signInPage.signInWithToken(SAMPLE_TOKEN);
     await expect(page).toHaveURL('/settings/tracking/new?next=/pulls');
     await new FirstSignInHarness(page).continueButton.click();
     await expect(page).toHaveURL('/pulls');
@@ -294,15 +311,15 @@ test('under reduced motion the landing page plays nothing: no section waits to r
 }) => {
     const landing = new LandingHarness(page);
 
-    // With motion, the sections below the fold wait to reveal: what reduced motion has to switch off.
-    await page.goto('/');
-    await expect(landing.root.getByText('Use a token (dev only)')).toBeVisible();
+    // With motion, the sections below the fold wait to reveal: what reduced motion has to switch off. The links take
+    // `next` once the page is mounted, when the motion would start.
+    await page.goto('/?next=/pulls');
+    await expect(landing.signInLink).toHaveAttribute('href', '/login?next=/pulls');
     await expect(page.locator('[data-reveal="waiting"]').first()).toBeAttached();
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
-    // The development sign-in appears once the page is mounted, when the motion would start.
-    await expect(landing.root.getByText('Use a token (dev only)')).toBeVisible();
+    await expect(landing.signInLink).toHaveAttribute('href', '/login?next=/pulls');
     await expect(page.locator('[data-reveal]')).toHaveCount(0);
 
     await page.getByRole('contentinfo').scrollIntoViewIfNeeded();

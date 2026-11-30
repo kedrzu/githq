@@ -1,4 +1,4 @@
-<!-- `/download` (`DownloadScreen`), open to everyone: signing in from here goes through GitHub and home, and someone holding a session opens the app instead. -->
+<!-- `/download` (`DownloadScreen`), open to everyone: signing in from here opens the Sign in page, and someone holding a session opens the app instead. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useContainer } from '@nzyme/vue-ioc/useContainer.js';
@@ -6,7 +6,7 @@ import { useSeoMeta } from 'nuxt/app';
 import { computed } from 'vue';
 
 import { AuthStore } from '@/auth/AuthStore.js';
-import { HOME_PATH } from '@/auth/routeAccess.js';
+import { SIGN_IN_PATH } from '@/auth/routeAccess.js';
 
 import * as l from './DownloadScreen.loc.js';
 import DownloadScreen from './DownloadScreen.vue';
@@ -27,6 +27,6 @@ useSeoMeta({
   <DownloadScreen
     :system="system"
     :signed-in="signedIn"
-    @sign-in="auth.startSignIn(HOME_PATH)"
+    :sign-in-link="SIGN_IN_PATH"
   />
 </template>

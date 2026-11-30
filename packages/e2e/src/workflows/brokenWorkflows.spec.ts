@@ -3,7 +3,7 @@ import { SAMPLE_TOKEN, SAMPLE_VIEWER } from '../github/sampleViewer.js';
 import { BrokenWorkflowsScreenHarness } from '../harnesses/BrokenWorkflowsScreen.harness.js';
 import { CommandMenuHarness } from '../harnesses/CommandMenu.harness.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
-import { LandingHarness } from '../harnesses/Landing.harness.js';
+import { SignInPageHarness } from '../harnesses/SignInPage.harness.js';
 import { RepositoryScreenHarness } from '../harnesses/RepositoryScreen.harness.js';
 import { TrackedSettingsScreenHarness } from '../harnesses/TrackedSettingsScreen.harness.js';
 import { WorkflowRunScreenHarness } from '../harnesses/WorkflowRunScreen.harness.js';
@@ -57,8 +57,8 @@ test('first run and loading D6, ES23: GitHub failing before any repository is re
     github.graphql('Viewer', SAMPLE_VIEWER);
     const workflows = `/repos/${SAMPLE_REPOSITORY}/actions/workflows`;
     github.rest('GET', workflows, () => ({ status: 502, json: { message: 'Bad gateway' } }));
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     await new FirstSignInHarness(page).trackAndOpenMyWork();
 
     // Its sidebar's entry is drawn only with something known broken (actions W1).
