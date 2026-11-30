@@ -14,7 +14,7 @@ the own-app sign-in page on the web with every state; S1 on the desktop with the
 screen; G9 for a session through the organization's app.
 
 Changed: new components for the own-app steps and the landing section; twelve web screens (G20–G31), three desktop
-screens (S5–S7), one settings screen (T31) and an amber `Variants` frame with LP31–LP33. No existing screen changed;
+screens (S5–S7), one settings screen (T31) and an amber `Variants` frame with LP31–LP33 (removed in round 3). No existing screen changed;
 S1 is superseded by S5. The platform and web rows moved down to make room for App · First sign-in.
 
 Choices the brief left open, made here (no `Question ·` screen; correct them in the next round if wrong):
@@ -59,18 +59,11 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
       both states, footnote), every state of G20–G31 and S6–S7 is an instance of it with visibility and text overrides.
 - [ ] Own app / Option (`hrsiS`): new; the block under Sign in with GitHub on the desktop's first screen, with
       Sign in with your organization's app.
-- [ ] Components · Landing (`Uk4Lh`): new row `Row · Your organization's app` (`YEpdN`) with the components below.
-- [ ] Landing / Own app gain (`FZjgg`): new; icon, title and one line.
-- [ ] Landing / Own app section (`jD5Pr`), · phone (`KgS63`): new section: eyebrow, "Prefer not to approve a
-      third-party app?", the body, Sign in with your organization's app (a `Landing / Sign in with GitHub` instance),
-      How it works, and four gains (the app is yours; no approval request; githq never sees its secret, its body "The
-      client secret stays with your organization. githq's sign-in service keeps nothing."; browser and desktop app).
-- [ ] Landing / Own app line (`cwyVF`): new; one line under the hero's actions for Variant B.
 
 ### App · First sign-in and choosing what to track (`Zk4sa`)
 
-- [ ] New row `Row of screens · Own app sign-in` (`iiCNw`): `G20 · … · fresh` (`f9ZsHG`), `G21 · … · client ID from
-      last time` (`fz9vb`), `G22 · … · code shown, waiting for GitHub` (`m5U6c`).
+- [ ] New row `Row of screens · Own app sign-in` (`iiCNw`): `G20 · … · fresh` (`f9ZsHG`), `G22 · … · code shown,
+      waiting for GitHub` (`m5U6c`). (`G21 · … · client ID from last time` was drawn here and deleted in round 3.)
 - [ ] New row `Row of screens · Own app sign-in, when it fails` (`WzXi8`): `G23 · … · GitHub doesn't accept the client
       ID` (`dpUMy`), `G24 · … · not an OAuth App's client ID` (`a5iVX`), `G25 · … · the code expired` (`X7uLsk`).
 - [ ] New row (`l1G2d`): `G26 · … · cancelled on GitHub` (`dhncT`), `G27 · … · offline` (`zhqh0`), `G28 · … · the app
@@ -95,22 +88,10 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
       acme-health "Through its own app", fitloop hidden again, and Sign out saying the token stays valid on GitHub with
       a Revoke it on GitHub link.
 
-### Landing
-
-- [ ] New top-level `Variants · Where the own-app option sits on the landing page` (`TJiU8`), amber, at the end of the
-      web and brand row:
-  - `LP31 · Variant A · Its own section, before Open source` (`OnZZ1`), recommended: the section between the Details
-    bento and Open source (Open source and Final CTA copied in for context).
-  - `LP32 · Variant B · A line under the hero's sign-in, plus the section` (`pWx7U`): the hero with `Landing / Own app
-    line` under the actions; the section as in LP31.
-  - `LP33 · Variant A · On a phone` (`zjxL1`): the phone section before the mobile Open source.
-- [ ] Landing — githq.dev (`JJOFX`) and its mobile page (`ucqck`): unchanged until a variant is picked; then the
-      section goes in.
-
 ### Canvas layout
 
 - [ ] The platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`) and the web and brand row (`JJOFX`, `ucqck`, `XCfAD`,
-      `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`, `TJiU8`): moved down 1946 px, 94228 → 96174 and
+      `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): moved down 1946 px, 94228 → 96174 and
       136523 → 138469, to keep 1200 px under App · First sign-in, which grew to 14522 px.
 
 ## Round 2 · agent brief
@@ -130,9 +111,6 @@ they describe the same text.
 - [ ] S6 (`JP1zv`), S7 (`L8GRTw`) lead overrides: "githq never sees the app's client secret: your token goes…" →
       "githq never has the app's client secret, and your token goes from GitHub straight to this computer, into the
       system keychain." (wording aligned with the web; the claim stays).
-- [ ] Landing / Own app section (`jD5Pr`) gain `m1DLuT` and · phone (`KgS63`) gain `d7xO9`, "githq never sees its
-      secret": "Your token goes from GitHub straight to your browser, and nowhere else." → "The client secret stays
-      with your organization. githq's sign-in service keeps nothing." Reaches LP31–LP33.
 - [ ] Own app / Step 2 · open (`XHpYS`) field hint (`s059F/OZkbS`), so G20, G22, S6, S7: "An OAuth App's client ID:
       Ov23li and 14 more letters and digits. Not the client secret: githq never asks for it." → "An OAuth App's client
       ID, like Ov23li… Not the client secret: githq never asks for it."
@@ -144,3 +122,94 @@ they describe the same text.
       and keeps nothing.
 - [ ] G24 caption (`Jnaxo`): "anything else that isn't an OAuth App's" → adds "(Ov23li… now, 20 hexadecimal characters
       for older apps)".
+
+## Round 3 · agent brief
+
+Asked (brief `.context/own-oauth-app-brief-3.md`, the owner's review of rounds 1–2): no new landing section, only one
+item in an existing list lower on the page; a Sign in page on the web, the same as desktop S5, that every Sign in on
+the landing page leads to, and that a cancelled or failed sign-in comes back to; a returning user's Sign in page with
+the organization apps the device remembers, on the web and the desktop; a note that GitHub requires the callback URL
+and githq doesn't use it.
+
+Changed: the landing variants (LP31–LP33) and their components are gone, and the landing page is as before round 1.
+The one landing item is drawn as a `Question ·` (LP34, LP35): the Details bento has no free slot, so it fits only by
+making Row 3 three cards across. Four web screens (G32–G35), two desktop screens (S8, S9), a reusable Sign in column
+that S5 now uses too, and G21 deleted: a remembered app's row makes it unnecessary. Round 1 and 2 entries this
+reverses are removed or corrected above.
+
+Choices the brief left open, made here (correct them in the next round if wrong):
+
+- The Sign in page's address is drawn as `githq.dev/sign-in` (G32's caption).
+- With an app remembered, its row is the page's main action (light, ↵) and Sign in with GitHub becomes a secondary
+  button beside Use another app; the "Prefer not to approve a third-party app?" block is hidden, since Use another app
+  covers it. With two apps, the most recently used one is the light row and the other a secondary row.
+- An app whose client ID was typed straight into step 2 has no organization login, so its row shows the client ID
+  alone (G35, S9).
+- Forgetting is the row's × with the tooltip "Forget this app · On this device only. The app stays on GitHub." With no
+  app left, the page is G32 again.
+- The phone's cancelled sign-in (`Setting up on a phone`, caption `OjB1D`, "As on the computer (G1)") is not changed:
+  the brief covered the computer only.
+
+### Landing
+
+- [ ] `Variants · Where the own-app option sits on the landing page` (`TJiU8`) with LP31–LP33: deleted. It was the
+      last frame of the web and brand row, so no gap is left.
+- [ ] Components · Landing (`Uk4Lh`): row `Row · Your organization's app` (`YEpdN`) deleted with `Landing / Own app
+      gain` (`FZjgg`), `Landing / Own app section` (`jD5Pr`), `· phone` (`KgS63`) and `Landing / Own app line`
+      (`cwyVF`).
+- [ ] New top-level `Question · Your organization's app as one more item in the Details bento` (`tFRm7`), amber, at
+      the end of the web and brand row:
+  - `LP34 · Question · Your organization's app in the Details bento` (`pu1hl`): a copy of the Details bento (`yKsf3`)
+    whose Row 3 takes a third card, "Your organization's own app" (icon building-2, "Sign in through an OAuth App your
+    organization owns, for extra security: no third-party app to approve, and githq never has its secret."), and grows
+    220 → 260 px like Row 2 so the bodies fit at a third of the width.
+  - `LP35 · Question · … · on a phone` (`OU3Wo`): the phone bento (`fgrAC`) with the same card after "Stacks read as
+    one".
+- [ ] Landing — githq.dev (`JJOFX`) and its mobile page (`ucqck`): unchanged; if LP34 is accepted, the card goes into
+      `yKsf3` and `fgrAC`.
+
+### Components
+
+- [ ] Own app / Value row (`OZ765`): the value moves into a new `Value column` (`k7OcE`) with a `Note` (`r0oj4`),
+      hidden by default. Homepage URL (`hueNt`) and Authorization callback URL (`F0cgVu`) value overrides re-set after
+      the move.
+- [ ] Own app / Step 1 · open, `Value Authorization callback URL` (`F0cgVu`): note shown, "GitHub's form requires it;
+      githq doesn't use it, since signing in uses a code (Device Flow)." Reaches G20, G28, S6.
+- [ ] Components · First sign-in (`kXJQ5`): new row `Row · Sign in page` (`ULBIz`) with the components below.
+- [ ] Sign in / Remembered app (`lXTzc`): new; a light 54 px row: building-2 tile, the organization's login, the client
+      ID (mono), ↵, and a × icon button that forgets the app.
+- [ ] Sign in / Remembered app · secondary (`O5NUpr`): new; an instance of it in the secondary look, without ↵.
+- [ ] Sign in / Notice banner (`Gj8XR`): new; G1's one-line banner (`ZYVNP`) made a component.
+- [ ] Sign in / Column (`DjNAF`): new; S5's column (`xQjfk`) made a component, plus `Remembered apps` (`wuv2v`:
+      "Sign in with your organization's app", two remembered rows, the second hidden, and "GitHub shows the app's real
+      name and logo on the screen where you enter the code.") and `Other ways` (`MfhU7`: Sign in with GitHub and Use
+      another app, `Button / lg`), both hidden by default.
+
+### App · First sign-in and choosing what to track (`Zk4sa`)
+
+- [ ] G1 (`yYkmi`): the banner is an instance of `Sign in / Notice banner` (`JmBt2`), same look; the caption starts
+      "Superseded by G33: …". G33 replaces G1's landing banner.
+- [ ] New row `Row of screens · Sign in page` (`t90lH`): `G32 · Sign in` (`eoTeT`), the web Sign in page: the landing
+      nav and `Sign in / Column` without the wordmark, "Where your data goes" reading "In this browser…";
+      `G33 · Sign in · back from GitHub, cancelled or failed` (`JMfxz`), G32 with the notice banner under the nav.
+- [ ] New row `Row of screens · Sign in page, a returning user` (`VPP2h`): `G34 · Sign in · one remembered app`
+      (`D62VN`), with the forget tooltip shown; `G35 · Sign in · two remembered apps` (`oiK0p`).
+- [ ] `G21 · Sign in through your organization's app · client ID from last time` (`fz9vb`): deleted; a remembered
+      app's row goes straight to the code (G22). G22 moves left in its row.
+- [ ] G20 caption (`n3XzaF`): opened from the Sign in page (G32) and Use another app (G34, G35) instead of LP31 and G1;
+      "Other ways to sign in" goes back to the Sign in page; a sign-in remembers the app.
+- [ ] G22 caption: adds that a remembered app's row opens this state directly.
+
+### Desktop · Sign in with a device code (`rV6qN`)
+
+- [ ] S5 (`unJ75`): its column is an instance of `Sign in / Column` (`b8ONy`), same look.
+- [ ] New row `Row of screens · A returning user` (`VfnBh`): `S8 · Before signing in · one remembered app` (`UDx80`)
+      and `S9 · Before signing in · two remembered apps` (`G3e9T`), S5 with the remembered apps as G34 and G35; the row
+      opens S7.
+- [ ] S6 caption (`sbjUo`): Back returns to S5, or S8/S9 once an app is remembered; its web states no longer list G21.
+
+### Canvas layout
+
+- [ ] The platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`) and the web and brand row (`JJOFX`, `ucqck`, `XCfAD`,
+      `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`, `tFRm7`): moved down 3269 px, 96174 → 99443 and
+      138469 → 141738, as App · First sign-in grew to 17772 px.
