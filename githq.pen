@@ -516900,6 +516900,482 @@
                     },
                     {
                       "type": "frame",
+                      "id": "qfJ6T",
+                      "name": "Slot · MB273 · Settings · Signing out, through your organization's app",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "H50v4X",
+                          "name": "Caption",
+                          "width": 390,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "C5Sax",
+                              "name": "Caption title",
+                              "fill": "$fg",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "MB273 · Settings · Signing out, through your organization's app",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "XFNI0",
+                              "name": "Caption note",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "MB157 for a session through the organization's own OAuth App (T31). githq can't revoke the token without the app's secret, so the sheet says it stays valid on GitHub instead of 'Nothing changes on GitHub', and links to the app's page in the user's GitHub settings (github.com/settings/connections/applications/<client ID>) to revoke it there. Signed in through githq's own app the sheet is MB157, unchanged.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "etQWW",
+                          "name": "MB273 · Settings · Signing out, through your organization's app",
+                          "clip": true,
+                          "width": 390,
+                          "height": 844,
+                          "fill": "$bg",
+                          "cornerRadius": 24,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "K2aRMg",
+                              "type": "ref",
+                              "ref": "BpXu0",
+                              "name": "Status strip",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "ru81Z",
+                              "type": "ref",
+                              "ref": "mVWVs",
+                              "name": "Top bar",
+                              "width": "fill_container",
+                              "descendants": {
+                                "a3kCD": {
+                                  "enabled": false
+                                },
+                                "oHtoi": {
+                                  "enabled": true
+                                },
+                                "oHtoi/ioLYI": {
+                                  "content": "Settings"
+                                },
+                                "LaOVG": {
+                                  "content": "Account"
+                                },
+                                "yCsSA": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Y3pLn",
+                              "name": "Content",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "sYcgL",
+                                  "name": "Profile",
+                                  "width": "fill_container",
+                                  "gap": 14,
+                                  "padding": [
+                                    18,
+                                    16,
+                                    8,
+                                    16
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "aKSqN",
+                                      "name": "Avatar",
+                                      "width": 48,
+                                      "height": 48,
+                                      "fill": "#C9A26B",
+                                      "cornerRadius": 24,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "DbFKS",
+                                          "name": "Initials",
+                                          "fill": "#0D1117",
+                                          "content": "ML",
+                                          "fontFamily": "$font",
+                                          "fontSize": 17,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "W7xmU",
+                                      "name": "Text",
+                                      "layout": "vertical",
+                                      "gap": 3,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "SyjKr",
+                                          "name": "Login",
+                                          "fill": "$fg",
+                                          "content": "mlaine",
+                                          "fontFamily": "$font",
+                                          "fontSize": 18,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "qUiW7",
+                                          "name": "Sub",
+                                          "fill": "$fg-dim",
+                                          "content": "Through your organization's app · 3 organisations",
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "Z7RDi",
+                                  "type": "ref",
+                                  "ref": "saAOr",
+                                  "name": "Open profile on GitHub",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "GvBwY": {
+                                      "icon": "github"
+                                    },
+                                    "FELdG": {
+                                      "content": "Open profile on GitHub"
+                                    },
+                                    "Jsnjd": {
+                                      "enabled": false
+                                    },
+                                    "o2fHt": {
+                                      "enabled": false
+                                    },
+                                    "zITed": {
+                                      "enabled": true
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "z8uNoz",
+                                  "type": "ref",
+                                  "ref": "qv3BF",
+                                  "name": "Organisations",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "i3oQX": {
+                                      "content": "Organisations"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "SJUE1",
+                                  "type": "ref",
+                                  "ref": "saAOr",
+                                  "name": "acme-health",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "GvBwY": {
+                                      "icon": "building-2"
+                                    },
+                                    "FELdG": {
+                                      "content": "acme-health"
+                                    },
+                                    "Jsnjd": {
+                                      "content": "Through its own app",
+                                      "fill": "$green"
+                                    },
+                                    "o2fHt": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "jA0HG",
+                                  "type": "ref",
+                                  "ref": "saAOr",
+                                  "name": "fitloop",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "GvBwY": {
+                                      "icon": "lock"
+                                    },
+                                    "FELdG": {
+                                      "content": "fitloop"
+                                    },
+                                    "Jsnjd": {
+                                      "content": "Private data hidden",
+                                      "fill": "$amber"
+                                    },
+                                    "o2fHt": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "ymAoP",
+                                  "type": "ref",
+                                  "ref": "l7pgf6",
+                                  "name": "Note",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "s0z2t": {
+                                      "content": "An approval of githq's own app doesn't carry over to acme-health's, so its private data stays hidden in this session."
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "cYLWj",
+                                  "name": "Request",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    0,
+                                    16,
+                                    8,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "q2NqQ",
+                                      "type": "ref",
+                                      "ref": "vhtzY",
+                                      "name": "Request approval",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "yB76j": {
+                                          "content": "Request approval on GitHub"
+                                        },
+                                        "PoTu3": {
+                                          "enabled": true
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "V2uLNb",
+                                  "type": "ref",
+                                  "ref": "saAOr",
+                                  "name": "mlaine-labs",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "GvBwY": {
+                                      "icon": "building-2"
+                                    },
+                                    "FELdG": {
+                                      "content": "mlaine-labs"
+                                    },
+                                    "Jsnjd": {
+                                      "content": "No restrictions"
+                                    },
+                                    "o2fHt": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "Yfw7s",
+                                  "type": "ref",
+                                  "ref": "qv3BF",
+                                  "name": "This phone",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "i3oQX": {
+                                      "content": "This phone"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "VHmL0",
+                                  "type": "ref",
+                                  "ref": "saAOr",
+                                  "name": "Copy kept here",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "GvBwY": {
+                                      "icon": "hard-drive"
+                                    },
+                                    "FELdG": {
+                                      "content": "Copy kept here"
+                                    },
+                                    "Jsnjd": {
+                                      "content": "48 MB"
+                                    },
+                                    "o2fHt": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "bzCWt",
+                                  "type": "ref",
+                                  "ref": "l7pgf6",
+                                  "name": "Note",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "s0z2t": {
+                                      "content": "15 repositories and 3 projects, 3,020 items. Refreshed in the background about every 30 seconds; 4,812 of 5,000 API calls left this hour."
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "B4mLPN",
+                                  "name": "Sign out",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": [
+                                    10,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "DOi1A",
+                                      "type": "ref",
+                                      "ref": "rItKn",
+                                      "name": "Sign out and clear",
+                                      "width": "fill_container"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "CJr8J",
+                                      "name": "What it deletes",
+                                      "fill": "$fg-2",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Deletes the copy kept on this phone and signs you out. Nothing changes on GitHub.",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font",
+                                      "fontSize": 12.5,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "w2iNxq",
+                              "layoutPosition": "absolute",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Scrim",
+                              "fill": "#00000099",
+                              "width": 390,
+                              "height": 844
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Tie3v",
+                              "layoutPosition": "absolute",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Holder",
+                              "width": 390,
+                              "height": 844,
+                              "layout": "vertical",
+                              "justifyContent": "end",
+                              "children": [
+                                {
+                                  "id": "wwtCO",
+                                  "type": "ref",
+                                  "ref": "xH9iP",
+                                  "name": "Sheet",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "FMzI0": {
+                                      "type": "frame",
+                                      "id": "CbaLy",
+                                      "name": "Text",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "GvE2F",
+                                          "name": "Text",
+                                          "fill": "$fg-2",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "githq deletes its copy on this phone: 15 repositories, 3 projects, 48 MB. Your token stays valid on GitHub: githq can't revoke it without the app's secret.",
+                                          "lineHeight": 1.45,
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "a14QX",
+                                          "name": "Revoke link",
+                                          "gap": 4,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Rb4HD",
+                                              "name": "Link",
+                                              "fill": "$fg",
+                                              "content": "Revoke it on GitHub",
+                                              "fontFamily": "$font",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "icon",
+                                              "id": "vR1YU",
+                                              "name": "icon arrow-up-right",
+                                              "width": 13,
+                                              "height": 13,
+                                              "icon": "arrow-up-right",
+                                              "library": "lucide",
+                                              "fill": "$fg"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "tVgGV",
                       "name": "Slot · MB158 · Settings · Display",
                       "layout": "vertical",

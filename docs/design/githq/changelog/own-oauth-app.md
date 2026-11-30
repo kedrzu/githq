@@ -232,3 +232,18 @@ the existing patterns (brief `.context/own-oauth-app-brief-impl-t7.md`).
   the link box.
 - [x] Own app / Setting row (`WCVtb`): built as part of step 1 (`OrganizationAppCreateStep.vue`), not a component of
   its own; the drawing is unchanged.
+
+## Round 5 · implementation (signing out on a phone through an organization's app)
+
+Forced by: building T31 (`packages/app/account/AccountView.vue`). The phone's sign-out sheet (MB157) says "Nothing
+changes on GitHub", which is false for a session through an organization's own app: githq can't revoke its token
+without the app's secret. The missing state is drawn from MB157 and T31's Sign out block (brief
+`.context/own-oauth-app-brief-impl-t9.md`).
+
+- [x] App · Mobile, row `H87JO`: new `MB273 · Settings · Signing out, through your organization's app` (slot `qfJ6T`,
+  screen `etQWW`) after MB157, the rest of the row moved right. MB157 with the account behind it through the
+  organization's app (acme-health "Through its own app", fitloop's hidden data not carried over); the sheet says the
+  token stays valid on GitHub and links "Revoke it on GitHub ↗" to the app's page. MB157 unchanged.
+- [x] MB273's sheet (`FMzI0` in that instance): the text node became a frame holding the text and the link, because
+  `Phone / Sheet / Sign out` (`xH9iP`) has no place for a link; the component is unchanged. The link is 14 px, the
+  sheet's text size, not T31's 12.5 px.
