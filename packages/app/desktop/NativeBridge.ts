@@ -41,9 +41,10 @@ export interface DeviceGrant {
 /**
  * Why a device sign-in command did not answer: `expired` — the code ran out before the user approved it; `denied` —
  * the user declined on GitHub; `offline` — GitHub could not be reached; `superseded` — a newer `device_start`
- * replaced the attempt; `failed` — anything else.
+ * replaced the attempt; `unknownApp` — the client ID is not of an OAuth App GitHub lets sign in with the device flow
+ * (unknown to GitHub, or its device flow is off); `failed` — anything else.
  */
-export type DeviceSignInError = 'expired' | 'denied' | 'offline' | 'superseded' | 'failed';
+export type DeviceSignInError = 'expired' | 'denied' | 'offline' | 'superseded' | 'unknownApp' | 'failed';
 
 /** Why `update_set_stream` refused: `notAvailable` — this platform has no choice of stream (Windows). */
 export type SetUpdateStreamError = 'notAvailable';
@@ -91,10 +92,11 @@ export interface NativeBridgeShape {
     /** `open_external`: opens a web page in the system browser; rejects with an {@link OpenExternalError}. */
     openExternal(url: string): Promise<void>;
     /**
-     * `device_start`: asks GitHub for a device code, superseding any sign-in already started; rejects with a
-     * {@link DeviceSignInError} (`offline`, `superseded`, `failed`).
+     * `device_start`: asks GitHub for a device code to sign in through the OAuth App `clientId` — an organization's
+     * own — or githq's with `null`, superseding any sign-in already started; rejects with a {@link DeviceSignInError}
+     * (`offline`, `superseded`, `unknownApp`, `failed`).
      */
-    startDeviceSignIn(): Promise<DeviceCode>;
+    startDeviceSignIn(clientId: string | null): Promise<DeviceCode>;
     /**
      * `device_finish`: waits until the user approved the started sign-in on GitHub; rejects with a
      * {@link DeviceSignInError}.
@@ -183,7 +185,8 @@ function createTauriBridge(): NativeBridgeShape {
         openExternal: async url => {
             await tauri.invoke<null>('open_external', { url });
         },
-        startDeviceSignIn: () => tauri.invoke<DeviceCode>('device_start'),
+        // Tauri hands `clientId` to the command's `client_id`.
+        startDeviceSignIn: clientId => tauri.invoke<DeviceCode>('device_start', { clientId }),
         finishDeviceSignIn: () => tauri.invoke<DeviceGrant>('device_finish'),
         readJobLog: ({ owner, name, jobId, token }) =>
             tauri.invoke<JobLogAnswer>('read_job_log', { owner, name, jobId, token }),

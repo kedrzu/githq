@@ -73,7 +73,7 @@ export const DeviceSignIn = defineService({
 
             let code: DeviceCode;
             try {
-                code = await bridge.startDeviceSignIn();
+                code = await bridge.startDeviceSignIn(null);
             } catch (error) {
                 settle(signal, readFailure(error));
                 return;

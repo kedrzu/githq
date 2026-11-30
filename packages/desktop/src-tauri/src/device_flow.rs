@@ -4,6 +4,8 @@
 //! approved it. Nothing but the app and GitHub takes part — no client secret, no server of ours, no redirect back.
 //!
 //! The app drives it with two commands: `device_start` gets the code to show, `device_finish` waits for the token.
+//! `device_start` takes the client ID of the OAuth App to sign in through — an organization's own — or none for
+//! githq's, compiled in; the attempt keeps it for polling.
 //! Only one attempt is live at a time: starting again supersedes the previous one, and a `device_finish` still
 //! waiting on it answers `superseded`.
 
@@ -42,8 +44,11 @@ pub enum SignInError {
     Offline,
     /// A newer sign-in attempt replaced this one.
     Superseded,
+    /// The client ID is not one of an OAuth App GitHub lets sign in with the device flow: not shaped like one, unknown
+    /// to GitHub (its `404`), or the app's device flow is off (`device_flow_disabled`, `incorrect_client_credentials`).
+    UnknownApp,
     /// Anything else: a build without a client ID, no attempt to finish, or an answer from GitHub the flow does not
-    /// expect (`device_flow_disabled`, `incorrect_client_credentials`, …), described for the log.
+    /// expect, described for the log.
     Failed(String),
 }
 
@@ -55,6 +60,7 @@ impl SignInError {
             Self::Denied => "denied",
             Self::Offline => "offline",
             Self::Superseded => "superseded",
+            Self::UnknownApp => "unknownApp",
             Self::Failed(_) => "failed",
         }
     }
@@ -130,6 +136,8 @@ struct TokenResponse {
 /// A started sign-in waiting for the user.
 #[derive(Debug, Clone)]
 struct Authorization {
+    /// The OAuth App it was started with, which polling must name too.
+    client_id: String,
     device_code: String,
     /// How long to wait between polls.
     interval: Duration,
@@ -173,6 +181,7 @@ fn next_step(response: TokenResponse, interval: Duration) -> Step {
         }
         Some("expired_token") => Step::Stop(SignInError::Expired),
         Some("access_denied") => Step::Stop(SignInError::Denied),
+        Some(code) if is_unknown_app_error(code) => Step::Stop(SignInError::UnknownApp),
         Some(code) => Step::Stop(SignInError::Failed(describe_github_error(
             code,
             response.error_description,
@@ -180,6 +189,30 @@ fn next_step(response: TokenResponse, interval: Duration) -> Step {
         None => Step::Stop(SignInError::Failed(
             "GitHub answered with neither a token nor an error".to_owned(),
         )),
+    }
+}
+
+/// Whether GitHub's error `code` says the app cannot sign in with the device flow: its device flow is off, or (for a
+/// client ID the user typed) GitHub does not take it.
+fn is_unknown_app_error(code: &str) -> bool {
+    matches!(
+        code,
+        "device_flow_disabled" | "incorrect_client_credentials"
+    )
+}
+
+/// Whether `client_id` is shaped like an OAuth App's: `Ov23` and 16 letters or digits, or the 20 lowercase hex
+/// characters of older apps. The same check as `OAUTH_APP_CLIENT_ID_PATTERN` in `packages/github/src/oauth.ts`; both
+/// are tested against `packages/github/src/oauthClientIdExamples.json`.
+fn is_oauth_app_client_id(client_id: &str) -> bool {
+    match client_id.strip_prefix("Ov23") {
+        Some(rest) => rest.len() == 16 && rest.bytes().all(|byte| byte.is_ascii_alphanumeric()),
+        None => {
+            client_id.len() == 20
+                && client_id
+                    .bytes()
+                    .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+        }
     }
 }
 
@@ -217,10 +250,16 @@ struct GitHub {
 }
 
 impl GitHub {
-    fn client_id(&self) -> Result<&str, SignInError> {
-        self.client_id
-            .as_deref()
-            .ok_or_else(|| SignInError::Failed("this build has no GitHub client ID".to_owned()))
+    /// The client ID to sign in through: the one the app passed, which must be shaped like an OAuth App's, or this
+    /// build's own.
+    fn client_id(&self, requested: Option<String>) -> Result<String, SignInError> {
+        match requested {
+            Some(client_id) if is_oauth_app_client_id(&client_id) => Ok(client_id),
+            Some(_) => Err(SignInError::UnknownApp),
+            None => self.client_id.clone().ok_or_else(|| {
+                SignInError::Failed("this build has no GitHub client ID".to_owned())
+            }),
+        }
     }
 
     /// `POST`s a form to one of GitHub's OAuth endpoints and reads its JSON answer.
@@ -242,6 +281,10 @@ impl GitHub {
             })?;
 
         let status = response.status();
+        // How GitHub answers a client ID it does not know, from either endpoint.
+        if status == reqwest::StatusCode::NOT_FOUND {
+            return Err(SignInError::UnknownApp);
+        }
         response.json().await.map_err(|error| {
             if error.is_decode() {
                 SignInError::Failed(format!(
@@ -254,20 +297,23 @@ impl GitHub {
         })
     }
 
-    /// Asks GitHub for a device code to show the user.
+    /// Asks GitHub for a device code to show the user, signing in through `client_id`.
     async fn request_code(
         &self,
+        client_id: String,
         clock: &impl Clock,
     ) -> Result<(DeviceCode, Authorization), SignInError> {
-        let client_id = self.client_id()?;
         let response: DeviceCodeResponse = self
             .post(
                 "/login/device/code",
-                &[("client_id", client_id), ("scope", SCOPES)],
+                &[("client_id", client_id.as_str()), ("scope", SCOPES)],
             )
             .await?;
 
         if let Some(code) = response.error {
+            if is_unknown_app_error(&code) {
+                return Err(SignInError::UnknownApp);
+            }
             return Err(SignInError::Failed(describe_github_error(
                 &code,
                 response.error_description,
@@ -294,6 +340,7 @@ impl GitHub {
         };
 
         let authorization = Authorization {
+            client_id,
             device_code,
             interval: Duration::from_secs(interval),
             expires_at: clock.now() + Duration::from_secs(expires_in),
@@ -314,9 +361,8 @@ impl GitHub {
         authorization: &Authorization,
         clock: &impl Clock,
     ) -> Result<Grant, SignInError> {
-        let client_id = self.client_id()?;
         let form = [
-            ("client_id", client_id),
+            ("client_id", authorization.client_id.as_str()),
             ("device_code", authorization.device_code.as_str()),
             ("grant_type", DEVICE_GRANT_TYPE),
         ];
@@ -378,8 +424,9 @@ impl<C: Clock> DeviceFlow<C> {
         }
     }
 
-    /// Starts a sign-in, superseding any live one.
-    pub async fn start(&self) -> Result<DeviceCode, SignInError> {
+    /// Starts a sign-in through the OAuth App `client_id`, or this build's own without one, superseding any live one.
+    pub async fn start(&self, client_id: Option<String>) -> Result<DeviceCode, SignInError> {
+        let client_id = self.github.client_id(client_id)?;
         let generation = {
             let mut attempt = self.attempt.lock().await;
             attempt.generation += 1;
@@ -388,7 +435,7 @@ impl<C: Clock> DeviceFlow<C> {
             attempt.generation
         };
 
-        let (code, authorization) = self.github.request_code(&self.clock).await?;
+        let (code, authorization) = self.github.request_code(client_id, &self.clock).await?;
 
         let mut attempt = self.attempt.lock().await;
         if attempt.generation != generation {
@@ -415,10 +462,14 @@ impl<C: Clock> DeviceFlow<C> {
     }
 }
 
-/// Starts signing in with the device flow: the code to show the user. Supersedes any sign-in already started.
+/// Starts signing in with the device flow: the code to show the user. Signs in through the organization's OAuth App
+/// `client_id` (`clientId` from the app), or githq's own without one. Supersedes any sign-in already started.
 #[tauri::command]
-pub async fn device_start(flow: State<'_, DeviceFlow>) -> Result<DeviceCode, SignInError> {
-    flow.start().await.inspect_err(log_failure)
+pub async fn device_start(
+    flow: State<'_, DeviceFlow>,
+    client_id: Option<String>,
+) -> Result<DeviceCode, SignInError> {
+    flow.start(client_id).await.inspect_err(log_failure)
 }
 
 /// Waits for the user to approve the started sign-in: the token and the scopes it was granted.
@@ -552,7 +603,7 @@ mod tests {
         let clock = InstantClock::new();
         let flow = flow(&server, &clock);
 
-        let code = flow.start().await;
+        let code = flow.start(None).await;
         assert_eq!(
             code,
             Ok(DeviceCode {
@@ -588,7 +639,7 @@ mod tests {
         let clock = InstantClock::new();
         let flow = flow(&server, &clock);
 
-        assert!(flow.start().await.is_ok());
+        assert!(flow.start(None).await.is_ok());
         assert_eq!(
             flow.finish().await,
             Ok(Grant {
@@ -637,7 +688,7 @@ mod tests {
         let clock = InstantClock::new();
         let flow = flow(&server, &clock);
 
-        assert!(flow.start().await.is_ok());
+        assert!(flow.start(None).await.is_ok());
         assert!(flow.finish().await.is_ok());
         assert_eq!(clock.sleeps(), vec![secs(5), secs(10), secs(10), secs(15)]);
     }
@@ -653,7 +704,7 @@ mod tests {
         let clock = InstantClock::new();
         let flow = flow(&server, &clock);
 
-        assert!(flow.start().await.is_ok());
+        assert!(flow.start(None).await.is_ok());
         assert_eq!(flow.finish().await, Err(SignInError::Expired));
     }
 
@@ -664,7 +715,7 @@ mod tests {
         let clock = InstantClock::new();
         let flow = flow(&server, &clock);
 
-        assert!(flow.start().await.is_ok());
+        assert!(flow.start(None).await.is_ok());
         assert_eq!(flow.finish().await, Err(SignInError::Denied));
     }
 
@@ -675,7 +726,7 @@ mod tests {
         let clock = InstantClock::new();
         let flow = flow(&server, &clock);
 
-        assert!(flow.start().await.is_ok());
+        assert!(flow.start(None).await.is_ok());
         assert_eq!(flow.finish().await, Err(SignInError::Expired));
         // Polled at 5, 10 and 15 s; at 20 s the code is no longer valid.
         let polls = server.received_requests().await.unwrap_or_default();
@@ -693,14 +744,14 @@ mod tests {
         let server = github_with_code(900, 5).await;
         let clock = InstantClock::new();
         let flow = flow(&server, &clock);
-        assert!(flow.start().await.is_ok());
+        assert!(flow.start(None).await.is_ok());
 
         // GitHub goes away while the user is approving.
         drop(server);
         assert_eq!(flow.finish().await, Err(SignInError::Offline));
 
         // And is not there when starting.
-        assert_eq!(flow.start().await, Err(SignInError::Offline));
+        assert_eq!(flow.start(None).await, Err(SignInError::Offline));
     }
 
     #[tokio::test]
@@ -710,7 +761,7 @@ mod tests {
         // Real time: the first finish is still in its first 5 s wait when the second start comes.
         let flow = DeviceFlow::new(&server.uri(), Some("client-1"), SystemClock);
 
-        assert!(flow.start().await.is_ok());
+        assert!(flow.start(None).await.is_ok());
         let first = flow.finish();
         tokio::pin!(first);
         // Lets the first finish take its attempt and begin waiting.
@@ -720,7 +771,7 @@ mod tests {
             () = std::future::ready(()) => {}
         }
 
-        assert!(flow.start().await.is_ok());
+        assert!(flow.start(None).await.is_ok());
         assert_eq!(first.await, Err(SignInError::Superseded));
     }
 
@@ -729,12 +780,178 @@ mod tests {
         let server = github_with_code(900, 5).await;
         let flow = DeviceFlow::new(&server.uri(), None, InstantClock::new());
 
-        assert!(matches!(flow.start().await, Err(SignInError::Failed(_))));
+        assert!(matches!(
+            flow.start(None).await,
+            Err(SignInError::Failed(_))
+        ));
         assert!(server
             .received_requests()
             .await
             .unwrap_or_default()
             .is_empty());
+    }
+
+    /// An organization's OAuth App, as the user types its client ID.
+    const OWN_APP: &str = "Ov23lif2w5Bag9u6xwag";
+
+    /// The form bodies GitHub received, oldest first.
+    async fn received_bodies(server: &MockServer) -> Vec<String> {
+        server
+            .received_requests()
+            .await
+            .unwrap_or_default()
+            .iter()
+            .map(|request| String::from_utf8_lossy(&request.body).into_owned())
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn signs_in_through_the_client_id_it_was_given() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/login/device/code"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(device_code_body(900, 5)))
+            .mount(&server)
+            .await;
+        answer_polls(&server, &[pending(), granted()]).await;
+        let clock = InstantClock::new();
+        let flow = flow(&server, &clock);
+
+        assert!(flow.start(Some(OWN_APP.to_owned())).await.is_ok());
+        assert!(flow.finish().await.is_ok());
+
+        let bodies = received_bodies(&server).await;
+        assert_eq!(bodies.len(), 3);
+        for body in bodies {
+            assert!(body.contains(&format!("client_id={OWN_APP}")), "{body}");
+            assert!(!body.contains("client-1"), "{body}");
+        }
+    }
+
+    #[tokio::test]
+    async fn signs_in_through_the_builds_client_id_without_one() {
+        let server = github_with_code(900, 5).await;
+        answer_polls(&server, &[granted()]).await;
+        let clock = InstantClock::new();
+        let flow = flow(&server, &clock);
+
+        assert!(flow.start(None).await.is_ok());
+        assert!(flow.finish().await.is_ok());
+
+        let bodies = received_bodies(&server).await;
+        assert_eq!(bodies.len(), 2);
+        for body in bodies {
+            assert!(body.contains("client_id=client-1&"), "{body}");
+        }
+    }
+
+    #[tokio::test]
+    async fn rejects_a_client_id_not_shaped_like_an_oauth_apps_without_asking_github() {
+        let server = github_with_code(900, 5).await;
+        let flow = flow(&server, &InstantClock::new());
+
+        for client_id in ["Iv1.0123456789abcdef", "", "client-1"] {
+            assert_eq!(
+                flow.start(Some(client_id.to_owned())).await,
+                Err(SignInError::UnknownApp)
+            );
+        }
+        assert!(received_bodies(&server).await.is_empty());
+    }
+
+    #[tokio::test]
+    async fn an_app_github_does_not_know_is_unknown_when_starting() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/login/device/code"))
+            .respond_with(
+                ResponseTemplate::new(404)
+                    .set_body_json(serde_json::json!({ "error": "Not Found" })),
+            )
+            .mount(&server)
+            .await;
+        let flow = flow(&server, &InstantClock::new());
+
+        assert_eq!(
+            flow.start(Some(OWN_APP.to_owned())).await,
+            Err(SignInError::UnknownApp)
+        );
+    }
+
+    #[tokio::test]
+    async fn an_app_github_does_not_know_is_unknown_when_polling() {
+        let server = github_with_code(900, 5).await;
+        Mock::given(method("POST"))
+            .and(path("/login/oauth/access_token"))
+            .respond_with(
+                ResponseTemplate::new(404)
+                    .set_body_json(serde_json::json!({ "error": "Not Found" })),
+            )
+            .mount(&server)
+            .await;
+        let flow = flow(&server, &InstantClock::new());
+
+        assert!(flow.start(None).await.is_ok());
+        assert_eq!(flow.finish().await, Err(SignInError::UnknownApp));
+    }
+
+    #[tokio::test]
+    async fn an_app_with_its_device_flow_off_is_unknown() {
+        for error in ["device_flow_disabled", "incorrect_client_credentials"] {
+            let body = serde_json::json!({ "error": error, "error_description": "why" });
+
+            let starting = MockServer::start().await;
+            Mock::given(method("POST"))
+                .and(path("/login/device/code"))
+                .respond_with(ResponseTemplate::new(200).set_body_json(&body))
+                .mount(&starting)
+                .await;
+            assert_eq!(
+                flow(&starting, &InstantClock::new())
+                    .start(Some(OWN_APP.to_owned()))
+                    .await,
+                Err(SignInError::UnknownApp),
+                "{error} when starting"
+            );
+
+            let polling = github_with_code(900, 5).await;
+            answer_polls(&polling, &[body]).await;
+            let flow = flow(&polling, &InstantClock::new());
+            assert!(flow.start(None).await.is_ok());
+            assert_eq!(
+                flow.finish().await,
+                Err(SignInError::UnknownApp),
+                "{error} when polling"
+            );
+        }
+    }
+
+    #[test]
+    fn checks_client_ids_as_the_app_does() {
+        let examples: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../github/src/oauthClientIdExamples.json"
+        ))
+        .unwrap_or_default();
+        let list = |key: &str| -> Vec<String> {
+            examples[key]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|example| example.as_str().map(str::to_owned))
+                .collect()
+        };
+        let (valid, invalid) = (list("valid"), list("invalid"));
+        assert!(!valid.is_empty() && !invalid.is_empty());
+
+        for client_id in valid {
+            assert!(is_oauth_app_client_id(&client_id), "{client_id:?} is valid");
+        }
+        for client_id in invalid {
+            assert!(
+                !is_oauth_app_client_id(&client_id),
+                "{client_id:?} is invalid"
+            );
+        }
     }
 
     #[test]
@@ -744,6 +961,7 @@ mod tests {
             SignInError::Denied,
             SignInError::Offline,
             SignInError::Superseded,
+            SignInError::UnknownApp,
             SignInError::Failed("why".to_owned()),
         ]
         .map(|error| serde_json::to_string(&error).unwrap_or_default());
@@ -755,6 +973,7 @@ mod tests {
                 "\"denied\"",
                 "\"offline\"",
                 "\"superseded\"",
+                "\"unknownApp\"",
                 "\"failed\""
             ]
         );
