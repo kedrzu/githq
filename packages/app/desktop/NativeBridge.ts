@@ -1,6 +1,7 @@
 import { defineInterface } from '@nzyme/ioc/Interface.js';
 import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 
+import type { DeviceCode, DeviceGrant } from '@/auth/DeviceFlow.js';
 import type { UpdateActivity, UpdateState, UpdateStream } from '@/services/AppUpdate.js';
 
 /** What `token_load` found from an earlier sign-in, and whether the OS credential store works. */
@@ -16,27 +17,6 @@ export interface StoredToken {
  * could not open the browser.
  */
 export type OpenExternalError = 'notWebPage' | 'failed';
-
-/** What `device_start` answers: the code to show and where the user types it. */
-export interface DeviceCode {
-    /** The code the user types on GitHub (`WDJB-MJHT`). */
-    readonly userCode: string;
-    /** The page they type it on (`https://github.com/login/device`). */
-    readonly verificationUri: string;
-    /** How many seconds the code is valid for, as GitHub said. */
-    readonly expiresIn: number;
-}
-
-/** What `device_finish` answers once the user approved githq on GitHub. */
-export interface DeviceGrant {
-    readonly token: string;
-    /** The scopes GitHub granted, comma-separated as GitHub sends them (`repo,project,read:org`). */
-    readonly scope: string;
-    /** The token that gets a new `token` once it expires; `null` when GitHub issued a token that never expires. */
-    readonly refreshToken: string | null;
-    /** How many seconds `token` is valid for, as GitHub said; `null` when it never expires. */
-    readonly expiresIn: number | null;
-}
 
 /**
  * Why a device sign-in command did not answer: `expired` — the code ran out before the user approved it; `denied` —

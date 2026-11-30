@@ -35,6 +35,10 @@ failed:
   en: Something went wrong with GitHub, so githq isn't signed in.
 missingScopes:
   en: GitHub granted less access than githq needs, so nothing was kept.
+unknownApp:
+  en: GitHub didn't accept this client ID.
+expiringToken:
+  en: Your organization's app gives tokens that expire, so nothing was kept.
 signedOut:
   en: GitHub no longer accepts githq's access, so you were signed out.
 asksTitle:

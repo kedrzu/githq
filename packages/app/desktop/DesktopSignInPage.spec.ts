@@ -9,6 +9,8 @@ import { page, userEvent } from 'vitest/browser';
 import { createApp } from 'vue';
 
 import { AuthStore } from '@/auth/AuthStore.js';
+import { DeviceFlow } from '@/auth/DeviceFlow.js';
+import type { DeviceCode, DeviceGrant } from '@/auth/DeviceFlow.js';
 import { TokenVault } from '@/auth/TokenVault.js';
 import type { TokenVaultShape } from '@/auth/TokenVault.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
@@ -16,8 +18,8 @@ import { Browser } from '@/services/Browser.js';
 import type { BrowserShape } from '@/services/Browser.js';
 
 import DesktopSignInPage from './DesktopSignInPage.vue';
-import type { DeviceCode, DeviceGrant } from './NativeBridge.js';
-import { NativeBridge } from './NativeBridge.js';
+import type { NativeBridgeShape } from './NativeBridge.js';
+import { createNativeDeviceFlow } from './NativeDeviceFlow.js';
 
 const VIEWER = { login: 'octocat', name: null, avatarUrl: 'https://avatars.test/octocat' };
 const CODE: DeviceCode = { userCode: 'WDJB-MJHT', verificationUri: 'https://github.com/login/device', expiresIn: 900 };
@@ -92,7 +94,7 @@ function mount() {
     container.set(LanguageContext, () => APP_LANGUAGE);
     container.set(Browser, browser);
     container.set(TokenVault, vault);
-    container.set(NativeBridge, {
+    const bridge: NativeBridgeShape = {
         loadToken: () => Promise.reject(new Error('Not expected')),
         saveToken: () => Promise.reject(new Error('Not expected')),
         deleteToken: () => Promise.reject(new Error('Not expected')),
@@ -115,7 +117,8 @@ function mount() {
         takeOpenedLink: () => Promise.reject(new Error('Not expected')),
         onLinkOpened: () => Promise.reject(new Error('Not expected')),
         onCloseWindowPressed: () => Promise.reject(new Error('Not expected')),
-    });
+    };
+    container.set(DeviceFlow, createNativeDeviceFlow(bridge));
 
     const host = document.createElement('div');
     document.body.append(host);

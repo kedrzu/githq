@@ -15,6 +15,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref, useId } from 'vue';
 
+import type { DeviceSignInState } from '@/auth/DeviceSignIn.js';
 import { bindCommand } from '@/commands/bindCommand.js';
 import { cancelSignIn, signIn } from '@/commands/definitions/index.js';
 import { keyOf } from '@/commands/keyOf.js';
@@ -24,7 +25,6 @@ import Wordmark from '@/components/Wordmark.vue';
 import { WINDOW_CONTROLS_OVERLAID } from '@/shell/windowControls.js';
 
 import * as l from './DesktopSignIn.loc.js';
-import type { DeviceSignInState } from './DeviceSignIn.js';
 
 const props = defineProps<{
   state: DeviceSignInState;
@@ -63,6 +63,10 @@ const notice = computed(() => {
       return t(l.failed);
     case 'missingScopes':
       return t(l.missingScopes);
+    case 'unknownApp':
+      return t(l.unknownApp);
+    case 'expiringToken':
+      return t(l.expiringToken);
     default:
       return assertNever(failure, 'Unknown device sign-in failure');
   }
