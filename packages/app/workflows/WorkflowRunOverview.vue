@@ -112,7 +112,7 @@ const commitTitle = computed(() => props.run?.headCommitMessage?.split('\n')[0] 
         v-for="bar in timeline"
         :key="bar.job.id"
         :class="css.workflowRunOverview_bar"
-        :data-mark="getJobMark(bar.job)"
+        :data-mark="getJobMark(bar.job, run?.conclusion)"
       >
         <span :class="css.workflowRunOverview_barName">{{ bar.job.name }}</span>
         <span
@@ -121,7 +121,10 @@ const commitTitle = computed(() => props.run?.headCommitMessage?.split('\n')[0] 
         >
           <span
             v-if="bar.ms !== null"
-            :class="[css.workflowRunOverview_fill, css[`workflowRunOverview_fill_${getJobMark(bar.job)}`]]"
+            :class="[
+              css.workflowRunOverview_fill,
+              css[`workflowRunOverview_fill_${getJobMark(bar.job, run?.conclusion)}`],
+            ]"
             :style="{ left: `${bar.offset * 100}%`, width: `${bar.length * 100}%` }"
           />
         </span>

@@ -568,6 +568,7 @@ function getInvalidFileMessage(): RunMessage {
               :key="runId"
               :jobs="model.jobs"
               :counts="model.counts"
+              :run-conclusion="model.run?.conclusion ?? null"
               :selected-id="markedJob?.id ?? null"
               :loading="model.body.kind === 'loading'"
               :now="now"

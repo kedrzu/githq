@@ -23,6 +23,8 @@ const props = defineProps<{
   /** In the order shown. */
   jobs: readonly GitHubWorkflowJob[];
   counts: WorkflowJobCounts;
+  /** The run's, which a job's mark may depend on (`getJobMark`); `null` while the run isn't known or hasn't ended. */
+  runConclusion: string | null;
   selectedId: number | null;
   /** The jobs are on their way. */
   loading: boolean;
@@ -86,7 +88,7 @@ function getTaken(mark: WorkflowJobMark, entry: GitHubWorkflowJob | GitHubWorkfl
 }
 
 function describeJobTime(job: GitHubWorkflowJob) {
-  const mark = getJobMark(job);
+  const mark = getJobMark(job, props.runConclusion);
   switch (mark) {
     case 'waiting':
       return t(l.waitingTime);
@@ -95,12 +97,18 @@ function describeJobTime(job: GitHubWorkflowJob) {
     case 'none':
       return job.conclusion;
     case 'failed':
+      // Never started, its failure the run's: it took no time, its conclusion says what happened.
+      return job.conclusion === 'cancelled' ? job.conclusion : getTaken(mark, job);
     case 'passed':
     case 'running':
       return getTaken(mark, job);
     default:
       return assertNever(mark);
   }
+}
+
+function getMark(job: GitHubWorkflowJob) {
+  return getJobMark(job, props.runConclusion);
 }
 
 function describeStepTime(step: GitHubWorkflowStep) {
@@ -146,17 +154,17 @@ function describeStepTime(step: GitHubWorkflowStep) {
           type="button"
           :class="[css.workflowRunJobs_job, job.id === selectedId && css.workflowRunJobs_job_selected]"
           :aria-current="job.id === selectedId ? 'true' : undefined"
-          :data-mark="getJobMark(job)"
+          :data-mark="getMark(job)"
           tid="workflow-job"
           @click="emit('select', job)"
         >
           <component
-            :is="JOB_ICONS[getJobMark(job)]"
-            :class="[css.workflowRunJobs_jobIcon, css[`workflowRunJobs_icon_${getJobMark(job)}`]]"
+            :is="JOB_ICONS[getMark(job)]"
+            :class="[css.workflowRunJobs_jobIcon, css[`workflowRunJobs_icon_${getMark(job)}`]]"
             aria-hidden="true"
           />
           <span
-            :class="[css.workflowRunJobs_jobName, getJobMark(job) === 'skipped' && css.workflowRunJobs_jobName_quiet]"
+            :class="[css.workflowRunJobs_jobName, getMark(job) === 'skipped' && css.workflowRunJobs_jobName_quiet]"
             >{{ job.name }}</span
           >
           <span

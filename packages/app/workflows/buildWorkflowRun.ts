@@ -124,7 +124,10 @@ const MARK_RANK: Readonly<Record<WorkflowJobMark, number>> = {
 export function buildWorkflowRun(params: BuildWorkflowRunParams): WorkflowRunModel {
     const { run: runState, jobs: jobsState, jobId, shownJobId, overview } = params;
     const { run } = runState;
-    const jobs = jobsState.jobs.toSorted((a, b) => MARK_RANK[getJobMark(a)] - MARK_RANK[getJobMark(b)]);
+    const conclusion = run?.conclusion ?? null;
+    const jobs = jobsState.jobs.toSorted(
+        (a, b) => MARK_RANK[getJobMark(a, conclusion)] - MARK_RANK[getJobMark(b, conclusion)],
+    );
     const counts: Record<WorkflowJobMark, number> = {
         failed: 0,
         running: 0,
@@ -134,7 +137,7 @@ export function buildWorkflowRun(params: BuildWorkflowRunParams): WorkflowRunMod
         none: 0,
     };
     for (const job of jobs) {
-        counts[getJobMark(job)] += 1;
+        counts[getJobMark(job, conclusion)] += 1;
     }
 
     const read = getBody(runState, jobsState);
@@ -152,18 +155,27 @@ export function buildWorkflowRun(params: BuildWorkflowRunParams): WorkflowRunMod
                 : (jobs.find(job => job.id === jobId) ?? jobs.find(job => job.id === shownJobId) ?? jobs[0] ?? null),
         body,
         going,
-        rerunnableJobs: going || run === null ? [] : jobs.filter(job => getJobMark(job) === 'failed'),
+        rerunnableJobs: going || run === null ? [] : jobs.filter(job => getJobMark(job, conclusion) === 'failed'),
     };
 }
 
 /**
- * Whether a run's page opens at its overview rather than at its failure (W34, W4a), decided once, as its jobs are first
- * known: none of them failed — it passed, or still goes, or was cancelled, with nothing failed.
+ * Whether a run's page opens at its overview rather than at its failure (W34, W4a), decided once, as its jobs and the run
+ * are first known: none of them failed — it passed, or still goes, or was cancelled, with nothing failed. `null` until
+ * both are known: the jobs may come before the run (a job's address opened), and the run's conclusion counts, a job
+ * GitHub never started in a run that failed being its failure ({@link getJobMark}).
  *
  * @__NO_SIDE_EFFECTS__
  */
-export function opensAtOverview(jobs: readonly GitHubWorkflowJob[]): boolean {
-    return !jobs.some(job => getJobMark(job) === 'failed');
+export function opensAtOverview(
+    jobs: readonly GitHubWorkflowJob[],
+    run: Pick<GitHubWorkflowRunDetail, 'conclusion'> | null,
+): boolean | null {
+    if (jobs.length === 0 || run === null) {
+        return null;
+    }
+
+    return !jobs.some(job => getJobMark(job, run.conclusion) === 'failed');
 }
 
 /**
@@ -182,6 +194,7 @@ export function canRerunFailedJobs(
 /**
  * What a job's log pane shows. Reads the log only for a job that finished and ran: a running job's may answer 404, which
  * would read as gone; and so does one cancelled before it started, which has no steps to show for it, and no log ever.
+ * Its mark is read without the run's conclusion on purpose: such a job, failed in a run that failed, still never ran.
  */
 export function getWorkflowLogPane(params: GetWorkflowLogPaneParams): WorkflowLogPane {
     const { job, readLog, now } = params;

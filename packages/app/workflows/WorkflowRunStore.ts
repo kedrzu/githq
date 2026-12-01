@@ -352,7 +352,9 @@ export const WorkflowRunStore = defineService({
          */
         function rerun(nameWithOwner: string, runId: number) {
             const { run } = getRun(nameWithOwner, runId);
-            const jobs = getJobs(nameWithOwner, runId).jobs.filter(job => getJobMark(job) === 'failed');
+            const jobs = getJobs(nameWithOwner, runId).jobs.filter(
+                job => getJobMark(job, run?.conclusion) === 'failed',
+            );
             if (run && jobs.length > 0) {
                 startRerun({
                     nameWithOwner,
