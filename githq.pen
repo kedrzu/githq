@@ -49832,7 +49832,15 @@
                   "reusable": true,
                   "ref": "X29BP0",
                   "name": "Activity / Attach · disabled",
-                  "opacity": 0.45
+                  "opacity": 1,
+                  "descendants": {
+                    "JGIqs": {
+                      "fill": "$fg-3"
+                    },
+                    "IJGA7": {
+                      "fill": "$fg-3"
+                    }
+                  }
                 },
                 {
                   "id": "RVeFa",

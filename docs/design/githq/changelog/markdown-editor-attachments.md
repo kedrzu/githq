@@ -89,3 +89,15 @@ Choices the brief didn't settle:
   (`L2xjd`), which had been lost; folded like the panel composers.
 - [ ] Thirty top-level frames below App · Pull request (from App · Command menu down to the docs) moved 860 px down to
   make room for the new row.
+
+## Round 2 · owner feedback
+
+Asked: "fix the contrast". The disabled attach control was the whole control at 45 % opacity, 2.14:1 on `$bg-2`.
+Changed: it is drawn at full opacity with the paperclip and the label in `$fg-3` (3.26:1 on `$bg-2`), darker than the
+enabled label (`$fg-dim`, 5.51:1), so it still reads as disabled. No other attach component used opacity, and there is
+no icon-only disabled variant. Checked, unchanged: the enabled paperclip, the icon-only paperclip and the uploading
+spinner are already `$fg-3` (3:1 for a graphic). F43 (slot `M5ZdEy`) follows from the component; F44 (slot `HfULs`) shows only the
+enabled icon-only control.
+
+- [ ] Activity / Attach · disabled (`JKWhn`): opacity 0.45 → 1; paperclip (`JGIqs`) `$fg-3` (inherited) → `$fg-3`
+  (explicit); label (`IJGA7`) `$fg-dim` → `$fg-3`.
