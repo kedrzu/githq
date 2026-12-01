@@ -403,3 +403,44 @@ test('W40, W63: full screen, ⌘K cancels the run under the cursor while it goes
         )
         .toBe(1);
 });
+
+test('W63: a run’s row re-runs the failed jobs of one that failed, all the jobs of one that passed, and cancels one that goes, without opening it', async ({
+    page,
+    github,
+}) => {
+    const { world } = createSampleTrackedWork();
+    world.workflow({
+        repository: SAMPLE_REPOSITORY,
+        name: 'Deploy',
+        runs: [
+            { conclusion: 'failure', minutesAgo: 60 },
+            { conclusion: 'success', minutesAgo: 40 },
+            { conclusion: null, minutesAgo: 20 },
+        ],
+    });
+    await openTrackedWork(page, github, world);
+    await page.goto(DEPLOY_PAGE);
+    const deploy = new WorkflowItemHarness(page, 'Deploy');
+    await expect(deploy.run(3)).toHaveAttribute('aria-current', 'true');
+
+    const actions = [
+        [1, 'Re-run failed jobs', '/actions/runs/1/rerun-failed-jobs'],
+        [2, 'Re-run all jobs', '/actions/runs/2/rerun'],
+        [3, 'Cancel run', '/actions/runs/3/cancel'],
+    ] as const;
+    for (const [number, name] of actions) {
+        await deploy.run(number).hover();
+        await deploy.runAction(number, name).click();
+    }
+
+    await expect
+        .poll(() =>
+            github.restCalls
+                .filter(call => call.method === 'POST' && call.url.pathname.includes('/actions/runs/'))
+                .map(call => call.url.pathname.replace(`/repos/${SAMPLE_REPOSITORY}`, ''))
+                .toSorted(),
+        )
+        .toEqual(actions.map(([, , path]) => path));
+    await expect(page).toHaveURL(DEPLOY_PAGE);
+    await expect(deploy.run(3)).toHaveAttribute('aria-current', 'true');
+});

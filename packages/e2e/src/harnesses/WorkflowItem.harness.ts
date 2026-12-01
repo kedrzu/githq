@@ -45,6 +45,16 @@ export class WorkflowItemHarness {
         return this.runs.getByRole('button', { name: new RegExp(`#${number}$`, 'u') });
     }
 
+    /**
+     * The action button on the row of the run numbered `number`, named by its command: "Re-run failed jobs", "Re-run all
+     * jobs" or "Cancel run". It shows while the row is hovered, selected or holds the focus.
+     */
+    runAction(number: number, name: 'Re-run failed jobs' | 'Re-run all jobs' | 'Cancel run'): Locator {
+        return this.runRows
+            .filter({ has: this.page.getByRole('button', { name: new RegExp(`#${number}$`, 'u') }) })
+            .getByRole('button', { name, exact: true });
+    }
+
     /** The groups' headings, each its name and how many runs it holds ("Failed 2"). */
     get groupHeadings(): Locator {
         return this.runs.getByRole('heading', { level: 2 });

@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 /**
  * Playwright harness for a workflow's run (`WorkflowRunView.vue`, actions W4a, W66) on its own page, at
  * `/owner/name/actions/runs/123`, or in the panel beside the Workflows section (`?pane=run&run=…`): which run it is, its
- * column — the head, the facts, the actions, the jobs and steps — and the log's pane.
+ * column — the head, the facts, the actions, the jobs and steps — and the log's pane with the job's annotations.
  */
 export class WorkflowRunScreenHarness {
     readonly page: Page;
@@ -42,6 +42,21 @@ export class WorkflowRunScreenHarness {
         return this.root.getByTestId('workflow-run-facts');
     }
 
+    /** The Pull request fact's link, `#N` and the title githq holds: it opens the pull request in githq. */
+    get pullRequest(): Locator {
+        return this.root.getByTestId('workflow-run-pull-request');
+    }
+
+    /** The run's actions under its facts — "Re-run failed jobs", "Re-run all jobs" or "Cancel run" — if offered. */
+    get actions(): Locator {
+        return this.root.getByRole('group', { name: 'Run actions', exact: true });
+    }
+
+    /** The run action named `name`, in the actions under the facts. */
+    action(name: 'Re-run failed jobs' | 'Re-run all jobs' | 'Cancel run'): Locator {
+        return this.actions.getByRole('button', { name, exact: true });
+    }
+
     /** The run's overview, where a run with nothing failed opens (W34). */
     get overview(): Locator {
         return this.root.getByTestId('workflow-run-overview');
@@ -70,6 +85,16 @@ export class WorkflowRunScreenHarness {
     /** The button a running job's pane offers to follow it on GitHub. */
     get watchOnGitHub(): Locator {
         return this.root.getByRole('button', { name: /Watch on GitHub/u });
+    }
+
+    /** The selected job's failures and warnings, above its log or what stands in for it. */
+    get annotations(): Locator {
+        return this.root.getByTestId('workflow-annotation');
+    }
+
+    /** "Re-run job" in the selected job's pane, if offered. */
+    get rerunJob(): Locator {
+        return this.root.getByTestId('workflow-log-rerun-job');
     }
 
     /** The scrolling log; none while something stands in for it. */

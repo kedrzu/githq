@@ -1,10 +1,12 @@
 import { expect, test } from '../fixtures.js';
 import { AppShellHarness } from '../harnesses/AppShell.harness.js';
 import { CommandMenuHarness } from '../harnesses/CommandMenu.harness.js';
+import { ItemViewHarness } from '../harnesses/ItemView.harness.js';
 import { RepositoryScreenHarness } from '../harnesses/RepositoryScreen.harness.js';
 import { WorkflowRunScreenHarness } from '../harnesses/WorkflowRunScreen.harness.js';
 import { openTrackedWork } from '../tracking/openTrackedWork.js';
 import { createSampleTrackedWork, SAMPLE_REPOSITORY } from '../tracking/sampleTrackedWork.js';
+import { escapeRegExp } from '../utils/escapeRegExp.js';
 
 const RUN_LOG = [
     '2026-11-02T11:46:01.0000000Z ##[group]Run bun run build',
@@ -696,6 +698,10 @@ test('W4k: without permission to re-run the command is not there', async ({ page
     await expect(menu.option(/Re-run all jobs/u)).toHaveCount(0);
     await expect(menu.option(/Re-run job/u)).toHaveCount(0);
     await expect(menu.option(/Cancel run/u)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    // Nor any of the buttons standing for them.
+    await expect(screen.actions).toHaveCount(0);
+    await expect(screen.rerunJob).toHaveCount(0);
 });
 
 test('W40: ⌘K re-runs all the jobs or the one under the cursor, cancel dimmed once it finished, its link and its workflow; none on a key', async ({
@@ -868,6 +874,116 @@ test('W4l: an answer after leaving the page still shows, wherever the user went'
     held.resolve();
 
     await expect(shell.toasts).toContainText(/already\srunning/u);
+});
+
+/** GitHub's words for a job no runner took: the job ends `cancelled`, with no steps and no log. */
+const NOT_ACQUIRED = 'The job was not acquired by Runner of type hosted even after multiple attempts';
+
+/**
+ * A failed run whose job `build` GitHub never started — `cancelled`, no steps — annotated with why, a notice beside it,
+ * and `lint` passed.
+ */
+function createNotAcquiredRun() {
+    const { world, runId, path } = createFailedRun();
+    const [lintId = 0, buildId = 0] = world.runJobs(SAMPLE_REPOSITORY, runId, [
+        LINT,
+        { name: 'build', conclusion: 'cancelled', steps: [] },
+    ]);
+    world.annotateJob(buildId, [
+        { level: 'FAILURE', message: NOT_ACQUIRED },
+        { level: 'NOTICE', message: 'Runner image ubuntu-24.04 is in use' },
+    ]);
+    world.jobLog(SAMPLE_REPOSITORY, lintId, '2026-11-02T11:46:01.0000000Z all fine');
+    return { world, runId, buildId, path };
+}
+
+test('W57: a job GitHub failed before it started opens first, marked failed, its pane saying why in GitHub’s words, no notice', async ({
+    page,
+    github,
+}) => {
+    const { world, path } = createNotAcquiredRun();
+    await openTrackedWork(page, github, world);
+    await page.goto(path);
+    const screen = new WorkflowRunScreenHarness(page);
+
+    await expect(screen.head).toContainText('Failed');
+    await expect(screen.jobs).toHaveText([/build/u, /lint/u]);
+    await expect(screen.job('build')).toHaveAttribute('aria-current', 'true');
+    await expect(screen.job('build')).toHaveAttribute('data-mark', 'failed');
+    await expect(screen.annotations).toHaveText([new RegExp(escapeRegExp(NOT_ACQUIRED), 'u')]);
+    await expect(screen.annotations.first()).toHaveAttribute('data-level', 'failure');
+    await expect(screen.root).not.toContainText('Runner image');
+    await expect(screen.overview).toHaveCount(0);
+    await expect(page).toHaveURL(path);
+});
+
+test('W59: "Re-run failed jobs" in the run’s actions, as in ⌘K, re-runs the failed jobs of a run whose job never started', async ({
+    page,
+    github,
+}) => {
+    const { world, runId, path } = createNotAcquiredRun();
+    await openTrackedWork(page, github, world);
+    await page.goto(path);
+    const screen = new WorkflowRunScreenHarness(page);
+    await expect(screen.annotations).toHaveCount(1);
+
+    const menu = new CommandMenuHarness(page);
+    await menu.open();
+    await expect(menu.option(/Re-run failed jobs/u)).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    expect(rerunCalls(github)).toBe(0);
+
+    await screen.action('Re-run failed jobs').click();
+
+    await expect(screen.head).toContainText('Running');
+    const reruns = github.restCalls
+        .filter(call => call.method === 'POST' && /\/rerun(-failed-jobs)?$/u.test(call.url.pathname))
+        .map(call => call.url.pathname);
+    expect(reruns).toEqual([`/repos/${SAMPLE_REPOSITORY}/actions/runs/${runId}/rerun-failed-jobs`]);
+});
+
+test('W58: "Re-run job" in the job’s pane re-runs that job alone', async ({ page, github }) => {
+    const { world, buildId, path } = createRerunnableRun();
+    await openTrackedWork(page, github, world);
+    await page.goto(path);
+    const screen = new WorkflowRunScreenHarness(page);
+    await expect(screen.job('build')).toHaveAttribute('aria-current', 'true');
+
+    await screen.rerunJob.click();
+
+    await expect(screen.head).toContainText('Running');
+    const reruns = github.restCalls
+        .filter(call => call.method === 'POST' && /\/rerun(-failed-jobs)?$/u.test(call.url.pathname))
+        .map(call => call.url.pathname);
+    expect(reruns).toEqual([`/repos/${SAMPLE_REPOSITORY}/actions/jobs/${buildId}/rerun`]);
+});
+
+test('W67: a run a pull request started names it, its number and title, a link opening it in githq; its branch is head → base', async ({
+    page,
+    github,
+}) => {
+    const { world } = createSampleTrackedWork();
+    world.workflow({ repository: SAMPLE_REPOSITORY, name: 'Deploy', runs: [] });
+    const runId = world.workflowRun(SAMPLE_REPOSITORY, 'Deploy', {
+        conclusion: 'success',
+        minutesAgo: 30,
+        event: 'pull_request',
+        branch: 'fix-crash',
+        pullRequest: { number: 4, head: 'fix-crash', base: 'main' },
+    });
+    world.runJobs(SAMPLE_REPOSITORY, runId, [LINT]);
+    await openTrackedWork(page, github, world);
+    await page.goto(`/${SAMPLE_REPOSITORY}/actions/runs/${runId}`);
+    const screen = new WorkflowRunScreenHarness(page);
+
+    await expect(screen.facts).toContainText(/Branch\s*fix-crash\s*into\s*main/u);
+    await expect(screen.pullRequest).toContainText('#4');
+    await expect(screen.pullRequest).toContainText('Fix the crash on start');
+
+    await screen.pullRequest.click();
+
+    await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/pull/4`);
+    await expect(new ItemViewHarness(page).title).toContainText('Fix the crash on start');
 });
 
 /** The repository's Workflows section with its run — `run` the pane's run part, `<id>[|<job>]` — in the panel. */
