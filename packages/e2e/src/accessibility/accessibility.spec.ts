@@ -5,6 +5,7 @@ import { DocsSiteHarness } from '../harnesses/DocsSite.harness.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
 import { ItemViewHarness } from '../harnesses/ItemView.harness.js';
 import { LandingHarness } from '../harnesses/Landing.harness.js';
+import { SignInPageHarness } from '../harnesses/SignInPage.harness.js';
 import { MergePanelHarness } from '../harnesses/MergePanel.harness.js';
 import { NewIssueHarness } from '../harnesses/NewIssue.harness.js';
 import { PickerHarness } from '../harnesses/Picker.harness.js';
@@ -39,6 +40,12 @@ test('the landing page, wide and on a phone', async ({ page }) => {
     await expectAccessible(page, 'the landing page on a phone', { buttonSizes: false });
 });
 
+test('the Sign in page, with the notice of a sign-in that did not finish', async ({ page }) => {
+    await page.goto('/login?failed=cancelled');
+    await expect(new SignInPageHarness(page).banner).toBeVisible();
+    await expectAccessible(page, 'the Sign in page', { buttonSizes: false });
+});
+
 test('the docs: an article and the "not found" page, wide and on a phone', async ({ page }) => {
     const docs = new DocsSiteHarness(page);
     for (const { path, state, shown } of [
@@ -58,8 +65,8 @@ test('the docs: an article and the "not found" page, wide and on a phone', async
 test('the first sign-in', async ({ page, github }) => {
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerTrackingCandidates(github, { login: SAMPLE_VIEWER.viewer.login });
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     await expect(new FirstSignInHarness(page).continueButton).toBeVisible();
     await expectAccessible(page, 'the first sign-in');
 });

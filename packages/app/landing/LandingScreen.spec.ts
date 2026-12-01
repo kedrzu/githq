@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './LandingScreen.stories.js';
 
-const { Landing, OnLinux, OnWindows, Phone, SignInCancelled, SystemNotKnown } = composeStories(stories);
+const { Landing, OnLinux, OnWindows, Phone, SystemNotKnown } = composeStories(stories);
 
 const REPOSITORY_URL = 'https://github.com/kedrzu/githq';
 const DOCS_PATH = '/docs/';
@@ -18,25 +18,25 @@ function landingPage(): HTMLElement {
     return root;
 }
 
-test('every "Sign in" signs in: the navigation, the hero, the last call to action and the footer', async () => {
-    const onSignIn = Landing.args.onSignIn;
+test('every "Sign in" opens the Sign in page: the navigation, the hero, the last call to action and the footer', async () => {
     await Landing.run();
 
     // On a wide page the sections are in the bar, with no menu.
     await expect.element(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
-    await userEvent.click(page.getByRole('banner').getByRole('button', { name: 'Sign in', exact: true }));
-    expect(onSignIn).toHaveBeenCalledTimes(1);
 
-    const signIns = page.getByRole('button', { name: 'Sign in with GitHub' });
-    expect(signIns.elements()).toHaveLength(2);
-    await userEvent.click(signIns.nth(0));
-    expect(onSignIn).toHaveBeenCalledTimes(2);
-    await userEvent.click(signIns.nth(1));
-    expect(onSignIn).toHaveBeenCalledTimes(3);
+    const signIns = [
+        page.getByRole('banner').getByRole('link', { name: 'Sign in', exact: true }),
+        ...page.getByRole('link', { name: 'Sign in with GitHub' }).all(),
+        page.getByRole('contentinfo').getByRole('link', { name: 'Sign in', exact: true }),
+    ];
+    expect(signIns).toHaveLength(4);
+    for (const signIn of signIns) {
+        await expect.element(signIn).toHaveAttribute('href', '/login?next=/pulls');
+    }
 
-    await userEvent.click(page.getByRole('contentinfo').getByRole('button', { name: 'Sign in', exact: true }));
-    expect(onSignIn).toHaveBeenCalledTimes(4);
+    // None goes anywhere on its own: no button signs in from here.
+    await expect.element(page.getByRole('button', { name: /Sign in/ })).not.toBeInTheDocument();
 });
 
 test('"Star on GitHub" opens the repository on GitHub, in a tab of its own', async () => {
@@ -100,13 +100,15 @@ test('the page says nothing of the signatures or the permissions: /download does
     await expect.element(main).not.toHaveTextContent('GitHub will ask for full repository access');
 });
 
-test('every way off the page goes to githq on GitHub, its installers on githq.dev or its docs, and every link within it lands on a section', async () => {
+test('every way off the page goes to githq on GitHub, its installers on githq.dev, its docs or the Sign in page, and every link within it lands on a section', async () => {
     await Landing.run();
     await expect.element(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     const root = landingPage();
     const links = [...root.querySelectorAll('a')].map(link => link.getAttribute('href') ?? '');
-    const outside = links.filter(href => !href.startsWith('#') && href !== '/download' && href !== DOCS_PATH);
+    const outside = links.filter(
+        href => !href.startsWith('#') && href !== '/download' && href !== DOCS_PATH && href !== '/login?next=/pulls',
+    );
     expect(outside).toContain(REPOSITORY_URL);
     expect(
         outside.filter(href => !href.startsWith(REPOSITORY_URL) && !href.startsWith('https://githq.dev/download/')),
@@ -227,13 +229,6 @@ test('on a phone the sections are behind a menu, which a chosen section closes',
     await expect.element(menu).not.toBeInTheDocument();
     // Too small to follow: the still alone.
     expect(landingPage().querySelector('video')).toBeNull();
-});
-
-test('the banner of a sign-in that did not finish sits above the hero', async () => {
-    await SignInCancelled.run();
-
-    await expect.element(page.getByRole('status')).toHaveTextContent("Sign-in didn't finish.");
-    await expect.element(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test('a section waits hidden only if it is below the viewport after mount, and reveals once as it scrolls in', async () => {

@@ -17,6 +17,8 @@ export const IconButtonProps = {
   icon: defineProp<LucideIcon>(),
   /** What the button does ("Collapse sidebar"): its accessible name and tooltip. */
   label: defineProp<string>({ type: String, required: true }),
+  /** A dimmer second line of the tooltip, under the label ("On this device only"). */
+  note: defineProp<string>(),
   /** The button's key, shown in the tooltip (`Mod+B`). Give it to `keyshortcuts` too. */
   kbd: defineProp<string>(),
   /** The keys that press it, as `aria-keyshortcuts` writes them (`formatAriaKeyShortcuts`). */
@@ -52,6 +54,12 @@ const { Button, busy, disabled } = useButton();
     :kbd="kbd ?? undefined"
     side="right"
   >
+    <template
+      v-if="note"
+      #note
+    >
+      {{ note }}
+    </template>
     <!-- Before the attributes: a caller's `data-button-size` (a split button's chevron) wins. -->
     <Button
       :data-button-size="size ?? 'sm'"

@@ -6,6 +6,7 @@ import { SAMPLE_REFRESH_TOKEN, SAMPLE_TOKEN, SAMPLE_VIEWER } from '../github/sam
 import { AppShellHarness } from '../harnesses/AppShell.harness.js';
 import { DesktopSignInScreenHarness } from '../harnesses/DesktopSignInScreen.harness.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
+import { OrganizationAppPageHarness } from '../harnesses/OrganizationAppPage.harness.js';
 import { answerTrackingCandidates } from '../tracking/answerTracking.js';
 
 import { expect, test } from './desktopFixtures.js';
@@ -42,6 +43,42 @@ test("signing in shows a device code, opens GitHub's device page in the system b
 
     expect(githqRequests).toEqual([]);
     expect(page.context().pages()).toHaveLength(1);
+});
+
+test("signing in through the organization's own app hands its client ID to the native device flow, and neither the sign-in nor signing out asks githq's servers anything", async ({
+    page,
+    github,
+    native,
+    githqRequests,
+}) => {
+    const clientId = 'Ov23liZ9y8X7w6V5u4T3';
+    github.graphql('Viewer', SAMPLE_VIEWER);
+    answerTrackingCandidates(github, { login: LOGIN });
+
+    await page.goto('/');
+    await new DesktopSignInScreenHarness(page).organizationAppLink.click();
+    const appPage = new OrganizationAppPageHarness(page);
+    await appPage.enterClientId(clientId);
+    await expect(appPage.deviceCode).toHaveText(native.deviceCode.userCode);
+    expect(native.deviceStartClientIds).toEqual([clientId]);
+
+    native.approveDeviceSignIn(SAMPLE_TOKEN);
+    await new FirstSignInHarness(page).continueButton.click();
+    const shell = new AppShellHarness(page);
+    await expect(shell.account(LOGIN)).toBeVisible();
+    expect(parseOAuthCredentials(native.keychain)).toEqual({
+        accessToken: SAMPLE_TOKEN,
+        refreshToken: null,
+        expiresAt: null,
+        clientId,
+    });
+
+    await shell.signOut(LOGIN);
+    await expect(new DesktopSignInScreenHarness(page).signInButton).toBeVisible();
+    await expect.poll(() => native.keychain).toBeNull();
+    // Revoking takes the app's secret: no request to githq.dev, nor to the build's own stand-in for it.
+    expect(github.revokedTokens).toEqual([]);
+    expect(githqRequests).toEqual([]);
 });
 
 test('signed out, the app opens on its own sign-in, never on the landing page: at home, at a deep link and at `/login` after GitHub rejected the token', async ({

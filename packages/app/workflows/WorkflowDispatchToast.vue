@@ -14,6 +14,7 @@ import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
 import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 import Toast from '@/components/Toast.vue';
+import { AuthStore } from '@/auth/AuthStore.js';
 import { Browser } from '@/services/Browser.js';
 import { getWorkflowRunPath } from '@/tracking/trackingRoutes.js';
 import { getApprovalUrl } from '@/tracking/utils/getApprovalUrl.js';
@@ -25,6 +26,7 @@ import * as l from './WorkflowDispatchToast.loc.js';
 
 const dispatches = useService(WorkflowDispatch);
 const browser = useService(Browser);
+const auth = useService(AuthStore);
 const router = useRouter();
 const t = useTranslate();
 
@@ -137,7 +139,7 @@ function openStarted() {
         variant="secondary"
         :size="size"
         :icon="ArrowUpRight"
-        :link="getApprovalUrl(browser.origin)"
+        :link="getApprovalUrl(browser.origin, auth.clientId)"
         target="_blank"
         rel="noopener noreferrer"
       >

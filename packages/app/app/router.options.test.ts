@@ -23,7 +23,7 @@ import {
 } from '@/tracking/trackingRoutes.js';
 import { WorkflowRoutes } from '@/workflows/workflowRoutes.js';
 
-import routerOptions from './router.options.js';
+import routerOptions, { getDesktopSignInRedirect } from './router.options.js';
 
 // The route table resolved as the app's router resolves it: every GitHub address opens the matching screen, and
 // every address githq makes is GitHub's — swap the host and the same thing opens.
@@ -163,12 +163,21 @@ test("a pull request's changed files, at either of GitHub's addresses, are its r
     expect(router.resolve('/acme/web/pull/15').name).toBe('item-pull');
 });
 
-test("GitHub's sign-in address leads home, keeping where to go after signing in and why it last failed", () => {
-    expect(settle('/login')).toBe('/');
-    expect(settle('/login?next=/pulls')).toBe('/?next=/pulls');
-    expect(settle('/login?return_to=https%3A%2F%2Fgithub.com%2Facme')).toBe('/?return_to=https://github.com/acme');
-    expect(settle('/login?failed=cancelled&other=1')).toBe('/?failed=cancelled');
-    expect(settle('/login?next=/pulls&return_to=/acme&failed=failed')).toBe(
+test("GitHub's sign-in address is the web's Sign in page, keeping where to go after signing in and why it failed", () => {
+    const to = router.resolve('/login?next=/pulls&return_to=/acme&failed=failed');
+    expect(to.name).toBe('sign-in');
+    expect(to.meta.auth).toBe('signedOut');
+    expect(to.fullPath).toBe('/login?next=/pulls&return_to=/acme&failed=failed');
+});
+
+test("the desktop app's sign-in address leads home, its sign-in, keeping where to go and why it last failed", () => {
+    const resolve = (address: string) =>
+        router.resolve(getDesktopSignInRedirect(router.resolve(address) satisfies RouteLocation)).fullPath;
+    expect(resolve('/login')).toBe('/');
+    expect(resolve('/login?next=/pulls')).toBe('/?next=/pulls');
+    expect(resolve('/login?return_to=https%3A%2F%2Fgithub.com%2Facme')).toBe('/?return_to=https://github.com/acme');
+    expect(resolve('/login?failed=cancelled&other=1')).toBe('/?failed=cancelled');
+    expect(resolve('/login?next=/pulls&return_to=/acme&failed=failed')).toBe(
         '/?next=/pulls&return_to=/acme&failed=failed',
     );
 });

@@ -1,6 +1,6 @@
 import { composeStories } from '@storybook/vue3';
 import { expect, test } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page } from 'vitest/browser';
 
 import { DESKTOP_BUILDS } from './desktopBuilds.js';
 import * as stories from './DownloadScreen.stories.js';
@@ -28,7 +28,6 @@ test('with no system known nothing is marked', async () => {
 });
 
 test('the warnings and the permission line are here, with the sign-in they belong to', async () => {
-    const onSignIn = OnAMac.args.onSignIn;
     await OnAMac.run();
 
     const windows = page.getByRole('listitem').filter({ hasText: 'Windows x64' });
@@ -36,8 +35,9 @@ test('the warnings and the permission line are here, with the sign-in they belon
     await expect.element(windows).toHaveTextContent('Smart App Control');
     await expect.element(page.getByRole('main')).toHaveTextContent('GitHub will ask for full repository access.');
 
-    await userEvent.click(page.getByRole('main').getByRole('button', { name: 'Sign in with GitHub' }));
-    expect(onSignIn).toHaveBeenCalledOnce();
+    await expect
+        .element(page.getByRole('main').getByRole('link', { name: 'Sign in with GitHub' }))
+        .toHaveAttribute('href', '/login');
 });
 
 test('signed in, the page opens the app and asks for nothing', async () => {
@@ -45,7 +45,7 @@ test('signed in, the page opens the app and asks for nothing', async () => {
 
     const main = page.getByRole('main');
     await expect.element(main.getByRole('link', { name: 'Open githq' })).toHaveAttribute('href', '/');
-    await expect.element(main.getByRole('button', { name: 'Sign in with GitHub' })).not.toBeInTheDocument();
+    await expect.element(main.getByRole('link', { name: 'Sign in with GitHub' })).not.toBeInTheDocument();
     await expect.element(main).not.toHaveTextContent('GitHub will ask for full repository access.');
     await expect
         .element(page.getByRole('banner').getByRole('link', { name: 'Open githq' }))

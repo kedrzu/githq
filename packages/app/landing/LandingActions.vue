@@ -1,8 +1,9 @@
-<!-- The landing page's call to action (githq.pen "Landing — githq.dev"; D35), in the hero and the Final CTA: "Download the app" with the logo of the visitor's system, which downloads its build at once and spins until the download has started (with no system to install on, it opens `/download`), and "Sign in with GitHub", straight to GitHub's consent screen (D21); under them one line of fine print, starting with the link to every build. Stacked on a phone. -->
+<!-- The landing page's call to action (githq.pen "Landing — githq.dev"; D35), in the hero and the Final CTA: "Download the app" with the logo of the visitor's system, which downloads its build at once and spins until the download has started (with no system to install on, it opens `/download`), and "Sign in with GitHub", which opens the Sign in page (G32); under them one line of fine print, starting with the link to every build. Stacked on a phone. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { Download } from 'lucide-vue-next';
 import { computed } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
 import { RouterLink } from 'vue-router';
 
 import Button from '@/components/Button.vue';
@@ -18,11 +19,8 @@ const LOGOS = { macos: 'apple', windows: 'windows', linux: 'linux' } as const;
 const props = defineProps<{
   /** The visitor's system, `null` while unknown or when there is nothing to install on it. */
   system: DesktopSystem | null;
-}>();
-
-const emit = defineEmits<{
-  /** "Sign in with GitHub". */
-  signIn: [];
+  /** Where every "Sign in" leads: the Sign in page (`/login`), keeping where the sign-in is heading. */
+  signInLink: RouteLocationRaw;
 }>();
 
 const t = useTranslate();
@@ -66,7 +64,7 @@ function onDownload() {
       <Button
         :class="[css.landingActions_cta, css.landingActions_signIn]"
         size="xl"
-        @click="emit('signIn')"
+        :link="signInLink"
       >
         <BrandLogo
           :class="css.landingActions_icon"

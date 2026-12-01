@@ -7,7 +7,8 @@ import { AuthStore } from '@/auth/AuthStore.js';
 /**
  * Follows the session starting or ending under the current route — "Sign out", a token GitHub rejected, or a
  * sign-in or sign-out in another tab — by opening the route again, so the route guard sends the user where
- * they now belong: to the landing page from the app, or on into the app from the landing page. Home is opened
+ * they now belong: to the landing page from the app, or on into the app from the landing page and the Sign in page
+ * (a sign-in in another tab, or the development sign-in there). Home is opened
  * again either way: the guard sets its layout (the shell, or none for the landing page) as it opens it.
  */
 export default defineNuxtPlugin({
@@ -32,7 +33,11 @@ export default defineNuxtPlugin({
                 await firstNavigation;
 
                 const route = router.currentRoute.value;
-                if (route.meta.auth === 'home' || (route.meta.auth === 'signedIn' && !signedIn)) {
+                if (
+                    route.meta.auth === 'home' ||
+                    (route.meta.auth === 'signedIn' && !signedIn) ||
+                    (route.meta.auth === 'signedOut' && signedIn)
+                ) {
                     await router.replace({ path: route.path, query: route.query, hash: route.hash, force: true });
                 }
             },

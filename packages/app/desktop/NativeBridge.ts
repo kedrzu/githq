@@ -1,6 +1,7 @@
 import { defineInterface } from '@nzyme/ioc/Interface.js';
 import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 
+import type { DeviceCode, DeviceGrant } from '@/auth/DeviceFlow.js';
 import type { UpdateActivity, UpdateState, UpdateStream } from '@/services/AppUpdate.js';
 
 /** What `token_load` found from an earlier sign-in, and whether the OS credential store works. */
@@ -17,33 +18,13 @@ export interface StoredToken {
  */
 export type OpenExternalError = 'notWebPage' | 'failed';
 
-/** What `device_start` answers: the code to show and where the user types it. */
-export interface DeviceCode {
-    /** The code the user types on GitHub (`WDJB-MJHT`). */
-    readonly userCode: string;
-    /** The page they type it on (`https://github.com/login/device`). */
-    readonly verificationUri: string;
-    /** How many seconds the code is valid for, as GitHub said. */
-    readonly expiresIn: number;
-}
-
-/** What `device_finish` answers once the user approved githq on GitHub. */
-export interface DeviceGrant {
-    readonly token: string;
-    /** The scopes GitHub granted, comma-separated as GitHub sends them (`repo,project,read:org`). */
-    readonly scope: string;
-    /** The token that gets a new `token` once it expires; `null` when GitHub issued a token that never expires. */
-    readonly refreshToken: string | null;
-    /** How many seconds `token` is valid for, as GitHub said; `null` when it never expires. */
-    readonly expiresIn: number | null;
-}
-
 /**
  * Why a device sign-in command did not answer: `expired` — the code ran out before the user approved it; `denied` —
  * the user declined on GitHub; `offline` — GitHub could not be reached; `superseded` — a newer `device_start`
- * replaced the attempt; `failed` — anything else.
+ * replaced the attempt; `unknownApp` — the client ID is not of an OAuth App GitHub lets sign in with the device flow
+ * (unknown to GitHub, or its device flow is off); `failed` — anything else.
  */
-export type DeviceSignInError = 'expired' | 'denied' | 'offline' | 'superseded' | 'failed';
+export type DeviceSignInError = 'expired' | 'denied' | 'offline' | 'superseded' | 'unknownApp' | 'failed';
 
 /** Why `update_set_stream` refused: `notAvailable` — this platform has no choice of stream (Windows). */
 export type SetUpdateStreamError = 'notAvailable';
@@ -91,10 +72,11 @@ export interface NativeBridgeShape {
     /** `open_external`: opens a web page in the system browser; rejects with an {@link OpenExternalError}. */
     openExternal(url: string): Promise<void>;
     /**
-     * `device_start`: asks GitHub for a device code, superseding any sign-in already started; rejects with a
-     * {@link DeviceSignInError} (`offline`, `superseded`, `failed`).
+     * `device_start`: asks GitHub for a device code to sign in through the OAuth App `clientId` — an organization's
+     * own — or githq's with `null`, superseding any sign-in already started; rejects with a {@link DeviceSignInError}
+     * (`offline`, `superseded`, `unknownApp`, `failed`).
      */
-    startDeviceSignIn(): Promise<DeviceCode>;
+    startDeviceSignIn(clientId: string | null): Promise<DeviceCode>;
     /**
      * `device_finish`: waits until the user approved the started sign-in on GitHub; rejects with a
      * {@link DeviceSignInError}.
@@ -183,7 +165,8 @@ function createTauriBridge(): NativeBridgeShape {
         openExternal: async url => {
             await tauri.invoke<null>('open_external', { url });
         },
-        startDeviceSignIn: () => tauri.invoke<DeviceCode>('device_start'),
+        // Tauri hands `clientId` to the command's `client_id`.
+        startDeviceSignIn: clientId => tauri.invoke<DeviceCode>('device_start', { clientId }),
         finishDeviceSignIn: () => tauri.invoke<DeviceGrant>('device_finish'),
         readJobLog: ({ owner, name, jobId, token }) =>
             tauri.invoke<JobLogAnswer>('read_job_log', { owner, name, jobId, token }),

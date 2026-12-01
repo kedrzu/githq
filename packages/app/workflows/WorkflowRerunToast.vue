@@ -10,6 +10,7 @@ import { openOnGitHub } from '@/commands/definitions/index.js';
 import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 import Toast from '@/components/Toast.vue';
+import { AuthStore } from '@/auth/AuthStore.js';
 import { Browser } from '@/services/Browser.js';
 import { getGitHubUrl, getWorkflowRunPath, isWorkflowRunRoute } from '@/tracking/trackingRoutes.js';
 import { getApprovalUrl } from '@/tracking/utils/getApprovalUrl.js';
@@ -21,6 +22,7 @@ import type { WorkflowActionTarget } from './WorkflowRunStore.js';
 
 const store = useService(WorkflowRunStore);
 const browser = useService(Browser);
+const auth = useService(AuthStore);
 const route = useRoute();
 const texts = useWorkflowRerunTexts();
 const t = useTranslate();
@@ -36,7 +38,7 @@ const link = computed(() => {
     case 'alreadyFinished':
       return null;
     case 'organizationRestricted':
-      return { url: getApprovalUrl(browser.origin), text: t(l.requestAccess), kbd: undefined };
+      return { url: getApprovalUrl(browser.origin, auth.clientId), text: t(l.requestAccess), kbd: undefined };
     default:
       return getGitHubLink(failure.nameWithOwner, failure.target);
   }

@@ -1,9 +1,10 @@
-<!-- The landing page's footer (githq.pen "Landing — githq.dev", Footer): the wordmark and tagline, links to the page's sections, the docs (`/docs/`), `/download` and "Sign in", to the project on GitHub, to how githq works and its code signing policy, the legal line and the repository and its release feed. "Sign in" emits `signIn`. -->
+<!-- The landing page's footer (githq.pen "Landing — githq.dev", Footer): the wordmark and tagline, links to the page's sections, the docs (`/docs/`), `/download` and "Sign in", to the project on GitHub, to how githq works and its code signing policy, the legal line and the repository and its release feed. "Sign in" opens the Sign in page. -->
 <script lang="ts" setup>
 import type { Translation } from '@nzyme/i18n-core';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { Github, Rss } from 'lucide-vue-next';
 import { computed, useId } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
 
 import { HOME_PATH } from '@/auth/routeAccess.js';
 import Button from '@/components/Button.vue';
@@ -36,11 +37,8 @@ const props = defineProps<{
   elsewhere?: boolean;
   /** Holds a session, so "Sign in" opens the app instead. */
   signedIn?: boolean;
-}>();
-
-const emit = defineEmits<{
-  /** "Sign in". */
-  signIn: [];
+  /** Where every "Sign in" leads: the Sign in page (`/login`), keeping where the sign-in is heading. */
+  signInLink: RouteLocationRaw;
 }>();
 
 const t = useTranslate();
@@ -118,7 +116,7 @@ const social = [
                 v-else
                 :class="css.landingFooter_link"
                 variant="link"
-                @click="emit('signIn')"
+                :link="signInLink"
               >
                 {{ t(l.signIn) }}
               </Button>

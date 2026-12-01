@@ -1,5 +1,15 @@
 signedInWith:
   en: Signed in with GitHub
+signedInThroughApp:
+  en: Through your organization's app
+signIn:
+  en: Sign-in
+throughOrganizationApp:
+  en: Through your organization's OAuth App
+appNote:
+  en: "Not githq's own app. Your organization ends this access by deleting the app; you can revoke it for yourself on GitHub."
+reviewOnGitHub:
+  en: Review or revoke on GitHub
 memberOf:
   plural: count
   en:
@@ -22,6 +32,14 @@ hidden:
   en: Private repositories and projects hidden
 hiddenDetail:
   en: Hides its private data from githq until an owner approves it.
+hiddenDetailOwnerApp:
+  en: "An approval of githq's own app doesn't carry over to {organization}'s, so its private data stays hidden in this session."
+hiddenDetailOtherApp:
+  en: "An approval of githq's own app doesn't carry over to your organization's, so its private data stays hidden in this session."
+throughOwnApp:
+  en: Through its own app
+ownAppDetail:
+  en: "The app you signed in with belongs to {organization}, so GitHub lets it reach the organization's private data."
 requestedOn:
   en: You requested approval on {date}.
 requestApproval:
@@ -72,6 +90,10 @@ signOut:
   en: Sign out
 signOutDetail:
   en: Deletes the copy kept in this browser and signs you out. Nothing changes on GitHub. Signing in again downloads everything anew.
+signOutDetailApp:
+  en: "Deletes the copy kept in this browser and signs you out. Your token stays valid on GitHub: githq can't revoke it without the app's secret. Revoke it on GitHub if you want it gone."
+revokeOnGitHub:
+  en: Revoke it on GitHub
 signOutAndClear:
   en: Sign out and clear
 hiddenPhone:
@@ -86,5 +108,7 @@ signOutQuestion:
   en: Sign out and clear this phone?
 signOutQuestionDetail:
   en: 'githq deletes its copy on this phone: {copy}. Nothing changes on GitHub.'
+signOutQuestionDetailApp:
+  en: "githq deletes its copy on this phone: {copy}. Your token stays valid on GitHub: githq can't revoke it without the app's secret."
 cancel:
   en: Cancel

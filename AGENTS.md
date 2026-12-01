@@ -23,6 +23,8 @@ Linear-grade ergonomics with GitHub as the only backend. Positioning: `docs/desi
   serves the shell when the cookie `githq_signed_in=1` is set (written only by `AuthStore`), the landing otherwise.
   `nuxt dev` never server-renders. See `docs/decisions/prerendered-landing-and-signed-in-hint.md`.
 - Designs live in `docs/design/<slug>/`; the main one is `githq/` (start at `README.md`).
+- Design first: everything a user sees is drawn in `githq.pen` and accepted by the owner before any of it is planned
+  or built. Never build a screen, state or section and draw it afterwards (`design` skill).
 
 ## Commands
 

@@ -12,6 +12,7 @@ const BUILDS = [
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { ArrowUpRight, Download, TriangleAlert } from 'lucide-vue-next';
+import type { RouteLocationRaw } from 'vue-router';
 
 import { HOME_PATH } from '@/auth/routeAccess.js';
 import Button from '@/components/Button.vue';
@@ -31,11 +32,8 @@ const props = defineProps<{
   system: DesktopSystem | null;
   /** Holds a session, so the browser path opens the app instead of signing in. */
   signedIn: boolean;
-}>();
-
-const emit = defineEmits<{
-  /** Every "Sign in". */
-  signIn: [];
+  /** Where every "Sign in" leads: the Sign in page (`/login`). */
+  signInLink: RouteLocationRaw;
 }>();
 
 const t = useTranslate();
@@ -50,7 +48,7 @@ function isVisitorsBuild(id: (typeof BUILDS)[number]['id']) {
     <LandingNav
       elsewhere
       :signed-in="signedIn"
-      @sign-in="emit('signIn')"
+      :sign-in-link="signInLink"
     />
 
     <main :class="css.downloadScreen_main">
@@ -159,7 +157,7 @@ function isVisitorsBuild(id: (typeof BUILDS)[number]['id']) {
           <Button
             :class="css.downloadScreen_browserAction"
             size="xl"
-            @click="emit('signIn')"
+            :link="signInLink"
           >
             <BrandLogo
               :class="css.downloadScreen_browserLogo"
@@ -175,7 +173,7 @@ function isVisitorsBuild(id: (typeof BUILDS)[number]['id']) {
     <LandingFooter
       elsewhere
       :signed-in="signedIn"
-      @sign-in="emit('signIn')"
+      :sign-in-link="signInLink"
     />
   </div>
 </template>

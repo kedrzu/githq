@@ -9,11 +9,6 @@ import {
     SIGNED_IN_HINT_COOKIE,
 } from '@githq/github/oauth.js';
 import type { OAuthCredentials, OAuthTokenExchangeResult } from '@githq/github/oauth.js';
-import {
-    USAGE_STATISTICS_FIELD,
-    USAGE_STATISTICS_OFF_KEY,
-    USAGE_STATISTICS_OFF_VALUE,
-} from '@githq/github/usageStatistics.js';
 import { parseJson } from '@githq/github/utils/parseJson.js';
 import type { Resolved } from '@nzyme/ioc/Injectable.js';
 import { defineService } from '@nzyme/ioc/Service.js';
@@ -30,6 +25,7 @@ import { GitHubSdkFactory } from '@/services/GitHubSdkFactory.js';
 import { safeNextPath } from './routeAccess.js';
 import { TokenVault } from './TokenVault.js';
 import { readOAuthTokenAnswer } from './utils/readOAuthTokenAnswer.js';
+import { withUsageStatisticsChoice } from './utils/withUsageStatisticsChoice.js';
 
 /** The signed-in GitHub user, as the shell shows them. */
 export interface Viewer {
@@ -39,15 +35,17 @@ export interface Viewer {
 }
 
 /**
- * Why the user is on the landing page again, which its banner explains:
+ * Why the user is signed out again, which the sign-in explains:
  *
  * - `cancelled`: they declined on GitHub's consent screen;
  * - `failed`: anything else on the way back — a `state` that is not ours, a code GitHub refused, the network;
  * - `missingScopes`: they narrowed the scopes githq asked for (D3), so it could not work;
  * - `tokenRejected`: GitHub stopped accepting the stored token (revoked, or expired with no refresh token), or refused
- *   to renew it (`bad_refresh_token`), so they were signed out.
+ *   to renew it (`bad_refresh_token`), so they were signed out;
+ * - `organizationAppRejected`: the same for a session signed in through the user's organization's own OAuth App
+ *   (`OAuthCredentials.clientId`), which the organization may have deleted — explained on that app's page (G30).
  */
-export type SignInFailure = 'cancelled' | 'failed' | 'missingScopes' | 'tokenRejected';
+export type SignInFailure = 'cancelled' | 'failed' | 'missingScopes' | 'tokenRejected' | 'organizationAppRejected';
 
 /** The query GitHub sends the browser back to `/auth/callback` with. */
 export interface SignInCallbackParams {
@@ -63,6 +61,11 @@ export interface SignInWithTokenOptions {
     readonly refreshToken?: string | null;
     /** Seconds until the token expires, as GitHub said; none when it never does. */
     readonly expiresIn?: number | null;
+    /**
+     * The client ID of the organization's own OAuth App that issued the token; none for githq's own app. Such a
+     * session is never renewed nor revoked (both need the app's secret, which githq never has).
+     */
+    readonly clientId?: string | null;
     /** Aborted: the sign-in rejects with its reason and keeps nothing. */
     readonly signal?: AbortSignal;
 }
@@ -147,7 +150,7 @@ interface PendingSignIn {
  *
  * Signing out also revokes the token at GitHub, through the Worker ({@link OAUTH_REVOKE_PATH}): GitHub keeps ten tokens
  * per user and OAuth App, and past that every new sign-in — on the web or in the desktop app — revokes another one,
- * which signed the other device out.
+ * which signed the other device out. Not a token of an organization's own app (`clientId`): revoking needs its secret.
  */
 export type AuthStore = Resolved<typeof AuthStore>;
 export const AuthStore = defineService({
@@ -207,6 +210,13 @@ export const AuthStore = defineService({
             /** The OAuth access token for GitHub's API, or `null` signed out; reactive. */
             get token() {
                 return credentialsRef.value?.accessToken ?? null;
+            },
+            /**
+             * The client ID of the organization's own OAuth App the session signed in through; `null` for githq's own
+             * app, and signed out; reactive.
+             */
+            get clientId() {
+                return credentialsRef.value?.clientId ?? null;
             },
             /** Why the last sign-in failed or the session ended, for the landing page's banner; reactive. */
             get failure() {
@@ -298,21 +308,25 @@ export const AuthStore = defineService({
          * abort reason and keeps nothing.
          */
         async function signInWithToken(token: string, options: SignInWithTokenOptions = {}): Promise<SignInResult> {
-            const credentials = receiveCredentials({
-                accessToken: token,
-                refreshToken: options.refreshToken ?? null,
-                expiresIn: options.expiresIn ?? null,
-            });
+            const credentials = receiveCredentials(
+                {
+                    accessToken: token,
+                    refreshToken: options.refreshToken ?? null,
+                    expiresIn: options.expiresIn ?? null,
+                },
+                options.clientId ?? null,
+            );
             return await acceptToken(credentials, '/', options.signal);
         }
 
         /**
          * Forgets the token and the user. With a `failure`, the landing page explains it. Without one — the user signed
-         * out — the token is revoked at GitHub too, behind the sign-out: a rejected token is gone already.
+         * out — the token is revoked at GitHub too, behind the sign-out: a rejected token is gone already. Never a token
+         * of an organization's own app: it goes to no one but GitHub's API.
          */
         function signOut(failure: SignInFailure | null = null) {
             const credentials = credentialsRef.value;
-            if (credentials !== null && failure === null) {
+            if (credentials !== null && credentials.clientId === null && failure === null) {
                 void revokeToken(credentials.accessToken);
             }
 
@@ -392,11 +406,12 @@ export const AuthStore = defineService({
             }
 
             assert(rejection);
+            const failure = rejectionFailure(credentialsRef.value);
             // Kept before the session ends, so nothing that follows the sign-out can lose it.
             await recordRejection(token, { status: rejection.status, githubMessage: rejection.githubMessage ?? null });
             if (isCurrentToken(token)) {
                 logger.warn('GitHub kept rejecting the stored token; signing out');
-                signOut('tokenRejected');
+                signOut(failure);
             }
         }
 
@@ -454,7 +469,7 @@ export const AuthStore = defineService({
             } catch (error) {
                 signal?.throwIfAborted();
                 logger.warn('GitHub did not accept the new token', { error });
-                return fail(isTokenRejected(error) ? 'tokenRejected' : 'failed');
+                return fail(isTokenRejected(error) ? rejectionFailure(credentials) : 'failed');
             }
 
             signal?.throwIfAborted();
@@ -465,12 +480,13 @@ export const AuthStore = defineService({
             return { ok: true, returnTo };
         }
 
-        /** The credentials of a token GitHub just issued: its expiry counted from now. */
-        function receiveCredentials(grant: TokenGrant): OAuthCredentials {
+        /** The credentials of a token GitHub just issued through the app of `clientId`: its expiry counted from now. */
+        function receiveCredentials(grant: TokenGrant, clientId: string | null = null): OAuthCredentials {
             return {
                 accessToken: grant.accessToken,
                 refreshToken: grant.refreshToken,
                 expiresAt: grant.expiresIn === null ? null : clock.now() + grant.expiresIn * 1000,
+                clientId,
             };
         }
 
@@ -537,7 +553,7 @@ export const AuthStore = defineService({
                 response = await browser.fetch(__WORKER_ORIGIN__ + OAUTH_REFRESH_PATH, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(withUsageStatisticsChoice({ refreshToken })),
+                    body: JSON.stringify(withUsageStatisticsChoice(browser.localStorage, { refreshToken })),
                 });
                 text = await response.text();
             } catch (error) {
@@ -555,7 +571,7 @@ export const AuthStore = defineService({
                     return;
                 }
 
-                const renewed = receiveCredentials(answer);
+                const renewed = receiveCredentials(answer, credentialsRef.value?.clientId ?? null);
                 vault.write(renewed);
                 credentialsRef.value = renewed;
                 logger.info('Renewed the token');
@@ -568,9 +584,10 @@ export const AuthStore = defineService({
                 }
 
                 logger.warn('GitHub refused the refresh token; signing out');
+                const failure = rejectionFailure(credentialsRef.value);
                 await recordRejection(token, { status: response.status, githubMessage: errorCode });
                 if (isCurrentToken(token)) {
-                    signOut('tokenRejected');
+                    signOut(failure);
                 }
 
                 return;
@@ -613,7 +630,7 @@ export const AuthStore = defineService({
                 const response = await browser.fetch(__WORKER_ORIGIN__ + OAUTH_REVOKE_PATH, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(withUsageStatisticsChoice({ token })),
+                    body: JSON.stringify(withUsageStatisticsChoice(browser.localStorage, { token })),
                 });
                 if (!response.ok) {
                     logger.warn('The Worker could not revoke the token', { status: response.status });
@@ -621,13 +638,6 @@ export const AuthStore = defineService({
             } catch (error) {
                 logger.warn('The token revocation could not be reached', { error });
             }
-        }
-
-        /** Marks an OAuth request's body for the Worker not to count when this device has usage statistics off. */
-        function withUsageStatisticsChoice(body: Record<string, string>): Record<string, string | boolean> {
-            return browser.localStorage.getItem(USAGE_STATISTICS_OFF_KEY) === USAGE_STATISTICS_OFF_VALUE
-                ? { ...body, [USAGE_STATISTICS_FIELD]: false }
-                : body;
         }
 
         async function fetchViewer(token: string): Promise<Viewer> {
@@ -711,7 +721,10 @@ export const AuthStore = defineService({
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(
-                        withUsageStatisticsChoice({ code, redirectUri: browser.origin + OAUTH_CALLBACK_PATH }),
+                        withUsageStatisticsChoice(browser.localStorage, {
+                            code,
+                            redirectUri: browser.origin + OAUTH_CALLBACK_PATH,
+                        }),
                     ),
                 });
                 // Read here too: a connection dropped while the answer arrives rejects the read.
@@ -754,6 +767,11 @@ export const AuthStore = defineService({
         }
     },
 });
+
+/** Why a session whose token GitHub rejected ended: through the organization's own app, its page explains it. */
+function rejectionFailure(credentials: OAuthCredentials | null): SignInFailure {
+    return credentials?.clientId == null ? 'tokenRejected' : 'organizationAppRejected';
+}
 
 function isTokenRejected(error: unknown): error is GitHubApiError {
     return error instanceof GitHubApiError && error.status === 401;

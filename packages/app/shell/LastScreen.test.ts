@@ -30,14 +30,14 @@ test('the bare address opens the screen shown last, and going home afterwards st
     expect(next.router.currentRoute.value.fullPath).toBe('/');
 });
 
-test('any other address, `/login` settling on home, or the server’s landing page stays where it was opened', async () => {
+test('any other address, or the server’s landing page stays where it was opened', async () => {
     const login = uniqueLogin();
     const first = await launch({ login });
     await first.router.push(PULL);
     const { localStorage } = first;
 
     // Each from the same kept screen: a page opened keeps its own.
-    for (const at of ['/pulls', '/?failed=tokenRejected', '/login']) {
+    for (const at of ['/pulls', '/?failed=tokenRejected']) {
         const app = await launch({ login, localStorage: new Map(localStorage), at });
         expect(app.router.currentRoute.value.path).toBe(at === '/pulls' ? '/pulls' : '/');
     }

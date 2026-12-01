@@ -94,7 +94,7 @@ test("signing out on the Account section deletes this browser's copy and signs o
     await expect(page).toHaveURL('/?next=/settings?tab=account');
     await expect(otherTab).toHaveURL('/');
     for (const tab of [page, otherTab]) {
-        await expect(new LandingHarness(tab).signInButton).toBeVisible();
+        await expect(new LandingHarness(tab).signInLink).toBeVisible();
         expect(await readStoredCredentials(tab)).toBeNull();
         await expect.poll(() => readLocalDatabases(tab)).not.toContain(`githq-${LOGIN}`);
         expect((await readStoredKeys(tab)).filter(key => !PER_DEVICE_KEYS.includes(key))).toEqual([]);

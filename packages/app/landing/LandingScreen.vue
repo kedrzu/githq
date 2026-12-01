@@ -1,5 +1,7 @@
-<!-- The landing page at `/` for a signed-out visitor (githq.pen "Landing — githq.dev"), its sections top to bottom: the navigation, the hero — downloading the app or signing in with GitHub, straight to its consent screen (D21) — with the banner of a sign-in that didn't finish (G1) at its top, on its gradient, and the development sign-in under its call to action, its two promises and why they matter now — every repository in one place, no separate tracker with the comparison, leading a team of agents —, the GitHub concepts githq is built on, four features, the details, open source, the last call to action, and the footer. Every "Sign in" emits `signIn`. -->
+<!-- The landing page at `/` for a signed-out visitor (githq.pen "Landing — githq.dev"), its sections top to bottom: the navigation, the hero — downloading the app or signing in — on its gradient, its two promises and why they matter now — every repository in one place, no separate tracker with the comparison, leading a team of agents —, the GitHub concepts githq is built on, four features, the details, open source, the last call to action, and the footer. Every "Sign in" opens the Sign in page (G32). -->
 <script lang="ts" setup>
+import type { RouteLocationRaw } from 'vue-router';
+
 import type { DesktopSystem } from './desktopBuilds.js';
 import LandingComparison from './LandingComparison.vue';
 import LandingDetails from './LandingDetails.vue';
@@ -16,43 +18,23 @@ import LandingWhyNow from './LandingWhyNow.vue';
 defineProps<{
   /** The visitor's system, `null` while unknown or when there is nothing to install on it. */
   system: DesktopSystem | null;
-}>();
-
-const emit = defineEmits<{
-  /** "Sign in" in the navigation and the footer, "Sign in with GitHub" in the hero and the last call to action. */
-  signIn: [];
-}>();
-
-defineSlots<{
-  /** Why the visitor is back from a sign-in (`SignInBanner`). */
-  banner?(): unknown;
-  /** The development sign-in (`DevTokenForm`), under `nuxt dev` and in the local build only. */
-  dev?(): unknown;
+  /**
+   * Where "Sign in" in the navigation and the footer, and "Sign in with GitHub" in the hero and the last call to
+   * action lead: the Sign in page (`/login`), keeping where the sign-in is heading.
+   */
+  signInLink: RouteLocationRaw;
 }>();
 </script>
 
 <template>
   <div :class="css.landingScreen">
-    <LandingNav @sign-in="emit('signIn')" />
+    <LandingNav :sign-in-link="signInLink" />
 
     <main>
       <LandingHero
         :system="system"
-        @sign-in="emit('signIn')"
-      >
-        <template
-          v-if="$slots.banner"
-          #banner
-        >
-          <slot name="banner" />
-        </template>
-        <template
-          v-if="$slots.dev"
-          #dev
-        >
-          <slot name="dev" />
-        </template>
-      </LandingHero>
+        :sign-in-link="signInLink"
+      />
       <LandingOnePlace />
       <LandingComparison />
       <LandingWhyNow />
@@ -62,11 +44,11 @@ defineSlots<{
       <LandingOpenSource />
       <LandingFinalCta
         :system="system"
-        @sign-in="emit('signIn')"
+        :sign-in-link="signInLink"
       />
     </main>
 
-    <LandingFooter @sign-in="emit('signIn')" />
+    <LandingFooter :sign-in-link="signInLink" />
   </div>
 </template>
 
