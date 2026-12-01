@@ -46,6 +46,7 @@ test("from the landing page through the organization's app to a code, signed in 
         await expect(page).toHaveURL('/login');
         await expect(signInPage.signInButton).toBeVisible();
         await expect(signInPage.permissions).toBeVisible();
+        await expect(signInPage.organizationAppOption).toBeVisible();
         await signInPage.organizationAppLink.click();
 
         await expect(page).toHaveURL('/auth/organization-app');

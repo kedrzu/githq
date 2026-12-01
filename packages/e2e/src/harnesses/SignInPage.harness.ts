@@ -24,6 +24,11 @@ export class SignInPageHarness {
         return this.root.getByRole('button', { name: 'Sign in with GitHub' });
     }
 
+    /** "Prefer not to approve a third-party app?": the block that explains the organization's own app (no app remembered yet). */
+    get organizationAppOption(): Locator {
+        return this.root.getByText('Prefer not to approve a third-party app?');
+    }
+
     /** "Sign in with your organization's app" (no app remembered yet): the organization-app page. */
     get organizationAppLink(): Locator {
         return this.root.getByRole('link', { name: "Sign in with your organization's app" });
