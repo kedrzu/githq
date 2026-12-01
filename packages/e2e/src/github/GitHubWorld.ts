@@ -1474,6 +1474,8 @@ export class GitHubWorld {
             return {
                 repository: {
                     id: `R_${slug(repository.nameWithOwner)}`,
+                    // Counts from 1 in the order the world's repositories were added.
+                    databaseId: [...this.repositories.keys()].indexOf(repository.nameWithOwner) + 1,
                     nameWithOwner: repository.nameWithOwner,
                     viewerPermission: repository.viewerPermission,
                     isArchived: repository.isArchived,
