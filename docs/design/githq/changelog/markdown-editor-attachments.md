@@ -101,3 +101,12 @@ enabled icon-only control.
 
 - [x] Activity / Attach · disabled (`JKWhn`): opacity 0.45 → 1; paperclip (`JGIqs`) `$fg-3` (inherited) → `$fg-3`
   (explicit); label (`IJGA7`) `$fg-dim` → `$fg-3`.
+
+## Round 3 · implementation
+
+Built as drawn, but for what the drawing didn't show:
+
+- A refusal longer than its room wraps under itself, the icon by its first line (F42 draws only one-line refusals).
+- The same line twice shows once: files dropped or pasted without write access give one "no access" line, not one
+  per file.
+- The Narrow story is 490 px wide, as F44, not the reply editor's 440 px.
