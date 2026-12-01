@@ -42,6 +42,12 @@ const TYPES_BY_EXTENSION: ReadonlyMap<string, AttachmentType> = new Map([
     ['webm', { contentType: 'video/webm', kind: 'video' }],
 ]);
 
+/** The files a file picker offers: every extension and MIME type attached, as an `<input type="file">`'s `accept`. */
+export const ATTACHMENT_ACCEPT = [
+    ...[...TYPES_BY_EXTENSION.keys()].map(extension => `.${extension}`),
+    ...new Set([...TYPES_BY_EXTENSION.values()].map(type => type.contentType)),
+].join(',');
+
 /**
  * Whether `file` is attached, and as what: refused for a type githq does not attach or a size past its kind's limit.
  *

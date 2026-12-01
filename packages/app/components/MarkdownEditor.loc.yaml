@@ -40,3 +40,28 @@ moreTools:
   en: More tools
 insert:
   en: Insert
+attach:
+  en: Paste, drop, or click to add files
+attachFiles:
+  en: Attach files
+uploading:
+  plural: count
+  en:
+    one: Uploading 1 file…
+    many: Uploading {count} files…
+noAccess:
+  en: Attaching files needs write access to {repository}
+dropToAttach:
+  en: Drop to attach
+errorType:
+  en: '{name}: only images and videos can be attached'
+errorSize:
+  en: '{name}: larger than {limit}__MB'
+errorTooLarge:
+  en: '{name}: too large to upload'
+errorRefused:
+  en: "{name}: GitHub didn't accept this file"
+errorRefusedSaying:
+  en: '{name}: {message}'
+errorOffline:
+  en: "{name}: couldn't reach GitHub, try again"

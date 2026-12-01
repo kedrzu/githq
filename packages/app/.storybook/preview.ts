@@ -10,6 +10,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { syncSkeletonClock } from '@/components/skeletonClock.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { ACCESSIBILITY_TAGS } from '@/testing/accessibilityTags.js';
+import { setIndexedDbPersistence } from '@/testing/setIndexedDbPersistence.js';
 
 import '@/styles/main.scss';
 
@@ -17,6 +18,8 @@ import '@/styles/main.scss';
 setup(app => {
     const container = createContainer();
     container.set(LanguageContext, () => APP_LANGUAGE);
+    // The local copy in IndexedDB: every Markdown editor reads the user's role in its repository from the stores.
+    setIndexedDbPersistence(container);
     app.use(IocPlugin, { container });
     // Links (`RouterLink`) need a router. Any path renders nothing and stays inside the story's app.
     app.use(

@@ -1,4 +1,4 @@
-import type { ReferenceSearchQuery } from '@githq/github/generated.gen.js';
+import type { ReferenceSearchQuery, RepositoryPermission } from '@githq/github/generated.gen.js';
 import { LanguageContext } from '@nzyme/i18n/LanguageContext.js';
 import { waitFor } from '@nzyme/utils/waitFor.js';
 import { createContainer } from '@nzyme/vue-ioc/createContainer.js';
@@ -8,22 +8,37 @@ import { expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createApp, h, ref } from 'vue';
 
+import { AttachmentUploadError } from '@/attachments/AttachmentUploadError.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
+import { RepositoryStore } from '@/repos/RepositoryStore.js';
 import { Browser } from '@/services/Browser.js';
 import type { BrowserShape } from '@/services/Browser.js';
 import { RenderMarkdownCommand } from '@/services/RenderMarkdownCommand.js';
 import type { RenderMarkdownCommandShape } from '@/services/RenderMarkdownCommand.js';
+import { UploadAttachmentCommand } from '@/services/UploadAttachmentCommand.js';
+import type {
+    UploadAttachmentCommandParams,
+    UploadAttachmentCommandShape,
+} from '@/services/UploadAttachmentCommand.js';
 import { ItemStore } from '@/store/ItemStore.js';
 import type { IssueItem } from '@/store/ItemTypes.js';
+import { createFixedRepositoryStore } from '@/testing/createFixedRepositoryStore.js';
 import { createSignedInBrowser } from '@/testing/createSignedInBrowser.js';
 import { sampleIssue } from '@/testing/sampleItems.js';
 import { setIndexedDbPersistence } from '@/testing/setIndexedDbPersistence.js';
+import { transferFiles } from '@/testing/transferFiles.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
 
+import Button from './Button.vue';
 import MarkdownEditor from './MarkdownEditor.vue';
 import * as stories from './MarkdownEditor.stories.js';
 
-const { Empty, Narrow, Preview, PreviewFailed, Typed } = composeStories(stories);
+const { AsksToDiscard, Empty, Narrow, Preview, PreviewFailed, Typed } = composeStories(stories);
+
+/** The attach control's label, its short words glued to the next by a no-break space. */
+const ATTACH = /^Paste, drop, or\sclick\sto\sadd files$/u;
+/** Where GitHub keeps an uploaded file. */
+const ASSET = 'https://github.com/user-attachments/assets/5c1e0b8a';
 
 test("Preview shows GitHub's rendering without the tools; Write brings back the text as typed", async () => {
     await Empty.run();
@@ -327,6 +342,219 @@ test('a disabled editor’s ⋯ is disabled', async () => {
     await expect.element(page.getByRole('button', { name: 'More formatting' })).toBeDisabled();
 });
 
+test('the head is as tall as the footer, 48 px and its line, with 32 × 32 tools and 16 px icons', async () => {
+    await Typed.run();
+
+    const head = page.getByRole('tablist').element().parentElement;
+    const footer = page.getByRole('button', { name: 'Comment' }).element().parentElement?.parentElement;
+    expect(head?.offsetHeight).toBe(49);
+    expect(footer?.offsetHeight).toBe(49);
+    const bold = page.getByRole('button', { name: 'Bold' }).element();
+    const { width, height } = bold.getBoundingClientRect();
+    expect([width, height]).toEqual([32, 32]);
+    expect(bold.querySelector('svg')?.getBoundingClientRect().width).toBe(16);
+});
+
+test('docked, the tools keep their finger-sized targets and the attach control is "Attach files" under Insert in ⋯, which opens the picker', async () => {
+    const pick = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+    onTestFinished(() => pick.mockRestore());
+    await Typed.run({ args: { ...Typed.args, docked: true } });
+
+    const bold = page.getByRole('button', { name: 'Bold' }).element();
+    expect(bold.getBoundingClientRect().height).toBe(44);
+    await expect.element(page.getByRole('button', { name: ATTACH })).not.toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('button', { name: 'More formatting' }));
+    const items = page
+        .getByRole('menuitem')
+        .elements()
+        .map(item => item.textContent.trim().replace(/\s+/gu, ' '));
+    expect(items.slice(-3)).toEqual(['Mention someone', 'Reference an issue or pull request', 'Attach files']);
+    await userEvent.click(page.getByRole('menuitem', { name: 'Attach files' }));
+    expect(pick).toHaveBeenCalledTimes(1);
+});
+
+test('Tab goes from the text to the attach control, then to the caller’s buttons', async () => {
+    await Typed.run();
+
+    await userEvent.click(page.getByRole('textbox', { name: 'Comment' }));
+    await userEvent.tab();
+    await expect.element(page.getByRole('button', { name: ATTACH })).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(page.getByRole('button', { name: 'Close pull request' })).toHaveFocus();
+});
+
+test('while it asks to discard, the footer shows the question and no attach control', async () => {
+    await AsksToDiscard.run();
+
+    await expect.element(page.getByText('Discard what you wrote?')).toBeVisible();
+    await expect.element(page.getByRole('button', { name: ATTACH })).not.toBeInTheDocument();
+});
+
+test('the attach control shows its label where it fits beside the caller’s buttons, the paperclip alone where not, and nothing where not even that', async () => {
+    const wide = mountAttachingEditor({ width: 680 });
+    await expect.element(wide.view.getByText(ATTACH)).toBeVisible();
+    wide.unmount();
+
+    const narrow = mountAttachingEditor({ width: 380 });
+    const icon = narrow.view.getByRole('button', { name: ATTACH });
+    await expect.poll(() => icon.element().textContent.trim()).toBe('');
+    expect(icon.element().getBoundingClientRect().width).toBe(32);
+    await userEvent.hover(icon);
+    await expect.element(icon).toHaveAccessibleDescription(ATTACH);
+    narrow.unmount();
+
+    const tiny = mountAttachingEditor({ width: 200 });
+    await expect.element(tiny.view.getByRole('button', { name: 'Comment' })).toBeVisible();
+    await expect.element(tiny.view.getByRole('button', { name: ATTACH })).not.toBeInTheDocument();
+    // Paste still attaches.
+    transferFiles({ target: tiny.textarea, kind: 'paste', files: [png('shot.png')] });
+    expect(tiny.uploads).toHaveLength(1);
+});
+
+test('a pasted PNG stands at the caret as a placeholder, which its Markdown replaces once uploaded; uploading is reported meanwhile and Mod+Enter still is the caller’s', async () => {
+    const onSubmit = vi.fn();
+    const editor = mountAttachingEditor({ text: 'Before after', onSubmit });
+    editor.textarea.focus();
+    editor.textarea.setSelectionRange(7, 7);
+
+    expect(transferFiles({ target: editor.textarea, kind: 'paste', files: [png('shot.png')] })).toBe(true);
+
+    await expect.poll(() => editor.text.value).toBe('Before ![Uploading shot.png…]()after');
+    const expected: Partial<UploadAttachmentCommandParams> = {
+        repository: 'acme/web',
+        name: 'shot.png',
+        contentType: 'image/png',
+    };
+    expect(editor.uploads.map(upload => upload.params)).toEqual([expect.objectContaining(expected)]);
+    await expect.poll(() => editor.uploading).toEqual([true]);
+    await expect.element(editor.view.getByRole('button', { name: /^Uploading 1\sfile…$/u })).toBeVisible();
+
+    await userEvent.keyboard('{ControlOrMeta>}{Enter}{/ControlOrMeta}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    editor.uploads[0]!.answer(ASSET);
+    await expect.poll(() => editor.text.value).toBe(`Before ![shot.png](${ASSET})after`);
+    await expect.poll(() => editor.uploading).toEqual([true, false]);
+    await expect.element(editor.view.getByRole('button', { name: ATTACH })).toBeVisible();
+});
+
+test('files dragged over the editor show the drop target; dropped anywhere on it — the footer too — an MP4 lands as its bare URL on a line of its own', async () => {
+    const editor = mountAttachingEditor({ text: 'Recorded:' });
+    editor.textarea.focus();
+    editor.textarea.setSelectionRange(9, 9);
+
+    transferFiles({ target: editor.textarea, kind: 'dragOver', files: [mp4('demo.mp4')] });
+    await expect.element(editor.view.getByText('Drop to attach')).toBeVisible();
+    editor.textarea.dispatchEvent(new DragEvent('dragleave', { bubbles: true, dataTransfer: filesOnly() }));
+    await expect.element(editor.view.getByText('Drop to attach')).not.toBeInTheDocument();
+
+    const footer = editor.view.getByRole('button', { name: 'Comment' }).element();
+    expect(transferFiles({ target: footer, kind: 'drop', files: [mp4('demo.mp4')] })).toBe(true);
+    await expect.element(editor.view.getByText('Drop to attach')).not.toBeInTheDocument();
+    await expect.poll(() => editor.text.value).toBe('Recorded:![Uploading demo.mp4…]()');
+
+    editor.uploads[0]!.answer(ASSET);
+    await expect.poll(() => editor.text.value).toBe(`Recorded:\n${ASSET}`);
+});
+
+test('the attach control opens the file picker, and a file picked lands as a pasted one does', async () => {
+    const editor = mountAttachingEditor({ text: '' });
+    const picker = editor.root.querySelector('input');
+    expect(picker?.type).toBe('file');
+    const pick = vi.spyOn(picker!, 'click').mockImplementation(() => undefined);
+
+    await userEvent.click(editor.view.getByRole('button', { name: ATTACH }));
+    expect(pick).toHaveBeenCalledTimes(1);
+    expect(picker!.accept.split(',')).toEqual(expect.arrayContaining(['.png', '.mp4', 'image/png', 'video/mp4']));
+
+    const data = new DataTransfer();
+    data.items.add(png('shot.png'));
+    picker!.files = data.files;
+    picker!.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await expect.poll(() => editor.text.value).toBe('![Uploading shot.png…]()');
+    editor.uploads[0]!.answer(ASSET);
+    await expect.poll(() => editor.text.value).toBe(`![shot.png](${ASSET})`);
+});
+
+test('a file of another type, too large or refused by GitHub leaves the text as it was and says why in the footer, until the next typing', async () => {
+    const editor = mountAttachingEditor({ text: 'Notes' });
+    editor.textarea.focus();
+    editor.textarea.setSelectionRange(5, 5);
+
+    transferFiles({
+        target: editor.textarea,
+        kind: 'paste',
+        files: [
+            new File(['pdf'], 'notes.pdf', { type: 'application/pdf' }),
+            new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'diagram.png', { type: 'image/png' }),
+            png('shot.png'),
+        ],
+    });
+    expect(editor.uploads.map(upload => upload.params.name)).toEqual(['shot.png']);
+    editor.uploads[0]!.fail(new AttachmentUploadError('refused', 'This file type is not supported.'));
+
+    await expect.poll(() => editor.text.value).toBe('Notes');
+    await expect
+        .poll(errorLines)
+        .toEqual([
+            'notes.pdf: only images and videos can be attached',
+            'diagram.png: larger than 10 MB',
+            'shot.png: This file type is not supported.',
+        ]);
+    await expect.element(editor.view.getByRole('button', { name: ATTACH })).not.toBeInTheDocument();
+
+    await userEvent.type(editor.view.getByRole('textbox', { name: 'Comment' }), '.');
+    await expect.poll(errorLines).toEqual([]);
+    await expect.element(editor.view.getByRole('button', { name: ATTACH })).toBeVisible();
+});
+
+test('without write access the control is off and says why; a pasted file sends nothing and says the same', async () => {
+    const editor = mountAttachingEditor({ text: 'Notes', permission: 'READ' });
+
+    const control = editor.view.getByRole('button', { name: ATTACH });
+    await expect.element(control).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.hover(control);
+    await expect.element(control).toHaveAccessibleDescription(/^Attaching files needs write access to\sacme\/web$/u);
+
+    transferFiles({ target: editor.textarea, kind: 'paste', files: [png('shot.png'), png('second.png')] });
+    expect(editor.uploads).toEqual([]);
+    await expect.poll(errorLines).toEqual(['Attaching files needs write access to acme/web']);
+    expect(editor.text.value).toBe('Notes');
+});
+
+test('a paste of files with text in it is text: nothing is uploaded', () => {
+    const editor = mountAttachingEditor({ text: 'Notes' });
+
+    const taken = transferFiles({ target: editor.textarea, kind: 'paste', files: [png('shot.png')], text: 'shot' });
+
+    expect(taken).toBe(false);
+    expect(editor.uploads).toEqual([]);
+    expect(editor.text.value).toBe('Notes');
+});
+
+test('unmounted, it cancels every upload running and leaves the text as it was; reports no upload running', async () => {
+    const editor = mountAttachingEditor({ text: '' });
+    editor.textarea.focus();
+    transferFiles({ target: editor.textarea, kind: 'paste', files: [png('one.png'), png('two.png')] });
+    await expect.poll(() => editor.text.value).toBe('![Uploading one.png…]()![Uploading two.png…]()');
+
+    editor.unmount();
+
+    expect(editor.uploads.map(upload => upload.params.signal.aborted)).toEqual([true, true]);
+    expect(editor.uploading).toEqual([true, false]);
+    await waitFor(50);
+    expect(editor.text.value).toBe('![Uploading one.png…]()![Uploading two.png…]()');
+});
+
+test('mounted on a text holding a placeholder no upload of its own stands for, it removes it', async () => {
+    const editor = mountAttachingEditor({ text: 'Before ![Uploading shot.png…]()after' });
+
+    await expect.poll(() => editor.text.value).toBe('Before after');
+    expect(editor.uploads).toEqual([]);
+});
+
 /**
  * The editor as the item view holds it: its text and repository the opened item's, changed under it when the user
  * moves on; GitHub rendering a text as `repository: text`, a moment later.
@@ -341,6 +569,7 @@ function mountMovingEditor(initial: { text: string; repository: string }) {
     const container = createContainer();
     container.set(LanguageContext, () => APP_LANGUAGE);
     container.set(RenderMarkdownCommand, render);
+    container.set(RepositoryStore, createFixedRepositoryStore('WRITE'));
     const app = createApp({
         setup: () => () =>
             h(MarkdownEditor, {
@@ -363,6 +592,116 @@ function mountMovingEditor(initial: { text: string; repository: string }) {
     });
 
     return { text, repository, view: page.getByTestId('moving-editor') };
+}
+
+/** The parameters of {@link mountAttachingEditor}. */
+interface AttachingEditorParams {
+    readonly text?: string;
+    /** The user's role in acme/web; WRITE when not given. */
+    readonly permission?: RepositoryPermission;
+    /** The editor's width in px; 680 when not given. */
+    readonly width?: number;
+    readonly onSubmit?: () => void;
+}
+
+/** An upload the spec answers or fails. */
+interface HeldUpload {
+    readonly params: UploadAttachmentCommandParams;
+    answer(url: string): void;
+    fail(error: Error): void;
+}
+
+/**
+ * The editor in acme/web with Cancel and Comment in its footer; every upload held until the spec answers it, and each
+ * `update:uploading` recorded.
+ */
+function mountAttachingEditor(params: AttachingEditorParams) {
+    const uploads: HeldUpload[] = [];
+    const upload: UploadAttachmentCommandShape = uploadParams =>
+        new Promise((resolve, reject) => {
+            uploads.push({ params: uploadParams, answer: resolve, fail: reject });
+        });
+    const uploading: boolean[] = [];
+    const text = ref(params.text ?? '');
+    const container = createContainer();
+    container.set(LanguageContext, () => APP_LANGUAGE);
+    container.set(UploadAttachmentCommand, upload);
+    container.set(RepositoryStore, createFixedRepositoryStore(params.permission ?? 'WRITE'));
+    const app = createApp({
+        setup: () => () =>
+            h(
+                MarkdownEditor,
+                {
+                    label: 'Comment',
+                    modelValue: text.value,
+                    repository: 'acme/web',
+                    onSubmit: params.onSubmit,
+                    'onUpdate:modelValue': (value: string | null | undefined) => {
+                        text.value = value ?? '';
+                    },
+                    'onUpdate:uploading': (value: boolean) => {
+                        uploading.push(value);
+                    },
+                },
+                {
+                    footer: () => [
+                        h(Button, { size: 'md' }, () => 'Cancel'),
+                        h(Button, { size: 'md', variant: 'primary' }, () => 'Comment'),
+                    ],
+                },
+            ),
+    });
+    app.use(IocPlugin, { container });
+    const root = document.createElement('div');
+    root.setAttribute('tid', 'attaching-editor');
+    root.style.width = `${String(params.width ?? 680)}px`;
+    document.body.append(root);
+    app.mount(root);
+    let mounted = true;
+    onTestFinished(() => {
+        if (mounted) {
+            app.unmount();
+        }
+        root.remove();
+    });
+
+    const textarea = root.querySelector('textarea');
+    expect(textarea).toBeInstanceOf(HTMLTextAreaElement);
+    return {
+        text,
+        uploads,
+        uploading,
+        root,
+        textarea: textarea!,
+        view: page.getByTestId('attaching-editor'),
+        unmount() {
+            app.unmount();
+            mounted = false;
+        },
+    };
+}
+
+/** The lines the footer says files were not attached with. */
+function errorLines() {
+    return page
+        .getByRole('alert')
+        .elements()
+        .flatMap(alert => [...alert.querySelectorAll('li')].map(line => line.textContent.trim().replace(/\s+/gu, ' ')));
+}
+
+function png(name: string) {
+    return new File(['png'], name, { type: 'image/png' });
+}
+
+function mp4(name: string) {
+    return new File(['mp4'], name, { type: 'video/mp4' });
+}
+
+/** A drag's data as the browser shows it while dragging: files, unread. */
+function filesOnly() {
+    const data = new DataTransfer();
+    data.items.add(png('drag.png'));
+    return data;
 }
 
 /** The parameters of {@link mountSuggestingEditor}. */
