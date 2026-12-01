@@ -1,3 +1,4 @@
+import type { RepositoryPermission } from '@githq/github/generated.gen.js';
 import { provideContainer } from '@nzyme/vue-ioc/provideContainer.js';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Maximize2 } from 'lucide-vue-next';
@@ -76,6 +77,8 @@ interface PanelOptions {
     readonly notKnown?: boolean;
     /** Opened as an item, its button moving it there. */
     readonly otherArrangement?: OtherArrangement;
+    /** The user's role in the repository, known; not known when not given. */
+    readonly viewerPermission?: RepositoryPermission;
 }
 
 const meta = {
@@ -117,6 +120,14 @@ export const ChecksNarrow: Story = {
 /** The checks at the panel's default width. */
 export const ChecksDefaultWidth: Story = {
     render: () => renderPanel({ width: 440 }),
+};
+
+/** CH85: a user with write access: the failing Actions check offers "Re-run job" at its row's end. */
+export const ChecksRerunnable: Story = {
+    render: () => renderPanel({ width: 440, viewerPermission: 'WRITE' }),
+    play: async ({ canvasElement }) => {
+        await expect(await within(canvasElement).findByRole('button', { name: 'Re-run job' })).toBeInTheDocument();
+    },
 };
 
 /** The checks could not be read: the rollup, and a link to them on GitHub. */
@@ -251,6 +262,7 @@ function renderPanel(options: PanelOptions) {
                 states: new Map([[OID, options.state ?? { pullRequest: null, ci: 'FAILURE' }]]),
                 checks: new Map([[OID, options.checks ?? CHECKS]]),
                 bodies: new Map(options.body === undefined ? [] : [[OID, options.body]]),
+                viewerPermission: options.viewerPermission,
                 failIf: operation => options.failed === true && operation === 'CommitChecks',
                 holdIf: operation =>
                     options.notKnown === true &&

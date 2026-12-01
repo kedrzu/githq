@@ -115,13 +115,13 @@ sit in the window; the commit keeps the pull request the graph shows for it.
 
 - [ ] App · Commits (`DtWFt`): new `Group header` (`bawPg`) `8 · Re-running a commit's failing check`, and `Row of
   screens · Re-running a check` (`j5mmm`) after it, last in the frame.
-- [ ] New `CH85 · A failing check re-run from a commit` (`yUylC`, screen `o6raDY`): the commit details (`b36ILs`) say
+- [x] New `CH85 · A failing check re-run from a commit` (`yUylC`, screen `o6raDY`): the commit details (`b36ILs`) say
   `3 failing` of 10, `7 passed` folded; their check list (`X3Kml`, replacing the Facts' `a3Wdhx`) is W64's rows: `ci /
   test (node 20)` failed after 2m 14s, `ci / e2e (chromium)` failed after 6m 02s, hovered (`$bg-2`) with the `Re-run job`
   icon button (`Icon button / sm`, refresh-cw) right after its duration, `Vercel` Deployment has failed with no button;
   `Log ↗` / `Details ↗` at the row's end as before. Tooltip `Re-run job` (`BKpIy`) under the button, its right edge on
   the button's, so it covers neither Log ↗ nor Details ↗ in the 440 px panel.
-- [ ] New `CH86 · The re-run refused` (`reMjx`, screen `v1W1IO`): CH85 at rest (no hover, no button) with W4l's toast
+- [x] New `CH86 · The re-run refused` (`reMjx`, screen `v1W1IO`): CH85 at rest (no hover, no button) with W4l's toast
   (`ZLQ5J` in `Toasts` `tcimk`, bottom right as in W4l): "ci / e2e (chromium) wasn't re-run: no permission", "GitHub
   refused it: your role in fitloop/webapp can't run workflows. Nothing was started, and the check is still failed.",
   Open on GitHub (O), Dismiss; the status bar's segment red, "Re-run refused by GitHub".
@@ -185,11 +185,11 @@ W64's round 1 entry was built (ticked) and stays; its redraw is the entry below.
   skipped" folded; header "3 failing · 6 passed · 3 skipped"; the merge card's lines "3 checks failing · changes
   requested" and "3 failing, 6 passed". Tooltip `Re-run job` (`bhYOI`) under the button, its right edge on the
   button's (1286, 531 → 1339, 559). Caption note (`nsZBt`) rewritten.
-- [ ] CH85 (`yUylC`), redrawn: the commit details' (`b36ILs`) replaced check list (`X3Kml`) → overrides on the shared
+- [x] CH85 (`yUylC`), redrawn: the commit details' (`b36ILs`) replaced check list (`X3Kml`) → overrides on the shared
   list: "3 failing of 12", ci / test (node 20) and ci / e2e (chromium) failed (no Required), the latter hovered with
   Re-run job at its end, Vercel ↗, 6 passed listed, "3 skipped" folded. Tooltip (`BKpIy`) under the button (1269, 322
   → 1331, 322). Caption note (`tuUHq`) rewritten.
-- [ ] CH86 (`reMjx`), redrawn: its commit details (`TnYFx`) are CH85's list at rest (no hover, no button); the toast
+- [x] CH86 (`reMjx`), redrawn: its commit details (`TnYFx`) are CH85's list at rest (no hover, no button); the toast
   and status bar unchanged. Caption note (`U3BQow`) rewritten.
 - [x] App · Commits (`DtWFt`), `Row of screens · Re-running a check` (`j5mmm`): new `CH87 · Skipped checks unfolded`
   (`BxY6b`, screen `QkDSa`), CH85's window with the fold open and hovered (`$bg-2`, chevron-down), the names gone

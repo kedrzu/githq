@@ -514,7 +514,7 @@ interface WorldRepository {
     tagNames: string[];
     jobs: Map<number, readonly GitHubActionsJob[]>;
     logs: Map<number, GitHubActionsLog>;
-    /** What re-running a run's failed jobs answers instead of starting them ({@link GitHubWorld.refuseRerun}). */
+    /** What re-running a run's failed jobs, or one job, answers instead of starting them ({@link GitHubWorld.refuseRerun}). */
     rerunRefusal: GitHubRestAnswer | null;
     /** What running a workflow answers instead of starting a run ({@link GitHubWorld.refuseDispatch}). */
     dispatchRefusal: GitHubRestAnswer | null;
@@ -933,7 +933,7 @@ export class GitHubWorld {
         return answered.map(job => job.id);
     }
 
-    /** Re-running the repository's runs' failed jobs is refused from now on: GitHub's status and its words. */
+    /** Re-running the repository's runs' failed jobs, or one job, is refused from now on: GitHub's status and its words. */
     refuseRerun(nameWithOwner: string, status: number, message: string): void {
         this.getRepository(nameWithOwner).rerunRefusal = { status, json: { message } };
     }
@@ -3511,8 +3511,15 @@ function answerRerun(repository: WorldRepository, runId: number): GitHubRestAnsw
     return { status: 201, json: {} };
 }
 
-/** Re-runs one job as GitHub does (`POST …/actions/jobs/{id}/rerun`): its run goes again as its next attempt, the job started. */
+/**
+ * Re-runs one job as GitHub does (`POST …/actions/jobs/{id}/rerun`): its run goes again as its next attempt, the job
+ * started, unless {@link GitHubWorld.refuseRerun} said otherwise.
+ */
 function answerRerunJob(repository: WorldRepository, jobId: number): GitHubRestAnswer {
+    if (repository.rerunRefusal) {
+        return repository.rerunRefusal;
+    }
+
     const runId = [...repository.jobs].find(([, jobs]) => jobs.some(job => job.id === jobId))?.[0];
     if (runId === undefined) {
         return { status: 404, json: { message: 'Not Found' } };

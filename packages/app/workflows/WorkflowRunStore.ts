@@ -90,7 +90,7 @@ export type WorkflowLogState =
     /** The app turned it down, GitHub having no part in it. */
     | { readonly status: 'refused' };
 
-/** What a {@link WorkflowAction} was asked of: a run, or a workflow. */
+/** What a {@link WorkflowAction} was asked of: a run, a workflow, or a check that is a job, re-run from its row (CH85). */
 export type WorkflowActionTarget =
     | {
           readonly kind: 'run';
@@ -103,6 +103,13 @@ export type WorkflowActionTarget =
           readonly kind: 'workflow';
           readonly workflowName: string;
           /** The workflow on GitHub. */
+          readonly url: string;
+      }
+    | {
+          readonly kind: 'check';
+          /** As the check list names it: "ci / e2e (chromium)". */
+          readonly name: string;
+          /** The check on GitHub. */
           readonly url: string;
       };
 
@@ -134,6 +141,17 @@ export interface WorkflowRunTarget {
 /** A job of a run to re-run. */
 export interface WorkflowJobTarget extends WorkflowRunTarget {
     readonly jobId: number;
+}
+
+/** A commit's failing check that is an Actions job, to re-run (CH85): no run of the store's, the check list's row. */
+export interface WorkflowCheckTarget {
+    /** `owner/name`. */
+    readonly nameWithOwner: string;
+    readonly jobId: number;
+    /** As the check list names it, for a failure's toast. */
+    readonly name: string;
+    /** The check on GitHub. */
+    readonly url: string;
 }
 
 /** A workflow to turn off or on. */
@@ -292,7 +310,8 @@ const NO_ANNOTATIONS: readonly WorkflowJobAnnotation[] = [];
  * Re-running a run's failed jobs, all of them or one (actions D10, W4j, W4l) starts here too, and shows at once: the run
  * and the jobs read as running, until GitHub's reads say so themselves. GitHub refusing it takes that back and is said
  * by a toast and the status bar's segment of its own: a re-run is no item's edit, so it stays out of the `EditQueue`.
- * Cancelling a run and turning a workflow off or on go the same way.
+ * Cancelling a run and turning a workflow off or on go the same way, and so does re-running a commit's failing check
+ * (CH85, CH86), a commit being no item either, except that it shows nothing until the commit's checks are read again.
  */
 export type WorkflowRunStore = Resolved<typeof WorkflowRunStore>;
 export const WorkflowRunStore = defineService({
@@ -347,6 +366,7 @@ export const WorkflowRunStore = defineService({
             rerun,
             rerunAll,
             rerunJob,
+            rerunCheck,
             cancel,
             setEnabled,
             getRun,
@@ -420,6 +440,27 @@ export const WorkflowRunStore = defineService({
                     request: rest => rerunWorkflowJob(rest, { nameWithOwner, jobId }),
                 });
             }
+        }
+
+        /**
+         * Re-runs the job a commit's failing check is (CH85), drawing nothing: the check list changes only when the
+         * commit's checks are read again. A refusal is said as a run's re-run is, naming the check.
+         */
+        function rerunCheck({ nameWithOwner, jobId, name, url }: WorkflowCheckTarget) {
+            const current = sessionRef.value;
+            const target: WorkflowActionTarget = { kind: 'check', name, url };
+            if (!current || !begin({ current, nameWithOwner, action: 'rerunJob', target })) {
+                return;
+            }
+
+            void send({
+                current,
+                nameWithOwner,
+                action: 'rerunJob',
+                target,
+                request: () => rerunWorkflowJob(current.rest, { nameWithOwner, jobId }),
+                sent: () => forgetJobReads(current, nameWithOwner, [jobId]),
+            });
         }
 
         /**
@@ -511,20 +552,7 @@ export const WorkflowRunStore = defineService({
                 target,
                 request: () => request(current.rest),
                 sent: () => {
-                    // A job re-run under the same id has another log coming, and maybe other annotations.
-                    const annotations = new Map(current.annotations.value);
-                    for (const jobId of layer.jobs.keys()) {
-                        const jobKey = getKey(nameWithOwner, jobId);
-                        current.logs.delete(jobKey);
-                        const known = annotations.get(jobKey);
-                        if (known) {
-                            // Kept as asked for: a read of the jobs still showing it as it finished asks nothing.
-                            annotations.set(jobKey, { completedAt: known.completedAt, annotations: [] });
-                        }
-                    }
-
-                    current.annotations.value = annotations;
-
+                    forgetJobReads(current, nameWithOwner, layer.jobs.keys());
                     clock.schedule(() => {
                         dropRerun({ current, key, layer });
                     }, RERUN_LANDING_MS);
@@ -879,6 +907,22 @@ export const WorkflowRunStore = defineService({
                     settleAnnotations({ current, asked, settle: () => null });
                 }
             }
+        }
+
+        /** A job re-run under the same id has another log coming, and maybe other annotations. */
+        function forgetJobReads(current: RunSession, nameWithOwner: string, jobIds: Iterable<number>) {
+            const annotations = new Map(current.annotations.value);
+            for (const jobId of jobIds) {
+                const jobKey = getKey(nameWithOwner, jobId);
+                current.logs.delete(jobKey);
+                const known = annotations.get(jobKey);
+                if (known) {
+                    // Kept as asked for: a read of the jobs still showing it as it finished asks nothing.
+                    annotations.set(jobKey, { completedAt: known.completedAt, annotations: [] });
+                }
+            }
+
+            current.annotations.value = annotations;
         }
 
         /** Unless a newer re-run of the run took its place. */

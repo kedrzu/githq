@@ -38,6 +38,8 @@ outcomeRerunFailed:
   en: Nothing was started, and the run is still failed.
 outcomeRerun:
   en: Nothing was started.
+outcomeRerunCheck:
+  en: Nothing was started, and the check is still failed.
 outcomeCancel:
   en: The run goes on.
 outcomeDisable:
@@ -48,16 +50,22 @@ theRun:
   en: the run
 theWorkflow:
   en: the workflow
+theCheck:
+  en: the check
 theRunStart:
   en: The run
 theWorkflowStart:
   en: The workflow
+theCheckStart:
+  en: The check
 detailNoPermission:
   en: "GitHub refused it: your role in {repository} can't {ability}. {outcome}"
 detailTooOld:
   en: 'GitHub refused it: a run can be re-run for about a month after it ran. Nothing was started. A new commit or a manual run on GitHub starts a new one.'
 detailAlreadyRunning:
   en: 'GitHub refused it: someone else re-ran it a moment ago. This page now follows that run.'
+detailAlreadyRunningCheck:
+  en: "GitHub refused it: someone else re-ran it a moment ago. The check shows that run once it's read again."
 detailAlreadyFinished:
   en: 'GitHub refused it: the run finished before the cancel got there. githq now shows how it ended.'
 detailOrganizationRestricted:

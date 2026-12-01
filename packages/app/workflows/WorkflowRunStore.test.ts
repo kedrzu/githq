@@ -23,6 +23,7 @@ import { TrackingStore } from '@/tracking/TrackingStore.js';
 import { JobLogRefusal } from './utils/JobLogRefusal.js';
 import { WorkflowRunHistory } from './WorkflowRunHistory.js';
 import { WorkflowRunStore } from './WorkflowRunStore.js';
+import type { WorkflowCheckTarget, WorkflowRerunFailure } from './WorkflowRunStore.js';
 import { WorkflowStore } from './WorkflowStore.js';
 
 const REPO = 'acme/web';
@@ -38,6 +39,13 @@ const STEPS = [
         completedAt: '2026-11-02T19:00:20Z',
     },
 ];
+/** Job 70 as a commit's check list shows it. */
+const CHECK: WorkflowCheckTarget = {
+    nameWithOwner: REPO,
+    jobId: JOB,
+    name: 'Deploy / Job 70',
+    url: `https://github.com/${REPO}/actions/runs/${RUN}/job/${JOB}`,
+};
 const FINISHED = '2026-11-02T19:01:00Z';
 const AGAIN = '2026-11-02T19:09:00Z';
 const NOT_ACQUIRED: WorkflowJobAnnotation = {
@@ -609,6 +617,55 @@ test('re-running a job shows only that one running and asks for it by its id', a
     ]);
     await session.clock.advance(0);
     expect(actionRequests(session.github.requests)).toEqual([`POST /repos/${REPO}/actions/jobs/71/rerun`]);
+});
+
+test('CH85: a commit’s check re-runs its job by its id and draws nothing: its run and job stay as read, nothing is read again', async () => {
+    const context = setup(worldWithRun());
+    const { session, store } = context;
+    await read(context);
+    const before = session.github.requests.length;
+
+    store.rerunCheck(CHECK);
+
+    expect(store.getJobs(REPO, RUN).jobs).toMatchObject([{ id: JOB, status: 'completed', conclusion: 'failure' }]);
+    await session.clock.advance(0);
+    expect(session.github.requests.slice(before).map(({ operation }) => operation)).toEqual([
+        `POST /repos/${REPO}/actions/jobs/${JOB}/rerun`,
+    ]);
+    expect(store.getRun(REPO, RUN).run).toMatchObject({ status: 'completed', conclusion: 'failure' });
+    expect(store.rerunFailure).toBeNull();
+});
+
+test('CH86: a commit’s check GitHub refused to re-run is said naming the check; with the allowance used up nothing is sent', async () => {
+    const context = setup(worldWithRun(), {
+        actionAnswer: () => ({ status: 403, body: { message: 'Must have admin rights to Repository.' } }),
+    });
+    const { session, store } = context;
+
+    store.rerunCheck(CHECK);
+    await session.clock.advance(0);
+
+    const refused: WorkflowRerunFailure = {
+        nameWithOwner: REPO,
+        action: 'rerunJob',
+        target: { kind: 'check', name: CHECK.name, url: CHECK.url },
+        reason: { kind: 'noPermission' },
+        toast: true,
+        at: session.clock.now(),
+    };
+    expect(store.rerunFailure).toEqual(refused);
+
+    const until = session.clock.now() + 60_000;
+    session.container.resolve(GitHubRateLimitStore).update({
+        resource: 'core',
+        limit: 5000,
+        remaining: 0,
+        resetAt: new Date(until),
+    });
+    store.rerunCheck(CHECK);
+    await session.clock.advance(0);
+    expect(actionRequests(session.github.requests)).toHaveLength(1);
+    expect(store.rerunFailure).toMatchObject({ target: { kind: 'check' }, reason: { kind: 'allowance', until } });
 });
 
 test('a run that finished is not cancelled; one that ended before the cancel got there says so', async () => {

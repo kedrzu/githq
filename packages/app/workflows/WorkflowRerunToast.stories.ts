@@ -18,6 +18,11 @@ const WORKFLOW: WorkflowActionTarget = {
     workflowName: 'Deploy',
     url: 'https://github.com/fitloop/webapp/blob/main/.github/workflows/deploy.yml',
 };
+const CHECK: WorkflowActionTarget = {
+    kind: 'check',
+    name: 'ci / e2e (chromium)',
+    url: 'https://github.com/fitloop/webapp/actions/runs/4821/job/9001',
+};
 
 /** The toast over a screen whose store holds a re-run of the failed jobs, or `action`, that failed for `reason`. */
 function withReason(
@@ -53,6 +58,7 @@ function withReason(
                     rerun: () => undefined,
                     rerunAll: () => undefined,
                     rerunJob: () => undefined,
+                    rerunCheck: () => undefined,
                     cancel: () => undefined,
                     setEnabled: () => undefined,
                     getRun: () => ({ run: null, status: 'loading', httpStatus: null }),
@@ -117,3 +123,14 @@ export const CancelAlreadyFinished: Story = { decorators: [withReason({ kind: 'a
 export const DisableNoPermission: Story = {
     decorators: [withReason({ kind: 'noPermission' }, 'disable', WORKFLOW)],
 };
+
+/** CH86: a commit's failing check GitHub did not re-run for the user's role: named, the check still failed. */
+export const CheckNoPermission: Story = { decorators: [withReason({ kind: 'noPermission' }, 'rerunJob', CHECK)] };
+
+/** A commit's check someone re-ran a moment ago: the check list shows it once read again; GitHub shows it now. */
+export const CheckAlreadyRunning: Story = {
+    decorators: [withReason({ kind: 'alreadyRunning' }, 'rerunJob', CHECK)],
+};
+
+/** A commit's check with no answer from GitHub: the check stays as last read. */
+export const CheckUnreachable: Story = { decorators: [withReason({ kind: 'unreachable' }, 'rerunJob', CHECK)] };

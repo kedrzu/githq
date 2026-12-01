@@ -2,7 +2,7 @@ import { assertValue } from '@nzyme/utils/assert.js';
 import { createPromise } from '@nzyme/utils/createPromise.js';
 import { IocPlugin } from '@nzyme/vue-ioc/IocPlugin.js';
 import { expect, onTestFinished, test, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { createApp, defineComponent, h } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
@@ -17,7 +17,10 @@ import {
     sampleLongCommitBody,
     sampleWebappHistory,
 } from '@/testing/sampleCommits.js';
+import { RepositoryStore } from '@/repos/RepositoryStore.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
+import { WorkflowRunStore } from '@/workflows/WorkflowRunStore.js';
+import type { WorkflowRerunFailure } from '@/workflows/WorkflowRunStore.js';
 
 import CommitDetails from './CommitDetails.vue';
 import type { CommitRowRef } from './CommitRow.vue';
@@ -379,6 +382,64 @@ test("CH57: no refs, no pull request, no checks, no parent: each group that stay
         .toEqual(['Pull request', 'Checks', 'Refs']);
 });
 
+test('CH85: "Re-run job" is on a failing Actions check only for a user known to have write access: none while unknown, none with read access', async () => {
+    const unknown = await mount(rerunnable(), 'c1');
+    await expect.element(unknown.panel.getByRole('link', { name: 'ci / e2e (chromium)' })).toBeVisible();
+    expect(unknown.panel.getByRole('button', { name: 'Re-run job' }).elements()).toHaveLength(0);
+    unknown.unmount();
+
+    const reader = await mount(rerunnable({ viewerPermission: 'READ' }), 'c1');
+    await reader.container.resolve(RepositoryStore).ensure(REPOSITORY);
+    await expect.element(reader.panel.getByRole('link', { name: 'ci / e2e (chromium)' })).toBeVisible();
+    expect(reader.panel.getByRole('button', { name: 'Re-run job' }).elements()).toHaveLength(0);
+    reader.unmount();
+
+    const writer = await mount(rerunnable({ viewerPermission: 'WRITE' }), 'c1');
+    await expect.element(writer.panel.getByRole('button', { name: 'Re-run job' })).toBeInTheDocument();
+    // The failing check alone: not the one that passed.
+    expect(writer.panel.getByRole('button', { name: 'Re-run job' }).elements()).toHaveLength(1);
+});
+
+test("CH85, CH86: Re-run job asks GitHub to re-run the check's job and draws nothing; a refusal is the run store's, naming the check", async () => {
+    const rerun = 'POST /repos/acme/web/actions/jobs/456/rerun';
+    const { panel, container, github } = await mount(
+        rerunnable({
+            viewerPermission: 'WRITE',
+            answerRest: request =>
+                request === rerun
+                    ? Response.json({ message: 'Must have admin rights to Repository.' }, { status: 403 })
+                    : null,
+        }),
+        'c1',
+    );
+    const row = panel.getByRole('listitem').filter({ hasText: 'e2e (chromium)' });
+    await expect.element(row.getByRole('button', { name: 'Re-run job' })).toBeInTheDocument();
+    const checksRead = github.requests.filter(request => request === 'CommitChecks').length;
+
+    await userEvent.hover(row);
+    await userEvent.click(row.getByRole('button', { name: 'Re-run job' }));
+
+    const runs = container.resolve(WorkflowRunStore);
+    await expect.poll(() => runs.rerunFailure).not.toBeNull();
+    const expected: WorkflowRerunFailure = {
+        nameWithOwner: REPOSITORY,
+        action: 'rerunJob',
+        target: {
+            kind: 'check',
+            name: 'ci / e2e (chromium)',
+            url: 'https://github.com/acme/web/actions/runs/123/job/456',
+        },
+        reason: { kind: 'noPermission' },
+        toast: true,
+        at: SAMPLE_COMMITS_NOW,
+    };
+    expect(runs.rerunFailure).toEqual(expected);
+    expect(github.requests.filter(request => request === rerun)).toHaveLength(1);
+    // Nothing drawn, nothing read again: the check stands as last read.
+    await expect.element(row).toHaveTextContent(/failed after/);
+    expect(github.requests.filter(request => request === 'CommitChecks')).toHaveLength(checksRead);
+});
+
 test('D12: a commit not loaded is quiet until it is read, and then drawn from the read', async () => {
     const history = [sampleCommit('c1', 10, ['old'])];
     const options: CommitGraphTestOptions = {
@@ -414,6 +475,18 @@ test('CH40: a read that fails says so quietly: a commit not loaded has the rest 
     await expect.element(loaded.panel.getByRole('heading', { name: 'Commit c1' })).toBeVisible();
 });
 
+/** A commit with a failing Actions check and one that passed, the user's role as `options` give it. */
+function rerunnable(options: Partial<CommitGraphTestOptions> = {}): CommitGraphTestOptions {
+    return {
+        commits: [sampleCommit('c1', 10)],
+        states: new Map([['c1', { pullRequest: null, ci: 'FAILURE' }]]),
+        checks: new Map([
+            ['c1', [sampleCheckRun('e2e (chromium)', 'FAILURE', 'ci'), sampleCheckRun('lint', 'SUCCESS', 'ci')]],
+        ]),
+        ...options,
+    };
+}
+
 /** A colour token of `styles/tokens.scss` as `getComputedStyle` writes it. */
 function getTokenColour(name: string) {
     const hex = new RegExp(`^\\$${name}: #([0-9a-f]{6});`, 'm').exec(tokens)?.[1] ?? '';
@@ -428,7 +501,7 @@ function getRowStarts(panel: Element) {
 
 /** The panel on the commit `oid`, its graph opened and its details, state and checks asked for, as the view does. */
 async function mount(options: CommitGraphTestOptions, oid: string, panel: MountOptions = {}) {
-    const { container, store, ready } = createCommitGraphTest(options);
+    const { container, store, github, ready } = createCommitGraphTest(options);
     await ready;
     if (panel.tracked) {
         const tracking = container.resolve(TrackingStore);
@@ -471,7 +544,7 @@ async function mount(options: CommitGraphTestOptions, oid: string, panel: MountO
     let mounted = true;
     onTestFinished(unmount);
 
-    return { store, unmount, panel: page.getByRole('region', { name: 'Commit details' }) };
+    return { store, container, github, unmount, panel: page.getByRole('region', { name: 'Commit details' }) };
 
     function unmount() {
         if (mounted) {
