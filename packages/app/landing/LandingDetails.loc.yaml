@@ -39,4 +39,4 @@ stacksBody:
 ownAppTitle:
   en: Your organization’s own app
 ownAppBody:
-  en: "Sign in through an OAuth App your organization owns, for extra security: no third-party app to approve, and githq never has its secret."
+  en: 'Sign in through an OAuth App your organization owns, for extra security: no third-party app to approve, and githq never has its secret.'
