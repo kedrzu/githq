@@ -1,3 +1,4 @@
+import type { WorkflowJobAnnotation } from '@githq/github/readCheckRunAnnotations.js';
 import type { GitHubWorkflowRunDetail } from '@githq/github/rest/getWorkflowRun.js';
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -73,8 +74,14 @@ export interface BuildWorkflowRunParams {
     readonly overview: boolean;
 }
 
-/** What a job's log pane shows. */
-export type WorkflowLogPane =
+/**
+ * What a job's log pane shows, with the failures and warnings GitHub annotated the job with, failures first, each in
+ * GitHub's order: for a job GitHub failed before it started, the only word of why. None with no job.
+ */
+export type WorkflowLogPane = WorkflowLogPaneContent & { readonly annotations: readonly WorkflowJobAnnotation[] };
+
+/** What a job's log pane shows of its log. */
+export type WorkflowLogPaneContent =
     /** Nothing to read yet: GitHub does not stream a running job's log, and may answer 404 for it (W4j). */
     | { readonly kind: 'running'; readonly job: GitHubWorkflowJob }
     /** It never ran, so it has no log: skipped, or cancelled before it started. */
@@ -99,12 +106,16 @@ export interface GetWorkflowLogPaneParams {
     readonly job: GitHubWorkflowJob | null;
     /** Starts the read the first time it is asked. */
     readonly readLog: (job: GitHubWorkflowJob) => WorkflowLogState;
+    /** The job's annotations as known, in GitHub's order. */
+    readonly readAnnotations: (job: GitHubWorkflowJob) => readonly WorkflowJobAnnotation[];
     /** Epoch ms "just finished" is counted from. */
     readonly now: number;
 }
 
 /** How long after a job finishes GitHub saying it has no log means "not yet", not "no longer". */
 const LOG_LANDING_MS = 5 * 60_000;
+
+const ANNOTATION_RANK: Readonly<Record<WorkflowJobAnnotation['level'], number>> = { failure: 0, warning: 1 };
 
 const MARK_RANK: Readonly<Record<WorkflowJobMark, number>> = {
     failed: 0,
@@ -197,11 +208,16 @@ export function canRerunFailedJobs(
  * Its mark is read without the run's conclusion on purpose: such a job, failed in a run that failed, still never ran.
  */
 export function getWorkflowLogPane(params: GetWorkflowLogPaneParams): WorkflowLogPane {
-    const { job, readLog, now } = params;
+    const { job, readAnnotations } = params;
     if (!job) {
-        return { kind: 'loading', job };
+        return { kind: 'loading', job, annotations: [] };
     }
 
+    const annotations = readAnnotations(job).toSorted((a, b) => ANNOTATION_RANK[a.level] - ANNOTATION_RANK[b.level]);
+    return { ...getPaneContent(job, params), annotations };
+}
+
+function getPaneContent(job: GitHubWorkflowJob, { readLog, now }: GetWorkflowLogPaneParams): WorkflowLogPaneContent {
     const mark = getJobMark(job);
     switch (mark) {
         case 'running':
@@ -219,7 +235,7 @@ export function getWorkflowLogPane(params: GetWorkflowLogPaneParams): WorkflowLo
     }
 }
 
-function getReadPane(job: GitHubWorkflowJob, state: WorkflowLogState, now: number): WorkflowLogPane {
+function getReadPane(job: GitHubWorkflowJob, state: WorkflowLogState, now: number): WorkflowLogPaneContent {
     switch (state.status) {
         case 'loading':
             return { kind: 'loading', job };

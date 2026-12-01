@@ -271,6 +271,7 @@ function viewOf(params: Partial<BuildWorkflowRunParams>, readLog: () => Workflow
         logPane: getWorkflowLogPane({
             job: model.body.kind === 'jobs' ? model.selectedJob : null,
             readLog,
+            readAnnotations: () => [],
             now: SAMPLE_WORKFLOWS_NOW,
         }),
         gitRef: { name: 'main', kind: 'branch' } as const,

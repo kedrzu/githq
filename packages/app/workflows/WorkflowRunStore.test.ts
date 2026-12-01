@@ -2,6 +2,8 @@
 // IndexedDB for bun; every test uses its own login, so their databases never meet.
 import 'fake-indexeddb/auto';
 
+import type { CheckRunAnnotationsQuery } from '@githq/github/generated.gen.js';
+import type { WorkflowJobAnnotation } from '@githq/github/readCheckRunAnnotations.js';
 import { expect, test } from 'bun:test';
 import { computed } from 'vue';
 
@@ -12,7 +14,7 @@ import { GitHubRateLimitStore } from '@/services/GitHubRateLimitStore.js';
 import { createActionsWorld } from '@/testing/createActionsWorld.js';
 import type { ActionsWorld } from '@/testing/createActionsWorld.js';
 import { createTestSession } from '@/testing/createTestSession.js';
-import type { TestGraphQLRequest, TestRestAnswer } from '@/testing/createTestSession.js';
+import type { TestGraphQLAnswer, TestGraphQLRequest, TestRestAnswer } from '@/testing/createTestSession.js';
 import { setIndexedDbPersistence } from '@/testing/setIndexedDbPersistence.js';
 import { ReloadHolds } from '@/sync/ReloadHolds.js';
 import { uniqueLogin } from '@/testing/uniqueLogin.js';
@@ -36,6 +38,14 @@ const STEPS = [
         completedAt: '2026-11-02T19:00:20Z',
     },
 ];
+const FINISHED = '2026-11-02T19:01:00Z';
+const AGAIN = '2026-11-02T19:09:00Z';
+const NOT_ACQUIRED: WorkflowJobAnnotation = {
+    level: 'failure',
+    title: null,
+    message: 'The job was not acquired by Runner of type hosted even after multiple attempts',
+};
+const DEPRECATED: WorkflowJobAnnotation = { level: 'warning', title: 'Node', message: 'Node 16 is deprecated' };
 const LOG =
     '\uFEFF2026-11-02T19:00:10.1234567Z ##[group]Run bun test\n2026-11-02T19:00:11.1234567Z ##[error]exit code 1\n';
 
@@ -367,8 +377,8 @@ test('W4j: a re-run shows at once: the run and its failed jobs running, the atte
     const answer = createPromise();
     session.github.hold = answer.promise;
 
-    store.rerun(REPO, RUN);
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
 
     expect(store.getRun(REPO, RUN).run).toMatchObject({ status: 'in_progress', conclusion: null });
     expect(store.getJobs(REPO, RUN).jobs).toMatchObject([
@@ -386,7 +396,7 @@ test('W4j: with GitHub’s reads still saying it failed the run stays running, t
     const { session, store } = context;
     await read(context);
 
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     await session.clock.advance(0);
     expect(store.getRun(REPO, RUN).run?.status).toBe('in_progress');
 
@@ -403,7 +413,7 @@ test('W4j: the failed job’s log is read again once it finishes under the same 
     await session.clock.advance(0);
     expect(logRequests(session.github.requests)).toHaveLength(1);
 
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     await session.clock.advance(0);
     store.getLog({ nameWithOwner: REPO, jobId: JOB, steps: [] });
     await session.clock.advance(0);
@@ -412,14 +422,16 @@ test('W4j: the failed job’s log is read again once it finishes under the same 
 });
 
 test('W4l: a refusal takes it all back, shows once until dismissed, and offers the re-run again', async () => {
-    const context = setup(worldWithRun(), () => ({
-        status: 403,
-        body: { message: 'Unable to retry this workflow run because it was created over a month ago' },
-    }));
+    const context = setup(worldWithRun(), {
+        actionAnswer: () => ({
+            status: 403,
+            body: { message: 'Unable to retry this workflow run because it was created over a month ago' },
+        }),
+    });
     const { session, store } = context;
     await read(context);
 
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     await session.clock.advance(0);
 
     expect(store.getRun(REPO, RUN).run).toMatchObject({ status: 'completed', conclusion: 'failure' });
@@ -436,22 +448,24 @@ test('W4l: a refusal takes it all back, shows once until dismissed, and offers t
     store.dismissRerunFailure();
     expect(store.rerunFailure).toBeNull();
 
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     await session.clock.advance(0);
     expect(rerunRequests(session.github.requests)).toHaveLength(2);
 });
 
 test('W4l: “already running” follows the run GitHub says is going', async () => {
     const world = worldWithRun();
-    const context = setup(world, () => {
-        const repository = world.repository(REPO);
-        repository.runs = repository.runs.map(run => ({ ...run, status: 'in_progress', conclusion: null }));
-        return { status: 403, body: { message: 'This workflow is already running' } };
+    const context = setup(world, {
+        actionAnswer: () => {
+            const repository = world.repository(REPO);
+            repository.runs = repository.runs.map(run => ({ ...run, status: 'in_progress', conclusion: null }));
+            return { status: 403, body: { message: 'This workflow is already running' } };
+        },
     });
     const { session, store } = context;
     await read(context);
 
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     await session.clock.advance(0);
 
     expect(store.rerunFailure?.reason.kind).toBe('alreadyRunning');
@@ -470,7 +484,7 @@ test('with the allowance used up nothing is sent and nothing shows as running, a
         resetAt: new Date(until),
     });
 
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     await session.clock.advance(0);
 
     expect(rerunRequests(session.github.requests)).toEqual([]);
@@ -478,28 +492,48 @@ test('with the allowance used up nothing is sent and nothing shows as running, a
     expect(store.rerunFailure?.reason).toEqual({ kind: 'allowance', until });
 });
 
-test('nothing failed, or nothing known, sends nothing', async () => {
+test('with the jobs known and none of them failed nothing is sent', async () => {
     const world = worldWithRun();
     world.repository(REPO).jobs.set(RUN, [{ ...job(JOB), conclusion: 'success' }]);
     const context = setup(world);
     const { session, store } = context;
-
-    store.rerun(REPO, RUN);
     await read(context);
-    store.rerun(REPO, RUN);
+
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     await session.clock.advance(0);
 
     expect(rerunRequests(session.github.requests)).toEqual([]);
 });
 
+test('re-running the failed jobs of a run whose jobs were never read, a row of its workflow’s runs, sends it and shows the run running at once', async () => {
+    const { session, store } = setup(worldWithRun());
+    session.container.resolve(TrackingStore).track({ repository: { nameWithOwner: REPO, id: 'R_web' } });
+    const stored = storedRun();
+    session.container.resolve(WorkflowStore).set(stored);
+    const row = stored.workflows[0]?.runs[0];
+    expect(row).toBeDefined();
+    const answer = createPromise();
+    session.github.hold = answer.promise;
+
+    store.rerun({ nameWithOwner: REPO, run: row! });
+
+    expect(store.getRun(REPO, RUN).run).toMatchObject({ status: 'in_progress', conclusion: null, runAttempt: 2 });
+    answer.resolve();
+    await session.clock.advance(0);
+    expect(actionRequests(session.github.requests)).toEqual([
+        `POST /repos/${REPO}/actions/runs/${RUN}/rerun-failed-jobs`,
+    ]);
+    expect(store.rerunFailure).toBeNull();
+});
+
 test('the tab does not reload while a re-run’s answer is due or its failure not dismissed', async () => {
-    const context = setup(worldWithRun(), () => ({ status: 502, body: { message: 'Bad gateway' } }));
+    const context = setup(worldWithRun(), { actionAnswer: () => ({ status: 502, body: { message: 'Bad gateway' } }) });
     const { session, store } = context;
     await read(context);
     const holds = session.container.resolve(ReloadHolds);
     expect(holds.held).toBe(false);
 
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     expect(holds.held).toBe(true);
     await session.clock.advance(0);
     expect(store.rerunFailure?.reason).toEqual({ kind: 'serverError', status: 502 });
@@ -510,16 +544,18 @@ test('the tab does not reload while a re-run’s answer is due or its failure no
 });
 
 test('an answer for a session that ended changes nothing and throws nothing', async () => {
-    const context = setup(worldWithRun(), () => ({
-        status: 403,
-        body: { message: 'This workflow is already running' },
-    }));
+    const context = setup(worldWithRun(), {
+        actionAnswer: () => ({
+            status: 403,
+            body: { message: 'This workflow is already running' },
+        }),
+    });
     const { session, store } = context;
     await read(context);
     const answer = createPromise();
     session.github.hold = answer.promise;
 
-    store.rerun(REPO, RUN);
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
     session.container.resolve(AuthStore).signOut();
     answer.resolve();
     await session.clock.advance(0);
@@ -531,9 +567,11 @@ test('re-running all jobs shows each running at once, the passed ones too, goes 
     const world = worldWithRun();
     const repository = world.repository(REPO);
     repository.jobs.set(RUN, [job(JOB), { ...job(71), conclusion: 'success' }]);
-    const context = setup(world, () => {
-        repository.runs = repository.runs.map(run => ({ ...run, status: 'in_progress', conclusion: null }));
-        return { status: 201, body: {} };
+    const context = setup(world, {
+        actionAnswer: () => {
+            repository.runs = repository.runs.map(run => ({ ...run, status: 'in_progress', conclusion: null }));
+            return { status: 201, body: {} };
+        },
     });
     const { session, store } = context;
     const history = session.container.resolve(WorkflowRunHistory);
@@ -575,10 +613,12 @@ test('re-running a job shows only that one running and asks for it by its id', a
 
 test('a run that finished is not cancelled; one that ended before the cancel got there says so', async () => {
     const world = worldWithRun();
-    const context = setup(world, () => ({
-        status: 409,
-        body: { message: 'Cannot cancel a workflow run that is completed.' },
-    }));
+    const context = setup(world, {
+        actionAnswer: () => ({
+            status: 409,
+            body: { message: 'Cannot cancel a workflow run that is completed.' },
+        }),
+    });
     const { session, store } = context;
     await read(context);
 
@@ -600,9 +640,11 @@ test('a run cancelled shows cancelled in its workflow’s runs list once GitHub 
     const world = worldWithRun();
     const repository = world.repository(REPO);
     repository.runs = repository.runs.map(run => ({ ...run, status: 'in_progress', conclusion: null }));
-    const context = setup(world, () => {
-        repository.runs = repository.runs.map(run => ({ ...run, status: 'completed', conclusion: 'cancelled' }));
-        return { status: 202, body: {} };
+    const context = setup(world, {
+        actionAnswer: () => {
+            repository.runs = repository.runs.map(run => ({ ...run, status: 'completed', conclusion: 'cancelled' }));
+            return { status: 202, body: {} };
+        },
     });
     const { session, store } = context;
     const history = session.container.resolve(WorkflowRunHistory);
@@ -618,10 +660,12 @@ test('a run cancelled shows cancelled in its workflow’s runs list once GitHub 
 });
 
 test('a workflow disabled shows disabled at once; GitHub refusing it brings it back and says so', async () => {
-    const { session, store } = setup(worldWithRun(), () => ({
-        status: 403,
-        body: { message: 'Resource not accessible by integration' },
-    }));
+    const { session, store } = setup(worldWithRun(), {
+        actionAnswer: () => ({
+            status: 403,
+            body: { message: 'Resource not accessible by integration' },
+        }),
+    });
     session.container.resolve(TrackingStore).track({ repository: { nameWithOwner: REPO, id: 'R_web' } });
     const workflows = session.container.resolve(WorkflowStore);
     workflows.set(storedRun());
@@ -642,6 +686,106 @@ test('a workflow disabled shows disabled at once; GitHub refusing it brings it b
     });
 });
 
+test('the annotations of the finished jobs are read in one go as the jobs land, and again for a job finished anew', async () => {
+    const world = worldWithRun();
+    const repository = world.repository(REPO);
+    repository.jobs.set(RUN, [
+        annotated(JOB, FINISHED),
+        annotated(71, FINISHED),
+        { ...annotated(72, FINISHED), status: 'in_progress', conclusion: null },
+        { ...job(73), completed_at: FINISHED },
+    ]);
+    const annotations = new Map([['CR_70', [NOT_ACQUIRED, DEPRECATED]]]);
+    const { session, store } = setup(world, { answer: request => answerAnnotations(request, annotations) });
+
+    await read({ session, store });
+
+    expect(annotationRequests(session.github.requests)).toEqual([['CR_70', 'CR_71']]);
+    const expected: readonly WorkflowJobAnnotation[] = [NOT_ACQUIRED, DEPRECATED];
+    expect(store.getAnnotations(REPO, JOB)).toEqual(expected);
+    expect(store.getAnnotations(REPO, 71)).toEqual([]);
+
+    store.refresh(REPO, RUN);
+    await session.clock.advance(0);
+    expect(annotationRequests(session.github.requests)).toHaveLength(1);
+
+    annotations.set('CR_71', [DEPRECATED]);
+    repository.jobs.set(RUN, [
+        annotated(JOB, FINISHED),
+        annotated(71, AGAIN),
+        annotated(72, AGAIN),
+        { ...job(73), completed_at: FINISHED },
+    ]);
+    store.refresh(REPO, RUN);
+    await session.clock.advance(0);
+
+    expect(annotationRequests(session.github.requests)).toEqual([
+        ['CR_70', 'CR_71'],
+        ['CR_71', 'CR_72'],
+    ]);
+    expect(store.getAnnotations(REPO, JOB)).toEqual(expected);
+    expect(store.getAnnotations(REPO, 71)).toEqual([DEPRECATED]);
+});
+
+test.each<[string, (request: TestGraphQLRequest) => TestGraphQLAnswer | undefined]>([
+    ['failing', () => undefined],
+    ['refused', () => ({ data: null, errors: [{ type: 'FORBIDDEN', message: 'Resource not accessible' }] })],
+])('annotations %s change nothing but themselves, and are asked again only when the jobs change', async (_, refuse) => {
+    const world = worldWithRun();
+    const repository = world.repository(REPO);
+    repository.jobs.set(RUN, [annotated(JOB, FINISHED)]);
+    let answer: (request: TestGraphQLRequest) => TestGraphQLAnswer | undefined = refuse;
+    const { session, store } = setup(world, { answer: request => answer(request) });
+    const holds = session.container.resolve(ReloadHolds);
+
+    await read({ session, store });
+    store.getLog({ nameWithOwner: REPO, jobId: JOB, steps: STEPS });
+    await session.clock.advance(0);
+
+    expect(annotationRequests(session.github.requests)).toHaveLength(1);
+    expect(store.getAnnotations(REPO, JOB)).toEqual([]);
+    expect(store.getJobs(REPO, RUN)).toMatchObject({ status: 'ready', httpStatus: null, jobs: [{ id: JOB }] });
+    expect(store.getRun(REPO, RUN)).toMatchObject({ status: 'ready', httpStatus: null });
+    expect(store.getLog({ nameWithOwner: REPO, jobId: JOB, steps: STEPS }).status).toBe('ready');
+    expect(store.rerunFailure).toBeNull();
+    expect(store.pageFreshness).toBeNull();
+    expect(holds.held).toBe(false);
+
+    store.refresh(REPO, RUN);
+    await session.clock.advance(0);
+    expect(annotationRequests(session.github.requests)).toHaveLength(1);
+
+    answer = request => answerAnnotations(request, new Map([['CR_70', [NOT_ACQUIRED]]]));
+    repository.jobs.set(RUN, [annotated(JOB, FINISHED), annotated(71, FINISHED)]);
+    store.refresh(REPO, RUN);
+    await session.clock.advance(0);
+    expect(annotationRequests(session.github.requests)).toEqual([['CR_70'], ['CR_70', 'CR_71']]);
+    expect(store.getAnnotations(REPO, JOB)).toEqual([NOT_ACQUIRED]);
+});
+
+test('a job re-run drops its annotations, read anew once it finishes again', async () => {
+    const world = worldWithRun();
+    const repository = world.repository(REPO);
+    repository.jobs.set(RUN, [annotated(JOB, FINISHED)]);
+    const annotations = new Map([['CR_70', [NOT_ACQUIRED]]]);
+    const { session, store } = setup(world, { answer: request => answerAnnotations(request, annotations) });
+    await read({ session, store });
+    expect(store.getAnnotations(REPO, JOB)).toEqual([NOT_ACQUIRED]);
+
+    store.rerun({ nameWithOwner: REPO, run: readRun(store) });
+    expect(store.getAnnotations(REPO, JOB)).toEqual([NOT_ACQUIRED]);
+    await session.clock.advance(0);
+    expect(store.getAnnotations(REPO, JOB)).toEqual([]);
+    // GitHub's reads still show the job as it finished before: nothing is asked for it.
+    expect(annotationRequests(session.github.requests)).toHaveLength(1);
+
+    annotations.set('CR_70', [DEPRECATED]);
+    repository.jobs.set(RUN, [{ ...annotated(JOB, AGAIN), conclusion: 'success' }]);
+    store.refresh(REPO, RUN);
+    await session.clock.advance(0);
+    expect(store.getAnnotations(REPO, JOB)).toEqual([DEPRECATED]);
+});
+
 /** Reads run 7 and its jobs, so a re-run has something to re-run. */
 async function read({ session, store }: ReturnType<typeof setup>) {
     store.getRun(REPO, RUN);
@@ -655,15 +799,54 @@ function readRun(store: WorkflowRunStore) {
     return run!;
 }
 
+/** The node ids each read of annotations asked for. */
+function annotationRequests(requests: readonly TestGraphQLRequest[]) {
+    return requests
+        .filter(({ operation }) => operation === 'CheckRunAnnotations')
+        .map(({ variables }) => variables.ids);
+}
+
+/** GitHub's answer to a read of annotations, from each check run's annotations by node id; none for one missing. */
+function answerAnnotations(
+    request: TestGraphQLRequest,
+    annotations: ReadonlyMap<string, readonly WorkflowJobAnnotation[]>,
+): TestGraphQLAnswer | undefined {
+    if (request.operation !== 'CheckRunAnnotations' || !Array.isArray(request.variables.ids)) {
+        return undefined;
+    }
+
+    const data: CheckRunAnnotationsQuery = {
+        nodes: request.variables.ids.map((id: unknown) => ({
+            id: String(id),
+            annotations: {
+                nodes: (annotations.get(String(id)) ?? []).map(({ level, title, message }) => ({
+                    annotationLevel: level === 'failure' ? 'FAILURE' : 'WARNING',
+                    title,
+                    message,
+                })),
+            },
+        })),
+    };
+    return { data };
+}
+
 function rerunRequests(requests: readonly TestGraphQLRequest[]) {
     return requests.filter(({ operation }) => operation.endsWith('/rerun-failed-jobs'));
 }
 
-/** `actionAnswer` answers every re-run, cancel and workflow turned off or on. */
-function setup(world: ActionsWorld, actionAnswer: () => TestRestAnswer = () => ({ status: 201, body: {} })) {
+/** How the fake GitHub answers besides the world's Actions. */
+interface SetupOptions {
+    /** Answers every re-run, cancel and workflow turned off or on; 201 without. */
+    readonly actionAnswer?: () => TestRestAnswer;
+    /** Answers GraphQL; every operation fails without. */
+    readonly answer?: (request: TestGraphQLRequest) => TestGraphQLAnswer | undefined;
+}
+
+function setup(world: ActionsWorld, options: SetupOptions = {}) {
+    const { actionAnswer = () => ({ status: 201, body: {} }), answer = () => undefined } = options;
     const session = createTestSession({
         login: uniqueLogin(),
-        answer: () => undefined,
+        answer,
         answerRest: request => (isAction(request.operation) ? actionAnswer() : world.answerRest(request)),
     });
     setIndexedDbPersistence(session.container);
@@ -691,6 +874,11 @@ function worldWithRun() {
 
 function job(id: number) {
     return { id, name: `Job ${id}`, status: 'completed', conclusion: 'failure', steps: [] };
+}
+
+/** A failed job with its check run, `CR_<id>`, finished at `completedAt`. */
+function annotated(id: number, completedAt: string) {
+    return { ...job(id), node_id: `CR_${id}`, completed_at: completedAt };
 }
 
 /** What the sync keeps of `acme/web`, with run 7 under a workflow of another name than its own answer's. */

@@ -1,4 +1,5 @@
 /// <reference types="bun" />
+import type { WorkflowJobAnnotation } from '@githq/github/readCheckRunAnnotations.js';
 import type { GitHubWorkflowRunDetail } from '@githq/github/rest/getWorkflowRun.js';
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import type { RepositoryPermission } from '@githq/github/generated.gen.js';
@@ -236,15 +237,39 @@ test('a job cancelled before it started failed only in a run that failed; nothin
 test('a log is read only for a job that finished and ran', () => {
     const readLog = mock(() => ({ status: 'gone' }) as const);
 
-    expect(getWorkflowLogPane({ job: null, readLog: readLog, now: NOW }).kind).toBe('loading');
-    expect(getWorkflowLogPane({ job: job(1, 'build', null), readLog: readLog, now: NOW }).kind).toBe('running');
-    expect(getWorkflowLogPane({ job: job(1, 'build', null, 'queued'), readLog: readLog, now: NOW }).kind).toBe(
-        'running',
+    expect(getWorkflowLogPane({ job: null, readLog: readLog, now: NOW, readAnnotations: noAnnotations }).kind).toBe(
+        'loading',
     );
-    expect(getWorkflowLogPane({ job: job(1, 'build', 'skipped'), readLog: readLog, now: NOW }).kind).toBe('neverRan');
+    expect(
+        getWorkflowLogPane({ job: job(1, 'build', null), readLog: readLog, now: NOW, readAnnotations: noAnnotations })
+            .kind,
+    ).toBe('running');
+    expect(
+        getWorkflowLogPane({
+            job: job(1, 'build', null, 'queued'),
+            readLog: readLog,
+            now: NOW,
+            readAnnotations: noAnnotations,
+        }).kind,
+    ).toBe('running');
+    expect(
+        getWorkflowLogPane({
+            job: job(1, 'build', 'skipped'),
+            readLog: readLog,
+            now: NOW,
+            readAnnotations: noAnnotations,
+        }).kind,
+    ).toBe('neverRan');
     expect(readLog).not.toHaveBeenCalled();
 
-    expect(getWorkflowLogPane({ job: job(1, 'build', 'failure'), readLog: readLog, now: NOW }).kind).toBe('gone');
+    expect(
+        getWorkflowLogPane({
+            job: job(1, 'build', 'failure'),
+            readLog: readLog,
+            now: NOW,
+            readAnnotations: noAnnotations,
+        }).kind,
+    ).toBe('gone');
     expect(readLog).toHaveBeenCalledTimes(1);
 });
 
@@ -254,36 +279,78 @@ test('a job cancelled before starting never ran: no steps, no log read, GitHub w
     // Marked failed in a run that failed, it still never ran.
     const neverStarted = job(1, 'build', 'cancelled');
     expect(getJobMark(neverStarted, 'failure')).toBe('failed');
-    expect(getWorkflowLogPane({ job: neverStarted, readLog: readLog, now: NOW }).kind).toBe('neverRan');
+    expect(
+        getWorkflowLogPane({ job: neverStarted, readLog: readLog, now: NOW, readAnnotations: noAnnotations }).kind,
+    ).toBe('neverRan');
     expect(readLog).not.toHaveBeenCalled();
 
-    expect(getWorkflowLogPane({ job: started(neverStarted), readLog: readLog, now: NOW }).kind).toBe('gone');
+    expect(
+        getWorkflowLogPane({ job: started(neverStarted), readLog: readLog, now: NOW, readAnnotations: noAnnotations })
+            .kind,
+    ).toBe('gone');
     expect(readLog).toHaveBeenCalledTimes(1);
 });
 
 test('a finished job’s pane follows its log’s read', () => {
     const build1 = job(1, 'build', 'failure');
-    expect(getWorkflowLogPane({ job: build1, readLog: () => ({ status: 'loading' }), now: NOW }).kind).toBe('loading');
     expect(
-        getWorkflowLogPane({ job: build1, readLog: () => ({ status: 'failed', httpStatus: 502 }), now: NOW }),
+        getWorkflowLogPane({
+            job: build1,
+            readLog: () => ({ status: 'loading' }),
+            now: NOW,
+            readAnnotations: noAnnotations,
+        }).kind,
+    ).toBe('loading');
+    expect(
+        getWorkflowLogPane({
+            job: build1,
+            readLog: () => ({ status: 'failed', httpStatus: 502 }),
+            now: NOW,
+            readAnnotations: noAnnotations,
+        }),
     ).toEqual({
         kind: 'failed',
         job: build1,
         httpStatus: 502,
+        annotations: [],
     });
-    expect(getWorkflowLogPane({ job: build1, readLog: () => ({ status: 'tooLarge' }), now: NOW })).toEqual({
+    expect(
+        getWorkflowLogPane({
+            job: build1,
+            readLog: () => ({ status: 'tooLarge' }),
+            now: NOW,
+            readAnnotations: noAnnotations,
+        }),
+    ).toEqual({
         kind: 'tooLarge',
         job: build1,
+        annotations: [],
     });
-    expect(getWorkflowLogPane({ job: build1, readLog: () => ({ status: 'refused' }), now: NOW })).toEqual({
+    expect(
+        getWorkflowLogPane({
+            job: build1,
+            readLog: () => ({ status: 'refused' }),
+            now: NOW,
+            readAnnotations: noAnnotations,
+        }),
+    ).toEqual({
         kind: 'refused',
         job: build1,
+        annotations: [],
     });
     const log = { lines: [], errors: [], steps: [], characters: 0 };
-    expect(getWorkflowLogPane({ job: build1, readLog: () => ({ status: 'ready', log }), now: NOW })).toEqual({
+    expect(
+        getWorkflowLogPane({
+            job: build1,
+            readLog: () => ({ status: 'ready', log }),
+            now: NOW,
+            readAnnotations: noAnnotations,
+        }),
+    ).toEqual({
         kind: 'ready',
         job: build1,
         log,
+        annotations: [],
     });
 });
 
@@ -294,16 +361,58 @@ test('GitHub having no log for a job finished under 5 minutes ago means not yet:
     });
     const readLog = () => ({ status: 'gone' }) as const;
 
-    expect(getWorkflowLogPane({ job: finished(0), readLog: readLog, now: NOW })).toMatchObject({
+    expect(
+        getWorkflowLogPane({ job: finished(0), readLog: readLog, now: NOW, readAnnotations: noAnnotations }),
+    ).toMatchObject({
         kind: 'loading',
         notThereYet: true,
     });
-    expect(getWorkflowLogPane({ job: finished(4.9), readLog: readLog, now: NOW })).toMatchObject({
+    expect(
+        getWorkflowLogPane({ job: finished(4.9), readLog: readLog, now: NOW, readAnnotations: noAnnotations }),
+    ).toMatchObject({
         kind: 'loading',
         notThereYet: true,
     });
-    expect(getWorkflowLogPane({ job: finished(5), readLog: readLog, now: NOW }).kind).toBe('gone');
+    expect(
+        getWorkflowLogPane({ job: finished(5), readLog: readLog, now: NOW, readAnnotations: noAnnotations }).kind,
+    ).toBe('gone');
 });
+
+test('a job’s pane carries its annotations, failures before warnings, each in GitHub’s order, whatever its log', () => {
+    const annotations: readonly WorkflowJobAnnotation[] = [
+        { level: 'warning', title: null, message: 'Node 16 is deprecated' },
+        { level: 'failure', title: null, message: 'The job was not acquired by Runner of type hosted' },
+        { level: 'warning', title: 'Cache', message: 'Cache not found' },
+        { level: 'failure', title: 'Timeout', message: 'The job exceeded its time' },
+    ];
+    const readAnnotations = mock(() => annotations);
+
+    const neverStarted = getWorkflowLogPane({
+        job: job(1, 'build', 'cancelled'),
+        readLog: () => ({ status: 'loading' }),
+        readAnnotations,
+        now: NOW,
+    });
+
+    expect(neverStarted.kind).toBe('neverRan');
+    expect(neverStarted.annotations.map(({ message }) => message)).toEqual([
+        'The job was not acquired by Runner of type hosted',
+        'The job exceeded its time',
+        'Node 16 is deprecated',
+        'Cache not found',
+    ]);
+    expect(
+        getWorkflowLogPane({ job: null, readLog: () => ({ status: 'loading' }), readAnnotations, now: NOW }),
+    ).toEqual({
+        kind: 'loading',
+        job: null,
+        annotations: [],
+    });
+});
+
+function noAnnotations() {
+    return [];
+}
 
 function build(params: Partial<BuildWorkflowRunParams>) {
     return buildWorkflowRun({

@@ -60,6 +60,7 @@ function withReason(
                     refresh: () => undefined,
                     getLog: () => ({ status: 'loading' }),
                     retry: () => undefined,
+                    getAnnotations: () => [],
                 });
                 provideContainer(container);
                 return () => h(story());

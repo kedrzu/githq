@@ -86,6 +86,7 @@ const logPane = computed(() =>
   getWorkflowLogPane({
     job: model.value.body.kind === 'jobs' ? model.value.selectedJob : null,
     readLog: job => store.getLog({ nameWithOwner, jobId: job.id, steps: job.steps }),
+    readAnnotations: job => store.getAnnotations(nameWithOwner, job.id),
     now: now.value,
   }),
 );
@@ -364,7 +365,7 @@ function comesBackTo(behind: RouteLocation) {
     :now="now"
     :code-typography="typography.applied.code"
     @select-job="selectJob"
-    @rerun="store.rerun(nameWithOwner, runId)"
+    @rerun="actOnRun(store.rerun)"
     @rerun-all="actOnRun(store.rerunAll)"
     @rerun-job="rerunJob"
     @cancel="actOnRun(store.cancel)"

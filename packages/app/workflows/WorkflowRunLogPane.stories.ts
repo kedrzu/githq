@@ -31,7 +31,7 @@ const LOG_TEXT = [
 const meta = {
     component: WorkflowRunLogPane,
     args: {
-        pane: { kind: 'ready', job: BUILD_JOB, log: parseJobLog(LOG_TEXT, BUILD_STEPS) },
+        pane: { kind: 'ready', job: BUILD_JOB, log: parseJobLog(LOG_TEXT, BUILD_STEPS), annotations: [] },
         nameWithOwner: 'fitloop/webapp',
         runId: 4821,
         lineAddress: null,
@@ -62,61 +62,62 @@ export const ReadyNoMarker: Story = {
                 [`${stepStart(1)} Runner image`, `${stepStart(2)} building the bundle`].join('\n'),
                 BUILD_STEPS,
             ),
+            annotations: [],
         },
     },
 };
 
 /** W4e: no job known yet: placeholder lines. */
-export const LoadingNoJob: Story = { args: { pane: { kind: 'loading', job: null } } };
+export const LoadingNoJob: Story = { args: { pane: { kind: 'loading', job: null, annotations: [] } } };
 
 /** W4e: the job known, its log on the way. */
-export const Loading: Story = { args: { pane: { kind: 'loading', job: BUILD_JOB } } };
+export const Loading: Story = { args: { pane: { kind: 'loading', job: BUILD_JOB, annotations: [] } } };
 
 /** W4j: the job still running: its log lands here by itself. */
 export const Running: Story = {
-    args: { pane: { kind: 'running', job: job(105, 'build', null) } },
+    args: { pane: { kind: 'running', job: job(105, 'build', null), annotations: [] } },
 };
 
 /** W4j: the job has not started. */
 export const Waiting: Story = {
-    args: { pane: { kind: 'running', job: job(106, 'deploy', null, [], 'waiting') } },
+    args: { pane: { kind: 'running', job: job(106, 'deploy', null, [], 'waiting'), annotations: [] } },
 };
 
 /** It never ran, so it has no log. */
 export const Skipped: Story = {
-    args: { pane: { kind: 'neverRan', job: job(102, 'deploy', 'skipped') } },
+    args: { pane: { kind: 'neverRan', job: job(102, 'deploy', 'skipped'), annotations: [] } },
 };
 
 /** Cancelled before it started: it never ran either. */
 export const CancelledBeforeStarting: Story = {
-    args: { pane: { kind: 'neverRan', job: job(107, 'test (macos)', 'cancelled') } },
+    args: { pane: { kind: 'neverRan', job: job(107, 'test (macos)', 'cancelled'), annotations: [] } },
 };
 
 /** W4g: past retention, with the failed step named. */
 export const GonePastRetention: Story = {
-    args: { pane: { kind: 'gone', job: BUILD_JOB }, runCreatedAt: ago(98 * DAY) },
+    args: { pane: { kind: 'gone', job: BUILD_JOB, annotations: [] }, runCreatedAt: ago(98 * DAY) },
 };
 
 /** Deleted before the retention is up: a repository can set a shorter one, and no step failed to name. */
 export const GoneYoung: Story = {
-    args: { pane: { kind: 'gone', job: job(101, 'lint', 'success') } },
+    args: { pane: { kind: 'gone', job: job(101, 'lint', 'success'), annotations: [] } },
 };
 
 /** W4i: the read failed, with GitHub's real answer; Enter tries again. */
 export const Failed: Story = {
-    args: { pane: { kind: 'failed', job: BUILD_JOB, httpStatus: 502 } },
+    args: { pane: { kind: 'failed', job: BUILD_JOB, httpStatus: 502, annotations: [] } },
 };
 
 /** W4i with no answer at all. */
 export const FailedNoAnswer: Story = {
-    args: { pane: { kind: 'failed', job: BUILD_JOB, httpStatus: null } },
+    args: { pane: { kind: 'failed', job: BUILD_JOB, httpStatus: null, annotations: [] } },
 };
 
 /** Past what the desktop app reads at most: trying again would read as much again, so GitHub is the way. */
-export const TooLarge: Story = { args: { pane: { kind: 'tooLarge', job: BUILD_JOB } } };
+export const TooLarge: Story = { args: { pane: { kind: 'tooLarge', job: BUILD_JOB, annotations: [] } } };
 
 /** The desktop app turned the log down, GitHub having answered or not. */
-export const Refused: Story = { args: { pane: { kind: 'refused', job: BUILD_JOB } } };
+export const Refused: Story = { args: { pane: { kind: 'refused', job: BUILD_JOB, annotations: [] } } };
 
 /** W4b: a search open: the keys of searching along the bottom, which ones following where the focus is. */
 export const Searching: Story = { args: { query: 'build' } };

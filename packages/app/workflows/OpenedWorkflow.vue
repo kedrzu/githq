@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
-import type { GitHubWorkflowRun } from '@githq/github/rest/readWorkflowRuns.js';
 import { ArrowLeft, CirclePause, CirclePlay, SearchX } from 'lucide-vue-next';
 import { computed, watch } from 'vue';
 
@@ -30,7 +29,6 @@ import { getDispatchBlock } from './utils/getDispatchBlock.js';
 import { getRepositoryDispatchBlock } from './utils/getRepositoryDispatchBlock.js';
 import { WorkflowRunHistory } from './WorkflowRunHistory.js';
 import { WorkflowRunStore } from './WorkflowRunStore.js';
-import type { WorkflowRunTarget } from './WorkflowRunStore.js';
 import { WorkflowStore } from './WorkflowStore.js';
 import { WorkflowTabPlaces } from './WorkflowTabPlaces.js';
 import type { WorkflowRunFilters } from './WorkflowRunHistory.js';
@@ -195,20 +193,6 @@ function setEnabled(enabled: boolean) {
   }
 }
 
-/** A run of the list as the store takes it: the list's runs don't carry their workflow's name. */
-function getRunTarget(run: GitHubWorkflowRun): WorkflowRunTarget {
-  return {
-    nameWithOwner: opened.nameWithOwner,
-    run: {
-      ...run,
-      workflowName: opened.state?.workflow.name ?? null,
-      headCommitMessage: null,
-      path: null,
-      pullRequests: [],
-    },
-  };
-}
-
 function setFilters(filters: WorkflowRunFilters) {
   if (opened.target) {
     history.setFilters(opened.target, filters);
@@ -250,8 +234,8 @@ function readMore() {
     @read-more="readMore"
     @group-by="tracking.setWorkflowRunsGroupBy($event)"
     @run-workflow="registry.openMenu(runCommand?.id ?? null)"
-    @rerun-all="runStore.rerunAll(getRunTarget($event))"
-    @cancel="runStore.cancel(getRunTarget($event))"
+    @rerun-all="runStore.rerunAll({ nameWithOwner: opened.nameWithOwner, run: $event })"
+    @cancel="runStore.cancel({ nameWithOwner: opened.nameWithOwner, run: $event })"
   />
   <div
     v-else
