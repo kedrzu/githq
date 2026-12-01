@@ -53,8 +53,9 @@ kept in IndexedDB as a cache that can always be rebuilt from GitHub; tracked rep
 refreshed with conditional REST requests, which cost nothing from your rate limit when nothing changed.
 
 The app is static files on Cloudflare. The only code that runs on a server is one stateless Worker that serves
-GitHub's OAuth token endpoints (sign-in, refresh, revoke), because they need the client secret. It has no database and never sees your
-issues. The design and every decision behind it, with the evidence, are in
+GitHub's OAuth token endpoints (sign-in, refresh, revoke), because they need the client secret, and passes on the two
+Device Flow requests of a sign-in through an organization's own OAuth App, which GitHub answers with no CORS. It has no
+database and never sees your issues. The design and every decision behind it, with the evidence, are in
 [`docs/design/githq/`](docs/design/githq/README.md) and [`DECISIONS.md`](docs/design/githq/DECISIONS.md).
 
 ## Permissions and privacy
@@ -76,7 +77,10 @@ installer downloads and visits to the landing page and the docs, as anonymous to
 anything about your repositories — and you can turn that off in Settings → Privacy
 ([what is counted](https://githq.dev/docs/how-it-works/privacy-and-permissions#usage-statistics)). You can revoke
 access at any time under GitHub → Settings → Applications → Authorized OAuth Apps. An organization that
-restricts OAuth Apps keeps its private repositories hidden until an owner approves githq.
+restricts OAuth Apps keeps its private repositories hidden until an owner approves githq, or it creates an OAuth App
+of its own and everyone signs in through that, with its client ID: githq never gets that app's secret, so it can't
+revoke its tokens on sign-out
+([how](https://githq.dev/docs/getting-started/sign-in-and-install#your-organisations-own-app)).
 
 ## Status
 

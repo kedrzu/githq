@@ -37,7 +37,7 @@ import OrganizationAppStep from './OrganizationAppStep.vue';
 import { isGitHubLogin } from './utils/isGitHubLogin.js';
 
 /** Where "How it works" leads: the docs on what githq can see, and how an organization's own app changes it. */
-const HOW_IT_WORKS_URL = `${DOCS_URL}how-it-works/privacy-and-permissions`;
+const HOW_IT_WORKS_URL = `${DOCS_URL}how-it-works/privacy-and-permissions#your-organisations-own-app`;
 
 const props = defineProps<{
   state: DeviceSignInState;

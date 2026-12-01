@@ -33,7 +33,7 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
 
 ### Components
 
-- [ ] Components · First sign-in (`kXJQ5`): new row `Row · Own app sign-in` (`WB3Aq`) with the components below.
+- [x] Components · First sign-in (`kXJQ5`): new row `Row · Own app sign-in` (`WB3Aq`) with the components below.
 - [x] Own app / Step head (`rH93S`), · done (`LTDez`), · later (`yDfYc`): new; a step's number (a check when done),
   title, summary or client ID (mono) and an action link (Change, Show the steps).
 - [x] Own app / Field (`bQMgp`), · mono (`Wz6jD`), · mono, error (`k43Z2`): new text field with label, optional prefix,
@@ -57,7 +57,7 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
   browser, and keeps nothing."); the revoking note and How it works.
 - [x] Own app / Column (`VRdEr`): new; the whole page column (intro, top notice, signed-in block, the three steps in
   both states, footnote), every state of G20–G31 and S6–S7 is an instance of it with visibility and text overrides.
-- [ ] Own app / Option (`hrsiS`): new; the block under Sign in with GitHub on the desktop's first screen, with
+- [x] Own app / Option (`hrsiS`): new; the block under Sign in with GitHub on the desktop's first screen, with
   Sign in with your organization's app.
 
 ### App · First sign-in and choosing what to track (`Zk4sa`)
@@ -73,8 +73,8 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
 
 ### Desktop · Sign in with a device code (`rV6qN`)
 
-- [ ] New row `Row of screens · Your organization's app` (`nX5bS`).
-- [ ] New `S5 · Before signing in · with your organization's app` (`P66ET`): S1 with `Own app / Option` under Sign in
+- [x] New row `Row of screens · Your organization's app` (`nX5bS`).
+- [x] New `S5 · Before signing in · with your organization's app` (`P66ET`): S1 with `Own app / Option` under Sign in
   with GitHub. S1 (`GsOTA`) changes to S5; S1 itself stays drawn as it was.
 - [x] New `S6 · Sign in through your organization's app` (`KvL2r`): the own-app steps in the desktop window, without
   the landing page, Back to S5, the token into the system keychain.
@@ -82,7 +82,7 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
 
 ### App · Settings (`i3VkT`)
 
-- [ ] New `T31 · Settings · Account · through your organization's app` (`yXdpA`), next to G9 in row `iHgzs`: G9 with a
+- [x] New `T31 · Settings · Account · through your organization's app` (`yXdpA`), next to G9 in row `iHgzs`: G9 with a
   Sign-in block (through your organization's OAuth App, the client ID, Review or revoke on GitHub, the
   `github.com/settings/connections/applications/<id>` link), the Who line "Through your organization's app",
   acme-health "Through its own app", fitloop hidden again, and Sign out saying the token stays valid on GitHub with
@@ -90,7 +90,7 @@ Choices the brief left open, made here (no `Question ·` screen; correct them in
 
 ### Canvas layout
 
-- [ ] The platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`) and the web and brand row (`JJOFX`, `ucqck`, `XCfAD`,
+- [x] The platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`) and the web and brand row (`JJOFX`, `ucqck`, `XCfAD`,
   `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): moved down 1946 px, 94228 → 96174 and
   136523 → 138469, to keep 1200 px under App · First sign-in, which grew to 14522 px.
 
@@ -154,7 +154,7 @@ Choices the brief left open, made here (correct them in the next round if wrong)
 
 - [x] `Variants · Where the own-app option sits on the landing page` (`TJiU8`) with LP31–LP33: deleted. It was the
   last frame of the web and brand row, so no gap is left.
-- [ ] Components · Landing (`Uk4Lh`): row `Row · Your organization's app` (`YEpdN`) deleted with `Landing / Own app
+- [x] Components · Landing (`Uk4Lh`): row `Row · Your organization's app` (`YEpdN`) deleted with `Landing / Own app
       gain` (`FZjgg`), `Landing / Own app section` (`jD5Pr`), `· phone` (`KgS63`) and `Landing / Own app line`
   (`cwyVF`).
 - [x] New top-level `Question · Your organization's app as one more item in the Details bento` (`tFRm7`), amber, at
@@ -175,26 +175,26 @@ Choices the brief left open, made here (correct them in the next round if wrong)
   the move.
 - [x] Own app / Step 1 · open, `Value Authorization callback URL` (`F0cgVu`): note shown, "GitHub's form requires it;
   githq doesn't use it, since signing in uses a code (Device Flow)." Reaches G20, G28, S6.
-- [ ] Components · First sign-in (`kXJQ5`): new row `Row · Sign in page` (`ULBIz`) with the components below.
-- [ ] Sign in / Remembered app (`lXTzc`): new; a light 54 px row: building-2 tile, the organization's login, the client
+- [x] Components · First sign-in (`kXJQ5`): new row `Row · Sign in page` (`ULBIz`) with the components below.
+- [x] Sign in / Remembered app (`lXTzc`): new; a light 54 px row: building-2 tile, the organization's login, the client
   ID (mono), ↵, and a × icon button that forgets the app.
-- [ ] Sign in / Remembered app · secondary (`O5NUpr`): new; an instance of it in the secondary look, without ↵.
-- [ ] Sign in / Notice banner (`Gj8XR`): new; G1's one-line banner (`ZYVNP`) made a component.
-- [ ] Sign in / Column (`DjNAF`): new; S5's column (`xQjfk`) made a component, plus `Remembered apps` (`wuv2v`:
+- [x] Sign in / Remembered app · secondary (`O5NUpr`): new; an instance of it in the secondary look, without ↵.
+- [x] Sign in / Notice banner (`Gj8XR`): new; G1's one-line banner (`ZYVNP`) made a component.
+- [x] Sign in / Column (`DjNAF`): new; S5's column (`xQjfk`) made a component, plus `Remembered apps` (`wuv2v`:
   "Sign in with your organization's app", two remembered rows, the second hidden, and "GitHub shows the app's real
   name and logo on the screen where you enter the code.") and `Other ways` (`MfhU7`: Sign in with GitHub and Use
   another app, `Button / lg`), both hidden by default.
 
 ### App · First sign-in and choosing what to track (`Zk4sa`)
 
-- [ ] G1 (`yYkmi`): the banner is an instance of `Sign in / Notice banner` (`JmBt2`), same look; the caption starts
+- [x] G1 (`yYkmi`): the banner is an instance of `Sign in / Notice banner` (`JmBt2`), same look; the caption starts
   "Superseded by G33: …". G33 replaces G1's landing banner.
-- [ ] New row `Row of screens · Sign in page` (`t90lH`): `G32 · Sign in` (`eoTeT`), the web Sign in page: the landing
+- [x] New row `Row of screens · Sign in page` (`t90lH`): `G32 · Sign in` (`eoTeT`), the web Sign in page: the landing
   nav and `Sign in / Column` without the wordmark, "Where your data goes" reading "In this browser…";
   `G33 · Sign in · back from GitHub, cancelled or failed` (`JMfxz`), G32 with the notice banner under the nav.
-- [ ] New row `Row of screens · Sign in page, a returning user` (`VPP2h`): `G34 · Sign in · one remembered app`
+- [x] New row `Row of screens · Sign in page, a returning user` (`VPP2h`): `G34 · Sign in · one remembered app`
   (`D62VN`), with the forget tooltip shown; `G35 · Sign in · two remembered apps` (`oiK0p`).
-- [ ] `G21 · Sign in through your organization's app · client ID from last time` (`fz9vb`): deleted; a remembered
+- [x] `G21 · Sign in through your organization's app · client ID from last time` (`fz9vb`): deleted; a remembered
   app's row goes straight to the code (G22). G22 moves left in its row.
 - [x] G20 caption (`n3XzaF`): opened from the Sign in page (G32) and Use another app (G34, G35) instead of LP31 and G1;
   "Other ways to sign in" goes back to the Sign in page; a sign-in remembers the app.
@@ -202,15 +202,15 @@ Choices the brief left open, made here (correct them in the next round if wrong)
 
 ### Desktop · Sign in with a device code (`rV6qN`)
 
-- [ ] S5 (`unJ75`): its column is an instance of `Sign in / Column` (`b8ONy`), same look.
-- [ ] New row `Row of screens · A returning user` (`VfnBh`): `S8 · Before signing in · one remembered app` (`UDx80`)
+- [x] S5 (`unJ75`): its column is an instance of `Sign in / Column` (`b8ONy`), same look.
+- [x] New row `Row of screens · A returning user` (`VfnBh`): `S8 · Before signing in · one remembered app` (`UDx80`)
   and `S9 · Before signing in · two remembered apps` (`G3e9T`), S5 with the remembered apps as G34 and G35; the row
   opens S7.
 - [x] S6 caption (`sbjUo`): Back returns to S5, or S8/S9 once an app is remembered; its web states no longer list G21.
 
 ### Canvas layout
 
-- [ ] The platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`) and the web and brand row (`JJOFX`, `ucqck`, `XCfAD`,
+- [x] The platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`) and the web and brand row (`JJOFX`, `ucqck`, `XCfAD`,
   `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`, `tFRm7`): moved down 3269 px, 96174 → 99443 and
   138469 → 141738, as App · First sign-in grew to 17772 px.
 
@@ -260,3 +260,11 @@ Built in `packages/app/landing/LandingDetails.vue` (brief `.context/own-oauth-ap
 - [x] `Question · Your organization's app as one more item in the Details bento` (`tFRm7`) with LP34 (`pu1hl`) and LP35
   (`OU3Wo`): deleted, the question settled. It was the last frame of the web and brand row, so nothing moved. The codes
   LP34 and LP35 are retired.
+
+## Round 7 · implementation (the Sign in page's address)
+
+Forced by: the Sign in page was built at `/login` (`packages/app/auth/SignInPage.vue`), the address the app already
+had, not the `githq.dev/sign-in` that round 3 drew in G32's caption (brief `.context/own-oauth-app-brief-impl-t12.md`).
+No other caption names the address.
+
+- [x] G32 caption (`fQrFs`): "…opens this page, at githq.dev/sign-in, …" → "…at githq.dev/login, …".
