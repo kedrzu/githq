@@ -29,6 +29,7 @@ const meta = {
     args: {
         jobs: JOBS,
         counts: countsOf({ failed: 1, skipped: 1, passed: 2 }),
+        runConclusion: 'failure',
         selectedId: 103,
         loading: false,
         now: SAMPLE_WORKFLOWS_NOW,
@@ -101,6 +102,7 @@ export const Running: Story = {
         ],
         counts: countsOf({ running: 1, waiting: 1, passed: 1 }),
         selectedId: 105,
+        runConclusion: null,
     },
 };
 
@@ -113,10 +115,25 @@ export const EveryMark: Story = {
             job(106, 'deploy', null, [], 'queued'),
             job(102, 'release', 'skipped'),
             job(101, 'lint', 'success'),
-            job(107, 'probe', 'cancelled'),
+            job(107, 'probe', 'cancelled', [step(1, 'Set up job', 'success'), step(2, 'Run probe', 'cancelled')]),
         ],
         counts: countsOf({ failed: 1, running: 1, waiting: 1, skipped: 1, passed: 1, none: 1 }),
+        runConclusion: null,
     },
+};
+
+/** A job GitHub never started (no runner acquired) in a run that failed: failed with it, its conclusion still shown. */
+export const NeverStarted: Story = {
+    args: {
+        jobs: [job(109, 'bundle', 'cancelled'), job(101, 'lint', 'success')],
+        counts: countsOf({ failed: 1, passed: 1 }),
+        selectedId: 109,
+    },
+};
+
+/** The same job in a run cancelled itself, by hand or by concurrency: it says nothing. */
+export const CancelledWithRun: Story = {
+    args: { ...NeverStarted.args, counts: countsOf({ passed: 1, none: 1 }), runConclusion: 'cancelled' },
 };
 
 /** A run with every job passed. */
@@ -161,12 +178,14 @@ function job(
 ): GitHubWorkflowJob {
     return {
         id,
+        nodeId: `CR_${id}`,
         name,
         status,
         conclusion,
         startedAt: status === 'in_progress' || status === 'completed' ? ago(14 * MINUTE) : null,
         completedAt: conclusion === null ? null : ago(12 * MINUTE),
         steps,
+        labels: ['ubuntu-latest'],
     };
 }
 

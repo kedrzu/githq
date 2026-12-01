@@ -52,10 +52,6 @@ checksNotKnown:
   en: Checks not known yet
 noChecks:
   en: No checks
-failingCount:
-  en: '{count} failing'
-ofCount:
-  en: of {count}
 ciPassing:
   en: Passing
 ciFailing:

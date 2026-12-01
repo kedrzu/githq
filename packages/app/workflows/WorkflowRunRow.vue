@@ -1,4 +1,4 @@
-<!-- One run of an opened workflow (actions W53, W54): on its first line its mark — failed, passed, still going, one that says nothing —, its title and its number, muted; on the second, its result in words, in the mark's colour — "Failed after 3m 12s · 14m ago", "Running for 1m 04s · 1m ago", "Passed in 4m 02s · 4h ago", "Cancelled · Yesterday", "Queued" —, then the ref it ran on as a chip (a branch's or a tag's icon, mono; on the selected row on a violet tint that keeps its text readable), what started it as an icon and a short word (push, PR, manual, schedule…) and who, their picture and login — the login left out when the list is narrow. Everything follows what it belongs to: nothing is pinned to the row's end. The whole row is its button. -->
+<!-- One run of an opened workflow (actions W53, W54, W63): on its first line its mark — failed, passed, still going, one that says nothing —, its title and its number, muted, then, for a user who may change the repository's runs, its action as a small icon button whose tooltip and name are the command's title — "Re-run failed jobs" for a run that failed, "Re-run all jobs" for one that finished otherwise, "Cancel run" while it goes —, shown while the row is hovered, selected or holds the focus, without making the row taller; on the second, its result in words, in the mark's colour — "Failed after 3m 12s · 14m ago", "Running for 1m 04s · 1m ago", "Passed in 4m 02s · 4h ago", "Cancelled · Yesterday", "Queued" —, then the ref it ran on as a chip (a branch's or a tag's icon, mono; on the selected row on a violet tint that keeps its text readable), what started it as an icon and a short word (push, PR, manual, schedule…) and who, their picture and login — the login left out when the list is narrow. Everything follows what it belongs to: nothing is pinned to the row's end. The title and number are the row's button, named by them and described by the second line: it reaches the row by Tab, its hit area stretches over the row, and the action, the next Tab stop, sits above it, so pressing the action never opens the run. -->
 <script lang="ts" setup>
 import type { GitHubWorkflowRun } from '@githq/github/rest/readWorkflowRuns.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -16,9 +16,11 @@ import {
   Play,
   Zap,
 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 
+import * as definitions from '@/commands/definitions/index.js';
 import Avatar from '@/components/Avatar.vue';
+import IconButton from '@/components/IconButton.vue';
 import { formatDuration } from '@/utils/formatDuration.js';
 
 import { useDescribeRunWhen } from './useDescribeRunWhen.js';
@@ -36,13 +38,21 @@ const props = withDefaults(
     /** Epoch ms the ages are counted to. */
     now: number;
     selected?: boolean;
+    /** The user may re-run and cancel the repository's runs (`getRepositoryDispatchBlock`): the row offers its action. */
+    canChangeRuns?: boolean;
   }>(),
-  { selected: false },
+  { selected: false, canChangeRuns: false },
 );
 
 const emit = defineEmits<{
   /** The row was clicked: the caller opens the run. */
   open: [];
+  /** "Re-run failed jobs", on a run that failed. */
+  rerun: [];
+  /** "Re-run all jobs", on a run that finished otherwise. */
+  rerunAll: [];
+  /** "Cancel run", on a run that goes. */
+  cancel: [];
 }>();
 
 /** How the row's mark and result are coloured. */
@@ -58,12 +68,27 @@ const ICONS: Readonly<Record<RowTone, LucideIcon>> = {
 
 const t = useTranslate();
 const describeRunWhen = useDescribeRunWhen();
+const id = useId();
 
 const description = computed(() => describeWorkflowRun(props.run, props.now));
 /** A run not finished is running once it is in progress, waiting before. */
 const tone = computed((): RowTone => {
   const { mark } = description.value;
   return mark === 'running' && props.run.status !== 'in_progress' ? 'waiting' : mark;
+});
+/** What the row's button does, as the command it stands for; `null` for a user who may not change the runs. */
+const action = computed(() => {
+  if (!props.canChangeRuns) {
+    return null;
+  }
+
+  if (props.run.status !== 'completed') {
+    return { command: definitions.cancelRun, kind: 'cancel' } as const;
+  }
+
+  return description.value.mark === 'failed'
+    ? ({ command: definitions.rerunFailedJobs, kind: 'rerun' } as const)
+    : ({ command: definitions.rerunAllJobs, kind: 'rerunAll' } as const);
 });
 /** The result in words, and what follows it in dim: "Failed" "after 3m 12s". */
 const result = computed((): { word: string; detail: string | null } => {
@@ -104,6 +129,25 @@ const event = computed((): { icon: LucideIcon; word: string } => {
   }
 });
 
+function act() {
+  const kind = action.value?.kind;
+  switch (kind) {
+    case 'rerun':
+      emit('rerun');
+      break;
+    case 'rerunAll':
+      emit('rerunAll');
+      break;
+    case 'cancel':
+      emit('cancel');
+      break;
+    case undefined:
+      break;
+    default:
+      assertNever(kind);
+  }
+}
+
 function describeWaiting() {
   switch (props.run.status) {
     case 'queued':
@@ -134,12 +178,9 @@ function capitalize(text: string) {
 </script>
 
 <template>
-  <button
-    type="button"
+  <div
     :class="[css.workflowRunRow, selected && css.workflowRunRow_selected]"
-    :aria-current="selected ? 'true' : undefined"
     :data-tone="tone"
-    @click="emit('open')"
   >
     <span :class="css.workflowRunRow_line">
       <component
@@ -147,10 +188,29 @@ function capitalize(text: string) {
         :class="[css.workflowRunRow_mark, css[`workflowRunRow_tone_${tone}`]]"
         aria-hidden="true"
       />
-      <span :class="css.workflowRunRow_title">{{ run.displayTitle }}</span>
-      <span :class="css.workflowRunRow_number">#{{ run.runNumber }}</span>
+      <button
+        type="button"
+        :class="css.workflowRunRow_open"
+        :aria-current="selected ? 'true' : undefined"
+        :aria-describedby="`${id}-meta`"
+        @click="emit('open')"
+      >
+        <span :class="css.workflowRunRow_title">{{ run.displayTitle }}</span>
+        <span :class="css.workflowRunRow_number">#{{ run.runNumber }}</span>
+      </button>
+      <IconButton
+        v-if="action"
+        :class="css.workflowRunRow_action"
+        :icon="action.command.icon"
+        :label="t(action.command.title)"
+        size="sm"
+        @click="act"
+      />
     </span>
-    <span :class="[css.workflowRunRow_line, css.workflowRunRow_meta]">
+    <span
+      :id="`${id}-meta`"
+      :class="[css.workflowRunRow_line, css.workflowRunRow_meta]"
+    >
       <span :class="css.workflowRunRow_result">
         <span :class="[css.workflowRunRow_word, css[`workflowRunRow_word_${tone}`]]">{{ result.word }}</span>
         <span
@@ -197,7 +257,7 @@ function capitalize(text: string) {
         <span :class="css.workflowRunRow_login">{{ run.actor.login }}</span>
       </span>
     </span>
-  </button>
+  </div>
 </template>
 
 <style lang="scss" module="css">
@@ -207,6 +267,27 @@ function capitalize(text: string) {
   gap: $spacing-4;
   width: 100%;
   padding: $spacing-8 $spacing-16 $spacing-8 $spacing-16;
+  cursor: default;
+
+  @include row-surface($color-bg-3);
+
+  // The keyboard's ring goes round the row's surface, as on a line that is its own button.
+  &:has(.workflowRunRow_open:focus-visible)::after {
+    outline: 2px solid $color-focus;
+  }
+}
+
+.workflowRunRow_selected {
+  @include row-selected;
+}
+
+// The row's button: its hit area stretches over the whole row, under the action.
+.workflowRunRow_open {
+  display: flex;
+  gap: $spacing-8;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
   font: inherit;
   color: inherit;
   text-align: left;
@@ -214,11 +295,30 @@ function capitalize(text: string) {
   background: none;
   border: none;
 
-  @include workflow-line-button;
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
 }
 
-.workflowRunRow_selected {
-  @include row-selected;
+// Seen while the row is hovered, selected or holds the focus; its 24 px never make the line taller (W63).
+.workflowRunRow_action {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin-block: -$spacing-4;
+  opacity: 0;
+
+  .workflowRunRow:hover &,
+  .workflowRunRow:focus-within &,
+  .workflowRunRow_selected & {
+    opacity: 1;
+  }
 }
 
 .workflowRunRow_line {

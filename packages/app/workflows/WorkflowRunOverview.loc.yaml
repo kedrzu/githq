@@ -37,17 +37,3 @@ jobsOverTime:
   en: Jobs over time
 notStarted:
   en: not started
-aboutRun:
-  en: About this run
-startedBy:
-  en: Started by
-startedByValue:
-  en: '{actor} · {event} to {ref}'
-startedByNoRef:
-  en: '{actor} · {event}'
-commit:
-  en: Commit
-attempt:
-  en: Attempt
-attemptValue:
-  en: '{attempt} of {count}'

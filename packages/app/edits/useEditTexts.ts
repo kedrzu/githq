@@ -213,6 +213,8 @@ export function useEditTexts(): EditTexts {
                 return t(l.failedBranchRestored, { reference });
             case 'checksRerun':
                 return t(l.failedChecksRerun, { reference });
+            case 'jobRerun':
+                return t(l.failedJobRerun, { name: subject.name, reference });
             case 'reverted':
                 return t(l.failedReverted, { reference });
             case 'merged':
@@ -274,6 +276,8 @@ export function useEditTexts(): EditTexts {
                 return t(l.changeBranchRestored);
             case 'checksRerun':
                 return t(l.changeChecksRerun);
+            case 'jobRerun':
+                return t(l.changeJobRerun, { name: subject.name });
             case 'reverted':
                 return t(l.changeReverted);
             case 'merged':
@@ -335,6 +339,7 @@ export function useEditTexts(): EditTexts {
             case 'branchRestored':
                 return t(l.fieldBranch);
             case 'checksRerun':
+            case 'jobRerun':
                 return t(l.fieldChecks);
             case 'reverted':
                 return t(l.fieldRevert);

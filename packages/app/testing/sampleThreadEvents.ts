@@ -402,6 +402,7 @@ function check(name: string, state: ItemCheck['state']): ItemCheck {
         kind: 'checkRun',
         name,
         workflow: 'ci',
+        jobId: 1,
         state,
         cancelled: false,
         url: null,

@@ -19,6 +19,8 @@ export function toItemCheck(context: PullRequestCheckFieldsFragment): ItemCheck 
                 kind: 'checkRun',
                 name: context.name,
                 workflow: context.checkSuite.workflowRun?.workflow.name ?? null,
+                // Only an Actions check run (its suite has a workflow run) is a job: another app's `databaseId` is no job's.
+                jobId: context.checkSuite.workflowRun ? (context.databaseId ?? null) : null,
                 // A run that has not completed is pending; a completed one is told by its conclusion.
                 state:
                     context.status !== 'COMPLETED' || context.conclusion === null
@@ -35,6 +37,7 @@ export function toItemCheck(context: PullRequestCheckFieldsFragment): ItemCheck 
                 kind: 'status',
                 name: context.context,
                 workflow: null,
+                jobId: null,
                 state: classifyStatus(context.state),
                 cancelled: false,
                 url: context.targetUrl,

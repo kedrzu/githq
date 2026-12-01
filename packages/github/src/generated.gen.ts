@@ -8,6 +8,15 @@ class TypedDocumentString<TResult, TVariables> extends String {
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** Represents an annotation's information level. */
+export type CheckAnnotationLevel =
+    /** An annotation indicating an inescapable error. */
+    | 'FAILURE'
+    /** An annotation indicating some information. */
+    | 'NOTICE'
+    /** An annotation indicating an ignorable error. */
+    | 'WARNING';
+
 /** The possible states for a check suite or run conclusion. */
 export type CheckConclusionState =
     /** The check suite or run requires action. */
@@ -841,6 +850,33 @@ export type StatusState =
     /** Status is successful. */
     | 'SUCCESS';
 
+export type CheckRunAnnotationsQueryVariables = Exact<{
+    ids: Array<string> | string;
+}>;
+
+export type CheckRunAnnotationsQuery = {
+    nodes: Array<
+        | {
+              id: string;
+              annotations: {
+                  nodes: Array<{
+                      annotationLevel: CheckAnnotationLevel | null;
+                      title: string | null;
+                      message: string;
+                  } | null> | null;
+              } | null;
+          }
+        | Record<PropertyKey, never>
+        | null
+    >;
+};
+
+export type CheckRunAnnotationFieldsFragment = {
+    annotationLevel: CheckAnnotationLevel | null;
+    title: string | null;
+    message: string;
+};
+
 export type CommitChecksQueryVariables = Exact<{
     owner: string;
     name: string;
@@ -858,6 +894,7 @@ export type CommitChecksQuery = {
                               | {
                                     __typename: 'CheckRun';
                                     id: string;
+                                    databaseId: number | null;
                                     name: string;
                                     status: CheckStatusState;
                                     conclusion: CheckConclusionState | null;
@@ -3904,6 +3941,7 @@ export type ItemDetailQuery = {
                           | {
                                 __typename: 'CheckRun';
                                 id: string;
+                                databaseId: number | null;
                                 name: string;
                                 status: CheckStatusState;
                                 conclusion: CheckConclusionState | null;
@@ -7018,6 +7056,7 @@ export type ItemDetailsQuery = {
                           | {
                                 __typename: 'CheckRun';
                                 id: string;
+                                databaseId: number | null;
                                 name: string;
                                 status: CheckStatusState;
                                 conclusion: CheckConclusionState | null;
@@ -8409,6 +8448,7 @@ export type PullRequestMergeOptionsQuery = {
                                 __typename: 'CheckRun';
                                 isRequired: boolean;
                                 id: string;
+                                databaseId: number | null;
                                 name: string;
                                 status: CheckStatusState;
                                 conclusion: CheckConclusionState | null;
@@ -13341,6 +13381,7 @@ export type ProjectViewFieldsFragment = {
 type PullRequestCheckFields_CheckRun_Fragment = {
     __typename: 'CheckRun';
     id: string;
+    databaseId: number | null;
     name: string;
     status: CheckStatusState;
     conclusion: CheckConclusionState | null;
@@ -14878,6 +14919,7 @@ export type PullRequestDetailFieldsFragment = {
                 | {
                       __typename: 'CheckRun';
                       id: string;
+                      databaseId: number | null;
                       name: string;
                       status: CheckStatusState;
                       conclusion: CheckConclusionState | null;
@@ -17558,6 +17600,16 @@ export type UpdatePullRequestReviewCommentMutation = {
     } | null;
 };
 
+export const CheckRunAnnotationFieldsFragmentDoc = new TypedDocumentString(
+    `
+    fragment CheckRunAnnotationFields on CheckAnnotation {
+  annotationLevel
+  title
+  message
+}
+    `,
+    { fragmentName: 'CheckRunAnnotationFields' },
+);
 export const AssignableResultFieldsFragmentDoc = new TypedDocumentString(
     `
     fragment AssignableResultFields on Assignable {
@@ -20619,6 +20671,7 @@ export const PullRequestCheckFieldsFragmentDoc = new TypedDocumentString(
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -20915,6 +20968,7 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -21753,6 +21807,24 @@ export const ViewerProjectFieldsFragmentDoc = new TypedDocumentString(
     `,
     { fragmentName: 'ViewerProjectFields' },
 );
+export const CheckRunAnnotationsDocument = new TypedDocumentString(`
+    query CheckRunAnnotations($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on CheckRun {
+      id
+      annotations(first: 50) {
+        nodes {
+          ...CheckRunAnnotationFields
+        }
+      }
+    }
+  }
+}
+    fragment CheckRunAnnotationFields on CheckAnnotation {
+  annotationLevel
+  title
+  message
+}`);
 export const CommitChecksDocument = new TypedDocumentString(`
     query CommitChecks($owner: String!, $name: String!, $rev: String!) {
   repository(owner: $owner, name: $name) {
@@ -21774,6 +21846,7 @@ export const CommitChecksDocument = new TypedDocumentString(`
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -22270,6 +22343,7 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -23333,6 +23407,7 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -25434,6 +25509,7 @@ export const PullRequestMergeOptionsDocument = new TypedDocumentString(`
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -28886,6 +28962,16 @@ export const UpdatePullRequestReviewCommentDocument = new TypedDocumentString(`
 export type Requester<C = {}> = <R, V>(doc: string, vars?: V, options?: C) => Promise<R> | AsyncIterable<R>;
 export function getSdk<C>(requester: Requester<C>) {
     return {
+        CheckRunAnnotations(
+            variables: CheckRunAnnotationsQueryVariables,
+            options?: C,
+        ): Promise<CheckRunAnnotationsQuery> {
+            return requester<CheckRunAnnotationsQuery, CheckRunAnnotationsQueryVariables>(
+                CheckRunAnnotationsDocument,
+                variables,
+                options,
+            ) as Promise<CheckRunAnnotationsQuery>;
+        },
         CommitChecks(variables: CommitChecksQueryVariables, options?: C): Promise<CommitChecksQuery> {
             return requester<CommitChecksQuery, CommitChecksQueryVariables>(
                 CommitChecksDocument,

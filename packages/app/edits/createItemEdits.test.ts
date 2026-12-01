@@ -288,11 +288,12 @@ describe('its branch and checks (merging D16)', () => {
             login: uniqueLogin(),
             answer: request => answers[request.operation],
             answerRest: request => {
-                if (!request.operation.endsWith('/rerun-failed-jobs')) {
+                const { operation } = request;
+                if (!operation.endsWith('/rerun-failed-jobs') && !/\/jobs\/\d+\/rerun$/u.test(operation)) {
                     return undefined;
                 }
 
-                return refusedRuns.some(run => request.operation.includes(`/runs/${run}/`))
+                return refusedRuns.some(id => operation.includes(`/runs/${id}/`) || operation.includes(`/jobs/${id}/`))
                     ? { status: 403, body: { message: 'This workflow is already running' } }
                     : { status: 201, body: {} };
             },
@@ -499,6 +500,32 @@ describe('its branch and checks (merging D16)', () => {
         expect(session.github.requests.filter(request => request.operation.startsWith('POST'))).toHaveLength(2);
         expect(outcome.failed.map(({ edit, reason }) => [edit.subject.kind, reason.kind])).toEqual([
             ['checksRerun', 'refused'],
+        ]);
+    });
+
+    test("re-running a check's job asks for that job alone; nothing is drawn", async () => {
+        const open = samplePullRequest('PR_1');
+        const { editor, items, session } = await setupWith(open, {});
+
+        const outcome = await editor.edit(['PR_1'], { kind: 'rerunJob', jobId: 42, name: 'ci / e2e' });
+
+        expect(outcome.failed).toEqual([]);
+        expect(
+            session.github.requests.map(request => request.operation).filter(name => name.startsWith('POST')),
+        ).toEqual(['POST /repos/acme/web/actions/jobs/42/rerun']);
+        expect(items.get('PR_1')).toEqual(open);
+    });
+
+    test("a job GitHub refuses to re-run is a failed edit naming the check, with GitHub's reason", async () => {
+        const { editor } = await setupWith(samplePullRequest('PR_1'), {}, [42]);
+
+        const outcome = await editor.edit(['PR_1'], { kind: 'rerunJob', jobId: 42, name: 'ci / e2e' });
+
+        expect(outcome.failed.map(({ edit, reason }) => [edit.subject, reason])).toEqual([
+            [
+                { kind: 'jobRerun', name: 'ci / e2e' },
+                { kind: 'refused', message: 'This workflow is already running' },
+            ],
         ]);
     });
 

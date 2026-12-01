@@ -199,6 +199,8 @@ $font-size-xl: 15px;
 $font-size-display: 30px;
 // The title of an item's row and of a stack's entry in a list.
 $font-size-row-title: 13.5px;
+// The title at the head of a column that says what one thing is: a workflow run's (`Workflow / Run head`).
+$font-size-head-title: 16px;
 
 // What people wrote in an item's thread: a description, a comment (the Reading role).
 $font-size-reading: var(--font-size-reading, 13.5px);

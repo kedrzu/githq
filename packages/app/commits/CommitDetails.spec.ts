@@ -2,7 +2,7 @@ import { assertValue } from '@nzyme/utils/assert.js';
 import { createPromise } from '@nzyme/utils/createPromise.js';
 import { IocPlugin } from '@nzyme/vue-ioc/IocPlugin.js';
 import { expect, onTestFinished, test, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { createApp, defineComponent, h } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
@@ -17,7 +17,10 @@ import {
     sampleLongCommitBody,
     sampleWebappHistory,
 } from '@/testing/sampleCommits.js';
+import { RepositoryStore } from '@/repos/RepositoryStore.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
+import { WorkflowRunStore } from '@/workflows/WorkflowRunStore.js';
+import type { WorkflowRerunFailure } from '@/workflows/WorkflowRunStore.js';
 
 import CommitDetails from './CommitDetails.vue';
 import type { CommitRowRef } from './CommitRow.vue';
@@ -212,7 +215,7 @@ test('CH34, CH57, CH58: the pull request and checks not known yet: an empty bar 
     await expect.element(panel.getByText('No checks')).toBeVisible();
 });
 
-test('the rollup shows at once, with no note, while the checks are read; the list then takes its place, in order, what passed folded', async () => {
+test('the rollup shows at once, with no note, while the checks are read; the list then takes its place, in order, only what was skipped folded, its counts as a pull request says them', async () => {
     const answered = createPromise();
     const { panel } = await mount(
         {
@@ -240,18 +243,11 @@ test('the rollup shows at once, with no note, while the checks are read; the lis
     answered.resolve();
     await expect.element(panel.getByText('CI / build')).toBeVisible();
     await expect.element(panel.getByText('Failing', { exact: true })).not.toBeInTheDocument();
-    await expect.element(panel.getByText('1 failing')).toBeVisible();
-    await expect.element(panel.getByText('of 4')).toBeVisible();
-    expect(getRowStarts(panel.element())).toEqual(['CI / build', 'CI / e2e', '1 passed · 1 skipped']);
+    await expect.element(panel.getByText('1 failing · 1 running · 1 passed · 1 skipped')).toBeVisible();
+    expect(getRowStarts(panel.element())).toEqual(['CI / build', 'CI / e2e', 'CI / lint', '1 skipped']);
 
-    await panel.getByRole('button', { name: 'Show the checks that passed' }).click();
-    expect(getRowStarts(panel.element())).toEqual([
-        'CI / build',
-        'CI / e2e',
-        '1 passed · 1 skipped',
-        'CI / lint',
-        'CI / deploy',
-    ]);
+    await panel.getByRole('button', { name: /^1 skipped/ }).click();
+    expect(getRowStarts(panel.element())).toEqual(['CI / build', 'CI / e2e', 'CI / lint', '1 skipped', 'CI / deploy']);
 });
 
 test('an Actions job opens in the app in a tracked repository, and on GitHub in a new tab in any other', async () => {
@@ -260,7 +256,7 @@ test('an Actions job opens in the app in a tracked repository, and on GitHub in 
         states: new Map([['c1', { pullRequest: null, ci: 'FAILURE' }]]),
         checks: new Map([['c1', [sampleCheckRun('build', 'FAILURE')]]]),
     };
-    const log = 'Log · CI / build';
+    const log = 'CI / build';
 
     const tracked = await mount(options, 'c1', { tracked: true });
     const inApp = tracked.panel.getByRole('link', { name: log });
@@ -302,11 +298,11 @@ test("in a tracked repository another check's address opens in a new tab, and a 
         { tracked: true },
     );
 
-    const external = panel.getByRole('link', { name: 'Log · ci/external' });
+    const external = panel.getByRole('link', { name: 'ci/external' });
     await expect.element(external).toHaveAttribute('href', 'https://ci.example.com/build/1');
     await expect.element(external).toHaveAttribute('target', '_blank');
     await expect.element(panel.getByText('CI / build')).toBeVisible();
-    await expect.element(panel.getByRole('link', { name: 'Log · CI / build' })).not.toBeInTheDocument();
+    await expect.element(panel.getByRole('link', { name: 'CI / build' })).not.toBeInTheDocument();
 });
 
 test('a failed read keeps the rollup and links to the checks on GitHub, whatever the rollup; a commit with no checks says so, with no link', async () => {
@@ -351,13 +347,13 @@ test('more checks than a read holds: a link to all of them on GitHub', async () 
     await expect.element(more).toHaveAttribute('target', '_blank');
 });
 
-test("in the narrowest panel a check's name gives way and how long it ran stays; the folded row's names cut before its chevron", async () => {
+test("in the narrowest panel a check's name gives way and how long it ran stays; the skipped fold's names are cut inside the panel", async () => {
     const long = 'integration-tests-against-the-whole-of-the-staging-environment';
     const { panel } = await mount(
         {
             commits: [sampleCommit('c1', 10)],
             states: new Map([['c1', { pullRequest: null, ci: 'FAILURE' }]]),
-            checks: new Map([['c1', [sampleCheckRun(long, 'FAILURE'), sampleCheckRun(`${long}-passing`, 'SUCCESS')]]]),
+            checks: new Map([['c1', [sampleCheckRun(long, 'FAILURE'), sampleCheckRun(`${long}-skipped`, 'SKIPPED')]]]),
         },
         'c1',
         { width: 320 },
@@ -366,13 +362,13 @@ test("in the narrowest panel a check's name gives way and how long it ran stays;
     const ran = panel.getByText('failed after 2m 14s');
     await expect.element(ran).toBeVisible();
     expect(ran.element().scrollWidth).toBeLessThanOrEqual(ran.element().clientWidth);
-    const name = panel.getByText(`CI / ${long}`).element();
+    const name = panel.getByText(`CI / ${long}`, { exact: true }).element();
     expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
 
-    const names = panel.getByText(`${long}-passing`).element();
+    const names = panel.getByText(`CI / ${long}-skipped`).element();
     expect(names.scrollWidth).toBeGreaterThan(names.clientWidth);
-    const chevron = panel.getByRole('button', { name: 'Show the checks that passed' }).element();
-    expect(chevron.getBoundingClientRect().right).toBeLessThanOrEqual(panel.element().getBoundingClientRect().right);
+    const fold = panel.getByRole('button', { name: /^1 skipped/ }).element();
+    expect(fold.getBoundingClientRect().right).toBeLessThanOrEqual(panel.element().getBoundingClientRect().right);
 });
 
 test("CH57: no refs, no pull request, no checks, no parent: each group that stays says so, and a root has no parents' group", async () => {
@@ -384,6 +380,64 @@ test("CH57: no refs, no pull request, no checks, no parent: each group that stay
     await expect
         .poll(() => [...panel.element().querySelectorAll('h3')].map(title => title.textContent))
         .toEqual(['Pull request', 'Checks', 'Refs']);
+});
+
+test('CH85: "Re-run job" is on a failing Actions check only for a user known to have write access: none while unknown, none with read access', async () => {
+    const unknown = await mount(rerunnable(), 'c1');
+    await expect.element(unknown.panel.getByRole('link', { name: 'ci / e2e (chromium)' })).toBeVisible();
+    expect(unknown.panel.getByRole('button', { name: 'Re-run job' }).elements()).toHaveLength(0);
+    unknown.unmount();
+
+    const reader = await mount(rerunnable({ viewerPermission: 'READ' }), 'c1');
+    await reader.container.resolve(RepositoryStore).ensure(REPOSITORY);
+    await expect.element(reader.panel.getByRole('link', { name: 'ci / e2e (chromium)' })).toBeVisible();
+    expect(reader.panel.getByRole('button', { name: 'Re-run job' }).elements()).toHaveLength(0);
+    reader.unmount();
+
+    const writer = await mount(rerunnable({ viewerPermission: 'WRITE' }), 'c1');
+    await expect.element(writer.panel.getByRole('button', { name: 'Re-run job' })).toBeInTheDocument();
+    // The failing check alone: not the one that passed.
+    expect(writer.panel.getByRole('button', { name: 'Re-run job' }).elements()).toHaveLength(1);
+});
+
+test("CH85, CH86: Re-run job asks GitHub to re-run the check's job and draws nothing; a refusal is the run store's, naming the check", async () => {
+    const rerun = 'POST /repos/acme/web/actions/jobs/456/rerun';
+    const { panel, container, github } = await mount(
+        rerunnable({
+            viewerPermission: 'WRITE',
+            answerRest: request =>
+                request === rerun
+                    ? Response.json({ message: 'Must have admin rights to Repository.' }, { status: 403 })
+                    : null,
+        }),
+        'c1',
+    );
+    const row = panel.getByRole('listitem').filter({ hasText: 'e2e (chromium)' });
+    await expect.element(row.getByRole('button', { name: 'Re-run job' })).toBeInTheDocument();
+    const checksRead = github.requests.filter(request => request === 'CommitChecks').length;
+
+    await userEvent.hover(row);
+    await userEvent.click(row.getByRole('button', { name: 'Re-run job' }));
+
+    const runs = container.resolve(WorkflowRunStore);
+    await expect.poll(() => runs.rerunFailure).not.toBeNull();
+    const expected: WorkflowRerunFailure = {
+        nameWithOwner: REPOSITORY,
+        action: 'rerunJob',
+        target: {
+            kind: 'check',
+            name: 'ci / e2e (chromium)',
+            url: 'https://github.com/acme/web/actions/runs/123/job/456',
+        },
+        reason: { kind: 'noPermission' },
+        toast: true,
+        at: SAMPLE_COMMITS_NOW,
+    };
+    expect(runs.rerunFailure).toEqual(expected);
+    expect(github.requests.filter(request => request === rerun)).toHaveLength(1);
+    // Nothing drawn, nothing read again: the check stands as last read.
+    await expect.element(row).toHaveTextContent(/failed after/);
+    expect(github.requests.filter(request => request === 'CommitChecks')).toHaveLength(checksRead);
 });
 
 test('D12: a commit not loaded is quiet until it is read, and then drawn from the read', async () => {
@@ -421,6 +475,18 @@ test('CH40: a read that fails says so quietly: a commit not loaded has the rest 
     await expect.element(loaded.panel.getByRole('heading', { name: 'Commit c1' })).toBeVisible();
 });
 
+/** A commit with a failing Actions check and one that passed, the user's role as `options` give it. */
+function rerunnable(options: Partial<CommitGraphTestOptions> = {}): CommitGraphTestOptions {
+    return {
+        commits: [sampleCommit('c1', 10)],
+        states: new Map([['c1', { pullRequest: null, ci: 'FAILURE' }]]),
+        checks: new Map([
+            ['c1', [sampleCheckRun('e2e (chromium)', 'FAILURE', 'ci'), sampleCheckRun('lint', 'SUCCESS', 'ci')]],
+        ]),
+        ...options,
+    };
+}
+
 /** A colour token of `styles/tokens.scss` as `getComputedStyle` writes it. */
 function getTokenColour(name: string) {
     const hex = new RegExp(`^\\$${name}: #([0-9a-f]{6});`, 'm').exec(tokens)?.[1] ?? '';
@@ -435,7 +501,7 @@ function getRowStarts(panel: Element) {
 
 /** The panel on the commit `oid`, its graph opened and its details, state and checks asked for, as the view does. */
 async function mount(options: CommitGraphTestOptions, oid: string, panel: MountOptions = {}) {
-    const { container, store, ready } = createCommitGraphTest(options);
+    const { container, store, github, ready } = createCommitGraphTest(options);
     await ready;
     if (panel.tracked) {
         const tracking = container.resolve(TrackingStore);
@@ -478,7 +544,7 @@ async function mount(options: CommitGraphTestOptions, oid: string, panel: MountO
     let mounted = true;
     onTestFinished(unmount);
 
-    return { store, unmount, panel: page.getByRole('region', { name: 'Commit details' }) };
+    return { store, container, github, unmount, panel: page.getByRole('region', { name: 'Commit details' }) };
 
     function unmount() {
         if (mounted) {

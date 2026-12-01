@@ -1,12 +1,14 @@
-<!-- The checks of an opened pull request's head commit (F1–F4): how many of each under their title, over their list (`CheckList`), whose links all go to GitHub. -->
+<!-- The checks of an opened pull request's head commit (F1–F4): how many of each beside their title, as a commit's say it, over their list (`CheckList`), the same as a commit's: an Actions check opens its run in the app when the repository is tracked, any other on GitHub. A failing one that is a GitHub Actions job re-runs that job from its row (W64), for a user who may change the repository's runs, as an edit of the pull request: a refusal is its toast, as for "Re-run failed checks", and nothing shows until the checks are read again. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { computed } from 'vue';
 
-import type { ItemCheckState, PullRequestDetail } from '@/store/ItemDetailTypes.js';
+import type { EditRequest } from '@/edits/EditTypes.js';
+import type { ItemCheck, PullRequestDetail } from '@/store/ItemDetailTypes.js';
 
 import CheckList from './CheckList.vue';
 import * as l from './PullRequestChecks.loc.js';
+import { useCheckTexts } from './useCheckTexts.js';
 
 const props = defineProps<{
   detail: PullRequestDetail;
@@ -17,36 +19,27 @@ const props = defineProps<{
    * (`PullRequestMergeOptions`); none until they are read.
    */
   requiredIds?: readonly string[] | null;
+  /** The app has a page for the repository's runs (tracked, actions D4): an Actions check opens its run there. */
+  runsInApp?: boolean;
+  /** The user may re-run the repository's runs (`getRepositoryDispatchBlock`): a failing Actions job offers "Re-run job". */
+  canRerun?: boolean;
+}>();
+
+const emit = defineEmits<{
+  /** "Re-run job" on a failing check's row: a `rerunJob` request. */
+  edit: [request: EditRequest];
 }>();
 
 const t = useTranslate();
+const checkTexts = useCheckTexts();
 
-const summary = computed(() => {
-  const counts: Record<ItemCheckState, number> = { failing: 0, pending: 0, passing: 0, skipped: 0 };
-  for (const check of props.detail.checks) {
-    counts[check.state]++;
+const summary = computed(() => checkTexts.count(props.detail.checks));
+
+function rerun(check: ItemCheck) {
+  if (check.jobId !== null) {
+    emit('edit', { kind: 'rerunJob', jobId: check.jobId, name: checkTexts.name(check) });
   }
-
-  const { failing, pending, passing, skipped } = counts;
-  const parts: string[] = [];
-  if (failing > 0) {
-    parts.push(t(l.failingCount, { count: failing }));
-  }
-
-  if (pending > 0) {
-    parts.push(t(l.runningCount, { count: pending }));
-  }
-
-  if (passing > 0) {
-    parts.push(t(l.passedCount, { count: passing }));
-  }
-
-  if (skipped > 0) {
-    parts.push(t(l.skippedCount, { count: skipped }));
-  }
-
-  return parts.join(' · ');
-});
+}
 </script>
 
 <template>
@@ -64,6 +57,9 @@ const summary = computed(() => {
       :more-url="`${detail.item.url}/checks`"
       :now="now"
       :required-ids="requiredIds"
+      :runs-in-app="runsInApp"
+      :can-rerun="canRerun"
+      @rerun="rerun"
     />
   </section>
 </template>

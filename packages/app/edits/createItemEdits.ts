@@ -1,5 +1,6 @@
 import type { PullRequestBranchUpdateMethod, PullRequestStatusFieldsFragment } from '@githq/github/generated.gen.js';
 import { rerunFailedJobs } from '@githq/github/rest/rerunFailedJobs.js';
+import { rerunWorkflowJob } from '@githq/github/rest/rerunWorkflowJob.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 
 import { toMergeOptions } from '@/merge/toMergeOptions.js';
@@ -160,6 +161,8 @@ export function createItemEdits(params: CreateItemEditsParams): Edit[] {
             ];
         case 'rerunFailedChecks':
             return item.kind === 'pullRequest' ? [createRerunChecksEdit(item)] : [];
+        case 'rerunJob':
+            return item.kind === 'pullRequest' ? [createRerunJobEdit(item, request)] : [];
         default:
             return assertNever(request);
     }
@@ -935,6 +938,21 @@ function createRerunChecksEdit(item: PullRequestItem): Edit {
                           }
                         : undefined,
             };
+        },
+    };
+}
+
+/**
+ * Re-runs one check's job (W64), and the jobs depending on it. Nothing is drawn: the row stays as it is until the checks
+ * are read again. GitHub refusing it — a job still going, a run too old — fails the edit with its reason.
+ */
+function createRerunJobEdit(item: PullRequestItem, request: Extract<ItemEditRequest, { kind: 'rerunJob' }>): Edit {
+    return {
+        ...getEditIdentity(item, { kind: 'jobRerun', name: request.name }),
+        optimistic: UNCHANGED,
+        send: async ({ rest }) => {
+            await rerunWorkflowJob(rest, { nameWithOwner: item.repository.nameWithOwner, jobId: request.jobId });
+            return { kind: 'confirmed', layer: UNCHANGED };
         },
     };
 }

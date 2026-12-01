@@ -111,12 +111,15 @@ export const openWorkflow = defineAppCommand({
     places: ['workflowRun'],
 });
 
-/** Re-runs a run's failed jobs, with no question asked (W4k). No key (D10). */
+/**
+ * Re-runs a run's failed jobs, with no question asked (W4k): the run opened, or an opened workflow's selected run that
+ * failed. No key (D10).
+ */
 export const rerunFailedJobs = defineAppCommand({
     id: 'rerunFailedJobs',
     title: l.rerunFailedJobs,
     icon: RefreshCw,
-    places: ['workflowRun'],
+    places: ['workflowRun', 'workflow'],
 });
 
 /** Re-runs every job of a finished run: the run opened, or an opened workflow's selected run. No key (D10). */

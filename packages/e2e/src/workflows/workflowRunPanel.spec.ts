@@ -37,7 +37,7 @@ test('a run clicked in the workflow in the panel opens in the panel beside the l
     await deploy.run(failedId).click();
     await expect(page).toHaveURL(getRunPanePath(`${failedId}`));
     const screen = new WorkflowRunScreenHarness(page);
-    await expect(screen.heading(`Deploy #${failedId}`)).toBeVisible();
+    await expect(screen.named(`Deploy #${failedId}`)).toBeVisible();
     await expect(repository.workflow('Probe')).toBeVisible();
 
     // The log's keys, not the list's: its cursor moves, the run's workflow stays the list's row.
@@ -50,7 +50,7 @@ test('a run clicked in the workflow in the panel opens in the panel beside the l
 
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(DEPLOY_PANEL);
-    await expect(screen.heading(`Deploy #${failedId}`)).toHaveCount(0);
+    await expect(screen.named(`Deploy #${failedId}`)).toHaveCount(0);
     // The run stays the workflow's selected one, drawn so where the workflow holds the keys: full screen.
     await page.keyboard.press('Shift+Enter');
     await expect(page).toHaveURL(DEPLOY_PAGE);
@@ -81,7 +81,7 @@ test('⇧Enter moves the run from the panel to its page; a job selected there, E
     await page.keyboard.press('Shift+Enter');
     const path = `/${SAMPLE_REPOSITORY}/actions/runs/${failedId}`;
     await expect(page).toHaveURL(path);
-    await expect(screen.heading(`Deploy #${failedId}`)).toBeVisible();
+    await expect(screen.named(`Deploy #${failedId}`)).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Opened item' })).toHaveCount(0);
 
     await screen.job('lint').click();
@@ -90,7 +90,7 @@ test('⇧Enter moves the run from the panel to its page; a job selected there, E
 
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(getRunPanePath(`${failedId}`));
-    await expect(screen.heading(`Deploy #${failedId}`)).toBeVisible();
+    await expect(screen.named(`Deploy #${failedId}`)).toBeVisible();
     await expect(new RepositoryScreenHarness(page).workflow('Deploy')).toBeVisible();
 });
 
@@ -110,7 +110,7 @@ test('"Back to the panel" on the run\'s page expanded from the panel comes back 
 
     await screen.backToPanel.click();
     await expect(page).toHaveURL(getRunPanePath(`${failedId}`));
-    await expect(screen.heading(`Deploy #${failedId}`)).toBeVisible();
+    await expect(screen.named(`Deploy #${failedId}`)).toBeVisible();
     await expect(new RepositoryScreenHarness(page).workflow('Deploy')).toBeVisible();
 });
 
@@ -123,7 +123,7 @@ test('the panel’s address with a run and its job, loaded afresh, shows that jo
     await page.goto(getRunPanePath(`${failedId}|${lintId}`));
 
     const screen = new WorkflowRunScreenHarness(page);
-    await expect(screen.heading(`Deploy #${failedId}`)).toBeVisible();
+    await expect(screen.named(`Deploy #${failedId}`)).toBeVisible();
     await expect(screen.job('lint')).toHaveAttribute('aria-current', 'true');
     await expect(screen.logTexts).toHaveText(['all fine']);
     // The run's workflow known, it is where Esc goes up to.
@@ -171,7 +171,7 @@ async function openRunInPanel(page: Page, github: GitHubMock, world: GitHubWorld
     await expect(page).toHaveURL(DEPLOY_PANEL);
     await new WorkflowItemHarness(page, 'Deploy').run(runId).click();
     await expect(page).toHaveURL(getRunPanePath(`${runId}`));
-    await expect(new WorkflowRunScreenHarness(page).heading(`Deploy #${runId}`)).toBeVisible();
+    await expect(new WorkflowRunScreenHarness(page).named(`Deploy #${runId}`)).toBeVisible();
 }
 
 /** The repository's Workflows section with its run — `run` the pane's run part, `<id>[|<job>]` — in the panel. */

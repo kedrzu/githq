@@ -1,5 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { CircleCheck, CircleDot, CircleSlash, GitMerge, GitPullRequest, GitPullRequestDraft } from 'lucide-vue-next';
+import {
+    CircleCheck,
+    CircleDot,
+    CircleSlash,
+    CircleX,
+    GitMerge,
+    GitPullRequest,
+    GitPullRequestDraft,
+    Loader,
+} from 'lucide-vue-next';
 
 import { StoryPage, StoryRow } from '@/.storybook/StoryLayout.jsx';
 
@@ -13,7 +22,7 @@ export default meta;
 
 type Story = StoryObj<typeof StatePill>;
 
-/** Every state of an issue and a pull request. */
+/** Every state of an issue, a pull request and a workflow run. */
 export const Gallery: Story = {
     render: () => (
         <StoryPage>
@@ -51,6 +60,27 @@ export const Gallery: Story = {
                     tone="closed"
                 >
                     Closed
+                </StatePill>
+            </StoryRow>
+            <StoryRow>
+                <StatePill
+                    icon={CircleX}
+                    tone="closed"
+                >
+                    Failed
+                </StatePill>
+                <StatePill icon={CircleCheck}>Succeeded</StatePill>
+                <StatePill
+                    icon={Loader}
+                    tone="running"
+                >
+                    Running
+                </StatePill>
+                <StatePill
+                    icon={CircleSlash}
+                    tone="draft"
+                >
+                    Cancelled
                 </StatePill>
             </StoryRow>
         </StoryPage>

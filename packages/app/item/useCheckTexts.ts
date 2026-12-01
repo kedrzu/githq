@@ -21,6 +21,11 @@ export interface CheckTexts {
     name(check: ItemCheck): string;
     /** How it stands and how long it ran: "failed after 2m 14s", "running for 45s" (counted to `now`), "queued". */
     describe(check: ItemCheck, now: number): string;
+    /**
+     * The counts over a check list (`CheckList`), a pull request's and a commit's alike: "3 failing · 6 passed · 3 skipped",
+     * only those there are.
+     */
+    count(checks: readonly ItemCheck[]): string;
     /** The row's counts in one line: "None run", "All 9 passed", "1 failing, 2 running, 6 passed". */
     summarize(checks: Pick<ItemChecks, 'failing' | 'passing' | 'pending'> | null): CheckSummary;
 }
@@ -34,7 +39,7 @@ export function useCheckTexts(): CheckTexts {
     const t = useTranslate();
     const numbers = new Intl.NumberFormat(APP_LANGUAGE);
 
-    return { name, describe, summarize };
+    return { name, describe, count, summarize };
 
     function name(check: ItemCheck) {
         return check.workflow ? `${check.workflow} / ${check.name}` : check.name;
@@ -57,6 +62,33 @@ export function useCheckTexts(): CheckTexts {
             default:
                 return assertNever(check.state);
         }
+    }
+
+    function count(checks: readonly ItemCheck[]) {
+        const counts: Record<ItemCheckState, number> = { failing: 0, pending: 0, passing: 0, skipped: 0 };
+        for (const check of checks) {
+            counts[check.state]++;
+        }
+
+        const { failing, pending, passing, skipped } = counts;
+        const parts: string[] = [];
+        if (failing > 0) {
+            parts.push(t(l.failingCount, { count: numbers.format(failing) }));
+        }
+
+        if (pending > 0) {
+            parts.push(t(l.runningCount, { count: numbers.format(pending) }));
+        }
+
+        if (passing > 0) {
+            parts.push(t(l.passedCount, { count: numbers.format(passing) }));
+        }
+
+        if (skipped > 0) {
+            parts.push(t(l.skippedCount, { count: numbers.format(skipped) }));
+        }
+
+        return parts.join(' · ');
     }
 
     function summarize(checks: Pick<ItemChecks, 'failing' | 'passing' | 'pending'> | null): CheckSummary {

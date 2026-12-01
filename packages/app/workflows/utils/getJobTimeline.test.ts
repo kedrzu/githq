@@ -41,6 +41,7 @@ test('a running job runs to now; one not started, or that never did, has no bar 
 function job(id: number, name: string, startedMs: number | null, completedMs: number | null): GitHubWorkflowJob {
     return {
         id,
+        nodeId: `CR_${id}`,
         name,
         status:
             completedMs === null && startedMs !== null ? 'in_progress' : startedMs === null ? 'queued' : 'completed',
@@ -48,5 +49,6 @@ function job(id: number, name: string, startedMs: number | null, completedMs: nu
         startedAt: startedMs === null ? null : new Date(START + startedMs).toISOString(),
         completedAt: completedMs === null ? null : new Date(START + completedMs).toISOString(),
         steps: [],
+        labels: [],
     };
 }

@@ -1,4 +1,4 @@
-<!-- The commit an address opens, in its arrangement: in the shell's panel beside the repository's Commits section (`?pane=commit&commit=owner|name|<sha>`) or on its page (`/owner/name/commit/<sha>`), in any repository the user can see, tracked or not (git-client D11), shown in its details (`CommitDetails`) and moved as any opened item is (`useItemArrangement`): "Open full screen" (`⇧Enter`) and "Back to the panel" are its button and a command, as any opened item's, `⇧O` opens the commit's pull request in its place, as any item opens, by its address (a fork's commit answers with its upstream's), Escape goes back the way it came — the Commits section, or with no list behind it (opened by its address) up to it — after the graph's list of branches and tags lying over the graph leaves (`CommitGraphStore.takeEscape`), `P`/`⇧P` open its first or second parent in its place, replacing the address, and `O` opens it on GitHub. In the panel the graph beside it owns `K`/`J`, moving its cursor, which the panel follows; on the page they step through the list of commits it was opened from (`ItemNavigation.list`, by their keys, `CommitRoutes.formatKey`). A short sha in the address settles on the full oid once GitHub names it (`CommitGraphStore.resolveOid`), replacing the address. What it shows is read once it rests on a commit — 150 ms, so holding a key reads only where it stops; a panel that had no commit reads at once —: its details (with its pull request and CI state), its checks, and for a loaded row its state as the rows ask for it. Opened with no graph in memory (its page after a reload) it opens the repository's graph for the branches and tags pointing at it and whether it is loaded; the branch or tag chosen last in the graph's list says why the graph stayed when the commit is its (CH16). -->
+<!-- The commit an address opens, in its arrangement: in the shell's panel beside the repository's Commits section (`?pane=commit&commit=owner|name|<sha>`) or on its page (`/owner/name/commit/<sha>`), in any repository the user can see, tracked or not (git-client D11), shown in its details (`CommitDetails`) and moved as any opened item is (`useItemArrangement`): "Open full screen" (`⇧Enter`) and "Back to the panel" are its button and a command, as any opened item's, `⇧O` opens the commit's pull request in its place, as any item opens, by its address (a fork's commit answers with its upstream's), Escape goes back the way it came — the Commits section, or with no list behind it (opened by its address) up to it — after the graph's list of branches and tags lying over the graph leaves (`CommitGraphStore.takeEscape`), `P`/`⇧P` open its first or second parent in its place, replacing the address, and `O` opens it on GitHub. What the user may do in the repository is read as it opens, for re-running a failing check from its row (CH85). In the panel the graph beside it owns `K`/`J`, moving its cursor, which the panel follows; on the page they step through the list of commits it was opened from (`ItemNavigation.list`, by their keys, `CommitRoutes.formatKey`). A short sha in the address settles on the full oid once GitHub names it (`CommitGraphStore.resolveOid`), replacing the address. What it shows is read once it rests on a commit — 150 ms, so holding a key reads only where it stops; a panel that had no commit reads at once —: its details (with its pull request and CI state), its checks, and for a loaded row its state as the rows ask for it. Opened with no graph in memory (its page after a reload) it opens the repository's graph for the branches and tags pointing at it and whether it is loaded; the branch or tag chosen last in the graph's list says why the graph stayed when the commit is its (CH16). -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
@@ -23,6 +23,7 @@ import type { ItemArrangement } from '@/item/itemRoutes.js';
 import { useItemArrangement, useItemKeys } from '@/item/useItemArrangement.js';
 import { useOpenItemReference } from '@/item/useOpenItemReference.js';
 import { useReadingCursor } from '@/reading/useReadingCursor.js';
+import { RepositoryStore } from '@/repos/RepositoryStore.js';
 import { Browser } from '@/services/Browser.js';
 import { Clock } from '@/services/Clock.js';
 import { useNow } from '@/services/useNow.js';
@@ -54,6 +55,7 @@ const store = useService(CommitGraphStore);
 const navigation = useService(ItemNavigation);
 const browser = useService(Browser);
 const clock = useService(Clock);
+const repositories = useService(RepositoryStore);
 const route = useRoute();
 const router = useRouter();
 const openItemReference = useOpenItemReference();
@@ -153,6 +155,9 @@ watch(
   },
   { immediate: true },
 );
+
+// Whether the user may re-run its failing checks (write access, not archived): read when it isn't known or is old.
+watch(nameWithOwner, current => void repositories.ensure(current), { immediate: true });
 
 // A short sha settles on the full oid once GitHub names it, in place of the address.
 watch(

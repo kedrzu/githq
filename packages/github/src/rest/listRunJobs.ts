@@ -24,6 +24,8 @@ export interface GitHubWorkflowStep {
 /** A job of a workflow run. */
 export interface GitHubWorkflowJob {
     readonly id: number;
+    /** Its check run's node id, which its annotations are read by; empty when GitHub gives none. */
+    readonly nodeId: string;
     readonly name: string;
     /** `queued`, `in_progress`, `completed`, `waiting`, … */
     readonly status: string;
@@ -35,6 +37,8 @@ export interface GitHubWorkflowJob {
     readonly completedAt: string | null;
     /** In GitHub's order; none before the job starts. */
     readonly steps: readonly GitHubWorkflowStep[];
+    /** The `runs-on` labels it asked a runner for (`ubuntu-latest`, `self-hosted`, …), in GitHub's order. */
+    readonly labels: readonly string[];
 }
 
 /** Whose jobs to list, and the ETag of the last answer. */
@@ -126,12 +130,14 @@ function readJobs(status: number, payload: unknown) {
 
         jobs.push({
             id: entry.id,
+            nodeId: typeof entry.node_id === 'string' ? entry.node_id : '',
             name: entry.name,
             status: entry.status,
             conclusion: entry.conclusion ?? null,
             startedAt: entry.started_at ?? null,
             completedAt: entry.completed_at ?? null,
             steps: readSteps(status, entry.steps ?? []),
+            labels: readLabels(entry.labels),
         });
     }
 
@@ -164,6 +170,19 @@ function readSteps(status: number, entries: readonly unknown[]) {
     }
 
     return steps;
+}
+
+function readLabels(value: unknown) {
+    const labels: string[] = [];
+    if (Array.isArray(value)) {
+        for (const label of value) {
+            if (typeof label === 'string') {
+                labels.push(label);
+            }
+        }
+    }
+
+    return labels;
 }
 
 function isTextOrNothing(value: unknown): value is string | null | undefined {
