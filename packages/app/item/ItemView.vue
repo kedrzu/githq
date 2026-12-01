@@ -217,6 +217,8 @@ const emit = defineEmits<{
 
 /** What is typed into the comment box and not posted yet. */
 const commentDraft = defineModel<string>('commentDraft', { default: '' });
+/** A file is still uploading into the comment box: a close, which would post what is typed, waits for it. */
+const composerUploading = ref(false);
 const t = useTranslate();
 const browser = useService(Browser);
 const phone = useService(PhoneLayout);
@@ -595,10 +597,14 @@ function getEditCommands(): BoundCommand[] {
 
 /**
  * A close of the item — by the composer's button, `⇧X` or a menu — takes what is typed in the comment box along: the
- * comment goes first, then the close, and the box empties. A reopen leaves it.
+ * comment goes first, then the close, and the box empties; while a file still uploads into it, nothing happens. A
+ * reopen leaves it.
  */
 function edit(request: EditRequest) {
   const body = commentDraft.value.trim();
+  if (request.kind === 'close' && body && composerUploading.value) {
+    return;
+  }
   if (request.kind === 'close' && body) {
     emit('edit', { kind: 'comment', body, keptInThread: true });
     commentDraft.value = '';
@@ -1206,6 +1212,7 @@ async function resolveAtCursor() {
                       <ItemThreadComposer
                         ref="composer"
                         v-model:text="commentDraft"
+                        v-model:uploading="composerUploading"
                         :item="item"
                         :viewer="viewer"
                         :can-comment="canComment"
@@ -1232,6 +1239,7 @@ async function resolveAtCursor() {
       <ItemThreadComposer
         ref="dockedComposer"
         v-model:text="commentDraft"
+        v-model:uploading="composerUploading"
         :item="item"
         :viewer="viewer"
         :can-comment="canComment"

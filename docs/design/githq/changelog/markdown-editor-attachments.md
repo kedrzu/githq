@@ -48,7 +48,7 @@ Choices the brief didn't settle:
 - [x] Activity / Editor tools · review, folded (`niV8c`): height 24 → 32, gap 10 → 2, icons → `Activity / Editor tool`
   instances (`N3GOSV`, `YtUjk`, `CRo55`, `bTVju`, `bBUKw`, `r5uLmv`), rules 16 px; Rule 3 (`wDeAw`) hidden (it doubled
   the rule before ⋯).
-- [ ] Activity / Editor tools · folded (`xvz0F`): hides Suggest a change by its new id (`N3GOSV`).
+- [x] Activity / Editor tools · folded (`xvz0F`): hides Suggest a change by its new id (`N3GOSV`).
 - [x] Activity / Editor · preview (`pAVb7`), Activity / Composer (`sWprg`) and its states `G3hGNp`, `AljH1`, `G7spc`,
   `BWMUY`, `yL1Bq`: follow the editor, no overrides. Editor tools menu (`ujkXe`) and Composer · read-only (`fBQzF`):
   unchanged.
@@ -58,14 +58,14 @@ Choices the brief didn't settle:
 - [ ] Activity / Comment · narrow, editing (`DFWqj`): Attach and Attach · icon hidden (no room at 312 px); its folded
   tools (`UP6a5`) also hide heading, code and link. Activity / Comment · narrow, editing · phone (`w6BzvV`): the same,
   so the phone card is unchanged.
-- [ ] Review / New comment (`SAmev`), editor `Lu92c`: its own tool row (`lsh7O`) → `Activity / Editor tool` instances,
+- [x] Review / New comment (`SAmev`), editor `Lu92c`: its own tool row (`lsh7O`) → `Activity / Editor tool` instances,
   gap 2, rules 16 px; its own footer (`y5QcQW`) padding left 6, new Attach · icon (`VQGWc`, shown), Attach (`ysfaP`,
   hidden), Attach errors (`X33HI`, hidden).
 - [x] Review / New comment · asks to discard (`y4kGY9`) and · tools folded (`N9dDSZ`): Attach · icon hidden.
-- [ ] Review / Thread · replying (`Bc2hQ`) and the reply band's editor (`Vmijc` in `OMVhL`): tools → folded `niV8c`
+- [x] Review / Thread · replying (`Bc2hQ`) and the reply band's editor (`Vmijc` in `OMVhL`): tools → folded `niV8c`
   (the full set no longer fits at 546 px); `N6qt3`'s own override of the same is superseded.
-- [ ] Review / Comment · editing (`n2U14`), editor `AkmAG`: attach → icon.
-- [ ] Item view / PR panel (`pX8Wm`), composer `QI3ug`, and Item view / stacked (`jOPlc`), composer `J35os`: attach →
+- [x] Review / Comment · editing (`n2U14`), editor `AkmAG`: attach → icon.
+- [x] Item view / PR panel (`pX8Wm`), composer `QI3ug`, and Item view / stacked (`jOPlc`), composer `J35os`: attach →
   icon, tools folded (second half hidden, More tools shown).
 - [x] Phone / Menu / Editor tools · attach (`J5UxAe`): new, `cFbzw` with its spare Slot 8 shown as Attach files
   (paperclip) under Insert.
@@ -78,10 +78,10 @@ Choices the brief didn't settle:
   narrow editor` (`C4mh1`).
 - [x] App · Mobile (`jy6bO`) Row · Writing (`Cy2sA`): new `MB274 · Attaching on a phone` (`xPMci`), a copy of MB237
   with the attach menu; its pane 131 → 76 px so the menu fits.
-- [ ] Narrow composers folded (attach → icon, tools → ⋯): PR panel instances `dkAgO`, `EFhBM`, `b6sPUF`, `J1a6U`,
+- [x] Narrow composers folded (attach → icon, tools → ⋯): PR panel instances `dkAgO`, `EFhBM`, `b6sPUF`, `J1a6U`,
   `WdIL6` (Format → `xvz0F`); issue composers `JwYfT`, `NAyAz`, `L3VHj` (Format → `xvz0F`); States `x9HJtl`; Merging
   `fyNyh`; Stacks `m0v5B`, `Yu2ky`, `dZB5P`, `yNXbB`, `qHeBr`, `DQ0Lh`, `n0jCP`, `LuCIC`, `qSUQ5`, `r5yzG`.
-- [ ] App · Code review (`CEDLB`) comment boxes `V7lTCY`, `b6KYNz`, `z7gxlc`, `rTcPm`, `IGdAp`, `HtInY`, `C49EK`,
+- [x] App · Code review (`CEDLB`) comment boxes `V7lTCY`, `b6KYNz`, `z7gxlc`, `rTcPm`, `IGdAp`, `HtInY`, `C49EK`,
   `KaXxH`, `elB07`: tools → folded `niV8c`; `z7gxlc`, `KaXxH`: Attach · icon hidden.
 - [ ] App · Code review CR152 thread `U57Ff5` → re-created as `SwowX`, same content (a workaround for an editor bug
   with its replaced comment).

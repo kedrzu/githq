@@ -1,4 +1,4 @@
-<!-- The thread's last entry (I4): the viewer's avatar in the rail's gutter and the Markdown editor beside it, with the item's close or reopen button and Comment (`Mod+Enter`, dimmed while nothing is typed). An open issue closes as completed from its button (`⇧X`) and as not planned from the button's menu; an open pull request closes, a closed one reopens, a merged one has nothing to close. With text typed the close button reads "Close with comment": the item view posts the comment first, then the close. What is typed is the item's draft (`text`). Where the user can't comment — the conversation locked to collaborators, the repository archived — one quiet line says so instead of the editor. Docked (`docked`, a phone's composer above the keyboard, mobile D51, MB236–MB243) it is the same composer, its buttons a phone screen's `lg`, without the avatar, the screen's width, upside down for the thumb (`MarkdownEditor`'s docked arrangement): the closing and Comment on top, the text, then Write / Preview and the tools; the reasons to close are a menu at the bottom named by what the button says ("Close with comment"), with the item's reference under it, and Escape in it is reported (`cancel`). -->
+<!-- The thread's last entry (I4): the viewer's avatar in the rail's gutter and the Markdown editor beside it, with the item's close or reopen button and Comment (`Mod+Enter`, dimmed while nothing is typed). An open issue closes as completed from its button (`⇧X`) and as not planned from the button's menu; an open pull request closes, a closed one reopens, a merged one has nothing to close. With text typed the close button reads "Close with comment": the item view posts the comment first, then the close. What is typed is the item's draft (`text`). While a file attached to it uploads, Comment and "Close with comment" wait, dimmed, and `Mod+Enter` sends nothing; a close with nothing typed and a reopen go as ever. Where the user can't comment — the conversation locked to collaborators, the repository archived — one quiet line says so instead of the editor. Docked (`docked`, a phone's composer above the keyboard, mobile D51, MB236–MB243) it is the same composer, its buttons a phone screen's `lg`, without the avatar, the screen's width, upside down for the thumb (`MarkdownEditor`'s docked arrangement): the closing and Comment on top, the text, then Write / Preview and the tools; the reasons to close are a menu at the bottom named by what the button says ("Close with comment"), with the item's reference under it, and Escape in it is reported (`cancel`). -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import {
@@ -10,7 +10,7 @@ import {
   GitPullRequestClosed,
   Lock,
 } from 'lucide-vue-next';
-import { computed, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 
 import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
 import { state } from '@/commands/definitions/index.js';
@@ -56,6 +56,12 @@ const t = useTranslate();
 const rootRef = useTemplateRef<HTMLElement>('root');
 const editorRef = useTemplateRef<InstanceType<typeof MarkdownEditor>>('editor');
 
+/**
+ * An attachment is still uploading: what is typed holds its placeholder, so nothing sends it yet — here, nor the item
+ * view's `⇧X`, which posts what is typed before closing.
+ */
+const uploading = defineModel<boolean>('uploading', { default: false });
+
 const typed = computed(() => text.value.trim() !== '');
 /** A merged pull request has nothing to close or reopen. */
 const stateAction = computed(() => {
@@ -80,6 +86,10 @@ defineExpose({
 });
 
 function submit() {
+  if (uploading.value) {
+    return;
+  }
+
   const body = text.value.trim();
   if (body) {
     emit('edit', { kind: 'comment', body, keptInThread: true });
@@ -87,7 +97,12 @@ function submit() {
   }
 }
 
+/** With text typed the item view posts it first: it waits for the uploads as Comment does. */
 function close(reason: CloseReason) {
+  if (typed.value && uploading.value) {
+    return;
+  }
+
   emit('edit', { kind: 'close', reason });
 }
 </script>
@@ -129,6 +144,7 @@ function close(reason: CloseReason) {
       v-else
       ref="editor"
       v-model="text"
+      v-model:uploading="uploading"
       :class="css.itemThreadComposer_editor"
       :repository="item.repository.nameWithOwner"
       :item-number="item.number"
@@ -154,6 +170,7 @@ function close(reason: CloseReason) {
           :menu-label="t(l.moreWaysToClose)"
           :menu-title="typed ? t(l.closeWithComment) : t(l.closeIssue)"
           :menu-context="`${item.repository.nameWithOwner}#${item.number}`"
+          :unavailable="typed && uploading"
           @click="close('COMPLETED')"
         >
           {{ typed ? t(l.closeWithComment) : t(l.closeIssue) }}
@@ -180,6 +197,7 @@ function close(reason: CloseReason) {
           :icon="GitPullRequestClosed"
           :kbd="keyOf(state)"
           :keyshortcuts="keyOf(state)"
+          :unavailable="typed && uploading"
           @click="close('COMPLETED')"
         >
           {{ typed ? t(l.closeWithComment) : t(l.closePullRequest) }}
@@ -200,7 +218,7 @@ function close(reason: CloseReason) {
           variant="primary"
           :kbd="SUBMIT_KEY"
           :keyshortcuts="formatAriaKeyShortcuts(SUBMIT_KEY)"
-          :unavailable="!typed"
+          :unavailable="!typed || uploading"
           @click="submit"
         >
           {{ t(l.comment) }}
