@@ -67,8 +67,9 @@ export function checkAttachment(file: AttachmentFile): AttachmentCheck {
 }
 
 /**
- * The type `file` is attached as: its MIME type when it is one attached, else the one of its name's extension — a
- * browser leaves the type empty for a file it does not recognise — else `null`.
+ * The type `file` is attached as: its MIME type when it is one attached; with no type of its own (empty, or the generic
+ * `application/octet-stream` — a browser's answer for a file it does not recognise) the one of its name's extension;
+ * else `null`, so a file whose own type is another one is refused whatever it is named.
  *
  * @__NO_SIDE_EFFECTS__
  */
@@ -77,6 +78,10 @@ export function readAttachmentType(file: AttachmentFile): AttachmentType | null 
         if (type.contentType === file.type) {
             return type;
         }
+    }
+
+    if (file.type !== '' && file.type !== 'application/octet-stream') {
+        return null;
     }
 
     const dot = file.name.lastIndexOf('.');

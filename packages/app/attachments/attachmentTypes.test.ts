@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { AttachmentCheck } from './attachmentTypes.js';
-import { ATTACHMENT_MAX_BYTES, checkAttachment } from './attachmentTypes.js';
+import { ATTACHMENT_MAX_BYTES, checkAttachment, readAttachmentType } from './attachmentTypes.js';
 
 test('a type githq does not attach is refused, whatever its name or MIME type says', () => {
     const refused: AttachmentCheck = { accepted: false, reason: 'type' };
@@ -33,4 +33,12 @@ test("a file past its kind's limit is refused, one at the limit is not", () => {
     expect(checkAttachment({ ...video, size: ATTACHMENT_MAX_BYTES.video }).accepted).toBe(true);
     expect(checkAttachment({ ...video, size: ATTACHMENT_MAX_BYTES.video + 1 })).toEqual(tooLarge);
     expect(ATTACHMENT_MAX_BYTES).toEqual({ image: 10 * 1024 * 1024, video: 100 * 1024 * 1024 });
+});
+
+test('a file whose own type is another one is refused, whatever it is named', () => {
+    expect(readAttachmentType({ name: 'notes.png', type: 'application/pdf', size: 1 })).toBeNull();
+    expect(readAttachmentType({ name: 'clip.mov', type: 'application/octet-stream', size: 1 })).toEqual({
+        contentType: 'video/quicktime',
+        kind: 'video',
+    });
 });
