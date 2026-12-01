@@ -93,7 +93,7 @@ export function toAttachmentUploadError(error: unknown, signal: AbortSignal): At
         case 401:
         case 403:
         case 404:
-            return new AttachmentUploadError('noAccess');
+            return new AttachmentUploadError('denied');
         case 413:
             return new AttachmentUploadError('tooLarge');
         default:

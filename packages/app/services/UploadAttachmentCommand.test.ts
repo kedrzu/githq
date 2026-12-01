@@ -75,9 +75,9 @@ test('a repository GitHub does not show the user is refused without uploading', 
 
 test("GitHub's answer says why the file was not uploaded", async () => {
     const cases: [Response | Error, AttachmentUploadError][] = [
-        [Response.json({ message: 'Bad credentials' }, { status: 401 }), failure('noAccess')],
-        [Response.json({ message: 'Forbidden' }, { status: 403 }), failure('noAccess')],
-        [Response.json({ message: 'Not Found' }, { status: 404 }), failure('noAccess')],
+        [Response.json({ message: 'Bad credentials' }, { status: 401 }), failure('denied')],
+        [Response.json({ message: 'Forbidden' }, { status: 403 }), failure('denied')],
+        [Response.json({ message: 'Not Found' }, { status: 404 }), failure('denied')],
         [new Response('<html>413 Request Entity Too Large</html>', { status: 413 }), failure('tooLarge')],
         [
             Response.json({ message: 'Video files must be smaller than 10MB.' }, { status: 422 }),

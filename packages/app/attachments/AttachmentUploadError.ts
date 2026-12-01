@@ -3,11 +3,12 @@
  * - `refused`: GitHub would not take the file (its message says why, when it gave one), or the repository has no id
  *   to upload it to;
  * - `offline`: GitHub could not be reached;
- * - `noAccess`: the signed-in user may not upload to the repository (401, 403, 404);
+ * - `denied`: GitHub refused the signed-in user for want of access (401, 403, 404): no write access to the repository,
+ *   or the token is no longer valid;
  * - `tooLarge`: the file is larger than the way to GitHub takes (413);
  * - `aborted`: the upload was cancelled.
  */
-export type AttachmentUploadFailure = 'refused' | 'offline' | 'noAccess' | 'tooLarge' | 'aborted';
+export type AttachmentUploadFailure = 'refused' | 'offline' | 'denied' | 'tooLarge' | 'aborted';
 
 /** Thrown by `UploadAttachmentCommand` when a file is not uploaded, saying why. */
 export class AttachmentUploadError extends Error {

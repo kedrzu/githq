@@ -149,6 +149,9 @@ const suggestions = useMarkdownSuggestions({
 const attachments = useMarkdownAttachments({
   textarea: input,
   repository: () => props.repository,
+  itemNumber: () => props.itemNumber,
+  // Attached on Preview, where the text area is hidden: the Write tab first, as `focus` does before writing.
+  showText: () => (tab.value === 'write' ? undefined : focus()),
   disabled: () => props.disabled === true,
   readonly: () => props.readonly === true,
 });
@@ -240,7 +243,7 @@ const attachHint = computed(() => {
 
   return attachFit.value === 'icon' ? attachLabel.value : null;
 });
-/** One line per file not attached; one for all the files refused for want of write access. */
+/** One line per file not attached; one for all those not sent for want of write access. */
 const errorLines = computed(() => [...new Set(attachments.errors.map(describeError))]);
 
 defineExpose({
@@ -302,8 +305,16 @@ watch(
 );
 
 async function focus(reveal?: 'head' | 'end') {
+  const shown = tab.value === 'write';
   tab.value = 'write';
   await nextTick();
+  // Reka shows the Write tab's panel a render after the tab changes: until then the text area is hidden and takes no
+  // typing. A frame on, it is shown.
+  if (!shown) {
+    await new Promise(resolve => {
+      requestAnimationFrame(resolve);
+    });
+  }
   // Not scrolled to the caret by the browser: on a long text that takes the head out of view.
   input.value?.focus({ preventScroll: true });
   if (reveal) {
@@ -487,6 +498,8 @@ function describeError(error: AttachmentError) {
       return t(l.errorTooLarge, { name });
     case 'noAccess':
       return t(l.noAccess, { repository: props.repository });
+    case 'denied':
+      return t(l.errorDenied, { name, repository: props.repository });
     case 'refused':
       return error.githubMessage
         ? t(l.errorRefusedSaying, { name, message: error.githubMessage })

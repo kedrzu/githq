@@ -63,5 +63,7 @@ errorRefused:
   en: "{name}: GitHub didn't accept this file"
 errorRefusedSaying:
   en: '{name}: {message}'
+errorDenied:
+  en: '{name}: GitHub refused it, check you can write to {repository} and are still signed in'
 errorOffline:
   en: "{name}: couldn't reach GitHub, try again"

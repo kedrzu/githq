@@ -1,7 +1,7 @@
 import { useLogger } from '@nzyme/vue-ioc/useLogger.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { reactive } from '@nzyme/vue-utils/reactivity/reactive.js';
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toValue } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toValue, watch } from 'vue';
 import type { MaybeRefOrGetter, Ref } from 'vue';
 
 import { AttachmentUploadError } from '@/attachments/AttachmentUploadError.js';
@@ -20,16 +20,26 @@ export interface UseMarkdownAttachmentsOptions {
     readonly textarea: Readonly<Ref<HTMLTextAreaElement | undefined>>;
     /** `owner/name`: the repository the files are uploaded for, whose role the user needs to. */
     readonly repository: MaybeRefOrGetter<string>;
+    /**
+     * The item written on, with `repository`: when either changes the text is another item's, as when the editor
+     * stays while the caller moves on.
+     */
+    readonly itemNumber?: MaybeRefOrGetter<number | undefined>;
+    /**
+     * Shows a text area that is hidden (the editor's Preview tab), resolving once it takes typing; `undefined` when it
+     * is shown already, so files go in at once.
+     */
+    readonly showText?: () => Promise<void> | undefined;
     /** Nothing is attached: a paste goes through as the browser takes it. */
     readonly disabled?: MaybeRefOrGetter<boolean>;
     readonly readonly?: MaybeRefOrGetter<boolean>;
 }
 
 /**
- * Why a file was not attached: refused before sending (`type`, `size`), the user may not upload to the repository
- * (`noAccess`), or what its upload failed with. A cancelled upload is no error.
+ * Why a file was not attached: refused before sending (`type`, `size`), not sent because the user's role in the
+ * repository is below write (`noAccess`), or what its upload failed with. A cancelled upload is no error.
  */
-export type AttachmentErrorReason = AttachmentRefusal | Exclude<AttachmentUploadFailure, 'aborted'>;
+export type AttachmentErrorReason = AttachmentRefusal | 'noAccess' | Exclude<AttachmentUploadFailure, 'aborted'>;
 
 /** A file that was not attached, and why. */
 export interface AttachmentError {
@@ -68,7 +78,8 @@ export interface MarkdownAttachmentsViewModel {
  * The images and videos attached to a Markdown text area, pasted, dropped or picked. Each accepted file stands in the
  * text as a placeholder, inserted as typed (undoable), until its upload ends: its Markdown then takes the placeholder's
  * place, wherever typing has moved it, or it goes on a failure. A placeholder the user removed or changed drops its
- * result. Unmounting cancels every upload; placeholders a closed editor left are removed on mount.
+ * result. Leaving the text — unmounting, or the item written on changing under the editor — cancels every upload, and
+ * placeholders with no upload running are removed from the text it then holds (on mount, or the other item's).
  */
 export function useMarkdownAttachments(options: UseMarkdownAttachmentsOptions): MarkdownAttachmentsViewModel {
     const upload = useService(UploadAttachmentCommand);
@@ -93,22 +104,24 @@ export function useMarkdownAttachments(options: UseMarkdownAttachmentsOptions): 
     const uploading = computed(() => uploadingCount.value > 0);
 
     // No upload of this editor runs yet: every placeholder in the text is left by one that no longer does.
-    onMounted(() => {
-        const element = options.textarea.value;
-        if (!element) {
-            return;
-        }
-
-        const cleaned = removeStalePlaceholders(element.value);
-        if (cleaned !== element.value) {
-            replaceRange(element, { start: 0, end: element.value.length, insert: cleaned });
-        }
-    });
-    onBeforeUnmount(() => {
-        for (const controller of uploads) {
-            controller.abort();
-        }
-    });
+    onMounted(removeStale);
+    // Unmounted, the count goes with the editor, which tells the caller no upload runs.
+    onBeforeUnmount(abortUploads);
+    // Moved to another item: its uploads go with the item left, at once, whenever each stops; the text the caller swapped
+    // in is in the text area once rendered, after it.
+    watch(
+        [() => toValue(options.repository), () => toValue(options.itemNumber)],
+        () => {
+            abortUploads();
+            uploads.clear();
+            placeholders.clear();
+            uploadingCount.value = 0;
+            // What failed was the other item's.
+            errors.value = [];
+            removeStale();
+        },
+        { flush: 'post' },
+    );
 
     return reactive<MarkdownAttachmentsViewModel>({
         dragging,
@@ -132,6 +145,7 @@ export function useMarkdownAttachments(options: UseMarkdownAttachmentsOptions): 
         }
 
         const failed: AttachmentError[] = [];
+        const accepted: AcceptedFile[] = [];
         for (const file of files) {
             const check = checkAttachment(file);
             if (!check.accepted) {
@@ -139,11 +153,28 @@ export function useMarkdownAttachments(options: UseMarkdownAttachmentsOptions): 
             } else if (!canAttach.value) {
                 failed.push({ name: file.name, reason: 'noAccess' });
             } else {
-                start(file, check.type);
+                accepted.push({ file, type: check.type });
             }
         }
 
         errors.value = failed;
+        if (accepted.length === 0) {
+            return;
+        }
+
+        // A hidden text area takes no typing: the placeholders wait until it is shown.
+        const shown = options.showText?.();
+        if (shown) {
+            void shown.then(() => startAll(accepted));
+        } else {
+            startAll(accepted);
+        }
+    }
+
+    function startAll(accepted: readonly AcceptedFile[]) {
+        for (const { file, type } of accepted) {
+            start(file, type);
+        }
     }
 
     function onPaste(event: ClipboardEvent) {
@@ -232,19 +263,25 @@ export function useMarkdownAttachments(options: UseMarkdownAttachmentsOptions): 
                     contentType: type.contentType,
                     signal: controller.signal,
                 });
+                // Answered as it was cancelled: the text is no longer the one it was attached to.
+                if (controller.signal.aborted) {
+                    return;
+                }
                 settle(placeholder, { kind: type.kind, name: file.name, url });
             } catch (error) {
                 fail(file.name, placeholder, error);
             } finally {
-                uploads.delete(controller);
-                placeholders.delete(placeholder);
-                uploadingCount.value--;
+                // One cancelled by a move to another item stopped counting then.
+                if (uploads.delete(controller)) {
+                    placeholders.delete(placeholder);
+                    uploadingCount.value--;
+                }
             }
         }
     }
 
-    // A cancelled upload is the editor going away: its text is left as it is, and the placeholder removed on the next
-    // mount.
+    // A cancelled upload is the editor leaving the text: it is left as it is, and the placeholder removed once the text is
+    // in an editor again.
     function fail(name: string, placeholder: string, error: unknown) {
         if (!(error instanceof AttachmentUploadError)) {
             logger.error('An attachment upload failed unexpectedly', { error });
@@ -259,6 +296,24 @@ export function useMarkdownAttachments(options: UseMarkdownAttachmentsOptions): 
 
         settle(placeholder, null);
         errors.value = [...errors.value, { name, reason: error.reason, githubMessage: error.githubMessage }];
+    }
+
+    function abortUploads() {
+        for (const controller of uploads) {
+            controller.abort();
+        }
+    }
+
+    function removeStale() {
+        const element = options.textarea.value;
+        if (!element) {
+            return;
+        }
+
+        const cleaned = removeStalePlaceholders(element.value);
+        if (cleaned !== element.value) {
+            replaceRange(element, { start: 0, end: element.value.length, insert: cleaned });
+        }
     }
 
     // Found by its exact text where it is now: the text around it is never touched.
@@ -299,4 +354,10 @@ export function useMarkdownAttachments(options: UseMarkdownAttachmentsOptions): 
     function isOff() {
         return toValue(options.disabled) === true || toValue(options.readonly) === true;
     }
+}
+
+/** A file checked and taken, waiting for its placeholder. */
+interface AcceptedFile {
+    readonly file: File;
+    readonly type: AttachmentType;
 }

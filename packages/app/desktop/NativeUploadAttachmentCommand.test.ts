@@ -54,8 +54,8 @@ test("the file's bytes go to the native side with the token and the repository's
 
 test("GitHub's answer and the native side's failures say why the file was not uploaded, as on the web", async () => {
     const cases: [AttachmentAnswer | string, AttachmentUploadError][] = [
-        [{ status: 401, text: '{"message":"Bad credentials"}' }, failure('noAccess')],
-        [{ status: 404, text: '{"message":"Not Found"}' }, failure('noAccess')],
+        [{ status: 401, text: '{"message":"Bad credentials"}' }, failure('denied')],
+        [{ status: 404, text: '{"message":"Not Found"}' }, failure('denied')],
         [{ status: 413, text: '<html>413</html>' }, failure('tooLarge')],
         [{ status: 422, text: '{"message":"Bad content type"}' }, failure('refused', 'Bad content type')],
         [{ status: 200, text: '{}' }, failure('refused')],

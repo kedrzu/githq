@@ -108,5 +108,7 @@ Built as drawn, but for what the drawing didn't show:
 
 - A refusal longer than its room wraps under itself, the icon by its first line (F42 draws only one-line refusals).
 - The same line twice shows once: files dropped or pasted without write access give one "no access" line, not one
-  per file.
+  per file. That line is for a role known to be below write, nothing sent; a file GitHub itself refused for access
+  (401, 403, 404) has a line of its own naming it: "shot.png: GitHub refused it, check you can write to acme/web and
+  are still signed in".
 - The Narrow story is 490 px wide, as F44, not the reply editor's 440 px.

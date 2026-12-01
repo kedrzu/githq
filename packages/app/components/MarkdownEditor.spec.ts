@@ -555,6 +555,82 @@ test('mounted on a text holding a placeholder no upload of its own stands for, i
     expect(editor.uploads).toEqual([]);
 });
 
+test('moved to another item while files upload, it cancels them and reports none running; no placeholder stays in the text it then holds', async () => {
+    const editor = mountAttachingEditor({ text: '', itemNumber: 12 });
+    editor.textarea.focus();
+    transferFiles({ target: editor.textarea, kind: 'paste', files: [png('one.png'), png('two.png')] });
+    await expect.poll(() => editor.text.value).toBe('![Uploading one.png…]()![Uploading two.png…]()');
+
+    // The item view swaps the draft and the item at once; this draft keeps a placeholder of an upload long gone.
+    editor.text.value = 'Other ![Uploading old.png…]()draft';
+    editor.itemNumber.value = 14;
+
+    await expect.poll(() => editor.text.value).toBe('Other draft');
+    expect(editor.uploads.map(upload => upload.params.signal.aborted)).toEqual([true, true]);
+    await expect.poll(() => editor.uploading).toEqual([true, false]);
+    // A result answered after the move lands nowhere.
+    editor.uploads[0]!.answer(ASSET);
+    await waitFor(50);
+    expect(editor.text.value).toBe('Other draft');
+
+    // The same text in another repository: as much another item.
+    transferFiles({ target: editor.textarea, kind: 'paste', files: [png('three.png')] });
+    await expect.poll(() => editor.text.value).toContain('![Uploading three.png…]()');
+    editor.repository.value = 'acme/api';
+
+    await expect.poll(() => editor.text.value).toBe('Other draft');
+    expect(editor.uploads[2]!.params.signal.aborted).toBe(true);
+    await expect.poll(() => editor.uploading).toEqual([true, false, true, false]);
+});
+
+test('a file picked or dropped on the Preview tab goes in on the Write tab, its placeholder then its Markdown', async () => {
+    const editor = mountAttachingEditor({ text: '' });
+    const write = editor.view.getByRole('tab', { name: 'Write' });
+    const picker = editor.root.querySelector('input');
+    expect(picker?.type).toBe('file');
+
+    await userEvent.click(editor.view.getByRole('tab', { name: 'Preview' }));
+    const data = new DataTransfer();
+    data.items.add(png('shot.png'));
+    picker!.files = data.files;
+    picker!.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await expect.element(write).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => editor.text.value).toBe('![Uploading shot.png…]()');
+    editor.uploads[0]!.answer(ASSET);
+    await expect.poll(() => editor.text.value).toBe(`![shot.png](${ASSET})`);
+
+    await userEvent.click(editor.view.getByRole('tab', { name: 'Preview' }));
+    const preview = editor.root.querySelector('[role="tabpanel"]:not([hidden])');
+    expect(preview).toBeInstanceOf(HTMLElement);
+    transferFiles({ target: preview!, kind: 'drop', files: [mp4('demo.mp4')] });
+
+    await expect.element(write).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => editor.text.value).toContain('![Uploading demo.mp4…]()');
+    editor.uploads[1]!.answer(`${ASSET}/demo`);
+    await expect.poll(() => editor.text.value).toContain(`${ASSET}/demo`);
+    expect(editor.text.value).not.toContain('Uploading');
+});
+
+test('files GitHub refused for want of access are named, a line each', async () => {
+    const editor = mountAttachingEditor({ text: 'Notes' });
+    editor.textarea.focus();
+
+    transferFiles({ target: editor.textarea, kind: 'paste', files: [png('one.png'), png('two.png')] });
+    expect(editor.uploads).toHaveLength(2);
+    for (const upload of editor.uploads) {
+        upload.fail(new AttachmentUploadError('denied'));
+    }
+
+    await expect
+        .poll(errorLines)
+        .toEqual([
+            'one.png: GitHub refused it, check you can write to acme/web and are still signed in',
+            'two.png: GitHub refused it, check you can write to acme/web and are still signed in',
+        ]);
+    await expect.poll(() => editor.text.value).toBe('Notes');
+});
+
 /**
  * The editor as the item view holds it: its text and repository the opened item's, changed under it when the user
  * moves on; GitHub rendering a text as `repository: text`, a moment later.
@@ -597,6 +673,8 @@ function mountMovingEditor(initial: { text: string; repository: string }) {
 /** The parameters of {@link mountAttachingEditor}. */
 interface AttachingEditorParams {
     readonly text?: string;
+    /** The item written on, changed under the editor through the `itemNumber` returned. */
+    readonly itemNumber?: number;
     /** The user's role in acme/web; WRITE when not given. */
     readonly permission?: RepositoryPermission;
     /** The editor's width in px; 680 when not given. */
@@ -612,8 +690,8 @@ interface HeldUpload {
 }
 
 /**
- * The editor in acme/web with Cancel and Comment in its footer; every upload held until the spec answers it, and each
- * `update:uploading` recorded.
+ * The editor in acme/web (the `repository` returned) with Cancel and Comment in its footer; every upload held until the
+ * spec answers it, whatever cancels it, and each `update:uploading` recorded.
  */
 function mountAttachingEditor(params: AttachingEditorParams) {
     const uploads: HeldUpload[] = [];
@@ -623,6 +701,8 @@ function mountAttachingEditor(params: AttachingEditorParams) {
         });
     const uploading: boolean[] = [];
     const text = ref(params.text ?? '');
+    const repository = ref('acme/web');
+    const itemNumber = ref(params.itemNumber);
     const container = createContainer();
     container.set(LanguageContext, () => APP_LANGUAGE);
     container.set(UploadAttachmentCommand, upload);
@@ -634,7 +714,8 @@ function mountAttachingEditor(params: AttachingEditorParams) {
                 {
                     label: 'Comment',
                     modelValue: text.value,
-                    repository: 'acme/web',
+                    repository: repository.value,
+                    itemNumber: itemNumber.value,
                     onSubmit: params.onSubmit,
                     'onUpdate:modelValue': (value: string | null | undefined) => {
                         text.value = value ?? '';
@@ -669,6 +750,8 @@ function mountAttachingEditor(params: AttachingEditorParams) {
     expect(textarea).toBeInstanceOf(HTMLTextAreaElement);
     return {
         text,
+        repository,
+        itemNumber,
         uploads,
         uploading,
         root,
