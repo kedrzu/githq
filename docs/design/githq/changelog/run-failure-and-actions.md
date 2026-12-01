@@ -54,3 +54,51 @@ they are, to be redrawn once a layout is picked.
   (#4821) button.
 - [ ] W64 (`kx0Bv`): tooltip `Re-run job` (`bhYOI`) moved from beside the Vercel row to beside the hovered
   `ci / e2e (chromium)` row's button.
+
+## Round 3 · owner feedback, agent brief
+
+Asked: the owner picked Variant A (the run in one column) with one change: the facts must not be a two-column table,
+each value sits right after its label. Brief `.context/run-view-round3-brief.md`: settle the variants, redraw round 1's
+run screens in the chosen layout.
+Changed: the facts became inline lines through a new component; Variants B and C, round 1's actions variants and their
+components deleted; W66 and W67 in a normal row; W57–W62 and W65 redrawn (W63 and W64 untouched).
+
+- [ ] Run view layout (`F9KT4J`): new `Workflow / Run fact` (`X60HZV`): a muted label, 6 px, then its value (icon and
+  text, then a muted detail that wraps under itself), one fact per line, no aligned value column.
+- [ ] `Workflow / Run facts` (`dx4Pl`): rows of `Workflow / Property` (label in a 128 px column, value to its right)
+  → instances of `Workflow / Run fact`, same order and icons: Workflow (`jJiMT`, `ci.yml` muted after the name on the
+  same line), Event (`UBSZN`), Branch (`AbnJb`), Pull request (`HIZ4i`, hidden; `#482` then the title in `$fg`,
+  wrapping under itself), Commit (`ijZg6`), Started by (`OCbKU`), Attempt (`h6tTa9`, hidden); top padding 2 → 0.
+- [ ] `Workflow / Run facts · pull request` (`ZUiGo`): its overrides moved onto the new rows, same content.
+- [ ] Deleted `Workflow / Run facts · compact` (`YhYK0`), `· compact, pull request` (`o2qRVR`), `Workflow / Job tab`
+  (`TdXzf`) and `· current` (`GYruH`): only Variants B and C used them. `Workflow / Run actions` (`Q6eXIL`), `· running`
+  (`wwiOQ`) and `· passed` (`Zuk2P`) stay as the left column's actions.
+- [ ] App · Workflows (`IEyTW`): deleted `Variants · Where a run's actions sit` (`wf6zd`) with `W55 · Variant A · In
+  the run summary` (`K0TpGE`), `W56 · Variant B · In the header toolbar` (`qknCi`) and their row (`r1M8Vr`).
+- [ ] App · Workflows (`IEyTW`): deleted Variant B (`W68` `s7yk65`, `W69` `h8dU2u`) and Variant C (`W70` `nbcdi`, `W71`
+  `WTTeV`); the Variant A row (`o6Ykzp`) renamed `Row of screens` and moved out of `Variants · How a run's view is laid
+  out` (`axPf1`), which is deleted; the row sits last in the frame, after W63–W65.
+- [ ] W66 (`n8We6n`, screen `tLryZ`, caption `W7eod`) and W67 (`tjwBT`, `Xyp8i`, `lZgeZ`): `… · Variant A · The run in
+  one column, …` → `W66 · The run in one column, full page` and `W67 · The run in one column, in the panel`. Caption
+  notes: W66 (`Q82KU`) loses "Recommended" and the why-A wording and describes the inline facts; W67 (`MM3Vg`) no longer
+  points at W58's arrangement.
+- [ ] W57 (`S32Ns`): screen `zxMlp` → `A6AE7j`, the panel arrangement: collapsed sidebar, kedrzu/leukocyte's Workflows
+  section (`Workflow / List pane · narrow` overridden: CI broken and selected, Release and Dependabot Updates passing,
+  the other groups hidden), the run view with W66's run column and never-started job. Caption note (`hrWJM`) rewritten,
+  caption (`Pgwyi`) 1440 → 1920 wide.
+- [ ] W58 (`f98P8`): screen `EUrWG` → `cApHZ`, the full page of fitloop/webapp's Deploy #4821 (sidebar with
+  fitloop/webapp selected) with W67's run column and log. Caption note (`gwZDR`) rewritten, caption (`dCtpA`) 1920 →
+  1440 wide.
+- [ ] W59 (`KYbxW`): screen `ULupY` → `A8Sflq`, W66's page with the split button's chevron pressed and `Re-run menu`
+  (`i7L2Xt`) open under it, over the top of the jobs. Caption note (`YfZif`) rewritten.
+- [ ] W60 (`MIow3`): screen `YwpXn` → `Mi47Q`: the head's state an amber `Running` pill with `loader`, then `for 1m
+  04s`; facts Deploy, push, main, 4f1c9e2, sofiab, Attempt 2; `Workflow / Run actions · running` (Cancel run) in the
+  column; the running jobs (`Dl83S`, from the old screen) and the still-running log. Caption note (`f9oa8`) rewritten.
+- [ ] W61 (`tbQpn`): screen `mIVi1` (1920) → `DbGOm` (1440): head `Succeeded`, took 3m 54s · 2m ago; facts for #4825 by
+  dkim; `Workflow / Run actions · passed` alone; 7 passed jobs; on the right the overview (`Ko5qU`, from the old screen)
+  without About this run (the facts say it), its tracks 600 → 520 px and the times right after the tracks instead of at
+  the edge. Caption note (`qfpnq`) rewritten, caption (`QefZI`) 1920 → 1440 wide.
+- [ ] W62 (`ZYp92`): screen `kbTIu` → `cVOeO`, W66 without the run's actions (the jobs follow the facts) and with the
+  never-started state's Re-run job hidden. Caption note (`bTOnL`) rewritten.
+- [ ] W65 (`DMByo`): screen `FwPzv` → `EyOvg`, W67's panel with the capped annotations' log (`eSH0X`, from the old
+  screen). Caption note (`b12wl`) rewritten.
