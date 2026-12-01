@@ -1,9 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 
 /**
- * Playwright harness for a workflow's run (`WorkflowRunView.vue`, actions W4a) on its own page, at
- * `/owner/name/actions/runs/123`, or in the panel beside the Workflows section (`?pane=run&run=…`): its title, what the
- * run is, its jobs and steps, and the log's pane.
+ * Playwright harness for a workflow's run (`WorkflowRunView.vue`, actions W4a, W66) on its own page, at
+ * `/owner/name/actions/runs/123`, or in the panel beside the Workflows section (`?pane=run&run=…`): which run it is, its
+ * column — the head, the facts, the actions, the jobs and steps — and the log's pane.
  */
 export class WorkflowRunScreenHarness {
     readonly page: Page;
@@ -17,9 +17,9 @@ export class WorkflowRunScreenHarness {
             .or(page.getByRole('complementary', { name: 'Opened item' }).getByRole('article'));
     }
 
-    /** The page's title: "Deploy #12". */
-    heading(name: string): Locator {
-        return this.root.getByRole('heading', { name, level: 1 });
+    /** The run, named as its workflow and number: "Deploy #12". */
+    named(name: string): Locator {
+        return this.root.and(this.page.getByRole('article', { name, exact: true }));
     }
 
     /** "Open full screen" (`⇧Enter`), in the panel. */
@@ -32,9 +32,14 @@ export class WorkflowRunScreenHarness {
         return this.root.getByRole('button', { name: 'Back to the panel', exact: true });
     }
 
-    /** What the run is: its state, ref, event, commit and when. */
-    get summary(): Locator {
-        return this.root.getByTestId('workflow-run-summary');
+    /** What the run is: its title, workflow and number, its state and how long it took. */
+    get head(): Locator {
+        return this.root.getByTestId('workflow-run-head');
+    }
+
+    /** What it ran and why: its workflow, event, branch, pull request, commit, who started it, the attempt. */
+    get facts(): Locator {
+        return this.root.getByTestId('workflow-run-facts');
     }
 
     /** The run's overview, where a run with nothing failed opens (W34). */

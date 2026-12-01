@@ -70,6 +70,11 @@ const meta = {
         ...viewOf({}, () => ({ status: 'ready', log: parseJobLog(LOG_TEXT, BUILD_STEPS) })),
         arrangement: 'page',
         lineAddress: null,
+        workflowPage: '/fitloop/webapp/actions/workflows/deploy.yml',
+        canChangeRuns: true,
+        onRerun: fn(),
+        onRerunAll: fn(),
+        onCancel: fn(),
         onSelectJob: fn(),
         onRetry: fn(),
         onOpenOnGitHub: fn(),
@@ -83,8 +88,41 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** W4a: failed first; the failed job selected, its steps shown, its log in the pane, opened at its error. */
+/**
+ * W4a, W66: failed first; the failed job selected, its steps shown, its log in the pane, opened at its error. The run's
+ * column: its head, its facts, "Re-run failed jobs" for a user with write access, the jobs.
+ */
 export const Failed: Story = {};
+
+/** W62: the same run for a user who can't change the repository's runs: no actions, the jobs right after the facts. */
+export const NoAccess: Story = { args: { canRerun: false, canChangeRuns: false } };
+
+/** W67: a pull request's run githq holds the pull request of, in the panel: its title, the pull request, the branch pair. */
+export const PullRequest: Story = {
+    args: {
+        ...viewOf(
+            {
+                run: {
+                    run: {
+                        ...RUN,
+                        event: 'pull_request',
+                        headBranch: 'sofiab/tokens',
+                        displayTitle: 'Tokens in ui',
+                        pullRequests: [{ number: 482, headRef: 'sofiab/tokens', baseRef: 'main' }],
+                        runAttempt: 2,
+                    },
+                    status: 'ready',
+                    httpStatus: null,
+                },
+            },
+            () => ({ status: 'ready', log: parseJobLog(LOG_TEXT, BUILD_STEPS) }),
+        ),
+        arrangement: 'panel',
+        pullRequestTitle: 'Move design tokens into the ui package',
+        backToWorkflow: true,
+    },
+    decorators: [() => ({ template: '<div style="width: 1300px"><story /></div>' })],
+};
 
 /** In the panel beside a repository's Workflows section, as narrow as it opens: the box fills it, no edges to drag. */
 export const InPanel: Story = {
@@ -167,11 +205,10 @@ export const Running: Story = {
             },
             () => ({ status: 'loading' }),
         ),
-        stillBroken: true,
     },
 };
 
-/** A run tried again: the summary says which attempt. */
+/** A run tried again: the facts say which attempt. */
 export const SecondAttempt: Story = {
     args: viewOf({ run: { run: { ...RUN, runAttempt: 2 }, status: 'ready', httpStatus: null } }, () => ({
         status: 'ready',
@@ -179,16 +216,18 @@ export const SecondAttempt: Story = {
     })),
 };
 
-/** A run that passed, at its job's address: the job selected, its log, no error. */
+/** A run that passed, at its job's address: the job selected, its log, no error; "Re-run all jobs" alone. */
 export const Passed: Story = {
-    args: viewOf(
-        {
-            jobId: 101,
-            run: { run: { ...RUN, conclusion: 'success' }, status: 'ready', httpStatus: null },
-            jobs: { jobs: [job(101, 'lint', 'success')], status: 'ready', httpStatus: null, checkedAt: null },
-        },
-        () => ({ status: 'ready', log: parseJobLog('2026-11-02T11:46:01.0000000Z All good', []) }),
-    ),
+    args: {
+        ...viewOf(
+            {
+                jobId: 101,
+                run: { run: { ...RUN, conclusion: 'success' }, status: 'ready', httpStatus: null },
+                jobs: { jobs: [job(101, 'lint', 'success')], status: 'ready', httpStatus: null, checkedAt: null },
+            },
+            () => ({ status: 'ready', log: parseJobLog('2026-11-02T11:46:01.0000000Z All good', []) }),
+        ),
+    },
 };
 
 /** W34: a run opened with nothing failed, at its overview: the jobs with a cursor, the overview, the key bar. */
@@ -275,8 +314,10 @@ function viewOf(params: Partial<BuildWorkflowRunParams>, readLog: () => Workflow
             now: SAMPLE_WORKFLOWS_NOW,
         }),
         gitRef: { name: 'main', kind: 'branch' } as const,
-        workflowPath: null,
-        stillBroken: false,
+        // As `canRerunFailedJobs` has it for a user with write access.
+        canRerun: model.rerunnableJobs.length > 0,
+        // The run's own, as `OpenedWorkflowRun` passes it.
+        workflowPath: model.run?.path ?? null,
         now: SAMPLE_WORKFLOWS_NOW,
         // What the styles fall back to, which a story draws in: no shell sets the custom properties.
         codeTypography: PHONE_TYPOGRAPHY.code,

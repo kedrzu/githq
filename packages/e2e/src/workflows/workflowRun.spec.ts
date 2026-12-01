@@ -44,10 +44,10 @@ test('a failed run at its address: what is known, failed jobs first with the fai
     await page.goto(path);
 
     const screen = new WorkflowRunScreenHarness(page);
-    await expect(screen.heading(`Deploy #${runId}`)).toBeVisible();
-    await expect(screen.summary).toContainText('Failed');
-    await expect(screen.summary).toContainText('main');
-    await expect(screen.summary).toContainText('push');
+    await expect(screen.named(`Deploy #${runId}`)).toBeVisible();
+    await expect(screen.head).toContainText('Failed');
+    await expect(screen.facts).toContainText('main');
+    await expect(screen.facts).toContainText('push');
     await expect(screen.jobs).toHaveText([/build/u, /lint/u]);
     await expect(screen.job('build')).toHaveAttribute('aria-current', 'true');
     await expect(screen.steps).toHaveCount(2);
@@ -167,8 +167,8 @@ test('W4e: nothing but the log waits, Esc and O work while it loads', async ({ p
 
     const screen = new WorkflowRunScreenHarness(page);
     await expect(page).toHaveURL(getRunPanePath(`${runId}`));
-    await expect(screen.heading(`Deploy #${runId}`)).toBeVisible();
-    await expect(screen.summary).toContainText('Failed');
+    await expect(screen.named(`Deploy #${runId}`)).toBeVisible();
+    await expect(screen.head).toContainText('Failed');
     await expect(screen.jobsPlaceholder).toBeVisible();
     await expect(screen.logPlaceholder).toBeVisible();
 
@@ -218,7 +218,7 @@ test('W4j: a running job reads no log; its log opens by itself once it finishes,
 
     const screen = new WorkflowRunScreenHarness(page);
     await expect(screen.message('build is still running')).toBeVisible();
-    await expect(screen.summary).toContainText('Running');
+    await expect(screen.head).toContainText('Running');
     await expect(new AppShellHarness(page).statusBar).toContainText(/Status checked \d+s ago/u);
     expect(github.restCalls.filter(call => call.url.pathname === logPath)).toHaveLength(0);
 
@@ -234,7 +234,7 @@ test('W4j: a running job reads no log; its log opens by itself once it finishes,
     await page.clock.fastForward('00:31');
 
     await expect(screen.logLines.filter({ hasText: 'building' })).toBeVisible();
-    await expect(screen.summary).toContainText('Failed');
+    await expect(screen.head).toContainText('Failed');
 
     const runCalls = () => github.restCalls.filter(call => call.url.pathname.endsWith(`/actions/runs/${runId}`)).length;
     const after = runCalls();
@@ -647,8 +647,8 @@ test('W4k, W4j: first in ⌘K, no key, no question: the page goes running at onc
     await menu.open();
     await page.keyboard.press('Enter');
 
-    await expect(screen.summary).toContainText('Running');
-    await expect(screen.summary).toContainText('attempt 2');
+    await expect(screen.head).toContainText('Running');
+    await expect(screen.facts).toContainText(/Attempt\s*2/u);
     await expect(screen.message('build is still running')).toBeVisible();
     await expect(shell.statusBar).toContainText('Status checked');
     await expect.poll(() => rerunCalls(github)).toBe(1);
@@ -666,7 +666,7 @@ test('W4k, W4j: first in ⌘K, no key, no question: the page goes running at onc
     await expect(shell.brokenWorkflowsCount).toHaveText('1');
     // Opened again while it goes with nothing failed, at its overview (W34); failing then takes nothing over.
     await page.goto(path);
-    await expect(screen.summary).toContainText('Running');
+    await expect(screen.head).toContainText('Running');
     await expect(screen.overview).toBeVisible();
 
     world.finishRun(SAMPLE_REPOSITORY, runId, 'failure');
@@ -674,7 +674,7 @@ test('W4k, W4j: first in ⌘K, no key, no question: the page goes running at onc
     world.jobLog(SAMPLE_REPOSITORY, buildId, '2026-11-02T11:46:02.0000000Z the second log');
     await page.clock.fastForward('00:31');
 
-    await expect(screen.summary).toContainText('Failed');
+    await expect(screen.head).toContainText('Failed');
     await expect(screen.overview).toBeVisible();
     await expect(screen.job('build')).toHaveAttribute('data-mark', 'failed');
     await page.keyboard.press('Enter');
@@ -741,8 +741,8 @@ test('W40: ⌘K re-runs the job under the cursor alone, and the run goes again',
 
     await new CommandMenuHarness(page).run('Re-run job');
 
-    await expect(screen.summary).toContainText('Running');
-    await expect(screen.summary).toContainText('attempt 2');
+    await expect(screen.head).toContainText('Running');
+    await expect(screen.facts).toContainText(/Attempt\s*2/u);
     const reruns = github.restCalls
         .filter(call => call.method === 'POST' && /\/rerun(-failed-jobs)?$/u.test(call.url.pathname))
         .map(call => call.url.pathname);
@@ -756,11 +756,11 @@ test('W40: a running run is cancelled from ⌘K', async ({ page, github }) => {
     await page.goto(path);
     const screen = new WorkflowRunScreenHarness(page);
     const shell = new AppShellHarness(page);
-    await expect(screen.summary).toContainText('Running');
+    await expect(screen.head).toContainText('Running');
 
     await new CommandMenuHarness(page).run('Cancel run');
 
-    await expect(screen.summary).toContainText(/cancelled/iu);
+    await expect(screen.head).toContainText(/cancelled/iu);
     await expect(shell.toasts).toHaveCount(0);
     expect(github.restCalls.filter(call => call.url.pathname.endsWith(`/runs/${runId}/cancel`))).toHaveLength(1);
 });
@@ -775,7 +775,7 @@ test('W40, W4l: a cancel GitHub refuses as the run already finished is one toast
     await page.goto(path);
     const screen = new WorkflowRunScreenHarness(page);
     const shell = new AppShellHarness(page);
-    await expect(screen.summary).toContainText('Running');
+    await expect(screen.head).toContainText('Running');
     // It ends on GitHub before the page asks again.
     world.finishRun(SAMPLE_REPOSITORY, runId, 'success');
 
@@ -785,7 +785,7 @@ test('W40, W4l: a cancel GitHub refuses as the run already finished is one toast
     await expect(shell.toasts).toContainText(/wasn['’]t\scancelled:\sit\shas\salready\sfinished/u);
     await expect(shell.toasts.getByRole('link', { name: /Open on GitHub/u })).toHaveCount(0);
     await expect(shell.failedRerun).toHaveText(/Cancel\srefused\sby\sGitHub/u);
-    await expect(screen.summary).toContainText('Succeeded');
+    await expect(screen.head).toContainText('Succeeded');
 });
 
 test('W4l: “Must have admin rights to Repository.” is one toast in its own words, the segment red until dismissed, the run as it was', async ({
@@ -805,7 +805,7 @@ test('W4l: “Must have admin rights to Repository.” is one toast in its own w
     await expect(shell.toasts).toHaveCount(1);
     await expect(shell.toasts).toContainText(/wasn['’]t\sre-run:\sno\spermission/u);
     await expect(shell.toasts.getByRole('link', { name: /Open on GitHub/u })).toHaveCount(1);
-    await expect(screen.summary).toContainText('Failed');
+    await expect(screen.head).toContainText('Failed');
     await expect(screen.logLines.filter({ hasText: 'building' })).toBeVisible();
     await expect(shell.failedRerun).toHaveText(/Re-run\srefused\sby\sGitHub/u);
 
@@ -843,7 +843,7 @@ test('W4l: a 5xx and no answer say so, as no refusal; a toast that timed out com
     await new CommandMenuHarness(page).run('Re-run failed');
     await expect(shell.toasts).toContainText(/couldn['’]t\sreach\sGitHub/u);
     await expect(shell.failedRerun).toHaveText(/GitHub unreachable/u);
-    await expect(screen.summary).toContainText('Failed');
+    await expect(screen.head).toContainText('Failed');
 });
 
 test('W4l: an answer after leaving the page still shows, wherever the user went', async ({ page, github }) => {
@@ -861,7 +861,7 @@ test('W4l: an answer after leaving the page still shows, wherever the user went'
         await route.fallback();
     });
     await new CommandMenuHarness(page).run('Re-run failed');
-    await expect(screen.summary).toContainText('Running');
+    await expect(screen.head).toContainText('Running');
 
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/actions/workflows/deploy.yml`);

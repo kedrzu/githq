@@ -1,7 +1,10 @@
-<!-- An item's state as a filled pill — "Open", "Closed", "Merged", "Draft" — in the colour GitHub gives it: green open, purple done, red closed unmerged or not planned, grey draft. -->
+<!-- An item's or a workflow run's state as a filled pill — "Open", "Closed", "Merged", "Draft", "Failed", "Running" — in the colour GitHub gives it: green open or succeeded, purple done, red closed unmerged, not planned or failed, grey draft or a run that says nothing, amber a run that goes. -->
 <script lang="ts">
 /** `open` green, `done` purple (completed, merged), `closed` red (not planned, closed unmerged), `draft` grey. */
 export type StatePillTone = 'closed' | 'done' | 'draft' | 'open';
+
+/** An item's tone, or `running` amber: a workflow run that goes. */
+export type StatePillToneOrRunning = StatePillTone | 'running';
 </script>
 
 <script lang="ts" setup>
@@ -11,7 +14,7 @@ withDefaults(
   defineProps<{
     icon: LucideIcon;
     /** `open` when not given. */
-    tone?: StatePillTone;
+    tone?: StatePillToneOrRunning;
   }>(),
   { tone: 'open' },
 );
@@ -65,6 +68,11 @@ defineSlots<{
 .statePill_closed {
   color: $color-red;
   background: rgba($color-red, 0.12);
+}
+
+.statePill_running {
+  color: $color-amber;
+  background: rgba($color-amber, 0.12);
 }
 
 .statePill_draft {

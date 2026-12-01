@@ -63,13 +63,13 @@ run screens in the chosen layout.
 Changed: the facts became inline lines through a new component; Variants B and C, round 1's actions variants and their
 components deleted; W66 and W67 in a normal row; W57–W62 and W65 redrawn (W63 and W64 untouched).
 
-- [ ] Run view layout (`F9KT4J`): new `Workflow / Run fact` (`X60HZV`): a muted label, 6 px, then its value (icon and
+- [x] Run view layout (`F9KT4J`): new `Workflow / Run fact` (`X60HZV`): a muted label, 6 px, then its value (icon and
   text, then a muted detail that wraps under itself), one fact per line, no aligned value column.
-- [ ] `Workflow / Run facts` (`dx4Pl`): rows of `Workflow / Property` (label in a 128 px column, value to its right)
+- [x] `Workflow / Run facts` (`dx4Pl`): rows of `Workflow / Property` (label in a 128 px column, value to its right)
   → instances of `Workflow / Run fact`, same order and icons: Workflow (`jJiMT`, `ci.yml` muted after the name on the
   same line), Event (`UBSZN`), Branch (`AbnJb`), Pull request (`HIZ4i`, hidden; `#482` then the title in `$fg`,
   wrapping under itself), Commit (`ijZg6`), Started by (`OCbKU`), Attempt (`h6tTa9`, hidden); top padding 2 → 0.
-- [ ] `Workflow / Run facts · pull request` (`ZUiGo`): its overrides moved onto the new rows, same content.
+- [x] `Workflow / Run facts · pull request` (`ZUiGo`): its overrides moved onto the new rows, same content.
 - [ ] Deleted `Workflow / Run facts · compact` (`YhYK0`), `· compact, pull request` (`o2qRVR`), `Workflow / Job tab`
   (`TdXzf`) and `· current` (`GYruH`): only Variants B and C used them. `Workflow / Run actions` (`Q6eXIL`), `· running`
   (`wwiOQ`) and `· passed` (`Zuk2P`) stay as the left column's actions.
@@ -91,7 +91,7 @@ components deleted; W66 and W67 in a normal row; W57–W62 and W65 redrawn (W63 
   1440 wide.
 - [ ] W59 (`KYbxW`): screen `ULupY` → `A8Sflq`, W66's page with the split button's chevron pressed and `Re-run menu`
   (`i7L2Xt`) open under it, over the top of the jobs. Caption note (`YfZif`) rewritten.
-- [ ] W60 (`MIow3`): screen `YwpXn` → `Mi47Q`: the head's state an amber `Running` pill with `loader`, then `for 1m
+- [x] W60 (`MIow3`): screen `YwpXn` → `Mi47Q`: the head's state an amber `Running` pill with `loader`, then `for 1m
   04s`; facts Deploy, push, main, 4f1c9e2, sofiab, Attempt 2; `Workflow / Run actions · running` (Cancel run) in the
   column; the running jobs (`Dl83S`, from the old screen) and the still-running log. Caption note (`f9oa8`) rewritten.
 - [ ] W61 (`tbQpn`): screen `mIVi1` (1920) → `DbGOm` (1440): head `Succeeded`, took 3m 54s · 2m ago; facts for #4825 by

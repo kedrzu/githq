@@ -1,4 +1,4 @@
-<!-- A workflow's run an address opens (actions W4a), in its arrangement: on its page (`WorkflowRunPage`, GitHub's `/owner/name/actions/runs/123[/job/456]`) or in the panel beside a repository's Workflows section (`?pane=run&run=owner|name|123[|456]`), one instance per run, shown in the run view and moved as any opened item is (`useItemArrangement`): "Open full screen" (`⇧Enter`) expands it from the panel keeping the job, "Back to the panel" returns, and a panel that stops fitting moves it to its page. What the local copy knows shows at once, the run, its jobs and the selected job's log are read on demand (`WorkflowRunStore`, D12), and asked again on opening, for what changed since (304s are free). While the run goes it is asked again every 30 seconds, which is also how a running job's log opens by itself once it finishes (W4j); so is a job's log GitHub has no answer for in the first minutes after the job finished; asking stops as the run leaves the screen or the panel. A log GitHub had no answer for is asked for again on coming back to its job, as it may have landed meanwhile. An address with `#step:N:L` puts the log's cursor on that line of the job it names, and on no other's. A run whose jobs, as first known with the run, have none failed opens at its overview (W34) and stays there with no job in the address, whatever fails later; one with a failure opens at it and stays there through a re-run. Opening a job's log from the overview pushes, so Back returns to the overview; between jobs the address is replaced — the page's address on the page, the pane's in the panel. The job the address names is selected, else the one shown so far, else the first failed: as the run goes the jobs change places, and a job that passes or another that fails takes nothing over, reached by ⌥J/⌥K in its place at the top. Only on the page does the status bar say what the log's state is about (`WorkflowRunStore.pageFreshness`). Re-running the failed jobs is the store's (W4j, W4l): the run follows as it goes, and the answer, whenever it comes, is shown above the screen. Esc on the page: expanded from the panel while it fits, back to it; else back where the run was opened from — the workflow in its arrangement, Broken workflows, the row kept (`WorkflowTabPlaces`) —, with no history to the run's workflow's page, or to the repository's Workflows section while the workflow isn't known. Esc in the panel goes back the way it came when the entry behind is the same list with this run, its workflow or nothing open; else up to the run's workflow in the panel, or, while that isn't known, closes the panel. -->
+<!-- A workflow's run an address opens (actions W4a), in its arrangement: on its page (`WorkflowRunPage`, GitHub's `/owner/name/actions/runs/123[/job/456]`) or in the panel beside a repository's Workflows section (`?pane=run&run=owner|name|123[|456]`), one instance per run, shown in the run view and moved as any opened item is (`useItemArrangement`): "Open full screen" (`⇧Enter`) expands it from the panel keeping the job, "Back to the panel" returns, and a panel that stops fitting moves it to its page. What the local copy knows shows at once, the run, its jobs and the selected job's log are read on demand (`WorkflowRunStore`, D12), and asked again on opening, for what changed since (304s are free). While the run goes it is asked again every 30 seconds, which is also how a running job's log opens by itself once it finishes (W4j); so is a job's log GitHub has no answer for in the first minutes after the job finished; asking stops as the run leaves the screen or the panel. A log GitHub had no answer for is asked for again on coming back to its job, as it may have landed meanwhile. An address with `#step:N:L` puts the log's cursor on that line of the job it names, and on no other's. A run whose jobs, as first known with the run, have none failed opens at its overview (W34) and stays there with no job in the address, whatever fails later; one with a failure opens at it and stays there through a re-run. Opening a job's log from the overview pushes, so Back returns to the overview; between jobs the address is replaced — the page's address on the page, the pane's in the panel. The job the address names is selected, else the one shown so far, else the first failed: as the run goes the jobs change places, and a job that passes or another that fails takes nothing over, reached by ⌥J/⌥K in its place at the top. Only on the page does the status bar say what the log's state is about (`WorkflowRunStore.pageFreshness`). The run's head and facts name the pull request it is from by its title when the local copy holds it (`ItemResolver.peek`), asking nothing for it, and its workflow's file by the run's own `path`, else the workflow's as last read. Re-running the failed jobs or all of them and cancelling, from the run's column or ⌘K, are the store's (W4j, W4l): the run follows as it goes, and the answer, whenever it comes, is shown above the screen. Esc on the page: expanded from the panel while it fits, back to it; else back where the run was opened from — the workflow in its arrangement, Broken workflows, the row kept (`WorkflowTabPlaces`) —, with no history to the run's workflow's page, or to the repository's Workflows section while the workflow isn't known. Esc in the panel goes back the way it came when the entry behind is the same list with this run, its workflow or nothing open; else up to the run's workflow in the panel, or, while that isn't known, closes the panel. -->
 <script lang="ts" setup>
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -8,6 +8,7 @@ import type { RouteLocation, RouteLocationRaw } from 'vue-router';
 import { useRoute, useRouter } from 'vue-router';
 
 import { ItemNavigation } from '@/item/ItemNavigation.js';
+import { ItemResolver } from '@/item/ItemResolver.js';
 import { getHistoryBack, getOpenedItemRoute } from '@/item/itemRoutes.js';
 import type { ItemArrangement } from '@/item/itemRoutes.js';
 import { useItemArrangement } from '@/item/useItemArrangement.js';
@@ -19,6 +20,7 @@ import type { Freshness } from '@/sync/Freshness.js';
 import { getRepositoryPath, getWorkflowRunPath } from '@/tracking/trackingRoutes.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
 import { TypographyStore } from '@/typography/TypographyStore.js';
+import { ItemStore } from '@/store/ItemStore.js';
 import { goBack } from '@/utils/goBack.js';
 
 import { buildWorkflowRun, canRerunFailedJobs, getWorkflowLogPane, opensAtOverview } from './buildWorkflowRun.js';
@@ -54,6 +56,8 @@ const browser = useService(Browser);
 const tracking = useService(TrackingStore);
 const typography = useService(TypographyStore);
 const navigation = useService(ItemNavigation);
+const resolver = useService(ItemResolver);
+const items = useService(ItemStore);
 const clock = useService(Clock);
 const now = useNow(REFRESH_MS);
 
@@ -174,11 +178,14 @@ const backToWorkflow = computed(() => {
     WorkflowRoutes.formatKey(opened.reference) === WorkflowRoutes.formatKey(reference)
   );
 });
-const stillBroken = computed(() => {
-  const id = model.value.run?.workflowId;
-  return workflows
-    .getState(nameWithOwner)
-    .workflows.some(entry => entry.workflow.id === id && entry.state === 'broken');
+/**
+ * The title of the pull request the run is from, when the local copy holds it: the head and the facts name it. Never
+ * asked of GitHub — `#N` alone says enough.
+ */
+const pullRequestTitle = computed(() => {
+  const number = model.value.run?.pullRequests[0]?.number;
+  const id = number === undefined ? undefined : resolver.peek({ owner, name, number });
+  return id ? (items.get(id)?.title ?? null) : null;
 });
 
 let cancelRefresh: (() => void) | null = null;
@@ -355,10 +362,10 @@ function comesBackTo(behind: RouteLocation) {
     :log-pane="logPane"
     :line-address="lineAddress"
     :git-ref="gitRef"
-    :workflow-path="workflow?.path ?? null"
+    :workflow-path="model.run?.path ?? workflow?.path ?? null"
     :workflow-page="workflowPage"
     :back-to-workflow="backToWorkflow"
-    :still-broken="stillBroken"
+    :pull-request-title="pullRequestTitle"
     :can-rerun="canRerun"
     :can-change-runs="canChangeRuns"
     :page-width="arrangement === 'page' ? tracking.itemPageWidth : null"
