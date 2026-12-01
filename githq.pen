@@ -256475,7 +256475,7 @@
                       "type": "frame",
                       "id": "i7L2Xt",
                       "layoutPosition": "absolute",
-                      "x": 252,
+                      "x": 200,
                       "y": 345,
                       "name": "Re-run menu",
                       "width": 240,
@@ -258194,7 +258194,7 @@
                                                   "name": "Job name",
                                                   "fill": "$fg",
                                                   "textGrowth": "fixed-width",
-                                                  "width": 120,
+                                                  "width": 160,
                                                   "content": "build",
                                                   "fontFamily": "$mono",
                                                   "fontSize": 12,
@@ -258253,7 +258253,7 @@
                                                   "name": "Job name",
                                                   "fill": "$fg-2",
                                                   "textGrowth": "fixed-width",
-                                                  "width": 120,
+                                                  "width": 160,
                                                   "content": "lint",
                                                   "fontFamily": "$mono",
                                                   "fontSize": 12,
@@ -258312,7 +258312,7 @@
                                                   "name": "Job name",
                                                   "fill": "$fg-2",
                                                   "textGrowth": "fixed-width",
-                                                  "width": 120,
+                                                  "width": 160,
                                                   "content": "typecheck",
                                                   "fontFamily": "$mono",
                                                   "fontSize": 12,
@@ -258371,7 +258371,7 @@
                                                   "name": "Job name",
                                                   "fill": "$fg-2",
                                                   "textGrowth": "fixed-width",
-                                                  "width": 120,
+                                                  "width": 160,
                                                   "content": "test (node 20)",
                                                   "fontFamily": "$mono",
                                                   "fontSize": 12,
@@ -258430,7 +258430,7 @@
                                                   "name": "Job name",
                                                   "fill": "$fg-2",
                                                   "textGrowth": "fixed-width",
-                                                  "width": 120,
+                                                  "width": 160,
                                                   "content": "test (node 22)",
                                                   "fontFamily": "$mono",
                                                   "fontSize": 12,
@@ -258489,7 +258489,7 @@
                                                   "name": "Job name",
                                                   "fill": "$fg-2",
                                                   "textGrowth": "fixed-width",
-                                                  "width": 120,
+                                                  "width": 160,
                                                   "content": "e2e (chromium)",
                                                   "fontFamily": "$mono",
                                                   "fontSize": 12,
@@ -258548,7 +258548,7 @@
                                                   "name": "Job name",
                                                   "fill": "$fg-2",
                                                   "textGrowth": "fixed-width",
-                                                  "width": 120,
+                                                  "width": 160,
                                                   "content": "deploy",
                                                   "fontFamily": "$mono",
                                                   "fontSize": 12,
@@ -260159,6 +260159,9 @@
                             "Sxs49/F1PhpN": {
                               "content": "3 failing · 6 passed · 3 skipped"
                             },
+                            "Sxs49/Ey47x": {
+                              "enabled": false
+                            },
                             "Sxs49/T2TugZ/tNqhB": {
                               "fill": "$bg-2"
                             },
@@ -260205,8 +260208,8 @@
                       "ref": "DFz9W",
                       "name": "Tooltip · Re-run job",
                       "layoutPosition": "absolute",
-                      "x": 1339,
-                      "y": 559,
+                      "x": 1309,
+                      "y": 531,
                       "descendants": {
                         "J6xWr": {
                           "content": "Re-run job"
@@ -337419,11 +337422,8 @@
                             "c89tDK": {
                               "content": "open"
                             },
-                            "msbAY": {
-                              "content": "2 failing"
-                            },
-                            "mL3fR": {
-                              "content": "of 9"
+                            "O480A": {
+                              "content": "2 failing · 7 passed"
                             },
                             "PHDAm/MK3un/PI1uU": {
                               "content": "test / e2e (booking)"
@@ -349724,28 +349724,11 @@
                                   "fontWeight": "500"
                                 },
                                 {
-                                  "type": "frame",
-                                  "id": "dNykR",
-                                  "name": "spacer",
-                                  "width": "fill_container",
-                                  "height": 1
-                                },
-                                {
                                   "type": "text",
-                                  "id": "msbAY",
+                                  "id": "O480A",
                                   "name": "Summary",
-                                  "fill": "$red",
-                                  "content": "1 failing",
-                                  "fontFamily": "$font",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "mL3fR",
-                                  "name": "Of",
                                   "fill": "$fg-dim",
-                                  "content": "of 12",
+                                  "content": "1 failing · 11 passed",
                                   "fontFamily": "$font",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -350083,11 +350066,8 @@
                     "c89tDK": {
                       "enabled": false
                     },
-                    "msbAY": {
-                      "enabled": false
-                    },
-                    "mL3fR": {
-                      "enabled": false
+                    "O480A": {
+                      "content": "12 passed"
                     },
                     "PHDAm/MK3un": {
                       "enabled": false
@@ -350131,10 +350111,7 @@
                     "UKtGW": {
                       "enabled": true
                     },
-                    "msbAY": {
-                      "enabled": false
-                    },
-                    "mL3fR": {
+                    "O480A": {
                       "enabled": false
                     },
                     "PHDAm": {
@@ -355862,11 +355839,8 @@
                                     "AGnlT/c89tDK": {
                                       "enabled": false
                                     },
-                                    "AGnlT/msbAY": {
-                                      "enabled": false
-                                    },
-                                    "AGnlT/mL3fR": {
-                                      "enabled": false
+                                    "AGnlT/O480A": {
+                                      "content": "9 passed"
                                     },
                                     "AGnlT/PHDAm/MK3un": {
                                       "enabled": false
@@ -360826,11 +360800,8 @@
                                     "AGnlT/c89tDK": {
                                       "content": "merged"
                                     },
-                                    "AGnlT/msbAY": {
-                                      "enabled": false
-                                    },
-                                    "AGnlT/mL3fR": {
-                                      "enabled": false
+                                    "AGnlT/O480A": {
+                                      "content": "12 passed"
                                     },
                                     "AGnlT/PHDAm/MK3un": {
                                       "enabled": false
@@ -363525,11 +363496,8 @@
                                     "AGnlT/yPPqP": {
                                       "content": "4be91d0"
                                     },
-                                    "AGnlT/msbAY": {
-                                      "enabled": false
-                                    },
-                                    "AGnlT/mL3fR": {
-                                      "enabled": false
+                                    "AGnlT/O480A": {
+                                      "content": "9 passed"
                                     },
                                     "AGnlT/PHDAm/MK3un": {
                                       "enabled": false
@@ -368569,11 +368537,8 @@
                                   "name": "Commit details",
                                   "height": "fill_container",
                                   "descendants": {
-                                    "AGnlT/msbAY": {
-                                      "content": "3 failing"
-                                    },
-                                    "AGnlT/mL3fR": {
-                                      "content": "of 12"
+                                    "AGnlT/O480A": {
+                                      "content": "3 failing · 6 passed · 3 skipped"
                                     },
                                     "AGnlT/PHDAm/MK3un/PI1uU": {
                                       "content": "ci / test (node 20)"
@@ -368645,8 +368610,8 @@
                       "ref": "DFz9W",
                       "name": "Tooltip · Re-run job",
                       "layoutPosition": "absolute",
-                      "x": 1331,
-                      "y": 322,
+                      "x": 1301,
+                      "y": 294,
                       "descendants": {
                         "J6xWr": {
                           "content": "Re-run job"
@@ -368962,11 +368927,8 @@
                                   "name": "Commit details",
                                   "height": "fill_container",
                                   "descendants": {
-                                    "AGnlT/msbAY": {
-                                      "content": "3 failing"
-                                    },
-                                    "AGnlT/mL3fR": {
-                                      "content": "of 12"
+                                    "AGnlT/O480A": {
+                                      "content": "3 failing · 6 passed · 3 skipped"
                                     },
                                     "AGnlT/PHDAm/MK3un/PI1uU": {
                                       "content": "ci / test (node 20)"
@@ -369070,7 +369032,7 @@
                               "content": "Open on GitHub"
                             },
                             "MxyH9/yFmU6": {
-                              "enabled": true
+                              "enabled": false
                             },
                             "MxyH9/yFmU6/luKkY": {
                               "content": "O"
@@ -369382,11 +369344,8 @@
                                   "name": "Commit details",
                                   "height": "fill_container",
                                   "descendants": {
-                                    "AGnlT/msbAY": {
-                                      "content": "3 failing"
-                                    },
-                                    "AGnlT/mL3fR": {
-                                      "content": "of 12"
+                                    "AGnlT/O480A": {
+                                      "content": "3 failing · 6 passed · 3 skipped"
                                     },
                                     "AGnlT/PHDAm/MK3un/PI1uU": {
                                       "content": "ci / test (node 20)"

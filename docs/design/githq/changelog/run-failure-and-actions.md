@@ -16,9 +16,9 @@ component touched.
   (`J85tTh`) and `· warning` (`s35rd6`), `Workflow / Annotations` (`usALV`) and `· capped` (`J92oy`), `Workflow / Run
   actions` (`Q6eXIL`) with `· running` (`wwiOQ`) and `· passed` (`Zuk2P`), `Workflow / Run row · hovered, action`
   (`zFW6B`) and `· selected, action` (`Jx7Uj`).
-- [ ] App · Workflows (`IEyTW`): new `Variants · Where a run's actions sit` (`wf6zd`): `W55 · Variant A · In the run
+- [x] App · Workflows (`IEyTW`): new `Variants · Where a run's actions sit` (`wf6zd`): `W55 · Variant A · In the run
   summary` (`K0TpGE`), `W56 · Variant B · In the header toolbar` (`qknCi`). Superseded by round 2's layout variants.
-- [ ] App · Workflows (`IEyTW`): new `W57 · A job GitHub never started, with its reason` (`S32Ns`), `W58 · A failed
+- [x] App · Workflows (`IEyTW`): new `W57 · A job GitHub never started, with its reason` (`S32Ns`), `W58 · A failed
   job's annotations above its log` (`f98P8`), `W59 · The re-run split button, open` (`KYbxW`), `W60 · A running run`
   (`MIow3`), `W61 · A passed run` (`tbQpn`), `W62 · Without write access` (`ZYp92`), `W65 · Many annotations, capped`
   (`DMByo`).
@@ -34,13 +34,13 @@ job) and in the panel (a pull request's run with a log); fix the tooltips of W63
 Changed: a new amber variants frame below W63–W65, a new component group, two tooltips moved. W55–W62 and W65 left as
 they are, to be redrawn once a layout is picked.
 
-- [ ] Components · Workflows (`olSuI`): new group `Run view layout` (`F9KT4J`): `Workflow / Run head` (`M5IHUv`: the
+- [x] Components · Workflows (`olSuI`): new group `Run view layout` (`F9KT4J`): `Workflow / Run head` (`M5IHUv`: the
   commit's or pull request's title, the workflow and run number, a state pill with how long it took and when),
   `Workflow / Run facts` (`dx4Pl`: labelled rows from `Workflow / Property` for workflow with its file, event, branch,
   pull request, commit, who started it, attempt; pull request and attempt hidden) and `· pull request` (`ZUiGo`),
   `Workflow / Run facts · compact` (`YhYK0`: the same facts as icon lines, no labels) and `· compact, pull request`
   (`o2qRVR`), `Workflow / Job tab` (`TdXzf`) and `· current` (`GYruH`).
-- [ ] App · Workflows (`IEyTW`): new `Variants · How a run's view is laid out` (`axPf1`), one row per variant:
+- [x] App · Workflows (`IEyTW`): new `Variants · How a run's view is laid out` (`axPf1`), one row per variant:
   - A, recommended: `W66 · Variant A · The run in one column, full page` (`n8We6n`) and `W67 · … in the panel`
     (`tjwBT`). The left column holds the head, the labelled facts, the run's actions and the jobs with the selected
     job's steps; the right side is only the selected job.
@@ -71,15 +71,15 @@ components deleted; W66 and W67 in a normal row; W57–W62 and W65 redrawn (W63 
   same line), Event (`UBSZN`), Branch (`AbnJb`), Pull request (`HIZ4i`, hidden; `#482` then the title in `$fg`,
   wrapping under itself), Commit (`ijZg6`), Started by (`OCbKU`), Attempt (`h6tTa9`, hidden); top padding 2 → 0.
 - [x] `Workflow / Run facts · pull request` (`ZUiGo`): its overrides moved onto the new rows, same content.
-- [ ] Deleted `Workflow / Run facts · compact` (`YhYK0`), `· compact, pull request` (`o2qRVR`), `Workflow / Job tab`
+- [x] Deleted `Workflow / Run facts · compact` (`YhYK0`), `· compact, pull request` (`o2qRVR`), `Workflow / Job tab`
   (`TdXzf`) and `· current` (`GYruH`): only Variants B and C used them. `Workflow / Run actions` (`Q6eXIL`), `· running`
   (`wwiOQ`) and `· passed` (`Zuk2P`) stay as the left column's actions.
-- [ ] App · Workflows (`IEyTW`): deleted `Variants · Where a run's actions sit` (`wf6zd`) with `W55 · Variant A · In
+- [x] App · Workflows (`IEyTW`): deleted `Variants · Where a run's actions sit` (`wf6zd`) with `W55 · Variant A · In
   the run summary` (`K0TpGE`), `W56 · Variant B · In the header toolbar` (`qknCi`) and their row (`r1M8Vr`).
-- [ ] App · Workflows (`IEyTW`): deleted Variant B (`W68` `s7yk65`, `W69` `h8dU2u`) and Variant C (`W70` `nbcdi`, `W71`
+- [x] App · Workflows (`IEyTW`): deleted Variant B (`W68` `s7yk65`, `W69` `h8dU2u`) and Variant C (`W70` `nbcdi`, `W71`
   `WTTeV`); the Variant A row (`o6Ykzp`) renamed `Row of screens` and moved out of `Variants · How a run's view is laid
   out` (`axPf1`), which is deleted; the row sits last in the frame, after W63–W65.
-- [ ] W66 (`n8We6n`, screen `tLryZ`, caption `W7eod`) and W67 (`tjwBT`, `Xyp8i`, `lZgeZ`): `… · Variant A · The run in
+- [x] W66 (`n8We6n`, screen `tLryZ`, caption `W7eod`) and W67 (`tjwBT`, `Xyp8i`, `lZgeZ`): `… · Variant A · The run in
   one column, …` → `W66 · The run in one column, full page` and `W67 · The run in one column, in the panel`. Caption
   notes: W66 (`Q82KU`) loses "Recommended" and the why-A wording and describes the inline facts; W67 (`MM3Vg`) no longer
   points at W58's arrangement.
@@ -90,7 +90,7 @@ components deleted; W66 and W67 in a normal row; W57–W62 and W65 redrawn (W63 
 - [x] W58 (`f98P8`): screen `EUrWG` → `cApHZ`, the full page of fitloop/webapp's Deploy #4821 (sidebar with
   fitloop/webapp selected) with W67's run column and log. Caption note (`gwZDR`) rewritten, caption (`dCtpA`) 1920 →
   1440 wide.
-- [ ] W59 (`KYbxW`): screen `ULupY` → `A8Sflq`, W66's page with the split button's chevron pressed and `Re-run menu`
+- [x] W59 (`KYbxW`): screen `ULupY` → `A8Sflq`, W66's page with the split button's chevron pressed and `Re-run menu`
   (`i7L2Xt`) open under it, over the top of the jobs. Caption note (`YfZif`) rewritten.
 - [x] W60 (`MIow3`): screen `YwpXn` → `Mi47Q`: the head's state an amber `Running` pill with `loader`, then `for 1m
   04s`; facts Deploy, push, main, 4f1c9e2, sofiab, Attempt 2; `Workflow / Run actions · running` (Cancel run) in the
@@ -113,7 +113,7 @@ tooltip, toast and status bar; no shared component or other screen touched. Both
 (fitloop/webapp, commit `e81c4a2` selected in the graph) rather than CH57's lone panel, so the tooltip and the toast
 sit in the window; the commit keeps the pull request the graph shows for it.
 
-- [ ] App · Commits (`DtWFt`): new `Group header` (`bawPg`) `8 · Re-running a commit's failing check`, and `Row of
+- [x] App · Commits (`DtWFt`): new `Group header` (`bawPg`) `8 · Re-running a commit's failing check`, and `Row of
   screens · Re-running a check` (`j5mmm`) after it, last in the frame.
 - [x] New `CH85 · A failing check re-run from a commit` (`yUylC`, screen `o6raDY`): the commit details (`b36ILs`) say
   `3 failing` of 10, `7 passed` folded; their check list (`X3Kml`, replacing the Facts' `a3Wdhx`) is W64's rows: `ci /
@@ -165,7 +165,7 @@ W64's round 1 entry was built (ticked) and stays; its redraw is the entry below.
   "11 passed" folded) → `Check list` (`PHDAm`, an instance of `Checks / List`): deploy / preview (testing) failed
   after 3m 41s (no Required: a commit has none), 11 passed listed. Its 4 instances and the 11 `Commit details`
   (`CKaTw`) instances follow.
-- [ ] Overrides carried to the new slots, content unchanged except where noted: `EU6Yi` (its names no longer
+- [x] Overrides carried to the new slots, content unchanged except where noted: `EU6Yi` (its names no longer
   truncated), `Y2FX64`, `Q1Jr5`, `IvW6s`, `jsxHh`, `EFhBM`, `a4Nljg`, `p7fMdj`, the stack screens' `KJGtj`, `s7SVg5`,
   `xQzAy`, `BcvRR`, `MLR7W`, `OpD50`, `P5vmu`, `DpYTQ`, `brWZA`, `RfHEq` (each "N passed" fold → N passed rows; the
   stack screens' summaries that read "2 failing, 1 running, 6 passed" over no failing rows → "All N passed"),
@@ -176,9 +176,9 @@ W64's round 1 entry was built (ticked) and stays; its redraw is the entry below.
   checks no longer fold, so the unfolded state is the default. `Phone / Summary · pull request · checks failing, passed
   unfolded` (`SNC2N`) → `Phone / Summary · pull request · checks failing, every check listed` (`o5oDx`, an instance of
   `AB1Wt` without the replaced checks); MB98's summary (`ptTba` → `M0kXbb`) points at it.
-- [ ] Captions rewritten for the listed checks: CH55 (`nBcAG`), CH57 (`GuQLM`), MB98 (`nCQMK`), MB126 (`rqs3g`),
+- [x] Captions rewritten for the listed checks: CH55 (`nBcAG`), CH57 (`GuQLM`), MB98 (`nCQMK`), MB126 (`rqs3g`),
   MB263 (`PqUdr`).
-- [ ] App · Toolbar (`xFD8r`): x 5921 → 6753, 400 px after App · Components, which is 528 px wider with the new column.
+- [x] App · Toolbar (`xFD8r`): x 5921 → 6753, 400 px after App · Components, which is 528 px wider with the new column.
 - [x] W64 (`kx0Bv`), redrawn: the PR panel's checks (`nYYu8`) are the list with ci / test (node 20) Required, failed
   after 2m 14s; ci / e2e (chromium), not required, failed after 6m 02s, hovered (`$bg-2`, underlined, Re-run job at
   the row's end); Vercel ↗ Deployment has failed, no button; 6 passed listed (Codecov ↗ in place of Vercel); "3
@@ -195,3 +195,32 @@ W64's round 1 entry was built (ticked) and stays; its redraw is the entry below.
   (`BxY6b`, screen `QkDSa`), CH85's window with the fold open and hovered (`$bg-2`, chevron-down), the names gone
   from the fold row and the three skipped checks listed under it, indented; no row hovered, no tooltip. Caption
   (`VBUX8`, `B21MRs`).
+
+## Round 6 · implementation
+
+Asked (`.context/impl-round-brief.md`, then `.context/impl-round-b-brief.md`, not committed): bring the drawing in
+line with the screens as built, within decisions already made.
+Changed: overrides and positions on six screens, the checks header of `Commit details / Facts`.
+
+- [x] CH86 (`reMjx`): the toast's (`ZLQ5J`) Open on GitHub loses its key `O` (`MxyH9/yFmU6` hidden). Forced by: on a
+  commit `O` opens the commit on GitHub, not the check; a run's toast shows the key only on the run's own page.
+- [x] `Commit details / Facts` (`NIaPG`): the checks header (`l8G9E`) "Checks … 1 failing of 12", the count red at
+  the far end → "Checks 1 failing · 11 passed" in `$fg-dim` right after the label, as a pull request's header reads:
+  the spacer (`dNykR`), `Summary` (`msbAY`) and `Of` (`mL3fR`) deleted, one `Summary` text (`O480A`) added. Forced by:
+  the built check list says the same on a pull request and a commit (the owner's "one component, one structure"), the
+  non-zero counts only. Every commit screen follows it, each with its own counts as a content override on `O480A`:
+  CH85 (`yUylC`), CH86 (`reMjx`), CH87 (`BxY6b`) "3 failing · 6 passed · 3 skipped" (their earlier overrides of the
+  old header are gone with its nodes); `Commit details` (`CKaTw`, its `AGnlT`) "2 failing · 7 passed"; `Facts · checks
+  passed, no pull request` (`REdEU`, CH57) and CH20 (`Bwf4W`) "12 passed"; CH16 (`SYbeQ`) and CH28 (`I5SpAE`) "9
+  passed", where the header showed no count; `Facts · not known yet` (`CFnEm`, CH58) keeps no count (hidden).
+- [x] W64 (`kx0Bv`): tooltip `Re-run job` (`bhYOI`) from under the button, over the Vercel row (1339, 559) → left of
+  the hovered `ci / e2e (chromium)` row's button, on that row (1309, 531). Forced by: the built `IconButton` tooltip
+  opens to the button's right and flips left at the window's edge. "latest commit 4f1c9e2" (`Sxs49/Ey47x`) hidden:
+  never built, the header is the same as a commit's.
+- [x] W59 (`KYbxW`): `Re-run menu` (`i7L2Xt`) x 252 → 200, its right edge on the chevron's (440) instead of its left
+  edge on the button's. Forced by: the app's `SplitButton` anchors its menu to the chevron, aligned to its end.
+- [x] W61 (`tbQpn`): the overview's (`Ko5qU`) seven `Job name` texts 120 → 160 px wide (the column ~132 → 172 px
+  with its gap). Forced by: `WorkflowRunOverview` builds the name column 160 px wide.
+- [x] CH85 (`yUylC`): tooltip `Re-run job` (`BKpIy`) from over the row's right end (1331, 322) → left of the hovered
+  `ci / e2e (chromium)` row's button, on that row (1301, 294), 6 px from the button, as W64's. Forced by: the built
+  `IconButton` tooltip opens to the button's right and flips left at the window's edge.
