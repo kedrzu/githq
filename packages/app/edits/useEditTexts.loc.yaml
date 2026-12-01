@@ -243,6 +243,8 @@ failedBranchRestored:
   en: "The branch of {reference} wasn't restored"
 failedChecksRerun:
   en: "The checks of {reference} weren't re-run"
+failedJobRerun:
+  en: "{name} of {reference} wasn't re-run"
 failedReverted:
   en: "{reference} wasn't reverted"
 changeBranchDeleted:
@@ -251,6 +253,8 @@ changeBranchRestored:
   en: restoring the branch
 changeChecksRerun:
   en: re-running the checks
+changeJobRerun:
+  en: 're-running {name}'
 changeReverted:
   en: reverting
 fieldChecks:

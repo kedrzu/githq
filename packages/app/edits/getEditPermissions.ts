@@ -39,6 +39,8 @@ export interface EditPermissions {
     readonly revert: boolean;
     /** Re-run an open pull request's GitHub Actions checks. */
     readonly rerunChecks: boolean;
+    /** Re-run one of a pull request's checks that is a GitHub Actions job, open or not: pushing, as for any run. */
+    readonly rerunJob: boolean;
 }
 
 /** What {@link getEditPermissions} decides from. */
@@ -72,6 +74,7 @@ export const NO_EDITS: EditPermissions = {
     restoreBranch: false,
     revert: false,
     rerunChecks: false,
+    rerunJob: false,
 };
 
 /**
@@ -126,6 +129,7 @@ export function getEditPermissions(params: GetEditPermissionsParams): EditPermis
         restoreBranch: write && pr !== null && !isOpenPullRequest(pr) && pr.headRefId === null && !pr.isCrossRepository,
         revert: write && merged,
         rerunChecks: write && pr !== null && isOpenPullRequest(pr),
+        rerunJob: write && pullRequest,
     };
 }
 

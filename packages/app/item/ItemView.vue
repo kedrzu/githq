@@ -102,6 +102,7 @@ import { TrackingStore } from '@/tracking/TrackingStore.js';
 import { formatTimeAgo } from '@/utils/formatTimeAgo.js';
 import { getGitHubColor } from '@/utils/getGitHubColor.js';
 import { parseRepositoryName } from '@/utils/parseRepositoryName.js';
+import { getRepositoryDispatchBlock } from '@/workflows/utils/getRepositoryDispatchBlock.js';
 
 import { getItemMenuSections } from './getItemMenuSections.js';
 import type { ItemEditing } from './ItemEditing.js';
@@ -350,6 +351,8 @@ const requiredCheckIds = computed(() =>
   props.mergeChecks ? props.mergeChecks.filter(check => check.isRequired).map(check => check.id) : null,
 );
 const checkCounts = computed(() => (props.mergeChecks ? countMergeChecks(props.mergeChecks) : null));
+/** A failing check that is an Actions job offers "Re-run job" (W64): only with write access known, as on a run's page. */
+const canRerunJobs = computed(() => getRepositoryDispatchBlock(props.editing?.metadata ?? undefined) === null);
 const autoMergeAllowed = computed(() => isAutoMergeAllowed(props.editing?.metadata, props.viewerCanEnableAutoMerge));
 const issueType = computed(() => (props.item.kind === 'issue' ? props.item.issueType : null));
 /** `owner/name#123`: what the item menu and the pickers name it by. */
@@ -1123,6 +1126,8 @@ async function resolveAtCursor() {
                         :detail="prDetail"
                         :now="now"
                         :required-ids="requiredCheckIds"
+                        :can-rerun="canRerunJobs"
+                        @edit="emit('edit', $event)"
                       />
                       <LinkedItems
                         :key="item.id"

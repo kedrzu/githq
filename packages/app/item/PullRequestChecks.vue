@@ -1,12 +1,14 @@
-<!-- The checks of an opened pull request's head commit (F1–F4): how many of each under their title, over their list (`CheckList`), whose links all go to GitHub. -->
+<!-- The checks of an opened pull request's head commit (F1–F4): how many of each under their title, over their list (`CheckList`), whose links all go to GitHub. A failing one that is a GitHub Actions job re-runs that job from its row (W64), for a user who may change the repository's runs, as an edit of the pull request: a refusal is its toast, as for "Re-run failed checks", and nothing shows until the checks are read again. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { computed } from 'vue';
 
-import type { ItemCheckState, PullRequestDetail } from '@/store/ItemDetailTypes.js';
+import type { EditRequest } from '@/edits/EditTypes.js';
+import type { ItemCheck, ItemCheckState, PullRequestDetail } from '@/store/ItemDetailTypes.js';
 
 import CheckList from './CheckList.vue';
 import * as l from './PullRequestChecks.loc.js';
+import { useCheckTexts } from './useCheckTexts.js';
 
 const props = defineProps<{
   detail: PullRequestDetail;
@@ -17,9 +19,17 @@ const props = defineProps<{
    * (`PullRequestMergeOptions`); none until they are read.
    */
   requiredIds?: readonly string[] | null;
+  /** The user may re-run the repository's runs (`getRepositoryDispatchBlock`): a failing Actions job offers "Re-run job". */
+  canRerun?: boolean;
+}>();
+
+const emit = defineEmits<{
+  /** "Re-run job" on a failing check's row: a `rerunJob` request. */
+  edit: [request: EditRequest];
 }>();
 
 const t = useTranslate();
+const checkTexts = useCheckTexts();
 
 const summary = computed(() => {
   const counts: Record<ItemCheckState, number> = { failing: 0, pending: 0, passing: 0, skipped: 0 };
@@ -47,6 +57,12 @@ const summary = computed(() => {
 
   return parts.join(' · ');
 });
+
+function rerun(check: ItemCheck) {
+  if (check.jobId !== null) {
+    emit('edit', { kind: 'rerunJob', jobId: check.jobId, name: checkTexts.name(check) });
+  }
+}
 </script>
 
 <template>
@@ -64,6 +80,8 @@ const summary = computed(() => {
       :more-url="`${detail.item.url}/checks`"
       :now="now"
       :required-ids="requiredIds"
+      :can-rerun="canRerun"
+      @rerun="rerun"
     />
   </section>
 </template>

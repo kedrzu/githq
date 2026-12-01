@@ -1,9 +1,10 @@
-<!-- A list of checks, of a pull request's head commit or of a commit: failing ones first, each with how long it ran and its log — a required one tagged "Required" — then those still running; the ones that passed fold into one row that opens, and those GitHub did not give are a link to it. In a narrow panel a check's name gives way before how long it ran, and the folded row's names give way before its chevron. -->
+<!-- A list of checks, of a pull request's head commit or of a commit: failing ones first, each with how long it ran and its log — a required one tagged "Required" — and, for a user who may change the repository's runs, one that is a GitHub Actions job offering "Re-run job" right after how long it ran (W64), a small icon button seen while the row is hovered or holds the focus, without making the row taller (a commit status or another app's check never has it); then those still running; the ones that passed fold into one row that opens, and those GitHub did not give are a link to it. In a narrow panel a check's name gives way before how long it ran, and the folded row's names give way before its chevron. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { ArrowUpRight, ChevronDown, ChevronRight, CircleCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+import { rerunJob } from '@/commands/definitions/index.js';
 import Button from '@/components/Button.vue';
 import IconButton from '@/components/IconButton.vue';
 import MotionList from '@/components/MotionList.vue';
@@ -32,6 +33,16 @@ const props = defineProps<{
   requiredIds?: readonly string[] | null;
   /** The app has a page for the repository's runs: a check that is an Actions run or job links there, not to GitHub. */
   runsInApp?: boolean;
+  /**
+   * The user may re-run the repository's runs (`getRepositoryDispatchBlock`): a failing check that is an Actions job
+   * offers "Re-run job".
+   */
+  canRerun?: boolean;
+}>();
+
+const emit = defineEmits<{
+  /** "Re-run job" on a failing check's row: the caller re-runs its job (`ItemCheck.jobId`). */
+  rerun: [check: ItemCheck];
 }>();
 
 const t = useTranslate();
@@ -84,9 +95,18 @@ function getLogLink(url: string) {
         <span :class="css.checkList_name">{{ checkTexts.name(check) }}</span>
         <RequiredTag v-if="check.state === 'failing' && requiredIds?.includes(check.id)" />
         <span :class="css.checkList_ran">{{ checkTexts.describe(check, now) }}</span>
+        <IconButton
+          v-if="canRerun && check.state === 'failing' && check.jobId !== null"
+          :class="css.checkList_rerun"
+          :icon="rerunJob.icon"
+          :label="t(rerunJob.title)"
+          size="sm"
+          @click="emit('rerun', check)"
+        />
         <Button
           v-if="check.url"
           v-bind="getLogLink(check.url)"
+          :class="css.checkList_log"
           variant="link"
           tone="accent"
           size="sm"
@@ -129,6 +149,7 @@ function getLogLink(url: string) {
           <Button
             v-if="check.url"
             v-bind="getLogLink(check.url)"
+            :class="css.checkList_log"
             variant="link"
             tone="accent"
             size="sm"
@@ -227,10 +248,27 @@ function getLogLink(url: string) {
   color: $color-fg-2;
 }
 
-// How long it ran never shrinks; it grows to keep the log at the row's end.
+// How long it ran never shrinks.
 .checkList_ran {
-  flex: 1 0 auto;
+  flex: none;
   color: $color-fg-dim;
+}
+
+// Seen while the row is hovered or holds the focus; its 24 px never make the row taller (W64).
+.checkList_rerun {
+  flex: none;
+  margin-block: -$spacing-2;
+  opacity: 0;
+
+  .checkList_check:hover &,
+  .checkList_check:focus-within & {
+    opacity: 1;
+  }
+}
+
+// The log keeps to the row's end.
+.checkList_log {
+  margin-left: auto;
 }
 
 .checkList_names {
