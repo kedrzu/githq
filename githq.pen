@@ -8542,7 +8542,39 @@
                                       "type": "ref",
                                       "ref": "AljH1",
                                       "name": "Composer",
-                                      "width": "fill_container"
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "pehHx/wq1KQ": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/dNn9u": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/gklcN": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/SXNGo": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/IaBDm": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/STBYn": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/hQidQ": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/PQ9EA": {
+                                          "enabled": true
+                                        },
+                                        "pehHx/I0db6y": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/B5QUI": {
+                                          "enabled": true
+                                        }
+                                      }
                                     }
                                   ]
                                 }
@@ -10698,7 +10730,39 @@
                                           "type": "ref",
                                           "ref": "sWprg",
                                           "name": "Composer",
-                                          "width": "fill_container"
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "pehHx/wq1KQ": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/dNn9u": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/gklcN": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/SXNGo": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/IaBDm": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/STBYn": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/hQidQ": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/PQ9EA": {
+                                              "enabled": true
+                                            },
+                                            "pehHx/I0db6y": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/B5QUI": {
+                                              "enabled": true
+                                            }
+                                          }
                                         }
                                       ]
                                     }
@@ -48047,14 +48111,12 @@
                       "id": "P4PPsX",
                       "name": "Head",
                       "width": "fill_container",
-                      "height": 38,
+                      "height": 48,
                       "stroke": "$border",
                       "strokeWidth": {
                         "bottom": 1
                       },
                       "padding": [
-                        6,
-                        10,
                         0,
                         8
                       ],
@@ -48064,7 +48126,7 @@
                           "type": "frame",
                           "id": "i9EnYj",
                           "name": "Write",
-                          "height": "fill_container",
+                          "height": 40,
                           "fill": "$bg",
                           "cornerRadius": [
                             6,
@@ -48080,7 +48142,7 @@
                           },
                           "padding": [
                             0,
-                            14
+                            16
                           ],
                           "alignItems": "center",
                           "children": [
@@ -48090,8 +48152,9 @@
                               "name": "Label",
                               "fill": "$fg",
                               "content": "Write",
+                              "lineHeight": 1.3846153846153846,
                               "fontFamily": "$font",
-                              "fontSize": 12,
+                              "fontSize": 13,
                               "fontWeight": "500"
                             }
                           ]
@@ -48100,7 +48163,7 @@
                           "type": "frame",
                           "id": "IvDOQ",
                           "name": "Preview",
-                          "height": "fill_container",
+                          "height": 40,
                           "fill": "#00000000",
                           "cornerRadius": [
                             6,
@@ -48116,7 +48179,7 @@
                           },
                           "padding": [
                             0,
-                            14
+                            16
                           ],
                           "alignItems": "center",
                           "children": [
@@ -48126,8 +48189,9 @@
                               "name": "Label",
                               "fill": "$fg-dim",
                               "content": "Preview",
+                              "lineHeight": 1.3846153846153846,
                               "fontFamily": "$font",
-                              "fontSize": 12,
+                              "fontSize": 13,
                               "fontWeight": "500"
                             }
                           ]
@@ -48144,58 +48208,63 @@
                           "id": "ro5XW",
                           "name": "Format",
                           "height": "fill_container",
-                          "gap": 10,
+                          "gap": 2,
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "mPR0w",
+                              "id": "DMeAF",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "heading",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "heading",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "heading"
+                                }
+                              }
                             },
                             {
-                              "type": "icon",
-                              "id": "a7kAA",
+                              "id": "BKSGf",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "bold",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "bold",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "bold"
+                                }
+                              }
                             },
                             {
-                              "type": "icon",
-                              "id": "QitLB",
+                              "id": "r18NG",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "italic",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "italic",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "italic"
+                                }
+                              }
                             },
                             {
-                              "type": "icon",
-                              "id": "whkuR",
+                              "id": "RNji3",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "code",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "code",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "code"
+                                }
+                              }
                             },
                             {
-                              "type": "icon",
-                              "id": "UXT6L",
+                              "id": "n6nPC",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "link",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "link",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "link"
+                                }
+                              }
                             },
                             {
                               "type": "rectangle",
@@ -48203,47 +48272,51 @@
                               "name": "Rule",
                               "fill": "$border-2",
                               "width": 1,
-                              "height": 14
+                              "height": 16
                             },
                             {
-                              "type": "icon",
-                              "id": "XmnQk",
+                              "id": "wq1KQ",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "list",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "list",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "list"
+                                }
+                              }
                             },
                             {
-                              "type": "icon",
-                              "id": "UsxXQ",
+                              "id": "dNn9u",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "list-ordered",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "list-ordered",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "list-ordered"
+                                }
+                              }
                             },
                             {
-                              "type": "icon",
-                              "id": "b3oxr",
+                              "id": "gklcN",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "list-checks",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "list-checks",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "list-checks"
+                                }
+                              }
                             },
                             {
-                              "type": "icon",
-                              "id": "C7RHH",
+                              "id": "SXNGo",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "text-quote",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "text-quote",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "text-quote"
+                                }
+                              }
                             },
                             {
                               "type": "rectangle",
@@ -48251,27 +48324,36 @@
                               "name": "Rule 2",
                               "fill": "$border-2",
                               "width": 1,
-                              "height": 14
+                              "height": 16
                             },
                             {
-                              "type": "icon",
-                              "id": "u8xZ4L",
+                              "id": "STBYn",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "at-sign",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "at-sign",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "at-sign"
+                                }
+                              }
                             },
                             {
-                              "type": "icon",
-                              "id": "TrBvO",
+                              "id": "hQidQ",
+                              "type": "ref",
+                              "ref": "J4IeZU",
                               "name": "hash",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "hash",
-                              "library": "lucide",
-                              "fill": "$fg-3"
+                              "descendants": {
+                                "N55x8": {
+                                  "icon": "hash"
+                                }
+                              }
+                            },
+                            {
+                              "id": "PQ9EA",
+                              "type": "ref",
+                              "ref": "pcGit",
+                              "name": "More tools",
+                              "enabled": false
                             }
                           ]
                         }
@@ -48372,6 +48454,47 @@
                               "fontWeight": "normal"
                             }
                           ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "aElmk",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Drop hint",
+                          "enabled": false,
+                          "width": "fill_container(0)",
+                          "gap": 7,
+                          "padding": [
+                            16,
+                            0,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "cIiJ9",
+                              "name": "Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "paperclip",
+                              "library": "lucide",
+                              "fill": "$accent"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gOxFE",
+                              "name": "Text",
+                              "fill": "$accent",
+                              "content": "Drop to attach",
+                              "lineHeight": 1.3846153846153846,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -48389,10 +48512,53 @@
                         8,
                         10,
                         8,
-                        12
+                        6
                       ],
                       "alignItems": "center",
                       "children": [
+                        {
+                          "id": "I0db6y",
+                          "type": "ref",
+                          "ref": "X29BP0",
+                          "name": "Attach"
+                        },
+                        {
+                          "id": "B5QUI",
+                          "type": "ref",
+                          "ref": "RVeFa",
+                          "name": "Attach · icon",
+                          "enabled": false
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RrCuh",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Attach errors",
+                          "enabled": false,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "p8JE0",
+                              "type": "ref",
+                              "ref": "f7dTK4",
+                              "name": "Error"
+                            },
+                            {
+                              "id": "O22wIb",
+                              "type": "ref",
+                              "ref": "f7dTK4",
+                              "name": "Error 2",
+                              "enabled": false,
+                              "descendants": {
+                                "eS6iP": {
+                                  "content": "recording.mov: larger than 100 MB"
+                                }
+                              }
+                            }
+                          ]
+                        },
                         {
                           "type": "icon",
                           "id": "G7epo",
@@ -48516,9 +48682,9 @@
                   "id": "pcGit",
                   "name": "Activity / Editor · more tools",
                   "reusable": true,
-                  "width": 22,
-                  "height": 22,
-                  "cornerRadius": 5,
+                  "width": 32,
+                  "height": 32,
+                  "cornerRadius": 7,
                   "justifyContent": "center",
                   "alignItems": "center",
                   "children": [
@@ -48526,8 +48692,8 @@
                       "type": "icon",
                       "id": "knMem",
                       "name": "Icon",
-                      "width": 14,
-                      "height": 14,
+                      "width": 16,
+                      "height": 16,
                       "icon": "ellipsis",
                       "library": "lucide",
                       "fill": "$fg-3"
@@ -49590,6 +49756,136 @@
             },
             {
               "type": "frame",
+              "id": "yervD",
+              "name": "Attaching",
+              "gap": 40,
+              "children": [
+                {
+                  "id": "J4IeZU",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "F3xkp0",
+                  "name": "Activity / Editor tool",
+                  "descendants": {
+                    "N55x8": {
+                      "icon": "bold",
+                      "fill": "$fg-3"
+                    }
+                  }
+                },
+                {
+                  "id": "X29BP0",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "Or7Hp",
+                  "name": "Activity / Attach",
+                  "padding": [
+                    7,
+                    6
+                  ],
+                  "descendants": {
+                    "JGIqs": {
+                      "enabled": true,
+                      "icon": "paperclip",
+                      "fill": "$fg-3"
+                    },
+                    "IJGA7": {
+                      "content": "Paste, drop, or click to add files",
+                      "fill": "$fg-dim"
+                    }
+                  }
+                },
+                {
+                  "id": "hAXzh",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "X29BP0",
+                  "name": "Activity / Attach · hover",
+                  "fill": "$bg-3",
+                  "descendants": {
+                    "JGIqs": {
+                      "fill": "$fg-2"
+                    },
+                    "IJGA7": {
+                      "fill": "$fg"
+                    }
+                  }
+                },
+                {
+                  "id": "E06Iu4",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "X29BP0",
+                  "name": "Activity / Attach · uploading",
+                  "descendants": {
+                    "JGIqs": {
+                      "icon": "loader-circle"
+                    },
+                    "IJGA7": {
+                      "content": "Uploading 2 files…"
+                    }
+                  }
+                },
+                {
+                  "id": "JKWhn",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "X29BP0",
+                  "name": "Activity / Attach · disabled",
+                  "opacity": 0.45
+                },
+                {
+                  "id": "RVeFa",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "F3xkp0",
+                  "name": "Activity / Attach · icon",
+                  "descendants": {
+                    "N55x8": {
+                      "icon": "paperclip",
+                      "fill": "$fg-3"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "f7dTK4",
+                  "name": "Activity / Attach error",
+                  "reusable": true,
+                  "gap": 7,
+                  "padding": [
+                    0,
+                    6
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "hH53a",
+                      "name": "Icon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "circle-alert",
+                      "library": "lucide",
+                      "fill": "$red"
+                    },
+                    {
+                      "type": "text",
+                      "id": "eS6iP",
+                      "name": "Text",
+                      "fill": "$red",
+                      "content": "notes.pdf: only images and videos can be attached",
+                      "lineHeight": 1.3846153846153846,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "DGsJK",
               "name": "Composer states",
               "gap": 40,
@@ -49660,14 +49956,14 @@
                   }
                 },
                 {
-                  "id": "d7Rk1Q",
+                  "id": "IDWOj",
                   "type": "ref",
                   "reusable": true,
                   "ref": "sWprg",
                   "name": "Activity / Composer · preview",
                   "descendants": {
                     "pehHx": {
-                      "id": "kTpfA",
+                      "id": "XYrPh",
                       "type": "ref",
                       "ref": "pAVb7",
                       "name": "Editor",
@@ -50116,6 +50412,9 @@
                   "descendants": {
                     "pehHx/mnTU1": {
                       "content": "The retry is in. The failing e2e was the cross-repository case from the thread above; it's green now in 4a1c9e2."
+                    },
+                    "pehHx/I0db6y": {
+                      "enabled": false
                     },
                     "pehHx/G7epo": {
                       "enabled": true,
@@ -50906,7 +51205,7 @@
                           "ref": "niV8c",
                           "name": "Activity / Editor tools · folded",
                           "descendants": {
-                            "rGxCD": {
+                            "N3GOSV": {
                               "enabled": false
                             },
                             "ki7Pf": {
@@ -50930,7 +51229,24 @@
                               "type": "ref",
                               "ref": "xvz0F",
                               "name": "Format",
-                              "height": "fill_container"
+                              "height": "fill_container",
+                              "descendants": {
+                                "YtUjk": {
+                                  "enabled": false
+                                },
+                                "bBUKw": {
+                                  "enabled": false
+                                },
+                                "r5uLmv": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            "pehHx/I0db6y": {
+                              "enabled": false
+                            },
+                            "pehHx/B5QUI": {
+                              "enabled": false
                             }
                           }
                         }
@@ -51460,7 +51776,16 @@
                           "type": "ref",
                           "ref": "pX8Wm",
                           "name": "PR view (panel)",
-                          "height": "fill_container"
+                          "height": "fill_container",
+                          "descendants": {
+                            "QI3ug/pehHx/ro5XW": {
+                              "id": "nmF6O",
+                              "type": "ref",
+                              "ref": "xvz0F",
+                              "name": "Format",
+                              "height": "fill_container"
+                            }
+                          }
                         }
                       ]
                     },
@@ -52188,6 +52513,13 @@
                             },
                             "VwngJ/q9h5Wp/K9lUQx": {
                               "content": "1d"
+                            },
+                            "QI3ug/pehHx/ro5XW": {
+                              "id": "Sm7EB",
+                              "type": "ref",
+                              "ref": "xvz0F",
+                              "name": "Format",
+                              "height": "fill_container"
                             }
                           }
                         }
@@ -53716,13 +54048,6 @@
                                           }
                                         }
                                       ]
-                                    },
-                                    {
-                                      "id": "gGMj0",
-                                      "type": "ref",
-                                      "ref": "sWprg",
-                                      "name": "Composer",
-                                      "width": "fill_container"
                                     }
                                   ]
                                 }
@@ -53730,6 +54055,13 @@
                             },
                             "QI3ug": {
                               "enabled": false
+                            },
+                            "QI3ug/pehHx/ro5XW": {
+                              "id": "M35dS",
+                              "type": "ref",
+                              "ref": "xvz0F",
+                              "name": "Format",
+                              "height": "fill_container"
                             }
                           }
                         }
@@ -54889,13 +55221,6 @@
                                           }
                                         }
                                       ]
-                                    },
-                                    {
-                                      "id": "E2OLF5",
-                                      "type": "ref",
-                                      "ref": "G3hGNp",
-                                      "name": "Composer",
-                                      "width": "fill_container"
                                     }
                                   ]
                                 }
@@ -54903,6 +55228,13 @@
                             },
                             "QI3ug": {
                               "enabled": false
+                            },
+                            "QI3ug/pehHx/ro5XW": {
+                              "id": "livtq",
+                              "type": "ref",
+                              "ref": "xvz0F",
+                              "name": "Format",
+                              "height": "fill_container"
                             }
                           }
                         }
@@ -58946,7 +59278,22 @@
                                   "type": "ref",
                                   "ref": "AljH1",
                                   "name": "Composer",
-                                  "width": "fill_container"
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "pehHx/ro5XW": {
+                                      "id": "cifu3",
+                                      "type": "ref",
+                                      "ref": "xvz0F",
+                                      "name": "Format",
+                                      "height": "fill_container"
+                                    },
+                                    "pehHx/I0db6y": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/B5QUI": {
+                                      "enabled": true
+                                    }
+                                  }
                                 }
                               ]
                             }
@@ -59033,7 +59380,22 @@
                                   "type": "ref",
                                   "ref": "AljH1",
                                   "name": "Composer",
-                                  "width": "fill_container"
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "pehHx/ro5XW": {
+                                      "id": "N7s60I",
+                                      "type": "ref",
+                                      "ref": "xvz0F",
+                                      "name": "Format",
+                                      "height": "fill_container"
+                                    },
+                                    "pehHx/I0db6y": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/B5QUI": {
+                                      "enabled": true
+                                    }
+                                  }
                                 }
                               ]
                             }
@@ -59128,7 +59490,22 @@
                                   "type": "ref",
                                   "ref": "AljH1",
                                   "name": "Composer",
-                                  "width": "fill_container"
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "pehHx/ro5XW": {
+                                      "id": "U3o63H",
+                                      "type": "ref",
+                                      "ref": "xvz0F",
+                                      "name": "Format",
+                                      "height": "fill_container"
+                                    },
+                                    "pehHx/I0db6y": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/B5QUI": {
+                                      "enabled": true
+                                    }
+                                  }
                                 }
                               ]
                             }
@@ -61383,7 +61760,16 @@
                           "type": "ref",
                           "ref": "pX8Wm",
                           "name": "PR view (panel)",
-                          "height": "fill_container"
+                          "height": "fill_container",
+                          "descendants": {
+                            "QI3ug/pehHx/ro5XW": {
+                              "id": "mt0Pb",
+                              "type": "ref",
+                              "ref": "xvz0F",
+                              "name": "Format",
+                              "height": "fill_container"
+                            }
+                          }
                         }
                       ]
                     },
@@ -65907,6 +66293,819 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "b5Ok1",
+          "name": "Row of screens · Attachments",
+          "gap": 80,
+          "children": [
+            {
+              "type": "frame",
+              "id": "dCBiW",
+              "name": "Slot · F39 · Attaching · the attach control",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "waqgf",
+                  "name": "Caption",
+                  "width": 840,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FChvL",
+                      "name": "Caption title",
+                      "fill": "$fg",
+                      "content": "F39 · Attaching · the attach control",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b1zCq",
+                      "name": "Caption note",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "The editor's footer starts with one quiet ghost control: the paperclip and “Paste, drop, or click to add files”. A click opens the system file picker; pasting an image into the text or dropping files on the editor does the same without it. Each file uploads to GitHub at once, and the text gets its Markdown at the caret: an image as ![name](https://github.com/user-attachments/assets/…), a video as the bare URL on its own line. PNG, JPEG, GIF, WebP, SVG, MP4, MOV and WebM are accepted. The caller's buttons stay at the right. The head is now as tall as the footer, 48 px: Write and Preview fill it, the tools are md icon buttons.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FgbzD",
+                  "name": "F39 · Attaching · the attach control",
+                  "width": 840,
+                  "fill": "$bg-item",
+                  "cornerRadius": 10,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 40,
+                  "padding": 40,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "OvtTl",
+                      "name": "At rest",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Itw7R",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "At rest",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "OctkK",
+                          "type": "ref",
+                          "ref": "sWprg",
+                          "name": "Composer",
+                          "width": "fill_container",
+                          "descendants": {
+                            "pehHx": {
+                              "stroke": "$accent"
+                            },
+                            "pehHx/mnTU1": {
+                              "fill": "$fg",
+                              "content": "Thanks both. The cross-repository case is fixed in 3f2a9b1 and the e2e is green again.\n\n@sofiab could you take another look? The migration is the only part that changed since your review."
+                            },
+                            "pehHx/nWkY8/IJGA7": {
+                              "content": "Close with comment"
+                            },
+                            "pehHx/CaBvk": {
+                              "opacity": 1
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I6iWQ",
+                      "name": "Hovered: the control brightens",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "zTGUB",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "Hovered: the control brightens",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "rtTm8",
+                          "type": "ref",
+                          "ref": "sWprg",
+                          "name": "Composer · hover",
+                          "width": "fill_container",
+                          "descendants": {
+                            "pehHx": {
+                              "stroke": "$accent"
+                            },
+                            "pehHx/mnTU1": {
+                              "fill": "$fg",
+                              "content": "Thanks both. The cross-repository case is fixed in 3f2a9b1 and the e2e is green again.\n\n@sofiab could you take another look? The migration is the only part that changed since your review."
+                            },
+                            "pehHx/I0db6y": {
+                              "id": "bJCrU",
+                              "type": "ref",
+                              "ref": "hAXzh",
+                              "name": "Attach"
+                            },
+                            "pehHx/nWkY8/IJGA7": {
+                              "content": "Close with comment"
+                            },
+                            "pehHx/CaBvk": {
+                              "opacity": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iqfoh",
+              "name": "Slot · F40 · Attaching · a file dragged over",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "RVeD2",
+                  "name": "Caption",
+                  "width": 840,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jfXwK",
+                      "name": "Caption title",
+                      "fill": "$fg",
+                      "content": "F40 · Attaching · a file dragged over",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "C862bZ",
+                      "name": "Caption note",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "While files are dragged over the editor it becomes the drop target: the accent border, a faint accent tint over the text area and a centred “Drop to attach” under the text. The text stays as it is. Dropping uploads the files to the caret (F41); dragging away puts the editor back. The whole editor takes the drop, the head and footer included, so a file let go a little low still lands.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EuNfq",
+                  "name": "F40 · Attaching · a file dragged over",
+                  "width": 840,
+                  "fill": "$bg-item",
+                  "cornerRadius": 10,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 40,
+                  "padding": 40,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "az0hw",
+                      "name": "Files dragged over the editor",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "T8BCP",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "Files dragged over the editor",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "Vwnvt",
+                          "type": "ref",
+                          "ref": "sWprg",
+                          "name": "Composer · drop target",
+                          "width": "fill_container",
+                          "descendants": {
+                            "pehHx": {
+                              "stroke": "$accent"
+                            },
+                            "pehHx/Yv5Fn": {
+                              "fill": [
+                                "$bg",
+                                "$current-tint"
+                              ]
+                            },
+                            "pehHx/mnTU1": {
+                              "fill": "$fg",
+                              "content": "Thanks both. The cross-repository case is fixed in 3f2a9b1 and the e2e is green again.\n\n@sofiab could you take another look? The migration is the only part that changed since your review."
+                            },
+                            "pehHx/aElmk": {
+                              "enabled": true
+                            },
+                            "pehHx/nWkY8/IJGA7": {
+                              "content": "Close with comment"
+                            },
+                            "pehHx/CaBvk": {
+                              "opacity": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "W0mCT",
+              "name": "Slot · F41 · Attaching · uploading",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "OHVqA",
+                  "name": "Caption",
+                  "width": 840,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IIJwl",
+                      "name": "Caption title",
+                      "fill": "$fg",
+                      "content": "F41 · Attaching · uploading",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "O7EHu",
+                      "name": "Caption note",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Each file gets its placeholder at the caret the moment it is chosen, `![Uploading screenshot.png…]()`, and the user keeps typing around it. When GitHub answers, the placeholder becomes `![screenshot.png](https://github.com/user-attachments/assets/…)`, or for a video the bare URL on its own line. While any upload runs, the attach control reads “Uploading 2 files…” with a spinner in place of the paperclip, and Comment (and ⌘↵) waits until they finish; Close with comment waits too, since it sends the same text. More files can still be pasted or dropped meanwhile.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "F6x6L",
+                  "name": "F41 · Attaching · uploading",
+                  "width": 840,
+                  "fill": "$bg-item",
+                  "cornerRadius": 10,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 40,
+                  "padding": 40,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zh4X4",
+                      "name": "Two files uploading",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Z8JYEB",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "Two files uploading",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "QvTYO",
+                          "type": "ref",
+                          "ref": "sWprg",
+                          "name": "Composer · uploading",
+                          "width": "fill_container",
+                          "descendants": {
+                            "pehHx": {
+                              "stroke": "$accent"
+                            },
+                            "pehHx/mnTU1": {
+                              "fill": "$fg",
+                              "content": "Thanks both. The cross-repository case is fixed in 3f2a9b1 and the e2e is green again. Before and after:\n\n![Uploading screenshot.png…]()\n\n![Uploading demo.mp4…]()"
+                            },
+                            "pehHx/I0db6y": {
+                              "id": "ceHn4",
+                              "type": "ref",
+                              "ref": "E06Iu4",
+                              "name": "Attach"
+                            },
+                            "pehHx/nWkY8": {
+                              "opacity": 0.45
+                            },
+                            "pehHx/nWkY8/IJGA7": {
+                              "content": "Close with comment"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mO0si",
+                      "name": "Done: the placeholders became the links, Comment is back",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aPYf8",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "Done: the placeholders became the links, Comment is back",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "hCh0R",
+                          "type": "ref",
+                          "ref": "sWprg",
+                          "name": "Composer · uploaded",
+                          "width": "fill_container",
+                          "descendants": {
+                            "pehHx": {
+                              "stroke": "$accent"
+                            },
+                            "pehHx/mnTU1": {
+                              "fill": "$fg",
+                              "content": "Thanks both. The cross-repository case is fixed in 3f2a9b1 and the e2e is green again. Before and after:\n\n![screenshot.png](https://github.com/user-attachments/assets/5c1e0b8a-2f4d-4b7e-9a51-0d3c6e7f1a24)\n\nhttps://github.com/user-attachments/assets/9b2d7c41-6e0a-4f3b-8d15-2a7e4c9f0b63"
+                            },
+                            "pehHx/nWkY8/IJGA7": {
+                              "content": "Close with comment"
+                            },
+                            "pehHx/CaBvk": {
+                              "opacity": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "P7QXY",
+              "name": "Slot · F42 · Attaching · a file refused",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "h4FMnS",
+                  "name": "Caption",
+                  "width": 840,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "s0skYH",
+                      "name": "Caption title",
+                      "fill": "$fg",
+                      "content": "F42 · Attaching · a file refused",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dPJio",
+                      "name": "Caption note",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "A file GitHub won't take never reaches the text: its placeholder is removed and everything else stays as typed. In place of the attach control the footer says why, with the red circle-alert, one line per file: a type that isn't an image or a video, a file larger than GitHub allows, or an upload that failed. One error keeps the footer's height; two make it taller. The attach control comes back as soon as the user types or attaches again.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qHL3G",
+                  "name": "F42 · Attaching · a file refused",
+                  "width": 840,
+                  "fill": "$bg-item",
+                  "cornerRadius": 10,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 40,
+                  "padding": 40,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "haRbv",
+                      "name": "One file refused",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UhAaJ",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "One file refused",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "DrWZy",
+                          "type": "ref",
+                          "ref": "sWprg",
+                          "name": "Composer · one refused",
+                          "width": "fill_container",
+                          "descendants": {
+                            "pehHx": {
+                              "stroke": "$accent"
+                            },
+                            "pehHx/mnTU1": {
+                              "fill": "$fg",
+                              "content": "Thanks both. The cross-repository case is fixed in 3f2a9b1 and the e2e is green again.\n\n@sofiab could you take another look? The migration is the only part that changed since your review."
+                            },
+                            "pehHx/I0db6y": {
+                              "enabled": false
+                            },
+                            "pehHx/RrCuh": {
+                              "enabled": true
+                            },
+                            "pehHx/nWkY8/IJGA7": {
+                              "content": "Close with comment"
+                            },
+                            "pehHx/CaBvk": {
+                              "opacity": 1
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t726Q",
+                      "name": "Two files refused: the footer grows",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cMJGI",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "Two files refused: the footer grows",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "BO60N",
+                          "type": "ref",
+                          "ref": "sWprg",
+                          "name": "Composer · two refused",
+                          "width": "fill_container",
+                          "descendants": {
+                            "pehHx": {
+                              "stroke": "$accent"
+                            },
+                            "pehHx/mnTU1": {
+                              "fill": "$fg",
+                              "content": "Thanks both. The cross-repository case is fixed in 3f2a9b1 and the e2e is green again.\n\n@sofiab could you take another look? The migration is the only part that changed since your review."
+                            },
+                            "pehHx/I0db6y": {
+                              "enabled": false
+                            },
+                            "pehHx/RrCuh": {
+                              "enabled": true
+                            },
+                            "pehHx/O22wIb": {
+                              "enabled": true
+                            },
+                            "pehHx/nWkY8/IJGA7": {
+                              "content": "Close with comment"
+                            },
+                            "pehHx/CaBvk": {
+                              "opacity": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "M5ZdEy",
+              "name": "Slot · F43 · Attaching · no write access",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dGvKq",
+                  "name": "Caption",
+                  "width": 840,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SvVJg",
+                      "name": "Caption title",
+                      "fill": "$fg",
+                      "content": "F43 · Attaching · no write access",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "yGrMW",
+                      "name": "Caption note",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "GitHub stores an attachment only for someone who can write to the repository. Without that access the attach control stays in its place, disabled, and its tooltip says why; pasting or dropping a file does nothing to the text and shows the same line in the footer, as F42 does. Writing and sending the comment work as before.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QIoEU",
+                  "name": "F43 · Attaching · no write access",
+                  "width": 840,
+                  "fill": "$bg-item",
+                  "cornerRadius": 10,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 40,
+                  "padding": 40,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gnMho",
+                      "name": "Hovering the disabled control",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qSqM9",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "Hovering the disabled control",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "Q4qiO",
+                          "type": "ref",
+                          "ref": "sWprg",
+                          "name": "Composer · no write access",
+                          "width": "fill_container",
+                          "descendants": {
+                            "pehHx": {
+                              "stroke": "$accent"
+                            },
+                            "pehHx/mnTU1": {
+                              "fill": "$fg",
+                              "content": "Thanks both. The cross-repository case is fixed in 3f2a9b1 and the e2e is green again.\n\n@sofiab could you take another look? The migration is the only part that changed since your review."
+                            },
+                            "pehHx/I0db6y": {
+                              "id": "P2smX",
+                              "type": "ref",
+                              "ref": "JKWhn",
+                              "name": "Attach"
+                            },
+                            "pehHx/nWkY8/IJGA7": {
+                              "content": "Close with comment"
+                            },
+                            "pehHx/CaBvk": {
+                              "opacity": 1
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "I4ZvF5",
+                          "name": "Tooltip row",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            46
+                          ],
+                          "children": [
+                            {
+                              "id": "FKAH5",
+                              "type": "ref",
+                              "ref": "DFz9W",
+                              "name": "Tooltip",
+                              "descendants": {
+                                "J6xWr": {
+                                  "content": "Attaching files needs write access to fitloop/webapp"
+                                },
+                                "baedP": {
+                                  "enabled": false
+                                },
+                                "UdHw0": {
+                                  "enabled": false
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HfULs",
+              "name": "Slot · F44 · Attaching · a narrow editor",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Ll9df",
+                  "name": "Caption",
+                  "width": 840,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "g7QyIO",
+                      "name": "Caption title",
+                      "fill": "$fg",
+                      "content": "F44 · Attaching · a narrow editor",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "HuFTQ",
+                      "name": "Caption note",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Where the footer has no room for the label (a code review thread's reply, a comment edited in a narrow panel, the item panel's composer), the attach control folds to the paperclip alone, a 32 × 32 icon button, with “Paste, drop, or click to add files” in its tooltip. Its states follow F41–F43: the spinner while uploading, disabled without write access. Where even the icon has no room (a comment edited in a 312 px card), the footer drops it and attaching works by paste and drop. The tools fold into ⋯ the same way.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "C4mh1",
+                  "name": "F44 · Attaching · a narrow editor",
+                  "width": 840,
+                  "fill": "$bg-item",
+                  "cornerRadius": 10,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 40,
+                  "padding": 40,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "nyLwj",
+                      "name": "A code review thread's reply, 420 px",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "b3koB",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "A code review thread's reply, 490 px: the reply editor is about 440 px",
+                          "fontFamily": "$font",
+                          "fontSize": 12.5,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "sXDd1",
+                          "type": "ref",
+                          "ref": "Bc2hQ",
+                          "name": "Thread · replying",
+                          "width": 490
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mZUfb",
+                          "layoutPosition": "absolute",
+                          "x": 48,
+                          "y": 422,
+                          "name": "Tooltip row",
+                          "children": [
+                            {
+                              "id": "SXS5x",
+                              "type": "ref",
+                              "ref": "DFz9W",
+                              "name": "Tooltip",
+                              "descendants": {
+                                "J6xWr": {
+                                  "content": "Paste, drop, or click to add files"
+                                },
+                                "baedP": {
+                                  "enabled": false
+                                },
+                                "UdHw0": {
+                                  "enabled": false
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -65914,7 +67113,7 @@
       "type": "frame",
       "id": "D27jC",
       "x": 0,
-      "y": 73604,
+      "y": 74464,
       "name": "App · Command menu",
       "fill": "#08090B",
       "layout": "vertical",
@@ -81843,7 +83042,7 @@
       "type": "frame",
       "id": "uWch5",
       "x": 8080,
-      "y": 73604,
+      "y": 74464,
       "name": "App · Context menu",
       "fill": "#08090B",
       "layout": "vertical",
@@ -87253,7 +88452,7 @@
       "type": "frame",
       "id": "xgYRz",
       "x": 14640,
-      "y": 73604,
+      "y": 74464,
       "name": "App · Item menu",
       "fill": "#08090B",
       "layout": "vertical",
@@ -90046,7 +91245,7 @@
       "type": "frame",
       "id": "pgCGV",
       "x": 18160,
-      "y": 73604,
+      "y": 74464,
       "name": "App · Repository and project menu",
       "fill": "#08090B",
       "layout": "vertical",
@@ -95699,7 +96898,7 @@
       "type": "frame",
       "id": "Zk4sa",
       "x": 0,
-      "y": 80452,
+      "y": 81312,
       "name": "App · First sign-in and choosing what to track",
       "fill": "#08090B",
       "layout": "vertical",
@@ -108257,7 +109456,7 @@
       "type": "frame",
       "id": "gvCqI",
       "x": 5040,
-      "y": 80452,
+      "y": 81312,
       "name": "App · Creating an issue",
       "fill": "#08090B",
       "layout": "vertical",
@@ -119253,7 +120452,7 @@
       "type": "frame",
       "id": "epLfx",
       "x": 22720,
-      "y": 80452,
+      "y": 81312,
       "name": "App · States",
       "fill": "#08090B",
       "layout": "vertical",
@@ -122689,7 +123888,39 @@
                                           "type": "ref",
                                           "ref": "sWprg",
                                           "name": "Composer",
-                                          "width": "fill_container"
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "pehHx/wq1KQ": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/dNn9u": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/gklcN": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/SXNGo": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/IaBDm": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/STBYn": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/hQidQ": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/PQ9EA": {
+                                              "enabled": true
+                                            },
+                                            "pehHx/I0db6y": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/B5QUI": {
+                                              "enabled": true
+                                            }
+                                          }
                                         }
                                       ]
                                     }
@@ -128341,7 +129572,7 @@
       "type": "frame",
       "id": "iZkBN",
       "x": 27760,
-      "y": 80452,
+      "y": 81312,
       "name": "App · Freshness",
       "fill": "#08090B",
       "layout": "vertical",
@@ -131766,7 +132997,7 @@
       "type": "frame",
       "id": "rV6qN",
       "x": 0,
-      "y": 99443,
+      "y": 100303,
       "name": "Desktop · Sign in with a device code",
       "fill": "#08090B",
       "layout": "vertical",
@@ -134333,7 +135564,7 @@
       "type": "frame",
       "id": "ohwJa",
       "x": 6560,
-      "y": 99443,
+      "y": 100303,
       "name": "Desktop · Updates",
       "fill": "#08090B",
       "layout": "vertical",
@@ -146474,7 +147705,7 @@
       "type": "frame",
       "id": "JJOFX",
       "x": 0,
-      "y": 141738,
+      "y": 142598,
       "name": "Landing — githq.dev",
       "clip": true,
       "width": 1440,
@@ -154423,7 +155654,7 @@
       "type": "frame",
       "id": "ucqck",
       "x": 1840,
-      "y": 141738,
+      "y": 142598,
       "name": "Landing — githq.dev (mobile)",
       "clip": true,
       "width": 390,
@@ -162607,7 +163838,7 @@
       "type": "frame",
       "id": "XCfAD",
       "x": 2630,
-      "y": 141738,
+      "y": 142598,
       "name": "Landing — motion storyboard",
       "width": 1440,
       "fill": "$bg",
@@ -163240,7 +164471,7 @@
       "type": "frame",
       "id": "S5J7kt",
       "x": 13580,
-      "y": 141738,
+      "y": 142598,
       "name": "Logo — git/hq",
       "width": 1600,
       "fill": "#0B0C0F",
@@ -166525,7 +167756,7 @@
       "type": "frame",
       "id": "nCTdq",
       "x": 15580,
-      "y": 141738,
+      "y": 142598,
       "name": "App icons — generated (review)",
       "width": 1600,
       "fill": "#0B0C0F",
@@ -168375,7 +169606,7 @@
       "type": "frame",
       "id": "PiKGF",
       "x": 17580,
-      "y": 141738,
+      "y": 142598,
       "name": "OpenGraph images",
       "fill": "#0A0B0D",
       "layout": "vertical",
@@ -170090,7 +171321,7 @@
       "type": "frame",
       "id": "LLr2k",
       "x": 9600,
-      "y": 27538,
+      "y": 28398,
       "name": "App · Merging a pull request",
       "fill": "#08090B",
       "layout": "vertical",
@@ -197081,7 +198312,39 @@
                                           "type": "ref",
                                           "ref": "sWprg",
                                           "name": "Composer",
-                                          "width": "fill_container"
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "pehHx/wq1KQ": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/dNn9u": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/gklcN": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/SXNGo": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/IaBDm": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/STBYn": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/hQidQ": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/PQ9EA": {
+                                              "enabled": true
+                                            },
+                                            "pehHx/I0db6y": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/B5QUI": {
+                                              "enabled": true
+                                            }
+                                          }
                                         }
                                       ]
                                     }
@@ -201577,7 +202840,7 @@
       "type": "frame",
       "id": "IEyTW",
       "x": 29280,
-      "y": 27538,
+      "y": 28398,
       "name": "App · Workflows",
       "fill": "#08090B",
       "layout": "vertical",
@@ -251527,7 +252790,7 @@
       "type": "frame",
       "id": "i3VkT",
       "x": 10080,
-      "y": 80452,
+      "y": 81312,
       "name": "App · Settings",
       "fill": "#08090B",
       "layout": "vertical",
@@ -272414,7 +273677,7 @@
       "type": "frame",
       "id": "LIEPU",
       "x": 16560,
-      "y": 27538,
+      "y": 28398,
       "name": "App · Stacked pull requests",
       "fill": "#08090B",
       "layout": "vertical",
@@ -277332,7 +278595,39 @@
                                               "type": "ref",
                                               "ref": "sWprg",
                                               "name": "Composer",
-                                              "width": "fill_container"
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "pehHx/wq1KQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/dNn9u": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/gklcN": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/SXNGo": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/IaBDm": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/STBYn": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/hQidQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/PQ9EA": {
+                                                  "enabled": true
+                                                },
+                                                "pehHx/I0db6y": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/B5QUI": {
+                                                  "enabled": true
+                                                }
+                                              }
                                             }
                                           ]
                                         }
@@ -278549,7 +279844,39 @@
                                               "type": "ref",
                                               "ref": "sWprg",
                                               "name": "Composer",
-                                              "width": "fill_container"
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "pehHx/wq1KQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/dNn9u": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/gklcN": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/SXNGo": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/IaBDm": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/STBYn": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/hQidQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/PQ9EA": {
+                                                  "enabled": true
+                                                },
+                                                "pehHx/I0db6y": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/B5QUI": {
+                                                  "enabled": true
+                                                }
+                                              }
                                             }
                                           ]
                                         }
@@ -282801,7 +284128,39 @@
                                               "type": "ref",
                                               "ref": "sWprg",
                                               "name": "Composer",
-                                              "width": "fill_container"
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "pehHx/wq1KQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/dNn9u": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/gklcN": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/SXNGo": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/IaBDm": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/STBYn": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/hQidQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/PQ9EA": {
+                                                  "enabled": true
+                                                },
+                                                "pehHx/I0db6y": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/B5QUI": {
+                                                  "enabled": true
+                                                }
+                                              }
                                             }
                                           ]
                                         }
@@ -284517,7 +285876,39 @@
                                               "type": "ref",
                                               "ref": "sWprg",
                                               "name": "Composer",
-                                              "width": "fill_container"
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "pehHx/wq1KQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/dNn9u": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/gklcN": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/SXNGo": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/IaBDm": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/STBYn": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/hQidQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/PQ9EA": {
+                                                  "enabled": true
+                                                },
+                                                "pehHx/I0db6y": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/B5QUI": {
+                                                  "enabled": true
+                                                }
+                                              }
                                             }
                                           ]
                                         }
@@ -286130,7 +287521,39 @@
                                               "type": "ref",
                                               "ref": "sWprg",
                                               "name": "Composer",
-                                              "width": "fill_container"
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "pehHx/wq1KQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/dNn9u": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/gklcN": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/SXNGo": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/IaBDm": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/STBYn": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/hQidQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/PQ9EA": {
+                                                  "enabled": true
+                                                },
+                                                "pehHx/I0db6y": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/B5QUI": {
+                                                  "enabled": true
+                                                }
+                                              }
                                             }
                                           ]
                                         }
@@ -299671,7 +301094,39 @@
                                               "type": "ref",
                                               "ref": "sWprg",
                                               "name": "Composer",
-                                              "width": "fill_container"
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "pehHx/wq1KQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/dNn9u": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/gklcN": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/SXNGo": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/IaBDm": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/STBYn": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/hQidQ": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/PQ9EA": {
+                                                  "enabled": true
+                                                },
+                                                "pehHx/I0db6y": {
+                                                  "enabled": false
+                                                },
+                                                "pehHx/B5QUI": {
+                                                  "enabled": true
+                                                }
+                                              }
                                             }
                                           ]
                                         }
@@ -300961,7 +302416,39 @@
                                       "type": "ref",
                                       "ref": "sWprg",
                                       "name": "Composer",
-                                      "width": "fill_container"
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "pehHx/wq1KQ": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/dNn9u": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/gklcN": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/SXNGo": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/IaBDm": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/STBYn": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/hQidQ": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/PQ9EA": {
+                                          "enabled": true
+                                        },
+                                        "pehHx/I0db6y": {
+                                          "enabled": false
+                                        },
+                                        "pehHx/B5QUI": {
+                                          "enabled": true
+                                        }
+                                      }
                                     }
                                   ]
                                 }
@@ -301356,7 +302843,39 @@
                                   "type": "ref",
                                   "ref": "sWprg",
                                   "name": "Composer",
-                                  "width": "fill_container"
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "pehHx/wq1KQ": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/dNn9u": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/gklcN": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/SXNGo": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/IaBDm": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/STBYn": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/hQidQ": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/PQ9EA": {
+                                      "enabled": true
+                                    },
+                                    "pehHx/I0db6y": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/B5QUI": {
+                                      "enabled": true
+                                    }
+                                  }
                                 }
                               ]
                             }
@@ -301820,7 +303339,39 @@
                                   "type": "ref",
                                   "ref": "sWprg",
                                   "name": "Composer",
-                                  "width": "fill_container"
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "pehHx/wq1KQ": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/dNn9u": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/gklcN": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/SXNGo": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/IaBDm": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/STBYn": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/hQidQ": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/PQ9EA": {
+                                      "enabled": true
+                                    },
+                                    "pehHx/I0db6y": {
+                                      "enabled": false
+                                    },
+                                    "pehHx/B5QUI": {
+                                      "enabled": true
+                                    }
+                                  }
                                 }
                               ]
                             }
@@ -306716,7 +308267,39 @@
                                           "type": "ref",
                                           "ref": "sWprg",
                                           "name": "Composer",
-                                          "width": "fill_container"
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "pehHx/wq1KQ": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/dNn9u": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/gklcN": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/SXNGo": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/IaBDm": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/STBYn": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/hQidQ": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/PQ9EA": {
+                                              "enabled": true
+                                            },
+                                            "pehHx/I0db6y": {
+                                              "enabled": false
+                                            },
+                                            "pehHx/B5QUI": {
+                                              "enabled": true
+                                            }
+                                          }
                                         }
                                       ]
                                     }
@@ -319528,7 +321111,7 @@
       "type": "frame",
       "id": "DtWFt",
       "x": 22080,
-      "y": 27538,
+      "y": 28398,
       "name": "App · Commits",
       "fill": "#08090B",
       "layout": "vertical",
@@ -354167,7 +355750,7 @@
       "type": "frame",
       "id": "Ri8IR",
       "x": 16160,
-      "y": 99443,
+      "y": 100303,
       "name": "Desktop · Commits",
       "fill": "#08090B",
       "layout": "vertical",
@@ -357698,7 +359281,7 @@
       "type": "frame",
       "id": "CEDLB",
       "x": 0,
-      "y": 27538,
+      "y": 28398,
       "name": "App · Code review",
       "fill": "#08090B",
       "layout": "vertical",
@@ -362472,6 +364055,12 @@
                                   "fill": "$fg",
                                   "content": "**Does replayQueue stop at the first conflict?** It sets the conflicting item aside and carries on, so a later edit to the same issue can land before the one it depends on. I'd stop the batch at the first conflict and leave the rest queued."
                                 },
+                                "I0db6y": {
+                                  "enabled": false
+                                },
+                                "B5QUI": {
+                                  "enabled": true
+                                },
                                 "nWkY8/JGIqs": {
                                   "enabled": false
                                 },
@@ -362903,6 +364492,13 @@
                           "descendants": {
                             "l9iHy": {
                               "content": "Reply to sofiab"
+                            },
+                            "lsh7O": {
+                              "id": "HeK2d",
+                              "type": "ref",
+                              "ref": "niV8c",
+                              "name": "Format",
+                              "height": "fill_container"
                             },
                             "Lu92c/mnTU1": {
                               "content": "Good, that covers it. I'll re-review once 4a1c9e2 is green."
@@ -363828,18 +365424,20 @@
                               "id": "lsh7O",
                               "name": "Format",
                               "height": "fill_container",
-                              "gap": 10,
+                              "gap": 2,
                               "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "icon",
-                                  "id": "unHrJ",
+                                  "id": "OPgqp",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "Suggest a change",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "file-diff",
-                                  "library": "lucide",
-                                  "fill": "$fg-2"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "file-diff",
+                                      "fill": "$fg-2"
+                                    }
+                                  }
                                 },
                                 {
                                   "type": "rectangle",
@@ -363847,57 +365445,67 @@
                                   "name": "Rule 0",
                                   "fill": "$border-2",
                                   "width": 1,
-                                  "height": 14
+                                  "height": 16
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "N16Dv",
+                                  "id": "V2q6C",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "heading",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "heading",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "heading",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "P1h3q",
+                                  "id": "odhjD",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "bold",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "bold",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "bold",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "fafcB",
+                                  "id": "ZU6MK",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "italic",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "italic",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "italic",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "X8CvIv",
+                                  "id": "zAtJ2",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "code",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "code",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "code",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "GvFpI",
+                                  "id": "UG2LW",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "link",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "link",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "link",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
                                   "type": "rectangle",
@@ -363905,47 +365513,55 @@
                                   "name": "Rule",
                                   "fill": "$border-2",
                                   "width": 1,
-                                  "height": 14
+                                  "height": 16
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "UmbQh",
+                                  "id": "V0Ae9w",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "list",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "list",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "list",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "nphSu",
+                                  "id": "rwy0T",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "list-ordered",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "list-ordered",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "list-ordered",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "YbVVt",
+                                  "id": "N6lmHq",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "list-checks",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "list-checks",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "list-checks",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "IVy1j",
+                                  "id": "MMYcy",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "text-quote",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "text-quote",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "text-quote",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
                                   "type": "rectangle",
@@ -363953,27 +365569,31 @@
                                   "name": "Rule 2",
                                   "fill": "$border-2",
                                   "width": 1,
-                                  "height": 14
+                                  "height": 16
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "HgMi0",
+                                  "id": "cVUlX",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "at-sign",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "at-sign",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "at-sign",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 },
                                 {
-                                  "type": "icon",
-                                  "id": "y20hqA",
+                                  "id": "u5vLKL",
+                                  "type": "ref",
+                                  "ref": "J4IeZU",
                                   "name": "hash",
-                                  "width": 14,
-                                  "height": 14,
-                                  "icon": "hash",
-                                  "library": "lucide",
-                                  "fill": "$fg-3"
+                                  "descendants": {
+                                    "N55x8": {
+                                      "icon": "hash",
+                                      "fill": "$fg-3"
+                                    }
+                                  }
                                 }
                               ]
                             },
@@ -363995,10 +365615,54 @@
                                 8,
                                 10,
                                 8,
-                                12
+                                6
                               ],
                               "alignItems": "center",
                               "children": [
+                                {
+                                  "id": "ysfaP",
+                                  "type": "ref",
+                                  "ref": "X29BP0",
+                                  "name": "Attach",
+                                  "enabled": false
+                                },
+                                {
+                                  "id": "VQGWc",
+                                  "type": "ref",
+                                  "ref": "RVeFa",
+                                  "name": "Attach · icon",
+                                  "enabled": true
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "X33HI",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Attach errors",
+                                  "enabled": false,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "id": "syxGq",
+                                      "type": "ref",
+                                      "ref": "f7dTK4",
+                                      "name": "Error"
+                                    },
+                                    {
+                                      "id": "f9cDlK",
+                                      "type": "ref",
+                                      "ref": "f7dTK4",
+                                      "name": "Error 2",
+                                      "enabled": false,
+                                      "descendants": {
+                                        "eS6iP": {
+                                          "content": "recording.mov: larger than 100 MB"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
                                 {
                                   "type": "icon",
                                   "id": "bVk4m",
@@ -364163,6 +365827,9 @@
                       "name": "Review / New comment · asks to discard",
                       "width": "fill_container",
                       "descendants": {
+                        "VQGWc": {
+                          "enabled": false
+                        },
                         "bVk4m": {
                           "icon": "circle-alert",
                           "fill": "$amber",
@@ -364247,19 +365914,21 @@
                       "id": "niV8c",
                       "name": "Activity / Editor tools · review, folded",
                       "reusable": true,
-                      "height": 24,
-                      "gap": 10,
+                      "height": 32,
+                      "gap": 2,
                       "alignItems": "center",
                       "children": [
                         {
-                          "type": "icon",
-                          "id": "rGxCD",
+                          "id": "N3GOSV",
+                          "type": "ref",
+                          "ref": "J4IeZU",
                           "name": "Suggest a change",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "file-diff",
-                          "library": "lucide",
-                          "fill": "$fg-2"
+                          "descendants": {
+                            "N55x8": {
+                              "icon": "file-diff",
+                              "fill": "$fg-2"
+                            }
+                          }
                         },
                         {
                           "type": "rectangle",
@@ -364267,57 +365936,67 @@
                           "name": "Rule 0",
                           "fill": "$border-2",
                           "width": 1,
-                          "height": 14
+                          "height": 16
                         },
                         {
-                          "type": "icon",
-                          "id": "SRzri",
+                          "id": "YtUjk",
+                          "type": "ref",
+                          "ref": "J4IeZU",
                           "name": "heading",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "heading",
-                          "library": "lucide",
-                          "fill": "$fg-3"
+                          "descendants": {
+                            "N55x8": {
+                              "icon": "heading",
+                              "fill": "$fg-3"
+                            }
+                          }
                         },
                         {
-                          "type": "icon",
-                          "id": "Gw5gF",
+                          "id": "CRo55",
+                          "type": "ref",
+                          "ref": "J4IeZU",
                           "name": "bold",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "bold",
-                          "library": "lucide",
-                          "fill": "$fg-3"
+                          "descendants": {
+                            "N55x8": {
+                              "icon": "bold",
+                              "fill": "$fg-3"
+                            }
+                          }
                         },
                         {
-                          "type": "icon",
-                          "id": "B3YN6",
+                          "id": "bTVju",
+                          "type": "ref",
+                          "ref": "J4IeZU",
                           "name": "italic",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "italic",
-                          "library": "lucide",
-                          "fill": "$fg-3"
+                          "descendants": {
+                            "N55x8": {
+                              "icon": "italic",
+                              "fill": "$fg-3"
+                            }
+                          }
                         },
                         {
-                          "type": "icon",
-                          "id": "IpTSY",
+                          "id": "bBUKw",
+                          "type": "ref",
+                          "ref": "J4IeZU",
                           "name": "code",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "code",
-                          "library": "lucide",
-                          "fill": "$fg-3"
+                          "descendants": {
+                            "N55x8": {
+                              "icon": "code",
+                              "fill": "$fg-3"
+                            }
+                          }
                         },
                         {
-                          "type": "icon",
-                          "id": "i7bUAA",
+                          "id": "r5uLmv",
+                          "type": "ref",
+                          "ref": "J4IeZU",
                           "name": "link",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "link",
-                          "library": "lucide",
-                          "fill": "$fg-3"
+                          "descendants": {
+                            "N55x8": {
+                              "icon": "link",
+                              "fill": "$fg-3"
+                            }
+                          }
                         },
                         {
                           "type": "rectangle",
@@ -364325,15 +366004,18 @@
                           "name": "Rule",
                           "fill": "$border-2",
                           "width": 1,
-                          "height": 14
+                          "height": 16
                         },
                         {
                           "type": "rectangle",
                           "id": "wDeAw",
+                          "x": 210,
+                          "y": 8,
                           "name": "Rule 3",
+                          "enabled": false,
                           "fill": "$border-2",
                           "width": 1,
-                          "height": 14
+                          "height": 16
                         },
                         {
                           "id": "DLIm0",
@@ -364357,6 +366039,9 @@
                           "ref": "niV8c",
                           "name": "Format",
                           "height": "fill_container"
+                        },
+                        "VQGWc": {
+                          "enabled": false
                         }
                       }
                     },
@@ -364366,16 +366051,7 @@
                       "reusable": true,
                       "ref": "Bc2hQ",
                       "name": "Review / Thread · replying, tools folded",
-                      "width": 490,
-                      "descendants": {
-                        "pfV9R/Vmijc/Lu92c/lsh7O": {
-                          "id": "nQNFg",
-                          "type": "ref",
-                          "ref": "niV8c",
-                          "name": "Format",
-                          "height": "fill_container"
-                        }
-                      }
+                      "width": 490
                     }
                   ]
                 }
@@ -402757,7 +404433,16 @@
                                                   "type": "ref",
                                                   "ref": "SAmev",
                                                   "name": "Comment box",
-                                                  "width": "fill_container"
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "lsh7O": {
+                                                      "id": "wp3JP",
+                                                      "type": "ref",
+                                                      "ref": "niV8c",
+                                                      "name": "Format",
+                                                      "height": "fill_container"
+                                                    }
+                                                  }
                                                 }
                                               ]
                                             }
@@ -403266,6 +404951,13 @@
                                                   "name": "Comment box",
                                                   "width": "fill_container",
                                                   "descendants": {
+                                                    "lsh7O": {
+                                                      "id": "XApSq",
+                                                      "type": "ref",
+                                                      "ref": "niV8c",
+                                                      "name": "Format",
+                                                      "height": "fill_container"
+                                                    },
                                                     "IQFd4/IJGA7": {
                                                       "content": "Comment now"
                                                     },
@@ -403797,7 +405489,19 @@
                                                       "type": "ref",
                                                       "ref": "c0AL2N",
                                                       "name": "Comment box",
-                                                      "width": "fill_container"
+                                                      "width": "fill_container",
+                                                      "descendants": {
+                                                        "Lu92c/lsh7O": {
+                                                          "id": "zM3RI",
+                                                          "type": "ref",
+                                                          "ref": "niV8c",
+                                                          "name": "Format",
+                                                          "height": "fill_container"
+                                                        },
+                                                        "Lu92c/VQGWc": {
+                                                          "enabled": false
+                                                        }
+                                                      }
                                                     }
                                                   ]
                                                 }
@@ -404261,6 +405965,13 @@
                                                   "descendants": {
                                                     "l9iHy": {
                                                       "content": "Comment on lines 44–47"
+                                                    },
+                                                    "lsh7O": {
+                                                      "id": "D5sUg3",
+                                                      "type": "ref",
+                                                      "ref": "niV8c",
+                                                      "name": "Format",
+                                                      "height": "fill_container"
                                                     },
                                                     "Lu92c/mnTU1": {
                                                       "content": "Pass the batch size through, so replay can stop early:\n```suggestion\n      const result = await replayQueue(items, {\n        send: (item) => this.send(item),\n        onConflict: (item) => this.conflicts.push(item),\n        limit: MAX_BATCH,\n      })\n```"
@@ -410306,6 +412017,13 @@
                                                     "l9iHy": {
                                                       "content": "Comment on lines 44–47"
                                                     },
+                                                    "lsh7O": {
+                                                      "id": "q4Jbc8",
+                                                      "type": "ref",
+                                                      "ref": "niV8c",
+                                                      "name": "Format",
+                                                      "height": "fill_container"
+                                                    },
                                                     "Lu92c/mnTU1": {
                                                       "content": "Leave a comment",
                                                       "fill": "$fg-dim"
@@ -410519,6 +412237,13 @@
                       "descendants": {
                         "l9iHy": {
                           "content": "Comment on line 48"
+                        },
+                        "Lu92c/lsh7O": {
+                          "id": "dMiyd",
+                          "type": "ref",
+                          "ref": "niV8c",
+                          "name": "Format",
+                          "height": "fill_container"
                         },
                         "Lu92c/mnTU1": {
                           "content": "If ack throws after a partial send, the next flush sends those items again."
@@ -411565,6 +413290,13 @@
                                   "descendants": {
                                     "l9iHy": {
                                       "content": "Comment on line 51"
+                                    },
+                                    "lsh7O": {
+                                      "id": "j8X7z3",
+                                      "type": "ref",
+                                      "ref": "niV8c",
+                                      "name": "Format",
+                                      "height": "fill_container"
                                     }
                                   }
                                 }
@@ -412038,8 +413770,18 @@
                                     "l9iHy": {
                                       "content": "Comment on lines 48–51"
                                     },
+                                    "Lu92c/lsh7O": {
+                                      "id": "U8Oeo",
+                                      "type": "ref",
+                                      "ref": "niV8c",
+                                      "name": "Format",
+                                      "height": "fill_container"
+                                    },
                                     "Lu92c/mnTU1": {
                                       "content": "```suggestion\n      await this.client.send(items, { signal: this.abort.signal })\n      await this.pending.ack(items)\n    } catch (error) {\n      this.scheduleRetry(error)\n```"
+                                    },
+                                    "Lu92c/VQGWc": {
+                                      "enabled": false
                                     }
                                   }
                                 }
@@ -413027,6 +414769,13 @@
                                   "descendants": {
                                     "l9iHy": {
                                       "content": "Comment on line 51"
+                                    },
+                                    "Lu92c/lsh7O": {
+                                      "id": "Z7HnON",
+                                      "type": "ref",
+                                      "ref": "niV8c",
+                                      "name": "Format",
+                                      "height": "fill_container"
                                     }
                                   }
                                 }
@@ -413948,12 +415697,7 @@
                                   "type": "ref",
                                   "ref": "N6qt3",
                                   "name": "Thread",
-                                  "width": "fill_container",
-                                  "descendants": {
-                                    "nQNFg/DLIm0": {
-                                      "fill": "$bg-3"
-                                    }
-                                  }
+                                  "width": "fill_container"
                                 }
                               ]
                             }
@@ -457973,14 +459717,14 @@
                                               ],
                                               "children": [
                                                 {
-                                                  "id": "U57Ff5",
+                                                  "id": "SwowX",
                                                   "type": "ref",
                                                   "ref": "Bc2hQ",
                                                   "name": "Thread",
                                                   "width": "fill_container",
                                                   "descendants": {
                                                     "WFYVj": {
-                                                      "id": "LF83x",
+                                                      "id": "lX0Qc",
                                                       "type": "ref",
                                                       "ref": "n2U14",
                                                       "name": "Comment 1",
@@ -458633,7 +460377,7 @@
       "type": "text",
       "id": "BnN7r",
       "x": 22430.178661448972,
-      "y": 81515.65929019575,
+      "y": 82375.65929019575,
       "fill": "#000000",
       "content": "Chciałbym... ",
       "fontFamily": "Inter",
@@ -458644,7 +460388,7 @@
       "type": "frame",
       "id": "jv9Tp",
       "x": 4470,
-      "y": 141738,
+      "y": 142598,
       "name": "Landing · Download page",
       "fill": "#08090B",
       "layout": "vertical",
@@ -462076,7 +463820,7 @@
       "type": "frame",
       "id": "ykYxo",
       "x": 8460,
-      "y": 141738,
+      "y": 142598,
       "name": "Landing · Hero picture as built — My work and broken workflows",
       "clip": true,
       "width": 1200,
@@ -462417,7 +464161,7 @@
       "type": "frame",
       "id": "O6Vuj8",
       "x": 29760,
-      "y": 80452,
+      "y": 81312,
       "name": "App · Loading and empty states",
       "fill": "#08090B",
       "layout": "vertical",
@@ -473872,7 +475616,7 @@
       "type": "frame",
       "id": "Sz7Bf",
       "x": 37012,
-      "y": 80452,
+      "y": 81312,
       "name": "App · Toasts",
       "fill": "#08090B",
       "layout": "vertical",
@@ -477866,7 +479610,7 @@
       "type": "frame",
       "id": "jy6bO",
       "x": 19680,
-      "y": 99443,
+      "y": 100303,
       "name": "App · Mobile",
       "fill": "#08090B",
       "layout": "vertical",
@@ -494489,6 +496233,9 @@
                         "pehHx/mnTU1": {
                           "fontSize": 16
                         },
+                        "pehHx/B5QUI": {
+                          "enabled": false
+                        },
                         "pehHx/nWkY8/yJS6O": {
                           "enabled": false
                         },
@@ -496910,6 +498657,34 @@
                               "enabled": false
                             }
                           }
+                        }
+                      }
+                    },
+                    {
+                      "id": "J5UxAe",
+                      "type": "ref",
+                      "reusable": true,
+                      "ref": "cFbzw",
+                      "name": "Phone / Menu / Editor tools · attach",
+                      "descendants": {
+                        "qR3OK": {
+                          "enabled": true
+                        },
+                        "N4LJms/JVDhZ": {
+                          "icon": "paperclip",
+                          "fill": "$fg-2"
+                        },
+                        "N4LJms/bZUUX": {
+                          "content": "Attach files"
+                        },
+                        "N4LJms/tPamw": {
+                          "enabled": false
+                        },
+                        "N4LJms/s255dF": {
+                          "enabled": false
+                        },
+                        "N4LJms/wuwm0": {
+                          "enabled": false
                         }
                       }
                     }
@@ -510049,6 +511824,136 @@
                                   "width": "fill_container"
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xPMci",
+                      "name": "Slot · MB274 · Attaching on a phone",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XHRUK",
+                          "name": "Caption",
+                          "width": 390,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "L8rDX",
+                              "name": "Caption title",
+                              "fill": "$fg",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "MB274 · Attaching on a phone",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "LlEjo",
+                              "name": "Caption note",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "A phone has no room in the docked editor's footer for the attach control, so the tools' ⋯ menu (MB237) gains Attach files under Insert, with the paperclip. It opens the system's picker (photos, camera, files); each file then uploads and lands at the caret as on the desktop (F41), and a refused file says why above the editor's buttons (F42). Pasting an image into the text works too.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rK20S",
+                          "name": "MB274 · Attaching on a phone",
+                          "clip": true,
+                          "width": 390,
+                          "height": 844,
+                          "fill": "$bg",
+                          "cornerRadius": 24,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "u9gnXC",
+                              "type": "ref",
+                              "ref": "BpXu0",
+                              "name": "Status strip",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "jMCTY",
+                              "type": "ref",
+                              "ref": "mVWVs",
+                              "name": "Top bar",
+                              "width": "fill_container",
+                              "descendants": {
+                                "a3kCD": {
+                                  "enabled": false
+                                },
+                                "oHtoi": {
+                                  "enabled": true
+                                },
+                                "oHtoi/ioLYI": {
+                                  "content": "My work"
+                                },
+                                "LaOVG": {
+                                  "enabled": false
+                                },
+                                "f6G1s": {
+                                  "enabled": true
+                                },
+                                "f6G1s/LG7b7": {
+                                  "icon": "chevron-up"
+                                },
+                                "yCsSA/LG7b7": {
+                                  "icon": "chevron-down"
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DP4WA",
+                              "name": "Pane",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 76,
+                              "fill": "$bg",
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "id": "rZXVZ",
+                                  "type": "ref",
+                                  "ref": "ShZ5Q",
+                                  "name": "Thread",
+                                  "x": 0,
+                                  "y": -418
+                                }
+                              ]
+                            },
+                            {
+                              "id": "uDAxa",
+                              "type": "ref",
+                              "ref": "s9Gv7y",
+                              "width": "fill_container",
+                              "name": "Composer"
+                            },
+                            {
+                              "id": "v4Ojcy",
+                              "type": "ref",
+                              "ref": "J5UxAe",
+                              "name": "Menu",
+                              "width": "fill_container"
                             }
                           ]
                         }
@@ -524509,7 +526414,7 @@
       "type": "frame",
       "id": "I5wWZ",
       "x": 10060,
-      "y": 141738,
+      "y": 142598,
       "name": "Docs · githq.dev/docs — template",
       "fill": "#08090B",
       "layout": "vertical",
@@ -530530,7 +532435,7 @@
                           }
                         },
                         {
-                          "id": "Uoboy",
+                          "id": "AXAI0",
                           "type": "ref",
                           "ref": "jOPlc",
                           "name": "Item view",
@@ -530620,14 +532525,14 @@
                             },
                             "wbe37": {
                               "type": "frame",
-                              "id": "wVfJx",
+                              "id": "UZcIo",
                               "name": "Feed",
                               "width": "fill_container",
                               "layout": "vertical",
                               "gap": 8,
                               "children": [
                                 {
-                                  "id": "f4HXFt",
+                                  "id": "PfyX3",
                                   "type": "ref",
                                   "ref": "umLcQ",
                                   "name": "Event · added",
@@ -530668,7 +532573,7 @@
                                   }
                                 },
                                 {
-                                  "id": "pXPky",
+                                  "id": "X9nNq",
                                   "type": "ref",
                                   "ref": "umLcQ",
                                   "name": "Event · added this to parent",
@@ -530702,12 +532607,12 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "LIIaD",
+                                  "id": "uaKk1",
                                   "name": "Indent",
                                   "width": "fill_container",
                                   "children": [
                                     {
-                                      "id": "KnF1j",
+                                      "id": "gcWjo",
                                       "type": "ref",
                                       "ref": "SeqKu",
                                       "name": "Fold",
@@ -530731,7 +532636,7 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "JHLMw",
+                                  "id": "qSlFx",
                                   "name": "Indent",
                                   "width": "fill_container",
                                   "padding": [
@@ -530742,7 +532647,7 @@
                                   ],
                                   "children": [
                                     {
-                                      "id": "CQqc6",
+                                      "id": "k3wtc",
                                       "type": "ref",
                                       "ref": "t2x5CU",
                                       "name": "Divider",
@@ -530756,7 +532661,7 @@
                                   ]
                                 },
                                 {
-                                  "id": "lDKUQ",
+                                  "id": "f0Cxj",
                                   "type": "ref",
                                   "ref": "umLcQ",
                                   "name": "Event · closed this as completed in",
@@ -530795,7 +532700,7 @@
                                   }
                                 },
                                 {
-                                  "id": "umERQ",
+                                  "id": "mVKGi",
                                   "type": "ref",
                                   "ref": "umLcQ",
                                   "name": "Event · Status changed to Done in",
@@ -530827,7 +532732,7 @@
                                   }
                                 },
                                 {
-                                  "id": "U9OGP",
+                                  "id": "MWpZJ",
                                   "type": "ref",
                                   "ref": "umLcQ",
                                   "name": "Event · unpinned this issue",
@@ -530864,11 +532769,43 @@
                               ]
                             },
                             "J35os": {
-                              "id": "mu5ql",
+                              "id": "L2xjd",
                               "type": "ref",
                               "ref": "BWMUY",
                               "name": "Composer",
-                              "width": "fill_container"
+                              "width": "fill_container",
+                              "descendants": {
+                                "pehHx/wq1KQ": {
+                                  "enabled": false
+                                },
+                                "pehHx/dNn9u": {
+                                  "enabled": false
+                                },
+                                "pehHx/gklcN": {
+                                  "enabled": false
+                                },
+                                "pehHx/SXNGo": {
+                                  "enabled": false
+                                },
+                                "pehHx/IaBDm": {
+                                  "enabled": false
+                                },
+                                "pehHx/STBYn": {
+                                  "enabled": false
+                                },
+                                "pehHx/hQidQ": {
+                                  "enabled": false
+                                },
+                                "pehHx/PQ9EA": {
+                                  "enabled": true
+                                },
+                                "pehHx/I0db6y": {
+                                  "enabled": false
+                                },
+                                "pehHx/B5QUI": {
+                                  "enabled": true
+                                }
+                              }
                             }
                           }
                         }
@@ -531179,9 +533116,9 @@
                               "fontWeight": "normal"
                             },
                             {
-                              "id": "R8ZiO",
+                              "id": "nFPVd",
                               "type": "ref",
-                              "ref": "d7Rk1Q",
+                              "ref": "IDWOj",
                               "name": "Composer · preview",
                               "width": "fill_container"
                             }
