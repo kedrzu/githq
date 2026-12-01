@@ -1,5 +1,4 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/vue3-vite';
-import { fn } from 'storybook/test';
 import { defineComponent, h } from 'vue';
 
 import DownloadScreen from './DownloadScreen.vue';
@@ -18,7 +17,7 @@ const wide = pageOfWidth(1440);
 
 const meta = {
     component: DownloadScreen,
-    args: { system: 'macos', signedIn: false, onSignIn: fn() },
+    args: { system: 'macos', signedIn: false, signInLink: '/login' },
 } satisfies Meta<typeof DownloadScreen>;
 
 export default meta;

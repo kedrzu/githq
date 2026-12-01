@@ -2,8 +2,19 @@ import type { BrowserContext, Page, Request, Route } from '@playwright/test';
 
 import type { Sdk } from '@githq/github/generated.gen.js';
 import type { GitHubGraphQLErrorEntry } from '@githq/github/GitHubApiError.js';
-import { OAUTH_REFRESH_PATH, OAUTH_REVOKE_PATH, OAUTH_TOKEN_PATH } from '@githq/github/oauth.js';
-import type { OAuthTokenExchangeResult } from '@githq/github/oauth.js';
+import {
+    OAUTH_DEVICE_CODE_PATH,
+    OAUTH_DEVICE_TOKEN_PATH,
+    OAUTH_REFRESH_PATH,
+    OAUTH_REVOKE_PATH,
+    OAUTH_TOKEN_PATH,
+} from '@githq/github/oauth.js';
+import type {
+    OAuthDeviceCode,
+    OAuthDeviceFailureCode,
+    OAuthDevicePending,
+    OAuthTokenExchangeResult,
+} from '@githq/github/oauth.js';
 import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 
 /** A GraphQL operation the app sends: a method of the generated SDK (`packages/github/src/operations`). */
@@ -90,6 +101,30 @@ export interface GitHubTokenExchange {
 }
 
 /** GitHub's GraphQL allowance, sent with every answer as `x-ratelimit-*`. */
+/**
+ * The Worker relaying GitHub's refusal of a Device Flow request (`POST /api/auth/device/code` or `…/device/token`):
+ * `400` with the error code — the user denied the code, it expired, or GitHub knows no such app.
+ */
+export class GitHubDeviceFailure {
+    constructor(readonly error: OAuthDeviceFailureCode) {}
+}
+
+/**
+ * What the Worker answers a Device Flow poll (`POST /api/auth/device/token`) with: `'pending'` while the user has not
+ * approved the code yet, the token once they have ({@link GitHubTokenExchange}: one with a refresh token or an expiry,
+ * or narrower scopes, as an organization's app may issue), or a refusal.
+ */
+export type GitHubDevicePoll = 'pending' | GitHubTokenExchange | GitHubDeviceFailure;
+
+/** A device code as the Worker answers `POST /api/auth/device/code`: polled every 0.1 s, so the tests do not wait. */
+export const SAMPLE_DEVICE_CODE: OAuthDeviceCode = {
+    deviceCode: '3584d83530557fdd1f46af8289938c8ef79f9dc5',
+    userCode: 'WDJB-MJHT',
+    verificationUri: 'https://github.com/login/device',
+    expiresIn: 900,
+    interval: 0.1,
+};
+
 export interface GitHubMockRateLimit {
     limit: number;
     remaining: number;
@@ -182,8 +217,9 @@ const AVATAR_PNG = Buffer.from(
  * browser too ({@link tokenExchange}), and unrouted like any other until a test registers it — so the Worker
  * never calls GitHub during the tests. So is its revocation of a token on signing out (`POST /api/auth/revoke`),
  * always answered `204` and recorded ({@link revokedTokens}), and its renewal of an expiring token
- * (`POST /api/auth/refresh`), answered for the refresh tokens a test registers ({@link tokenRefresh}). The Worker's
- * other way to GitHub, the redirect to its consent screen, is answered like a request to that screen (Chromium would
+ * (`POST /api/auth/refresh`), answered for the refresh tokens a test registers ({@link tokenRefresh}), and the two
+ * requests of the Device Flow of an organization's own app it relays (`POST /api/auth/device/code`, `…/device/token`),
+ * answered as a test says ({@link deviceCode}, {@link devicePoll}) and recorded. The Worker's other way to GitHub, the redirect to its consent screen, is answered like a request to that screen (Chromium would
  * not route it).
  *
  * The issue search (`GET /search/issues`), which every signed-in app polls for "my work", is always answered:
@@ -243,6 +279,10 @@ export class GitHubMock {
     /** What each refresh token not spent yet is renewed with ({@link tokenRefresh}). */
     private readonly refreshAnswers = new Map<string, GitHubTokenExchange>();
     private readonly refreshes: object[] = [];
+    private deviceCodeAnswer: OAuthDeviceCode | GitHubDeviceFailure | null = null;
+    private devicePollAnswer: GitHubDevicePoll | null = null;
+    private readonly deviceCodeRequests: object[] = [];
+    private readonly devicePollRequests: object[] = [];
     private readonly unrouted: string[] = [];
     private readonly apiRequestsByPage = new Map<Page, string[]>();
     /** While answers are held: settles when they are released. */
@@ -274,6 +314,15 @@ export class GitHubMock {
             url => url.pathname === OAUTH_REFRESH_PATH,
             route => this.handleRefresh(route),
         );
+        await context.route(
+            // The Device Flow of an organization's own app, which the Worker relays to `github.com`: answered here too.
+            url => url.pathname === OAUTH_DEVICE_CODE_PATH,
+            route => this.handleDeviceCode(route),
+        );
+        await context.route(
+            url => url.pathname === OAUTH_DEVICE_TOKEN_PATH,
+            route => this.handleDevicePoll(route),
+        );
     }
 
     /** The tokens the app asked the Worker to revoke (`POST /api/auth/revoke`), oldest first. */
@@ -289,6 +338,16 @@ export class GitHubMock {
     /** The whole bodies of the app's token exchanges (`POST /api/auth/token`), oldest first. */
     get tokenExchangeBodies(): readonly object[] {
         return this.exchanges;
+    }
+
+    /** The whole bodies of the app's requests for a device code (`POST /api/auth/device/code`), oldest first. */
+    get deviceCodeBodies(): readonly object[] {
+        return this.deviceCodeRequests;
+    }
+
+    /** The whole bodies of the app's polls of the Device Flow (`POST /api/auth/device/token`), oldest first. */
+    get devicePollBodies(): readonly object[] {
+        return this.devicePollRequests;
     }
 
     /**
@@ -369,6 +428,22 @@ export class GitHubMock {
     /** Answers the app's token exchange (`POST /api/auth/token`) as the Worker would after asking GitHub. */
     tokenExchange(answer: GitHubTokenExchange | GitHubHttpError): void {
         this.tokenExchangeAnswer = answer;
+    }
+
+    /**
+     * Answers the app's requests for a device code (`POST /api/auth/device/code`) as the Worker would after asking
+     * GitHub, from now on.
+     */
+    deviceCode(answer: OAuthDeviceCode | GitHubDeviceFailure = SAMPLE_DEVICE_CODE): void {
+        this.deviceCodeAnswer = answer;
+    }
+
+    /**
+     * Answers every poll of the Device Flow (`POST /api/auth/device/token`) from now on as the Worker would after asking
+     * GitHub: `'pending'` until the test approves the code with a token, say.
+     */
+    devicePoll(answer: GitHubDevicePoll): void {
+        this.devicePollAnswer = answer;
     }
 
     /**
@@ -656,6 +731,39 @@ export class GitHubMock {
         );
     }
 
+    private async handleDeviceCode(route: Route) {
+        const request = route.request();
+        const answer = this.deviceCodeAnswer;
+        const body = parseJson(request.postData());
+        if (request.method() !== 'POST' || !answer || !isPlainObject(body)) {
+            await this.reject(route, describe(request));
+            return;
+        }
+
+        this.deviceCodeRequests.push(body);
+        await route.fulfill(toDeviceAnswer(answer));
+    }
+
+    private async handleDevicePoll(route: Route) {
+        const request = route.request();
+        const answer = this.devicePollAnswer;
+        const body = parseJson(request.postData());
+        if (request.method() !== 'POST' || !answer || !isPlainObject(body)) {
+            await this.reject(route, describe(request));
+            return;
+        }
+
+        this.devicePollRequests.push(body);
+        if (answer === 'pending') {
+            await route.fulfill({ status: 200, json: { status: 'pending' } satisfies OAuthDevicePending });
+            return;
+        }
+
+        await route.fulfill(
+            toDeviceAnswer(answer instanceof GitHubDeviceFailure ? answer : toTokenExchangeBody(answer)),
+        );
+    }
+
     /** An answer of GitHub's API: the JSON, the bucket's allowance, and the CORS headers a page needs to read both. */
     private apiAnswer(status: number, json: unknown, resource: string, rateLimit: GitHubMockRateLimit) {
         return {
@@ -686,6 +794,13 @@ function toTokenExchangeBody(answer: GitHubTokenExchange): OAuthTokenExchangeRes
         expiresIn: answer.expiresIn ?? null,
         scopes: [...answer.scopes],
     };
+}
+
+/** The Worker's answer to a Device Flow request: `200` with `body`, or `400` with a refusal's error code. */
+function toDeviceAnswer(answer: object) {
+    return answer instanceof GitHubDeviceFailure
+        ? { status: 400, json: { error: answer.error } }
+        : { status: 200, json: answer };
 }
 
 /** The body GitHub answers an operation with: `{ data }`, and `errors` only when there are some. */

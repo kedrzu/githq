@@ -133,15 +133,9 @@ export async function exchangeToken(request: Request, env: WorkerEnv, container:
         return notConfigured();
     }
 
-    const contentType = request.headers.get('content-type') ?? '';
-    if (!/^application\/json\s*(;|$)/i.test(contentType)) {
-        return authError(415, { error: 'unsupported_media_type', description: 'Send application/json' });
-    }
-
-    // A body the client stopped sending reads as none.
-    const body = parseJson(await request.text().catch(() => null));
-    if (typeof body !== 'object' || body === null) {
-        return authError(400, { error: 'invalid_request', description: 'The body is not a JSON object' });
+    const body = await readJsonObject(request);
+    if (body instanceof Response) {
+        return body;
     }
 
     const code = 'code' in body ? body.code : undefined;
@@ -352,10 +346,42 @@ async function requestToken(params: RequestTokenParams): Promise<Response> {
         });
     }
 
-    const accessToken = 'access_token' in answer ? answer.access_token : undefined;
-    if (typeof accessToken !== 'string' || accessToken === '') {
+    const result = readTokenGrant(answer);
+    if (!result) {
         console.error('GitHub token endpoint answered without an access token');
         return authError(502, { error: 'github_bad_response' });
+    }
+
+    return Response.json(result, { headers: { 'cache-control': 'no-store' } });
+}
+
+/**
+ * The JSON object a request's body carries, or the answer refusing it: `415` for anything but JSON (which makes a
+ * cross-site call a CORS preflight the Worker never approves), `400` for a body that is not a JSON object.
+ */
+export async function readJsonObject(request: Request): Promise<object | Response> {
+    const contentType = request.headers.get('content-type') ?? '';
+    if (!/^application\/json\s*(;|$)/i.test(contentType)) {
+        return authError(415, { error: 'unsupported_media_type', description: 'Send application/json' });
+    }
+
+    // A body the client stopped sending reads as none.
+    const body = parseJson(await request.text().catch(() => null));
+    if (typeof body !== 'object' || body === null) {
+        return authError(400, { error: 'invalid_request', description: 'The body is not a JSON object' });
+    }
+    return body;
+}
+
+/**
+ * The token in GitHub's answer granting one, with its refresh token, expiry and the scopes GitHub granted (GitHub
+ * lists them comma-separated), or `undefined` when the answer carries no access token.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function readTokenGrant(answer: object): OAuthTokenExchangeResult | undefined {
+    const accessToken = 'access_token' in answer ? answer.access_token : undefined;
+    if (typeof accessToken !== 'string' || accessToken === '') {
+        return undefined;
     }
 
     const scope = 'scope' in answer && typeof answer.scope === 'string' ? answer.scope : '';
@@ -373,9 +399,7 @@ async function requestToken(params: RequestTokenParams): Promise<Response> {
             ? answer.expires_in
             : null;
 
-    return Response.json({ accessToken, refreshToken, expiresIn, scopes } satisfies OAuthTokenExchangeResult, {
-        headers: { 'cache-control': 'no-store' },
-    });
+    return { accessToken, refreshToken, expiresIn, scopes };
 }
 
 function callbackUrl(request: Request): string {
@@ -389,7 +413,8 @@ function notConfigured(): Response {
     });
 }
 
-function methodNotAllowed(allow: string): Response {
+/** The `405` answer of an auth endpoint, naming the methods it allows. */
+export function methodNotAllowed(allow: string): Response {
     return Response.json({ error: 'method_not_allowed' } satisfies OAuthErrorBody, {
         status: 405,
         headers: { allow, 'cache-control': 'no-store' },
@@ -403,6 +428,7 @@ function withOpenCors(response: Response): Response {
     return response;
 }
 
-function authError(status: number, body: OAuthErrorBody): Response {
+/** An auth endpoint's failure: an {@link OAuthErrorBody} the browser never caches. */
+export function authError(status: number, body: OAuthErrorBody): Response {
     return Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 }

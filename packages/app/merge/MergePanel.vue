@@ -63,6 +63,7 @@ import { isOpenPullRequest } from '@/store/isOpenPullRequest.js';
 import type { PullRequestItem } from '@/store/ItemTypes.js';
 import { capitalize } from '@/utils/capitalize.js';
 import { formatTimeAgo } from '@/utils/formatTimeAgo.js';
+import { AuthStore } from '@/auth/AuthStore.js';
 import { Browser } from '@/services/Browser.js';
 import { getApprovalUrl } from '@/tracking/utils/getApprovalUrl.js';
 import { isEditableTarget } from '@/utils/isEditableTarget.js';
@@ -260,6 +261,7 @@ const SHORT_SHA_LENGTH = 7;
 
 const t = useTranslate();
 const browser = useService(Browser);
+const auth = useService(AuthStore);
 const root = useTemplateRef<HTMLElement>('root');
 const titleField = useTemplateRef<InstanceType<typeof TextField>>('titleField');
 // While the merge is sent, the panel stays as it was (PM32a): being merged is drawn elsewhere from the first moment.
@@ -1366,7 +1368,7 @@ function refusalBand(reason: EditFailureReason): Band {
         icon: Lock,
         title: t(l.organizationRestricted, { organization: reason.organization }),
         text: t(l.organizationRestrictedDetail),
-        link: { label: t(l.requestAccess), url: getApprovalUrl(browser.origin), key: 'A' },
+        link: { label: t(l.requestAccess), url: getApprovalUrl(browser.origin, auth.clientId), key: 'A' },
       };
     // Unanswered is not a refusal: recorded as not known (`MergePanelStore`).
     case 'offline':

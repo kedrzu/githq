@@ -1,0 +1,42 @@
+headline:
+  en: Everything on your plate across GitHub, one keystroke away.
+lead:
+  en: githq is a fast, keyboard-first client for GitHub Issues, pull requests and Projects. GitHub stays the only place your work lives.
+signIn:
+  en: Sign in with GitHub
+newCode:
+  en: Get a new code
+ownAppTitle:
+  en: Prefer not to approve a third-party app?
+ownAppDetail:
+  en: 'Sign in through an OAuth App your organization owns: GitHub lets it in with no approval request, and githq never sees its secret.'
+organizationApp:
+  en: Sign in with your organization's app
+rememberedNote:
+  en: GitHub shows the app's real name and logo on the screen where you enter the code.
+useAnotherApp:
+  en: Use another app
+forget:
+  en: Forget this app
+forgetNote:
+  en: On this device only. The app stays on GitHub.
+asksTitle:
+  en: What GitHub's next screen will ask for
+asksRepositories:
+  en: Full access to repositories
+asksRepositoriesDetail:
+  en: GitHub has nothing narrower for issues and pull requests. githq only reads and edits issues, pull requests, labels, milestones and comments and, if you ask, its own settings repository. It never touches code, branches or the settings of your repositories.
+asksProjects:
+  en: Projects
+asksProjectsDetail:
+  en: To show and edit your GitHub Projects and their fields.
+asksData:
+  en: Where your data goes
+asksDataDetail:
+  en: In this browser, and nowhere else. githq has no server that stores your issues.
+asksDataDetailDesktop:
+  en: On this computer, and nowhere else. githq has no server that stores your issues.
+asksShort:
+  en: GitHub will ask for access to your repositories.
+why:
+  en: Why?

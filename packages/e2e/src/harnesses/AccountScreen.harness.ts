@@ -20,6 +20,16 @@ export class AccountScreenHarness {
         return this.root.getByRole('link', { name: `Request approval: ${login}` });
     }
 
+    /** The client ID of the organization's app the session signed in through (T31); absent for githq's own. */
+    get appClientId(): Locator {
+        return this.root.getByTestId('account-app-client-id');
+    }
+
+    /** "Review or revoke on GitHub": the organization app's page in the user's GitHub settings, in a new tab. */
+    get reviewAppLink(): Locator {
+        return this.root.getByRole('link', { name: 'Review or revoke on GitHub' });
+    }
+
     /** What this browser keeps: "15 repositories, 1 project · 3,020 items · 48 MB". */
     get copy(): Locator {
         return this.root.getByTestId('account-copy');

@@ -6,5 +6,5 @@ import { stringifyOAuthCredentials } from '@/auth/utils/stringifyOAuthCredential
  * @__NO_SIDE_EFFECTS__
  */
 export function storedToken(accessToken: string): string {
-    return stringifyOAuthCredentials({ accessToken, refreshToken: null, expiresAt: null });
+    return stringifyOAuthCredentials({ accessToken, refreshToken: null, expiresAt: null, clientId: null });
 }

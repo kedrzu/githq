@@ -17,6 +17,7 @@ import type { EditFailure } from '@/edits/EditQueue.js';
 import { EditQueue } from '@/edits/EditQueue.js';
 import { useEditTexts } from '@/edits/useEditTexts.js';
 import { getItemPagePath, parseItemUrl } from '@/item/itemRoutes.js';
+import { AuthStore } from '@/auth/AuthStore.js';
 import { Browser } from '@/services/Browser.js';
 import { ItemDetailStore } from '@/store/ItemDetailStore.js';
 import { getApprovalUrl } from '@/tracking/utils/getApprovalUrl.js';
@@ -32,6 +33,7 @@ const queue = useService(EditQueue);
 const store = useService(MergePanelStore);
 const details = useService(ItemDetailStore);
 const browser = useService(Browser);
+const auth = useService(AuthStore);
 const merging = injectContext(MergeContext, { optional: true });
 const texts = useEditTexts();
 const t = useTranslate();
@@ -114,7 +116,7 @@ function getConfirmationTitle({ reference, base, stack }: MergeConfirmation) {
 /** The pull request on GitHub — or, refused by an organisation that has not approved githq, where to request it (G5). */
 function getLink(failure: EditFailure, itemId: string) {
   if (failure.failed[0]?.reason.kind === 'organizationRestricted') {
-    return { url: getApprovalUrl(browser.origin), text: t(l.requestAccess) };
+    return { url: getApprovalUrl(browser.origin, auth.clientId), text: t(l.requestAccess) };
   }
 
   const url = details.getItem(itemId)?.url;

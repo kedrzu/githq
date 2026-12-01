@@ -39,7 +39,12 @@ test('signing in keeps the credentials in the credential store only, read back w
     expect(auth.signedIn).toBe(true);
     await waitUntil(() => native.kept !== null, { intervalMs: 1, timeoutMs: 1000 });
     const kept = vault.read();
-    expect(kept).toEqual({ accessToken: 'gho_new', refreshToken: 'ghr_new', expiresAt: expect.any(Number) });
+    expect(kept).toEqual({
+        accessToken: 'gho_new',
+        refreshToken: 'ghr_new',
+        expiresAt: expect.any(Number),
+        clientId: null,
+    });
     // The next start reads what the credential store kept.
     const restarted = createDesktopTokenVault({
         bridge: native.bridge,

@@ -63,8 +63,8 @@ export const turnOffSync = defineAppCommand({
 });
 
 /**
- * The desktop app's sign-in screen's next step (S1–S3): signing in with GitHub, copying the code and opening GitHub, or
- * a new code after a failure. The binding names it.
+ * The sign-in's next step (G32–G35, S2–S9): signing in with GitHub or the highlighted remembered organization app,
+ * copying the code and opening GitHub, or a new code after a failure. The binding names it.
  */
 export const signIn = defineAppCommand({
     id: 'signIn',

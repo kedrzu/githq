@@ -101,6 +101,9 @@ export class FakeNativeBridge {
         expiresIn: 900,
     };
 
+    /** The code `device_start` fails with (`unknownApp`, …) instead of answering {@link deviceCode}; `null` answers it. */
+    deviceStartError: string | null = null;
+
     /** What `read_job_log` answers for each job id; a job not here fails as the native side does offline. */
     readonly jobLogs = new Map<number, FakeJobLogAnswer>();
 
@@ -129,6 +132,7 @@ export class FakeNativeBridge {
 
     private readonly openedUrls: string[] = [];
     private readonly jobLogReads: unknown[] = [];
+    private readonly deviceClientIds: (string | null)[] = [];
     private readonly listeners: FakeEventListener[] = [];
     private readonly unknownCommands: string[] = [];
     private restarts = 0;
@@ -160,6 +164,11 @@ export class FakeNativeBridge {
     /** The arguments of each `read_job_log`, oldest first. */
     get jobLogRequests(): readonly unknown[] {
         return this.jobLogReads;
+    }
+
+    /** The client ID each `device_start` was given, oldest first; `null` for githq's own app. */
+    get deviceStartClientIds(): readonly (string | null)[] {
+        return this.deviceClientIds;
     }
 
     /** How many times `update_restart` restarted into the ready update. */
@@ -268,11 +277,16 @@ export class FakeNativeBridge {
                 const log = this.jobLogs.get(jobId);
                 return log ? { ok: true, value: log } : { ok: false, error: 'offline' };
             }
-            case 'device_start':
+            case 'device_start': {
+                const clientId = isPlainObject(args) ? args.clientId : undefined;
+                this.deviceClientIds.push(typeof clientId === 'string' ? clientId : null);
                 // A new attempt supersedes the one under way, as the native side does.
                 this.deviceAnswer.resolve({ ok: false, error: 'superseded' });
                 this.deviceAnswer = createPromise();
-                return { ok: true, value: this.deviceCode };
+                return this.deviceStartError === null
+                    ? { ok: true, value: this.deviceCode }
+                    : { ok: false, error: this.deviceStartError };
+            }
             case 'device_finish':
                 return await this.deviceAnswer.promise;
             case 'update_status':

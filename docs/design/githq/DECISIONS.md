@@ -16,6 +16,9 @@ than one owner, so classic would be required). App type: [D3](#d3).
 Consistent with the AGENTS.md principle "no server of our own for task data": the service never sees task data.
 Update 2026-11-13: GitHub's OAuth App tokens expire after 8 hours (on by default for apps created after 2026-08-14),
 so the service also trades the refresh token for new ones, for the web and the desktop app alike ([#273](https://github.com/kedrzu/githq/issues/273)).
+Update 2026-12-01: on the web the service also passes on the two Device Flow requests of a sign-in through an
+organization's own OAuth App ([D50](#d50)), which GitHub answers with no CORS. It has no secret for them, stores nothing
+and logs no code or token; the token passes through it once, as with githq's own app's code exchange.
 
 ### D2
 
@@ -45,6 +48,8 @@ new orgs) hide their private resources until an owner approves githq.
 
 Rejected: GitHub App. Would win if users mostly worked inside orgs that install apps anyway and cared more
 about least privilege than about a complete view. Could return later as an optional least-privilege mode.
+Update 2026-12-01: for an org with OAuth app access restrictions that won't approve githq, its own OAuth App is the
+second way in: everyone signs in through it with its client ID, by Device Flow ([D50](#d50)).
 
 ### D4
 
@@ -329,6 +334,10 @@ sign-in has no download step.
 
 ### D21
 
+Superseded 2026-12-01 by [D50](#d50): every "Sign in" on the landing page opens the Sign in page at `/login` (G32), and a
+cancelled or failed sign-in comes back there (G33), not to the landing page. The line under the buttons was already gone
+([D35](#d35)).
+
 There is no sign-in screen of our own on the web: "Sign in with GitHub" on the landing page (githq.dev) goes
 straight to GitHub's consent screen. Supersedes G1b in [D20](#d20) (user, 2026-10-31: the landing page now
 says what githq is, so a screen between it and GitHub only adds a click). What G1b explained moves:
@@ -377,6 +386,8 @@ the installable PWA with extra steps. Would win if releasing the shell became a 
   app (the token passes through our server); a loopback web flow (needs the client secret embedded in the app);
   reusing `gh auth token` (gh's default token lacks `project` and carries broader scopes such as `gist` and
   `workflow`).
+  Update 2026-12-01: the native Device Flow takes the client ID per attempt, the compiled-in one or an organization's
+  own OAuth App's ([D50](#d50)); Rust still talks to GitHub directly and githq.dev plays no part.
 - **Its own screen before signing in (S1).** The desktop app has no landing page in front of the Device Flow
   ([D21](#d21)), so S1 stands on its own rather than reusing a web screen, which no longer exists: its explanation,
   layout and copy live in `desktop/DesktopSignIn.vue`. The desktop build prerenders nothing, so `/` in its window is
@@ -1079,6 +1090,42 @@ taskbar. The web icons already grew as they shrank (54 %, 44 %, 38 %), by hand; 
 points, so they don't change.
 
 **Rejected.** Growing the type further below 32 px: at 54 % it already spans 85 % of the tile and would touch its edge.
+
+### D50
+
+**githq also signs in through an OAuth App the user's organization owns, by GitHub's Device Flow with the client ID the
+user gives, on the web and the desktop.** (owner, 2026-11-30; spec `.context/specs/2026-11-30-own-oauth-app.md`, design
+`changelog/own-oauth-app.md`, G20–G35, S5–S9, T31, MB273; why and the options:
+[the decision record](../../decisions/sign-in-through-the-organizations-own-oauth-app.md).)
+
+- **Why.** An organization with OAuth app access restrictions hides its private data from githq until an owner approves
+  it ([D3](#d3)), and people are wary of approving a third-party app. An app the organization owns gets in without
+  approval; one owned by a member's personal account does not.
+- **How.** An owner or app manager creates the app once (`github.com/organizations/<org>/settings/applications/new`),
+  with Device Flow on and expiring user tokens off. Everyone signs in at `/auth/organization-app` with its client ID
+  (`Ov23…` or 20 hex characters), enters the code at github.com/login/device and approves on GitHub's screen, which
+  shows the app's real name and logo. githq never has the app's secret. On the web the Worker passes the two Device
+  Flow requests on ([D1](#d1)); the desktop's Rust asks GitHub directly ([D23](#d23)). The session records which app
+  it came through (`clientId`, `null` for githq's own).
+- **Tokens.** Same scopes, `repo project read:org`; a narrower grant is refused. Without the secret githq can't renew
+  or revoke: a grant with a refresh token or an expiry is refused, and signing out doesn't revoke. Settings · Account
+  says so and links to `github.com/settings/connections/applications/<client id>`, as do approval links for such a
+  session. A token GitHub stops accepting ends the session on the organization-app page with the client ID filled in.
+- **Remembered apps.** The device keeps the apps it signed in through (client ID, organization login if given), also
+  after sign-out, for one-click sign-in from the Sign in page; each can be forgotten.
+- **A Sign in page on the web** at `/login`, the same as the desktop's first screen, which every landing "Sign in" opens
+  and failures come back to. Supersedes [D21](#d21).
+- **Accepted costs.** A token stays valid on GitHub after sign-out until revoked there; GitHub keeps 10 tokens per user
+  and app and the 11th sign-in revokes the oldest. githq can't show the app's name before GitHub's screen.
+
+> **Checked 2026-11-30 (GitHub Docs, "About OAuth app access restrictions"):** "Applications that are owned by the
+> organization are automatically given access to the organization's resources."
+
+Rejected: asking for the organization app's client secret (githq would hold an organization's secret, and the point
+is not to need trust in githq); a GitHub App ([D3](#d3): installation still needs an owner, user tokens reach only
+installations, no REST for user-owned Projects); classic PATs in production ([D1](#d1): organizations can restrict
+them, and a long-lived broad credential would sit in the browser); reading the app's name and logo off GitHub's public
+sign-in page (owner: fragile).
 
 ## Open questions
 

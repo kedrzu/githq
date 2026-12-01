@@ -20,7 +20,8 @@ GitHub has no narrower scope for issues and pull requests in private repositorie
 access to your repositories. githq only touches issues, pull requests and the code they change, projects, and, if you
 turn on saving your settings, its own `githq-settings` repository.
 
-If you grant less than all three, githq says it didn't get the access it needs and doesn't sign you in.
+If you grant less than all three, githq says it didn't get the access it needs and doesn't sign you in. The same goes
+for [your organisation's own app](#your-organisations-own-app), which asks for the same three.
 
 ::: info Why not a GitHub App
 A GitHub App only reaches repositories where someone has installed it, can't see projects you own personally, and can't
@@ -50,7 +51,9 @@ githq.dev, next to the app's files, that does only this:
 - renews your token: GitHub's tokens expire after 8 hours, so githq trades the refresh token GitHub issued with it for
   new ones;
 - revokes your token at GitHub when you sign out;
-- opens GitHub's page where you request an organisation's approval of githq.
+- opens GitHub's page where you request an organisation's approval of githq;
+- passes on the two requests of a sign-in through
+  [your organisation's own app](#your-organisations-own-app), which GitHub doesn't answer from a web page.
 
 It has no database and keeps no record of you. It handles the code and the token in memory and logs neither: its logs
 carry only statuses and error codes. Cloudflare's own request logs still record that a request happened. It never sees
@@ -59,6 +62,30 @@ one to an anonymous count, unless you turned [usage statistics](#usage-statistic
 
 The desktop app signs in with a device code instead, directly with GitHub, so this service takes no part in its sign-in.
 It is asked only to renew the token every 8 hours and to revoke it when you sign out of the desktop app.
+
+## Your organisation's own app {#your-organisations-own-app}
+
+An organisation can create an OAuth App of its own for githq, and you sign in through it with its client ID
+([how to set it up](../getting-started/sign-in-and-install.md#your-organisations-own-app)). GitHub lets an app the
+organisation owns see its private data with no approval. githq gets the client ID, which is public, and never the app's
+client secret.
+
+The sign-in uses GitHub's device code, as the desktop app does. GitHub doesn't answer those requests from a web page, so
+in the browser githq's sign-in service passes two of them on: the one that asks GitHub for a code, with the client ID,
+and the one that asks whether you have entered and approved it. The second one's answer carries your token, which
+passes through the service once on its way to your browser, as it does when you sign in through githq's own app. The
+service never has the app's secret, stores nothing, and logs neither the code nor the token; it counts the sign-in
+like any other, unless you turned [usage statistics](#usage-statistics) off. The desktop app asks GitHub directly, and
+githq.dev takes no part.
+
+Without the app's secret, githq can neither renew nor revoke such a token:
+
+- the token must not expire, so githq refuses an app whose tokens do, and says how to change that on the app;
+- signing out deletes the token on your device but doesn't revoke it on GitHub. **Settings → Account** says so and links
+  to the app's page in your GitHub settings, where you can revoke it. GitHub keeps up to 10 tokens per person and app,
+  and an eleventh sign-in revokes the oldest.
+
+The organisation ends everyone's access by deleting the app. githq then signs you out and says the app stopped working.
 
 ## Where your data goes
 
@@ -135,11 +162,17 @@ Nothing is broken, and nothing is missing on GitHub. To fix it, open **Settings 
 each one that hides its data has **Request approval**, which opens GitHub's page for it. Once an owner approves githq,
 its repositories appear with the next refresh.
 
+If the organisation would rather not approve a third-party app, it can create
+[its own OAuth App](#your-organisations-own-app) for githq instead: GitHub lets an organisation's own app in without
+approval, and you sign in through it.
+
 ## Signing out and revoking access
 
 Signing out deletes the copy kept on your device, including the contents of reviewed files, and removes the token: from
 the browser's storage, or from the credential store in the desktop app. githq also asks GitHub to revoke the token, so
-it can't be used again. Nothing changes on GitHub.
+it can't be used again. Nothing changes on GitHub. Signed in through
+[your organisation's own app](#your-organisations-own-app), githq can't revoke the token, so it stays valid on GitHub
+until you revoke it there.
 
 You can also revoke githq's access yourself at any time, on GitHub under **Settings → Applications → Authorized OAuth
 Apps** ([GitHub's guide](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/reviewing-your-authorized-oauth-apps)).

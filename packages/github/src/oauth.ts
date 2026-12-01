@@ -43,6 +43,60 @@ export const OAUTH_REVOKE_PATH = '/api/auth/revoke';
  */
 export const OAUTH_APPROVAL_PATH = '/api/auth/approval';
 
+/**
+ * The Worker's endpoint that starts GitHub's Device Flow for an organisation's own OAuth App, which GitHub sends no
+ * CORS for: `POST` JSON `{ clientId }`, answering an {@link OAuthDeviceCode}. An ID that is not
+ * an {@link OAUTH_APP_CLIENT_ID_PATTERN} match answers `400` `invalid_request`; an app GitHub does not know, or one
+ * with the Device Flow off, answers `error: 'unknown_app'`.
+ */
+export const OAUTH_DEVICE_CODE_PATH = '/api/auth/device/code';
+
+/**
+ * The Worker's endpoint that polls GitHub's Device Flow: `POST` JSON `{ clientId, deviceCode, telemetry? }`,
+ * answering an {@link OAuthTokenExchangeResult} once the user approved, or an {@link OAuthDevicePending} while they
+ * have not. Failures answer an {@link OAuthErrorBody} with {@link OAuthDeviceFailureCode}.
+ */
+export const OAUTH_DEVICE_TOKEN_PATH = '/api/auth/device/token';
+
+/** What `POST` {@link OAUTH_DEVICE_CODE_PATH} answers on success. */
+export interface OAuthDeviceCode {
+    deviceCode: string;
+    /** The code the user types at {@link verificationUri}. */
+    userCode: string;
+    verificationUri: string;
+    /** Seconds until the device code expires. */
+    expiresIn: number;
+    /** The least seconds to wait between polls. */
+    interval: number;
+}
+
+/** What `POST` {@link OAUTH_DEVICE_TOKEN_PATH} answers while the user has not approved yet. */
+export interface OAuthDevicePending {
+    /** `slowDown` asks for a longer wait between polls, `interval` being the new one. */
+    status: 'pending' | 'slowDown';
+    /** Seconds to wait before polling again, when GitHub changed it. */
+    interval?: number;
+}
+
+/** The `error` codes of the Device Flow endpoints beyond the generic Worker ones. */
+export type OAuthDeviceFailureCode = 'unknown_app' | 'expired_token' | 'access_denied';
+
+/**
+ * What an organisation's own OAuth App's client ID looks like: `Ov23` and 16 letters or digits, or the 20 lowercase
+ * hex characters of older apps. GitHub App IDs (`Iv1.…`) and client secrets do not match. Examples both this
+ * check and the desktop app's Rust one are tested against: `oauthClientIdExamples.json`.
+ */
+export const OAUTH_APP_CLIENT_ID_PATTERN = /^(?:Ov23[A-Za-z0-9]{16}|[0-9a-f]{20})$/;
+
+/**
+ * Whether a string is the client ID of an OAuth App.
+ * @util
+ * @__NO_SIDE_EFFECTS__
+ */
+export function isOAuthAppClientId(value: string): boolean {
+    return OAUTH_APP_CLIENT_ID_PATTERN.test(value);
+}
+
 /** The app's route GitHub sends the browser back to; it must match the OAuth App's registered callback URL. */
 export const OAUTH_CALLBACK_PATH = '/auth/callback';
 
@@ -88,6 +142,8 @@ export interface OAuthCredentials {
     refreshToken: string | null;
     /** When the access token expires, in epoch milliseconds; `null` when it never does. */
     expiresAt: number | null;
+    /** The client ID of the organisation's own OAuth App the token came from; `null` for githq's own app. */
+    clientId: string | null;
 }
 
 /** What every Worker auth endpoint answers on failure: a code (GitHub's own, when it is GitHub's error) and why. */

@@ -12,6 +12,7 @@ import Button from '@/components/Button.vue';
 import Toast from '@/components/Toast.vue';
 import { ItemNavigation } from '@/item/ItemNavigation.js';
 import { isMergeFailure } from '@/merge/isMergeFailure.js';
+import { AuthStore } from '@/auth/AuthStore.js';
 import { Browser } from '@/services/Browser.js';
 import { getApprovalUrl } from '@/tracking/utils/getApprovalUrl.js';
 import { getGitHubUrl } from '@/tracking/trackingRoutes.js';
@@ -26,6 +27,7 @@ const queue = useService(EditQueue);
 const drafts = useService(CommentDrafts);
 const navigation = useService(ItemNavigation);
 const browser = useService(Browser);
+const auth = useService(AuthStore);
 const texts = useEditTexts();
 const t = useTranslate();
 
@@ -72,7 +74,7 @@ function getLink(failure: EditFailure) {
   }
 
   if (first.reason.kind === 'organizationRestricted') {
-    return { url: getApprovalUrl(browser.origin), text: t(l.requestAccess) };
+    return { url: getApprovalUrl(browser.origin, auth.clientId), text: t(l.requestAccess) };
   }
 
   const { edit } = first;

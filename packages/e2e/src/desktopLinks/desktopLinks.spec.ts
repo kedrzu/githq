@@ -8,6 +8,7 @@ import { CommandMenuHarness } from '../harnesses/CommandMenu.harness.js';
 import { DesktopHandOffHarness } from '../harnesses/DesktopHandOff.harness.js';
 import { ItemViewHarness } from '../harnesses/ItemView.harness.js';
 import { LandingHarness } from '../harnesses/Landing.harness.js';
+import { SignInPageHarness } from '../harnesses/SignInPage.harness.js';
 import { openMyWork } from '../myWork/openMyWork.js';
 import { createSampleMyWork } from '../myWork/sampleMyWork.js';
 import { openTrackedWork } from '../tracking/openTrackedWork.js';
@@ -97,7 +98,7 @@ test('signed out, nothing is handed off: not on the landing page, not on /downlo
     const handOff = new DesktopHandOffHarness(page);
 
     await page.goto('/');
-    await expect(new LandingHarness(page).signInButton).toBeVisible();
+    await expect(new LandingHarness(page).signInLink).toBeVisible();
     await page.goto('/download');
     await expect(page.getByRole('main')).toBeVisible();
     await settle(page);
@@ -105,17 +106,16 @@ test('signed out, nothing is handed off: not on the landing page, not on /downlo
     expect(handOff.handedOff).toEqual([]);
 });
 
-test('signed out, nothing is handed off at sign-in or at an address of the app, which both lead to the landing page', async ({
+test('signed out, nothing is handed off at sign-in or at an address of the app, which leads to the landing page', async ({
     page,
 }) => {
     await optInFromTheStart(page);
     const handOff = new DesktopHandOffHarness(page);
-    const landing = new LandingHarness(page);
 
     await page.goto('/login');
-    await expect(landing.signInButton).toBeVisible();
+    await expect(new SignInPageHarness(page).signInButton).toBeVisible();
     await page.goto(ISSUE_PATH);
-    await expect(landing.signInButton).toBeVisible();
+    await expect(new LandingHarness(page).signInLink).toBeVisible();
     await settle(page);
 
     expect(handOff.handedOff).toEqual([]);

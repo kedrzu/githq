@@ -3,6 +3,7 @@
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { Download, Github, Menu, X } from 'lucide-vue-next';
 import { computed, ref, useId } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
 
 import { HOME_PATH } from '@/auth/routeAccess.js';
 import Button from '@/components/Button.vue';
@@ -19,11 +20,8 @@ const props = defineProps<{
   elsewhere?: boolean;
   /** Holds a session, so "Sign in" opens the app instead. */
   signedIn?: boolean;
-}>();
-
-const emit = defineEmits<{
-  /** "Sign in". */
-  signIn: [];
+  /** Where every "Sign in" leads: the Sign in page (`/login`), keeping where the sign-in is heading. */
+  signInLink: RouteLocationRaw;
 }>();
 
 const t = useTranslate();
@@ -88,7 +86,7 @@ const links = computed(() => [
           v-else
           variant="ghost"
           size="lg"
-          @click="emit('signIn')"
+          :link="signInLink"
         >
           {{ t(l.signIn) }}
         </Button>

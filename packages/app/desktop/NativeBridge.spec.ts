@@ -62,6 +62,19 @@ test("the updater's commands are the native ones, the stream its argument", asyn
     ]);
 });
 
+test("a device sign-in starts with the client ID as the command's argument, `null` for githq's own app", async () => {
+    const tauri = fakeTauri();
+    const bridge = createContainer().resolve(NativeBridge);
+
+    await bridge.startDeviceSignIn('Ov23lif2w5Bag9u6xwag');
+    await bridge.startDeviceSignIn(null);
+
+    expect(tauri.invoked).toEqual([
+        { command: 'device_start', args: { clientId: 'Ov23lif2w5Bag9u6xwag' } },
+        { command: 'device_start', args: { clientId: null } },
+    ]);
+});
+
 test("the window's resizing is listened for as Tauri listens, and full screen asked of Tauri's own window command", async () => {
     const tauri = fakeTauri();
     const bridge = createContainer().resolve(NativeBridge);

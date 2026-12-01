@@ -1,0 +1,13 @@
+codeLabel:
+  en: Your code
+copyAndOpen:
+  en: Copy code and open GitHub
+cancel:
+  en: Cancel
+waiting:
+  en: Waiting for GitHub…
+codeWorksFor:
+  plural: minutes
+  en:
+    one: the code works for 1 minute
+    many: 'the code works for {minutes} minutes'

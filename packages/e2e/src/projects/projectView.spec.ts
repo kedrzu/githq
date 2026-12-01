@@ -7,7 +7,7 @@ import { SAMPLE_TOKEN, SAMPLE_VIEWER } from '../github/sampleViewer.js';
 import { AppShellHarness } from '../harnesses/AppShell.harness.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
 import { ItemViewHarness } from '../harnesses/ItemView.harness.js';
-import { LandingHarness } from '../harnesses/Landing.harness.js';
+import { SignInPageHarness } from '../harnesses/SignInPage.harness.js';
 import { ProjectScreenHarness } from '../harnesses/ProjectScreen.harness.js';
 import { openTrackedWork } from '../tracking/openTrackedWork.js';
 import type { SampleTrackedWork } from '../tracking/sampleTrackedWork.js';
@@ -145,8 +145,8 @@ test('first run and loading D6, ES20: GitHub failing on a tracked project before
     const sample = createSampleTrackedWork();
     sample.world.install(github);
     github.graphql('Viewer', SAMPLE_VIEWER);
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     github.graphql('ProjectFull', new GitHubHttpError(502, 'Bad gateway'));
     await new FirstSignInHarness(page).trackAndOpenMyWork();
 

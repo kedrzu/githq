@@ -1,4 +1,4 @@
-<!-- The Account section of Settings (G9): who the user is signed in as, the organisations they belong to — each one hiding its private data from githq (D14) with a way to request approval, and when they did; one that no longer hides it "Approved" when its approval was requested from here, else "No restrictions" — what this browser holds and how it refreshes, and signing out, which says plainly that it deletes the copy kept here and changes nothing on GitHub. On a phone (`phone`, mobile MB156, MB157) one column of rows: who, "Open profile on GitHub" (↗), the organisations — one hiding its private data in amber with "Request approval on GitHub" (↗) under it — the copy kept on this phone with how it refreshes and the allowance under it, and "Sign out and clear", which asks once in a sheet from below, saying what it deletes. -->
+<!-- The Account section of Settings (G9): who the user is signed in as, the organisations they belong to — each one hiding its private data from githq (D14) with a way to request approval, and when they did; one that no longer hides it "Approved" when its approval was requested from here, else "No restrictions" — what this browser holds and how it refreshes, and signing out, which says plainly that it deletes the copy kept here and changes nothing on GitHub. Signed in through an organization's own OAuth App (T31): a Sign-in block with the app's client ID and a link to its page on GitHub, the organisation owning it "Through its own app", the others hiding their private data from this app too (an approval of githq's own app doesn't carry over), and signing out says the token stays valid on GitHub, with a link to revoke it there. On a phone (`phone`, mobile MB156, MB157) one column of rows: who, "Open profile on GitHub" (↗), the organisations — one hiding its private data in amber with "Request approval on GitHub" (↗) under it — the copy kept on this phone with how it refreshes and the allowance under it, and "Sign out and clear", which asks once in a sheet from below, saying what it deletes — through an organization's app (MB273), that the token stays valid on GitHub, with the link to revoke it there. -->
 <script lang="ts" setup>
 import type { GitHubRateLimit } from '@githq/github/GitHubRateLimit.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -36,6 +36,13 @@ export type AccountOrganizations =
   | { readonly kind: 'failed' }
   | { readonly kind: 'read'; readonly organizations: readonly AccountOrganization[] };
 
+/** The organization's OAuth App the session signed in through. */
+export interface AccountApp {
+  readonly clientId: string;
+  /** The organization that owns it, as remembered with the app; `null` when the user gave only the client ID. */
+  readonly organization: string | null;
+}
+
 /** What this browser keeps of the account: what is tracked, how many items, and how many bytes (`null`: unknown). */
 export interface AccountCopy {
   readonly repositories: number;
@@ -62,8 +69,13 @@ const props = defineProps<{
   rateLimit: GitHubRateLimit | null;
   /** The section's clock, for "last 14s ago". */
   now: number;
-  /** The link to GitHub's page where an organisation's approval is requested. */
+  /**
+   * The link to GitHub's page where an organisation's approval is requested. Signed in through an organization's app,
+   * that app's page in the user's GitHub settings, where it is also reviewed or revoked.
+   */
   approvalUrl: string;
+  /** The organization's app the session signed in through (T31), or `null`: githq's own. */
+  app: AccountApp | null;
   /** In a phone's Settings: one column of rows, signing out asked once. */
   phone?: boolean;
 }>();
@@ -90,11 +102,27 @@ const organizationCount = computed(() =>
   props.organizations.kind === 'read' ? props.organizations.organizations.length : null,
 );
 
-const whoText = computed(() =>
-  organizationCount.value === null
-    ? t(l.signedInWith)
-    : `${t(l.signedInWith)} · ${t(l.memberOf, { count: organizationCount.value })}`,
-);
+const whoText = computed(() => {
+  const signedIn = t(props.app ? l.signedInThroughApp : l.signedInWith);
+  return organizationCount.value === null
+    ? signedIn
+    : `${signedIn} · ${t(l.memberOf, { count: organizationCount.value })}`;
+});
+
+/** The app's page as the Sign-in block shows it, without the scheme. */
+const appPageText = computed(() => props.approvalUrl.replace(/^https:\/\//u, ''));
+
+/** Why an organisation hides its private data: from githq, or from the organization's app the session went through. */
+const hiddenDetail = computed(() => {
+  const { app } = props;
+  if (!app) {
+    return t(l.hiddenDetail);
+  }
+
+  return app.organization === null
+    ? t(l.hiddenDetailOtherApp)
+    : t(l.hiddenDetailOwnerApp, { organization: app.organization });
+});
 
 /** What is tracked and how many items, without the bytes. */
 const copyContents = computed(() => {
@@ -141,6 +169,10 @@ function getStanding(organization: AccountOrganization) {
     return t(l.hiddenPhone);
   }
 
+  if (isAppOwner(organization)) {
+    return t(l.throughOwnApp);
+  }
+
   return t(isApproved(organization) ? l.approved : l.noRestrictions);
 }
 
@@ -152,6 +184,12 @@ function signOut() {
 /** Its approval was requested from here, and it no longer hides anything: approved, as far as githq can tell. */
 function isApproved(organization: AccountOrganization) {
   return !organization.hiddenPrivate && organization.requestedAt !== null;
+}
+
+/** It owns the app the session went through, so GitHub lets the app reach its private data (logins ignore case). */
+function isAppOwner(organization: AccountOrganization) {
+  const owner = props.app?.organization;
+  return !organization.hiddenPrivate && owner != null && owner.toLowerCase() === organization.login.toLowerCase();
 }
 </script>
 
@@ -218,14 +256,20 @@ function isApproved(organization: AccountOrganization) {
             :icon="organization.hiddenPrivate ? Lock : Building2"
             :label="organization.login"
             :value="getStanding(organization)"
-            :tone="organization.hiddenPrivate ? 'amber' : isApproved(organization) ? 'good' : undefined"
+            :tone="
+              organization.hiddenPrivate
+                ? 'amber'
+                : isAppOwner(organization) || isApproved(organization)
+                  ? 'good'
+                  : undefined
+            "
           />
           <div
             v-if="organization.hiddenPrivate"
             :class="css.accountView_phoneHidden"
           >
             <p :class="css.accountView_dim">
-              {{ t(l.hiddenDetailPhone) }}
+              {{ app ? hiddenDetail : t(l.hiddenDetailPhone) }}
               <template v-if="organization.requestedAt !== null">
                 {{ t(l.requestedOn, { date: formatShortDate(organization.requestedAt) }) }}
               </template>
@@ -277,7 +321,22 @@ function isApproved(organization: AccountOrganization) {
       edge="bottom"
       :title="t(l.signOutQuestion)"
     >
-      <p :class="css.accountView_phoneSheetText">{{ t(l.signOutQuestionDetail, { copy: copyText }) }}</p>
+      <p :class="css.accountView_phoneSheetText">
+        {{ t(app ? l.signOutQuestionDetailApp : l.signOutQuestionDetail, { copy: copyText }) }}
+      </p>
+      <a
+        v-if="app"
+        :class="[css.accountView_revoke, css.accountView_revoke_phone]"
+        :href="approvalUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ t(l.revokeOnGitHub) }}
+        <ArrowUpRight
+          :class="css.accountView_revokeIcon"
+          aria-hidden="true"
+        />
+      </a>
       <template #footer>
         <div :class="css.accountView_phoneSheetActions">
           <Button
@@ -333,6 +392,46 @@ function isApproved(organization: AccountOrganization) {
         </section>
 
         <section
+          v-if="app"
+          :class="css.accountView_section"
+          aria-labelledby="account-sign-in"
+        >
+          <h2
+            id="account-sign-in"
+            :class="css.accountView_heading"
+          >
+            {{ t(l.signIn) }}
+          </h2>
+          <div :class="css.accountView_box">
+            <div :class="css.accountView_app">
+              <Building2
+                :class="css.accountView_icon"
+                aria-hidden="true"
+              />
+              <div :class="css.accountView_organizationText">
+                <p :class="css.accountView_organizationName">{{ t(l.throughOrganizationApp) }}</p>
+                <p
+                  :class="css.accountView_mono"
+                  tid="account-app-client-id"
+                >
+                  {{ app.clientId }}
+                </p>
+                <p :class="css.accountView_dim">{{ t(l.appNote) }}</p>
+              </div>
+              <Button
+                variant="secondary"
+                :icon="ArrowUpRight"
+                :link="approvalUrl"
+                target="_blank"
+              >
+                {{ t(l.reviewOnGitHub) }}
+              </Button>
+            </div>
+            <p :class="[css.accountView_appPage, css.accountView_mono]">{{ appPageText }}</p>
+          </div>
+        </section>
+
+        <section
           :class="css.accountView_section"
           :aria-labelledby="'account-organizations'"
         >
@@ -381,7 +480,7 @@ function isApproved(organization: AccountOrganization) {
                 :class="[
                   css.accountView_icon,
                   organization.hiddenPrivate && css.accountView_icon_warning,
-                  isApproved(organization) && css.accountView_icon_good,
+                  (isAppOwner(organization) || isApproved(organization)) && css.accountView_icon_good,
                 ]"
                 aria-hidden="true"
               />
@@ -392,6 +491,11 @@ function isApproved(organization: AccountOrganization) {
                     v-if="organization.hiddenPrivate"
                     :class="css.accountView_warning"
                     >{{ t(l.hidden) }}</span
+                  >
+                  <span
+                    v-else-if="isAppOwner(organization)"
+                    :class="css.accountView_good"
+                    >{{ t(l.throughOwnApp) }}</span
                   >
                   <span
                     v-else-if="isApproved(organization)"
@@ -408,10 +512,16 @@ function isApproved(organization: AccountOrganization) {
                   v-if="organization.hiddenPrivate"
                   :class="css.accountView_dim"
                 >
-                  {{ t(l.hiddenDetail) }}
+                  {{ hiddenDetail }}
                   <template v-if="organization.requestedAt !== null">
                     {{ t(l.requestedOn, { date: formatShortDate(organization.requestedAt) }) }}
                   </template>
+                </p>
+                <p
+                  v-else-if="isAppOwner(organization)"
+                  :class="css.accountView_dim"
+                >
+                  {{ t(l.ownAppDetail, { organization: organization.login }) }}
                 </p>
               </div>
               <Button
@@ -467,7 +577,20 @@ function isApproved(organization: AccountOrganization) {
             >
               {{ t(l.signOut) }}
             </h2>
-            <p :class="css.accountView_signOutDetail">{{ t(l.signOutDetail) }}</p>
+            <p :class="css.accountView_signOutDetail">{{ t(app ? l.signOutDetailApp : l.signOutDetail) }}</p>
+            <a
+              v-if="app"
+              :class="css.accountView_revoke"
+              :href="approvalUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t(l.revokeOnGitHub) }}
+              <ArrowUpRight
+                :class="css.accountView_revokeIcon"
+                aria-hidden="true"
+              />
+            </a>
           </div>
           <Button
             variant="danger"
@@ -623,6 +746,25 @@ function isApproved(organization: AccountOrganization) {
   color: $color-fg;
 }
 
+.accountView_app {
+  display: flex;
+  gap: $spacing-10;
+  align-items: center;
+  padding: 14px;
+  font-size: $font-size-md;
+}
+
+.accountView_appPage {
+  padding: $spacing-10 14px;
+  overflow-wrap: anywhere;
+}
+
+.accountView_mono {
+  font-family: $font-family-mono;
+  font-size: $font-size-sm;
+  color: $color-fg-dim;
+}
+
 .accountView_icon {
   flex: none;
   width: 14px;
@@ -690,5 +832,32 @@ function isApproved(organization: AccountOrganization) {
   font-size: $font-size-sm;
   line-height: 20px;
   color: $color-fg-2;
+}
+
+.accountView_revoke {
+  @include focus-ring;
+
+  display: inline-flex;
+  gap: $spacing-4;
+  align-items: center;
+  margin-top: $spacing-8;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-fg;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// In the phone's sheet, the size of the sheet's text.
+.accountView_revoke_phone {
+  font-size: $font-size-lg;
+}
+
+.accountView_revokeIcon {
+  width: 12px;
+  height: 12px;
 }
 </style>

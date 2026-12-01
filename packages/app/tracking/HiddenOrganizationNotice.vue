@@ -3,9 +3,11 @@
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { ArrowUpRight, ChevronRight, Lock } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 import Button from '@/components/Button.vue';
 import Dialog from '@/components/Dialog.vue';
+import { AuthStore } from '@/auth/AuthStore.js';
 import { Browser } from '@/services/Browser.js';
 import { formatShortDate } from '@/utils/formatShortDate.js';
 
@@ -35,8 +37,9 @@ const emit = defineEmits<{
 
 const t = useTranslate();
 const browser = useService(Browser);
+const auth = useService(AuthStore);
 
-const approvalUrl = getApprovalUrl(browser.origin);
+const approvalUrl = computed(() => getApprovalUrl(browser.origin, auth.clientId));
 </script>
 
 <template>
