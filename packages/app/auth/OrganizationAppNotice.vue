@@ -17,6 +17,7 @@ defineSlots<{
   <div
     :class="css.organizationAppNotice"
     role="status"
+    tid="organization-app-notice"
   >
     <CircleAlert
       :class="css.organizationAppNotice_icon"

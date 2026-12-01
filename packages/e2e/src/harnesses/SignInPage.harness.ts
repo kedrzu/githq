@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 /**
  * Playwright harness for the web's Sign in page (`/login` signed out, `SignInPage.vue` — G32–G35): "Sign in with
- * GitHub", the notice of a sign-in that did not finish (G33, `SignInBanner.vue`) and the development sign-in
+ * GitHub", the way to an organization's own app and the apps remembered on this device (`SignInColumn.vue`), the notice of a sign-in that did not finish (G33, `SignInBanner.vue`) and the development sign-in
  * (`DevTokenForm.vue`), which only the local build has.
  */
 export class SignInPageHarness {
@@ -22,6 +22,36 @@ export class SignInPageHarness {
     /** "Sign in with GitHub", through githq's own app. */
     get signInButton(): Locator {
         return this.root.getByRole('button', { name: 'Sign in with GitHub' });
+    }
+
+    /** "Sign in with your organization's app" (no app remembered yet): the organization-app page. */
+    get organizationAppLink(): Locator {
+        return this.root.getByRole('link', { name: "Sign in with your organization's app" });
+    }
+
+    /** A remembered organization app's row (its client ID and, when known, its organization), with its ×. */
+    rememberedApp(clientId: string): Locator {
+        return this.root.getByTestId('sign-in-remembered-app').filter({ hasText: clientId });
+    }
+
+    /** The remembered app's link: straight to a code with its client ID. */
+    rememberedAppLink(clientId: string): Locator {
+        return this.rememberedApp(clientId).getByRole('link');
+    }
+
+    /** × on the remembered app's row: forget it on this device. */
+    forgetButton(clientId: string): Locator {
+        return this.rememberedApp(clientId).getByRole('button', { name: 'Forget this app' });
+    }
+
+    /** "Use another app", beside the remembered apps: the organization-app page with no client ID. */
+    get useAnotherAppLink(): Locator {
+        return this.root.getByRole('link', { name: 'Use another app' });
+    }
+
+    /** What GitHub's next screen will ask for: the permissions githq needs, under the buttons. */
+    get permissions(): Locator {
+        return this.root.getByRole('heading', { name: "What GitHub's next screen will ask for" });
     }
 
     /** Why the visitor is back from a sign-in (G33): cancelled, failed, signed out. Under the top bar, above `main`. */

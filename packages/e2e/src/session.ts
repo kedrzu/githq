@@ -16,13 +16,17 @@ const TOKEN_KEY = 'githq.token';
 
 /**
  * Lets the app finish checking a token GitHub answered 401 for, in a session without a refresh token: it signs out only after checking again a few seconds
- * later (`REJECTION_RECHECK_DELAYS_MS` in `packages/app/auth/AuthStore.ts`), waits the page's clock skips. The clock
- * must be installed (`page.clock.install()`) before the page loads.
+ * later (`REJECTION_RECHECK_DELAYS_MS` in `packages/app/auth/AuthStore.ts`), waits the page's clock skips, until it
+ * signs out with `failure` (`organizationAppRejected` for a session of an organization's own app). The clock must be
+ * installed (`page.clock.install()`) before the page loads.
  */
-export async function skipTokenRechecks(page: Page) {
+export async function skipTokenRechecks(
+    page: Page,
+    failure: 'tokenRejected' | 'organizationAppRejected' = 'tokenRejected',
+) {
     await expect(async () => {
         await page.clock.fastForward('00:20');
-        expect(page.url()).toContain('failed=tokenRejected');
+        expect(page.url()).toContain(`failed=${failure}`);
     }).toPass();
 }
 

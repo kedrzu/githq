@@ -16,6 +16,11 @@ export class DesktopSignInScreenHarness {
         return this.root.getByRole('button', { name: 'Sign in with GitHub' });
     }
 
+    /** "Sign in with your organization's app" (S5): the organization-app page. */
+    get organizationAppLink(): Locator {
+        return this.root.getByRole('link', { name: "Sign in with your organization's app" });
+    }
+
     /** The device code the user types on GitHub (S2). */
     get deviceCode(): Locator {
         return this.root.getByTestId('device-code');
