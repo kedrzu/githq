@@ -1,4 +1,4 @@
-import type { PullRequestCheckFieldsFragment } from '@githq/github/generated.gen.js';
+import type { PullRequestCheckFieldsFragment, RepositoryPermission } from '@githq/github/generated.gen.js';
 import { LanguageContext } from '@nzyme/i18n/LanguageContext.js';
 import { createContainer } from '@nzyme/vue-ioc/createContainer.js';
 
@@ -8,6 +8,7 @@ import { CommitPersistence } from '@/commits/CommitPersistence.js';
 import type { CommitRef, CommitState, KeptCommit } from '@/commits/CommitTypes.js';
 import { orderCommits } from '@/commits/orderCommits.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
+import { RepositoryPersistence } from '@/repos/RepositoryPersistence.js';
 import { Browser } from '@/services/Browser.js';
 import { Clock } from '@/services/Clock.js';
 import type { ClockShape } from '@/services/Clock.js';
@@ -17,6 +18,7 @@ import { createSignedInBrowser } from './createSignedInBrowser.js';
 import { fakeCommitGitHub } from './fakeCommitGitHub.js';
 import { fakeOnline } from './fakeOnline.js';
 import { SAMPLE_COMMITS_NOW } from './sampleCommits.js';
+import { SAMPLE_PORTAL_METADATA } from './sampleRepositories.js';
 import { setIndexedDbPersistence } from './setIndexedDbPersistence.js';
 
 const REPOSITORY = 'acme/web';
@@ -41,6 +43,10 @@ export interface CommitGraphTestOptions {
     readonly kept?: readonly KeptCommit[];
     /** Nothing is kept: the first open of the repository. */
     readonly firstOpen?: boolean;
+    /** The user's role in the repository, kept from an earlier read; not known when not given. */
+    readonly viewerPermission?: RepositoryPermission;
+    /** Answers a REST request (`POST /repos/acme/web/actions/jobs/456/rerun`, by method and path); a 502 without it. */
+    answerRest?(request: string): Response | null;
     /** Holds back the answers to an operation while its promise is pending. */
     holdIf?(operation: string): Promise<void> | null;
     /** GitHub answers an operation it returns `true` for with a 502. */
@@ -98,11 +104,18 @@ export function createCommitGraphTest(options: CommitGraphTestOptions) {
         repository,
         /** Another repository on the same GitHub. */
         otherRepository: (nameWithOwner: string) => fake.repository(nameWithOwner),
-        /** The operations asked, in order. */
+        /** The operations asked, in order; a REST request by its method and path. */
         requests: [] as string[],
     };
 
-    const browser = createSignedInBrowser(async (_url, init) => {
+    const browser = createSignedInBrowser(async (url, init) => {
+        const path = new URL(url instanceof Request ? url.url : url).pathname;
+        if (path !== '/graphql') {
+            const request = `${init?.method ?? 'GET'} ${path}`;
+            github.requests.push(request);
+            return options.answerRest?.(request) ?? Response.json({ message: 'Server Error' }, { status: 502 });
+        }
+
         const { query, variables } = readBody(init?.body);
         const operation = /(?:query|mutation)\s+(\w+)/.exec(query)?.[1] ?? '';
         github.requests.push(operation);
@@ -140,6 +153,15 @@ export function createCommitGraphTest(options: CommitGraphTestOptions) {
         const login = container.resolve(AuthStore).viewer?.login;
         if (options.firstOpen || !login) {
             return;
+        }
+
+        if (options.viewerPermission) {
+            await container.resolve(RepositoryPersistence).saveRepository(login, {
+                ...SAMPLE_PORTAL_METADATA,
+                nameWithOwner: REPOSITORY,
+                viewerPermission: options.viewerPermission,
+                fetchedAt: SAMPLE_COMMITS_NOW,
+            });
         }
 
         const persistence = container.resolve(CommitPersistence);

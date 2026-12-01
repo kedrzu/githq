@@ -13,6 +13,17 @@ export interface GitHubWorkflowRunDetail extends GitHubWorkflowRun {
     readonly workflowName: string | null;
     /** The whole message of the commit it ran on; `null` when GitHub gives none. */
     readonly headCommitMessage: string | null;
+    /** The workflow file it ran (`.github/workflows/deploy.yml`); `null` when GitHub gives none. */
+    readonly path: string | null;
+    /** The pull requests of its head branch, as GitHub links them; none for a run off a fork's pull request. */
+    readonly pullRequests: readonly GitHubWorkflowRunPullRequest[];
+}
+
+/** A pull request a run belongs to. */
+export interface GitHubWorkflowRunPullRequest {
+    readonly number: number;
+    readonly headRef: string;
+    readonly baseRef: string;
 }
 
 /** Which run to read, and the ETag of the last answer. */
@@ -62,6 +73,8 @@ export async function getWorkflowRun(
                 ...run,
                 workflowName: isPlainObject(body) && typeof body.name === 'string' ? body.name : null,
                 headCommitMessage: readHeadCommitMessage(body),
+                path: isPlainObject(body) && typeof body.path === 'string' ? body.path : null,
+                pullRequests: readPullRequests(body),
             },
         };
     } catch (error) {
@@ -79,4 +92,26 @@ function readHeadCommitMessage(body: unknown) {
     }
 
     return typeof body.head_commit.message === 'string' ? body.head_commit.message : null;
+}
+
+function readPullRequests(body: unknown) {
+    const pullRequests: GitHubWorkflowRunPullRequest[] = [];
+    if (!isPlainObject(body) || !Array.isArray(body.pull_requests)) {
+        return pullRequests;
+    }
+
+    for (const entry of body.pull_requests) {
+        if (
+            isPlainObject(entry) &&
+            typeof entry.number === 'number' &&
+            isPlainObject(entry.head) &&
+            typeof entry.head.ref === 'string' &&
+            isPlainObject(entry.base) &&
+            typeof entry.base.ref === 'string'
+        ) {
+            pullRequests.push({ number: entry.number, headRef: entry.head.ref, baseRef: entry.base.ref });
+        }
+    }
+
+    return pullRequests;
 }

@@ -1,3 +1,4 @@
+import type { WorkflowJobAnnotation } from '@githq/github/readCheckRunAnnotations.js';
 import type { GitHubWorkflowRunDetail } from '@githq/github/rest/getWorkflowRun.js';
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -73,8 +74,14 @@ export interface BuildWorkflowRunParams {
     readonly overview: boolean;
 }
 
-/** What a job's log pane shows. */
-export type WorkflowLogPane =
+/**
+ * What a job's log pane shows, with the failures and warnings GitHub annotated the job with, failures first, each in
+ * GitHub's order: for a job GitHub failed before it started, the only word of why. None with no job.
+ */
+export type WorkflowLogPane = WorkflowLogPaneContent & { readonly annotations: readonly WorkflowJobAnnotation[] };
+
+/** What a job's log pane shows of its log. */
+export type WorkflowLogPaneContent =
     /** Nothing to read yet: GitHub does not stream a running job's log, and may answer 404 for it (W4j). */
     | { readonly kind: 'running'; readonly job: GitHubWorkflowJob }
     /** It never ran, so it has no log: skipped, or cancelled before it started. */
@@ -99,12 +106,16 @@ export interface GetWorkflowLogPaneParams {
     readonly job: GitHubWorkflowJob | null;
     /** Starts the read the first time it is asked. */
     readonly readLog: (job: GitHubWorkflowJob) => WorkflowLogState;
+    /** The job's annotations as known, in GitHub's order. */
+    readonly readAnnotations: (job: GitHubWorkflowJob) => readonly WorkflowJobAnnotation[];
     /** Epoch ms "just finished" is counted from. */
     readonly now: number;
 }
 
 /** How long after a job finishes GitHub saying it has no log means "not yet", not "no longer". */
 const LOG_LANDING_MS = 5 * 60_000;
+
+const ANNOTATION_RANK: Readonly<Record<WorkflowJobAnnotation['level'], number>> = { failure: 0, warning: 1 };
 
 const MARK_RANK: Readonly<Record<WorkflowJobMark, number>> = {
     failed: 0,
@@ -124,7 +135,10 @@ const MARK_RANK: Readonly<Record<WorkflowJobMark, number>> = {
 export function buildWorkflowRun(params: BuildWorkflowRunParams): WorkflowRunModel {
     const { run: runState, jobs: jobsState, jobId, shownJobId, overview } = params;
     const { run } = runState;
-    const jobs = jobsState.jobs.toSorted((a, b) => MARK_RANK[getJobMark(a)] - MARK_RANK[getJobMark(b)]);
+    const conclusion = run?.conclusion ?? null;
+    const jobs = jobsState.jobs.toSorted(
+        (a, b) => MARK_RANK[getJobMark(a, conclusion)] - MARK_RANK[getJobMark(b, conclusion)],
+    );
     const counts: Record<WorkflowJobMark, number> = {
         failed: 0,
         running: 0,
@@ -134,7 +148,7 @@ export function buildWorkflowRun(params: BuildWorkflowRunParams): WorkflowRunMod
         none: 0,
     };
     for (const job of jobs) {
-        counts[getJobMark(job)] += 1;
+        counts[getJobMark(job, conclusion)] += 1;
     }
 
     const read = getBody(runState, jobsState);
@@ -152,18 +166,27 @@ export function buildWorkflowRun(params: BuildWorkflowRunParams): WorkflowRunMod
                 : (jobs.find(job => job.id === jobId) ?? jobs.find(job => job.id === shownJobId) ?? jobs[0] ?? null),
         body,
         going,
-        rerunnableJobs: going || run === null ? [] : jobs.filter(job => getJobMark(job) === 'failed'),
+        rerunnableJobs: going || run === null ? [] : jobs.filter(job => getJobMark(job, conclusion) === 'failed'),
     };
 }
 
 /**
- * Whether a run's page opens at its overview rather than at its failure (W34, W4a), decided once, as its jobs are first
- * known: none of them failed — it passed, or still goes, or was cancelled, with nothing failed.
+ * Whether a run's page opens at its overview rather than at its failure (W34, W4a), decided once, as its jobs and the run
+ * are first known: none of them failed — it passed, or still goes, or was cancelled, with nothing failed. `null` until
+ * both are known: the jobs may come before the run (a job's address opened), and the run's conclusion counts, a job
+ * GitHub never started in a run that failed being its failure ({@link getJobMark}).
  *
  * @__NO_SIDE_EFFECTS__
  */
-export function opensAtOverview(jobs: readonly GitHubWorkflowJob[]): boolean {
-    return !jobs.some(job => getJobMark(job) === 'failed');
+export function opensAtOverview(
+    jobs: readonly GitHubWorkflowJob[],
+    run: Pick<GitHubWorkflowRunDetail, 'conclusion'> | null,
+): boolean | null {
+    if (jobs.length === 0 || run === null) {
+        return null;
+    }
+
+    return !jobs.some(job => getJobMark(job, run.conclusion) === 'failed');
 }
 
 /**
@@ -182,13 +205,19 @@ export function canRerunFailedJobs(
 /**
  * What a job's log pane shows. Reads the log only for a job that finished and ran: a running job's may answer 404, which
  * would read as gone; and so does one cancelled before it started, which has no steps to show for it, and no log ever.
+ * Its mark is read without the run's conclusion on purpose: such a job, failed in a run that failed, still never ran.
  */
 export function getWorkflowLogPane(params: GetWorkflowLogPaneParams): WorkflowLogPane {
-    const { job, readLog, now } = params;
+    const { job, readAnnotations } = params;
     if (!job) {
-        return { kind: 'loading', job };
+        return { kind: 'loading', job, annotations: [] };
     }
 
+    const annotations = readAnnotations(job).toSorted((a, b) => ANNOTATION_RANK[a.level] - ANNOTATION_RANK[b.level]);
+    return { ...getPaneContent(job, params), annotations };
+}
+
+function getPaneContent(job: GitHubWorkflowJob, { readLog, now }: GetWorkflowLogPaneParams): WorkflowLogPaneContent {
     const mark = getJobMark(job);
     switch (mark) {
         case 'running':
@@ -206,7 +235,7 @@ export function getWorkflowLogPane(params: GetWorkflowLogPaneParams): WorkflowLo
     }
 }
 
-function getReadPane(job: GitHubWorkflowJob, state: WorkflowLogState, now: number): WorkflowLogPane {
+function getReadPane(job: GitHubWorkflowJob, state: WorkflowLogState, now: number): WorkflowLogPaneContent {
     switch (state.status) {
         case 'loading':
             return { kind: 'loading', job };

@@ -1,4 +1,6 @@
 import type {
+    CheckAnnotationLevel,
+    CheckRunAnnotationsQuery,
     CommitChecksQuery,
     CommitDetailQuery,
     CommitFieldsFragment,
@@ -43,11 +45,12 @@ import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { etagOf } from '../utils/etagOf.js';
 
-import { answerRepositoryActions, getWorkflowPath, getWorkflowText } from './answerRepositoryActions.js';
+import { answerRepositoryActions, getJobNodeId, getWorkflowPath, getWorkflowText } from './answerRepositoryActions.js';
 import type {
     GitHubActionsJob,
     GitHubActionsLog,
     GitHubActionsRun,
+    GitHubActionsRunPullRequest,
     GitHubActionsWorkflow,
 } from './answerRepositoryActions.js';
 import { GitHubPartialAnswer } from './GitHubMock.js';
@@ -379,6 +382,16 @@ export interface GitHubWorldRunParams {
     readonly event?: string;
     /** Whose run it is: `monalisa` by default. */
     readonly actor?: string;
+    /** The pull request it ran for, as the run's `pull_requests` names it; none by default. */
+    readonly pullRequest?: GitHubActionsRunPullRequest;
+}
+
+/** An annotation of a job's check run ({@link GitHubWorld.annotateJob}). */
+export interface GitHubWorldAnnotation {
+    readonly level: CheckAnnotationLevel;
+    /** None by default. */
+    readonly title?: string;
+    readonly message: string;
 }
 
 /** A job of a run ({@link GitHubWorld.runJobs}). */
@@ -514,7 +527,7 @@ interface WorldRepository {
     tagNames: string[];
     jobs: Map<number, readonly GitHubActionsJob[]>;
     logs: Map<number, GitHubActionsLog>;
-    /** What re-running a run's failed jobs answers instead of starting them ({@link GitHubWorld.refuseRerun}). */
+    /** What re-running a run's jobs, or one job, answers instead of starting them ({@link GitHubWorld.refuseRerun}). */
     rerunRefusal: GitHubRestAnswer | null;
     /** What running a workflow answers instead of starting a run ({@link GitHubWorld.refuseDispatch}). */
     dispatchRefusal: GitHubRestAnswer | null;
@@ -581,6 +594,11 @@ interface WorldPullRequest {
     failingChecks: number;
     /** The names of its head's failed checks, listed by the opened pull request ({@link GitHubWorld.failChecks}). */
     failedCheckNames: readonly string[];
+    /**
+     * The workflow runs whose failed jobs are its head's failed GitHub Actions checks, listed by the opened pull request
+     * before the others ({@link GitHubWorld.failActionsChecks}).
+     */
+    failedCheckRuns: readonly number[];
     readonly conflicts: boolean;
     reviewRequests: string[];
     readonly reviews: GitHubWorldReviewParams[];
@@ -714,6 +732,8 @@ interface WorldMutationHandler<TName extends GitHubWorldMutation> {
 
 /** How many checks a pull request of the world runs. */
 const CHECK_COUNT = 5;
+/** The `databaseId` of a check run of another app than Actions, apart from any job's id (those count from 1). */
+const OUTSIDE_ACTIONS_CHECK_DATABASE_ID = 900_000_000;
 /** The tip of every base branch of the world; each pull request is up to date with it but those behind it. */
 const BASE_OID = '0000000000000000000000000000000000000001';
 /** Where a pull request behind its base branch was last rebased on. */
@@ -820,6 +840,8 @@ export class GitHubWorld {
     private nextWorkflowId = 1;
     private nextJobId = 1;
     private nextRunId = 1;
+    /** The annotations of jobs' check runs, by the check run's node id ({@link annotateJob}). */
+    private readonly annotations = new Map<string, readonly GitHubWorldAnnotation[]>();
     /** The mock it answers for, once installed: a repository or project added later is answered too. */
     private github: GitHubMock | null = null;
 
@@ -898,6 +920,7 @@ export class GitHubWorld {
             conclusion: run.conclusion,
             createdAt: new Date(Date.now() - run.minutesAgo * 60_000).toISOString(),
             ...(run.actor !== undefined && { actor: run.actor }),
+            ...(run.pullRequest !== undefined && { pullRequests: [run.pullRequest] }),
         });
         return id;
     }
@@ -931,7 +954,12 @@ export class GitHubWorld {
         return answered.map(job => job.id);
     }
 
-    /** Re-running the repository's runs' failed jobs is refused from now on: GitHub's status and its words. */
+    /** GitHub annotated the job's check run with these, in this order: notices too, which GitHub keeps as well. */
+    annotateJob(jobId: number, annotations: readonly GitHubWorldAnnotation[]): void {
+        this.annotations.set(getJobNodeId(jobId), annotations);
+    }
+
+    /** Re-running the repository's runs' jobs, or one job, is refused from now on: GitHub's status and its words. */
     refuseRerun(nameWithOwner: string, status: number, message: string): void {
         this.getRepository(nameWithOwner).rerunRefusal = { status, json: { message } };
     }
@@ -1164,6 +1192,20 @@ export class GitHubWorld {
 
         pullRequest.failingChecks = names.length;
         pullRequest.failedCheckNames = names;
+    }
+
+    /**
+     * The runs' first failed jobs fail on a pull request's head as GitHub Actions checks (`ci / run N`, the job's id
+     * their `databaseId`): the opened pull request lists them before the checks {@link failChecks} named.
+     */
+    failActionsChecks(id: string, runIds: readonly number[]): void {
+        const { pullRequest } = this.get(id);
+        if (!pullRequest) {
+            throw new Error(`${id} is not a pull request`);
+        }
+
+        pullRequest.failedCheckRuns = runIds;
+        pullRequest.failingChecks = pullRequest.failedCheckNames.length + runIds.length;
     }
 
     /** Adds a submitted review to a pull request, its newest: call them oldest first. */
@@ -1563,6 +1605,22 @@ export class GitHubWorld {
             });
             return { nodes };
         });
+        // A check run's annotations, those of a job a test annotated (none for the rest).
+        github.graphql('CheckRunAnnotations', ({ variables }) => {
+            const answer: CheckRunAnnotationsQuery = {
+                nodes: readIds(variables).map(id => ({
+                    id,
+                    annotations: {
+                        nodes: (this.annotations.get(id) ?? []).map(annotation => ({
+                            annotationLevel: annotation.level,
+                            title: annotation.title ?? null,
+                            message: annotation.message,
+                        })),
+                    },
+                })),
+            };
+            return answer;
+        });
         github.graphql('CommitChecks', ({ variables }) => {
             const repository = this.repositories.get(`${String(variables.owner)}/${String(variables.name)}`);
             const commit = repository?.commits.get(String(variables.rev));
@@ -1579,7 +1637,7 @@ export class GitHubWorld {
                             ? {
                                   contextPage: {
                                       totalCount: runs.length,
-                                      nodes: runs.map(runId => toFailedCheckRun(repository.nameWithOwner, runId)),
+                                      nodes: runs.map(runId => toFailedCheckRun(repository, runId)),
                                   },
                               }
                             : null,
@@ -1856,7 +1914,7 @@ export class GitHubWorld {
                         ...node.statusCheckRollup,
                         contextPage: {
                             nodes: [
-                                ...item.pullRequest.failedRuns.map(runId => toFailedCheckRun(item.repository, runId)),
+                                ...item.pullRequest.failedRuns.map(runId => toFailedCheckRun(repository, runId)),
                                 ...item.pullRequest.failedOutsideActions.map(toFailedCheckOutsideActions),
                             ],
                         },
@@ -2066,7 +2124,14 @@ export class GitHubWorld {
             () => ({ ...repository, tags: repository.tagNames }),
             {
                 dispatch: (workflowId, body) => this.answerDispatch(repository, workflowId, body),
-                rerun: runId => answerRerun(repository, runId),
+                // GitHub counts a cancelled job among the failed ones it re-runs.
+                rerun: runId =>
+                    answerRerun(
+                        repository,
+                        runId,
+                        job => job.conclusion === 'failure' || job.conclusion === 'cancelled',
+                    ),
+                rerunAll: runId => answerRerun(repository, runId, () => true),
                 rerunJob: jobId => answerRerunJob(repository, jobId),
                 cancel: runId => answerCancel(repository, runId),
                 setEnabled: (workflowId, enabled) => answerSetEnabled(repository, workflowId, enabled),
@@ -2970,6 +3035,7 @@ export class GitHubWorld {
             reviewDecision: params.reviewDecision === undefined ? 'REVIEW_REQUIRED' : params.reviewDecision,
             failingChecks: params.failingChecks ?? 0,
             failedCheckNames: [],
+            failedCheckRuns: [],
             conflicts: params.conflicts ?? false,
             reviewRequests: [...(params.reviewRequests ?? [])],
             reviews: [],
@@ -3199,7 +3265,7 @@ export class GitHubWorld {
             headRepository: { nameWithOwner: item.repository },
             statusCheckRollup: node.statusCheckRollup && {
                 ...node.statusCheckRollup,
-                contextPage: toHeadChecks(item.pullRequest),
+                contextPage: toHeadChecks(this.getRepository(item.repository), item.pullRequest),
             },
             latestReviews: { nodes: [] },
             reviews: toReviewPage(item, item.pullRequest.reviews, item.pullRequest.reviews.length),
@@ -3477,10 +3543,15 @@ export class GitHubWorld {
 }
 
 /**
- * Re-runs a run's failed jobs as GitHub does (`POST …/actions/runs/{id}/rerun-failed-jobs`): the run goes again as its next
- * attempt and those jobs start, unless {@link GitHubWorld.refuseRerun} said otherwise.
+ * Re-runs a run's failed jobs (`POST …/actions/runs/{id}/rerun-failed-jobs`) or all its jobs (`…/rerun`) as GitHub
+ * does, the jobs `rerun` picks: the run goes again as its next attempt and those jobs start, unless
+ * {@link GitHubWorld.refuseRerun} said otherwise.
  */
-function answerRerun(repository: WorldRepository, runId: number): GitHubRestAnswer {
+function answerRerun(
+    repository: WorldRepository,
+    runId: number,
+    rerun: (job: GitHubActionsJob) => boolean,
+): GitHubRestAnswer {
     if (repository.rerunRefusal) {
         return repository.rerunRefusal;
     }
@@ -3491,7 +3562,7 @@ function answerRerun(repository: WorldRepository, runId: number): GitHubRestAnsw
     repository.jobs.set(
         runId,
         (repository.jobs.get(runId) ?? []).map(job =>
-            job.conclusion === 'failure'
+            rerun(job)
                 ? {
                       ...job,
                       status: 'in_progress',
@@ -3505,8 +3576,15 @@ function answerRerun(repository: WorldRepository, runId: number): GitHubRestAnsw
     return { status: 201, json: {} };
 }
 
-/** Re-runs one job as GitHub does (`POST …/actions/jobs/{id}/rerun`): its run goes again as its next attempt, the job started. */
+/**
+ * Re-runs one job as GitHub does (`POST …/actions/jobs/{id}/rerun`): its run goes again as its next attempt, the job
+ * started, unless {@link GitHubWorld.refuseRerun} said otherwise.
+ */
 function answerRerunJob(repository: WorldRepository, jobId: number): GitHubRestAnswer {
+    if (repository.rerunRefusal) {
+        return repository.rerunRefusal;
+    }
+
     const runId = [...repository.jobs].find(([, jobs]) => jobs.some(job => job.id === jobId))?.[0];
     if (runId === undefined) {
         return { status: 404, json: { message: 'Not Found' } };
@@ -3835,13 +3913,15 @@ function toEventStamp(item: WorldItem, minutesAgo: number) {
 }
 
 /**
- * The checks of a pull request's head as the opened pull request lists them: none by default, every one of them once
- * some were named failed ({@link GitHubWorld.failChecks}), finished a minute ago.
+ * The checks of a pull request's head as the opened pull request lists them: first its failed GitHub Actions checks
+ * ({@link GitHubWorld.failActionsChecks}), then, once some were named failed ({@link GitHubWorld.failChecks}), every
+ * other one, finished a minute ago; none by default.
  */
-function toHeadChecks(pullRequest: WorldPullRequest) {
+function toHeadChecks(repository: WorldRepository, pullRequest: WorldPullRequest) {
+    const actions = pullRequest.failedCheckRuns.map(runId => toFailedCheckRun(repository, runId));
     const failed = pullRequest.failedCheckNames;
     if (failed.length === 0) {
-        return { totalCount: 0, nodes: [] };
+        return { totalCount: actions.length, nodes: actions };
     }
 
     const finishedAt = new Date(Date.now() - 60_000).toISOString();
@@ -3849,6 +3929,7 @@ function toHeadChecks(pullRequest: WorldPullRequest) {
     const nodes = [...failed, ...passed].map((name, index) => ({
         __typename: 'CheckRun' as const,
         id: `CR_head_${index + 1}`,
+        databaseId: OUTSIDE_ACTIONS_CHECK_DATABASE_ID + index,
         name,
         status: 'COMPLETED' as const,
         conclusion: index < failed.length ? ('FAILURE' as const) : ('SUCCESS' as const),
@@ -3857,7 +3938,7 @@ function toHeadChecks(pullRequest: WorldPullRequest) {
         completedAt: finishedAt,
         checkSuite: { workflowRun: null },
     }));
-    return { totalCount: nodes.length, nodes };
+    return { totalCount: actions.length + nodes.length, nodes: [...actions, ...nodes] };
 }
 
 /** When an event happened: a commit's, when it was committed. */
@@ -4074,15 +4155,20 @@ function toHeadRefId(item: WorldItem) {
     return `REF_${item.id}`;
 }
 
-/** A failed check of the merge options, of a GitHub Actions run. */
-function toFailedCheckRun(nameWithOwner: string, runId: number) {
+/**
+ * A failed check of the merge options, of a GitHub Actions run: the run's first failed job, whose id is the check
+ * run's `databaseId` as on GitHub (`null` when the run has no failed job in the world).
+ */
+function toFailedCheckRun(repository: WorldRepository, runId: number) {
+    const job = repository.jobs.get(runId)?.find(candidate => candidate.conclusion === 'failure');
     return {
         __typename: 'CheckRun' as const,
         id: `CR_${runId}`,
+        databaseId: job?.id ?? null,
         name: `ci / run ${runId}`,
         status: 'COMPLETED' as const,
         conclusion: 'FAILURE' as const,
-        detailsUrl: `https://github.com/${nameWithOwner}/actions/runs/${runId}`,
+        detailsUrl: `https://github.com/${repository.nameWithOwner}/actions/runs/${runId}`,
         startedAt: null,
         completedAt: null,
         isRequired: false,
@@ -4090,13 +4176,19 @@ function toFailedCheckRun(nameWithOwner: string, runId: number) {
     };
 }
 
+/** A failed check of another app than Actions: it has a `databaseId` too, which is no job's. */
 function toFailedCheckOutsideActions(name: string) {
     return {
-        // Its address is replaced below: a check outside Actions has none of a run's.
-        ...toFailedCheckRun('', 0),
+        __typename: 'CheckRun' as const,
         id: `CR_${name}`,
+        databaseId: OUTSIDE_ACTIONS_CHECK_DATABASE_ID,
         name,
+        status: 'COMPLETED' as const,
+        conclusion: 'FAILURE' as const,
         detailsUrl: null,
+        startedAt: null,
+        completedAt: null,
+        isRequired: false,
         checkSuite: { app: { slug: 'other' }, workflowRun: null },
     };
 }

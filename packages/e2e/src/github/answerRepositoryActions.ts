@@ -80,6 +80,17 @@ export interface GitHubActionsRun {
     readonly attempt?: number;
     /** Whose run it is: `monalisa` without it. */
     readonly actor?: string;
+    /** The pull requests of its head branch, as GitHub links them; none without it. */
+    readonly pullRequests?: readonly GitHubActionsRunPullRequest[];
+}
+
+/** A pull request a run belongs to, as a run's `pull_requests` names it. */
+export interface GitHubActionsRunPullRequest {
+    readonly number: number;
+    /** Its head branch. */
+    readonly head: string;
+    /** Its base branch. */
+    readonly base: string;
 }
 
 /** What a repository answers to the app's writes to its Actions; `404` for each one left out. */
@@ -88,6 +99,8 @@ export interface GitHubActionsWrites {
     readonly dispatch?: (workflowId: number, body: unknown) => GitHubRestAnswer;
     /** `POST …/actions/runs/{id}/rerun-failed-jobs`. */
     readonly rerun?: (runId: number) => GitHubRestAnswer;
+    /** `POST …/actions/runs/{id}/rerun`: every job of the run. */
+    readonly rerunAll?: (runId: number) => GitHubRestAnswer;
     /** `POST …/actions/jobs/{id}/rerun`. */
     readonly rerunJob?: (jobId: number) => GitHubRestAnswer;
     /** `POST …/actions/runs/{id}/cancel`. */
@@ -114,7 +127,7 @@ export const NO_ACTIONS: GitHubActionsState = {
  * paged by `per_page` and `page`, a `Link` to the next page while more remain), a workflow's file at the `ref` asked or
  * the default branch (`…/contents/.github/workflows/<name>.yml`, {@link getWorkflowText}), a run (`…/actions/runs/{id}`), its jobs (`…/runs/{id}/jobs`) and a
  * job's log (`…/actions/jobs/{id}/logs`, plain text), each `404` for an id it does not know; and the writes `writes` answers:
- * running a workflow, re-running a run's failed jobs or one job, cancelling a run, turning a workflow on or off. Every JSON answer carries an ETag hashed from its body and is
+ * running a workflow, re-running a run's failed jobs, all its jobs or one job, cancelling a run, turning a workflow on or off. Every JSON answer carries an ETag hashed from its body and is
  * `304` while it is the one the app sent back, as GitHub's are. A workflow's runs and file are answered once the list
  * named it.
  */
@@ -183,10 +196,12 @@ export function answerRepositoryActions(
 
     github.restMatching('GET', new RegExp(`^${escapeRegExp(base)}/actions/runs/(\\d+)$`), (request, match) => {
         const run = findRun(match);
+        const workflowName = read().workflows.find(workflow => workflow.id === run?.workflowId)?.name ?? null;
         return run
             ? conditional(request, {
                   ...toRestRun(nameWithOwner, run),
-                  name: read().workflows.find(workflow => workflow.id === run.workflowId)?.name ?? null,
+                  name: workflowName,
+                  path: workflowName === null ? null : getWorkflowPath(workflowName),
                   head_commit: { message: `Run ${run.id}` },
                   run_attempt: run.attempt ?? 1,
                   actor: { login: run.actor ?? ACTOR },
@@ -207,6 +222,11 @@ export function answerRepositoryActions(
         'POST',
         new RegExp(`^${escapeRegExp(base)}/actions/runs/(\\d+)/rerun-failed-jobs$`),
         (_, match) => writes.rerun?.(Number(match[1])) ?? NOT_FOUND,
+    );
+    github.restMatching(
+        'POST',
+        new RegExp(`^${escapeRegExp(base)}/actions/runs/(\\d+)/rerun$`),
+        (_, match) => writes.rerunAll?.(Number(match[1])) ?? NOT_FOUND,
     );
     github.restMatching('POST', new RegExp(`^${escapeRegExp(base)}/actions/runs/(\\d+)/cancel$`), (_, match) =>
         writes.cancel ? writes.cancel(Number(match[1])) : NOT_FOUND,
@@ -274,6 +294,11 @@ const NOT_FOUND: GitHubRestAnswer = { status: 404, json: { message: 'Not Found' 
 /** Who a run is credited to unless it names someone. */
 const ACTOR = 'monalisa';
 
+/** The node id of the job's check run, as its `node_id` gives it: what its annotations are read by. */
+export function getJobNodeId(jobId: number): string {
+    return `CR_job_${jobId}`;
+}
+
 /** Where the workflow `name`'s file is in its repository. */
 export function getWorkflowPath(name: string): string {
     return `.github/workflows/${name.toLowerCase()}.yml`;
@@ -326,12 +351,18 @@ function toRestRun(nameWithOwner: string, run: GitHubActionsRun) {
         display_title: `Run ${run.id}`,
         actor: { login: run.actor ?? ACTOR, avatar_url: `https://avatars.githubusercontent.com/${run.actor ?? ACTOR}` },
         html_url: `https://github.com/${nameWithOwner}/actions/runs/${run.id}`,
+        pull_requests: (run.pullRequests ?? []).map(pullRequest => ({
+            number: pullRequest.number,
+            head: { ref: pullRequest.head },
+            base: { ref: pullRequest.base },
+        })),
     };
 }
 
 function toRestJob(nameWithOwner: string, run: GitHubActionsRun, job: GitHubActionsJob) {
     return {
         id: job.id,
+        node_id: getJobNodeId(job.id),
         name: job.name,
         status: job.status,
         conclusion: job.conclusion,
@@ -346,5 +377,6 @@ function toRestJob(nameWithOwner: string, run: GitHubActionsRun, job: GitHubActi
             started_at: step.startedAt,
             completed_at: step.completedAt,
         })),
+        labels: ['ubuntu-latest'],
     };
 }

@@ -9,6 +9,9 @@ import * as stories from './WorkflowRerunToast.stories.js';
 const {
     AlreadyRunning,
     CancelAlreadyFinished,
+    CheckAlreadyRunning,
+    CheckNoPermission,
+    CheckUnreachable,
     DisableNoPermission,
     NoPermission,
     OrganizationRestricted,
@@ -90,4 +93,32 @@ test('a workflow not disabled says it stays enabled and leads to the workflow on
     await expect
         .element(link('Open on GitHub'))
         .toHaveAttribute('href', 'https://github.com/fitloop/webapp/blob/main/.github/workflows/deploy.yml');
+});
+
+test("CH86: a commit's check not re-run is named, says the check is still failed, and leads to it on GitHub, with no key", async () => {
+    await CheckNoPermission.run();
+
+    await expect.element(page.getByText(matchText("ci / e2e (chromium) wasn't re-run: no permission"))).toBeVisible();
+    expect(toastText()).toContain(
+        "GitHub refused it: your role in fitloop/webapp can't run workflows. Nothing was started, and the check is still failed.",
+    );
+    const open = link('Open on GitHub');
+    await expect.element(open).toHaveAttribute('href', 'https://github.com/fitloop/webapp/actions/runs/4821/job/9001');
+    // `O` on a commit opens the commit, not the check.
+    await expect.element(open).not.toHaveAttribute('aria-keyshortcuts');
+});
+
+test("a commit's check already running, or not reached, says what the check list shows, not a run's page", async () => {
+    await CheckAlreadyRunning.run();
+    expect(toastText()).toContain(
+        "GitHub refused it: someone else re-ran it a moment ago. The check shows that run once it's read again.",
+    );
+    expect(toastText()).not.toContain('This page');
+    await expect.element(link('Open on GitHub')).toBeVisible();
+
+    await CheckUnreachable.run();
+    await expect
+        .element(page.getByText(matchText("ci / e2e (chromium) wasn't re-run: GitHub couldn't be reached")))
+        .toBeVisible();
+    expect(toastText()).toContain("githq couldn't reach GitHub, so the check stays as GitHub last said it.");
 });

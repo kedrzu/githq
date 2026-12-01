@@ -1,3 +1,4 @@
+import type { WorkflowJobAnnotation } from '@githq/github/readCheckRunAnnotations.js';
 import type { GitHubWorkflowRunDetail } from '@githq/github/rest/getWorkflowRun.js';
 import type { GitHubWorkflowJob, GitHubWorkflowStep } from '@githq/github/rest/listRunJobs.js';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
@@ -33,6 +34,8 @@ const RUN: GitHubWorkflowRunDetail = {
     displayTitle: 'Move design tokens into the ui package',
     workflowName: 'Deploy',
     headCommitMessage: 'Move design tokens into the ui package\n\nAnd the rest.',
+    path: '.github/workflows/deploy.yml',
+    pullRequests: [],
     runAttempt: 1,
     actor: { login: 'kedrzu', avatarUrl: 'https://avatars.githubusercontent.com/u/1?v=4' },
 };
@@ -68,11 +71,17 @@ const meta = {
         ...viewOf({}, () => ({ status: 'ready', log: parseJobLog(LOG_TEXT, BUILD_STEPS) })),
         arrangement: 'page',
         lineAddress: null,
+        workflowPage: '/fitloop/webapp/actions/workflows/deploy.yml',
+        canChangeRuns: true,
+        onRerun: fn(),
+        onRerunAll: fn(),
+        onCancel: fn(),
         onSelectJob: fn(),
         onRetry: fn(),
         onOpenOnGitHub: fn(),
         onClose: fn(),
         onArrange: fn(),
+        onRerunJob: fn(),
     },
     decorators: [() => ({ template: '<div style="height: 700px"><story /></div>' })],
 } satisfies Meta<typeof WorkflowRunView>;
@@ -81,8 +90,41 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** W4a: failed first; the failed job selected, its steps shown, its log in the pane, opened at its error. */
+/**
+ * W4a, W66: failed first; the failed job selected, its steps shown, its log in the pane, opened at its error. The run's
+ * column: its head, its facts, "Re-run failed jobs" for a user with write access, the jobs.
+ */
 export const Failed: Story = {};
+
+/** W62: the same run for a user who can't change the repository's runs: no actions, the jobs right after the facts. */
+export const NoAccess: Story = { args: { canRerun: false, canChangeRuns: false } };
+
+/** W67: a pull request's run githq holds the pull request of, in the panel: its title, the pull request, the branch pair. */
+export const PullRequest: Story = {
+    args: {
+        ...viewOf(
+            {
+                run: {
+                    run: {
+                        ...RUN,
+                        event: 'pull_request',
+                        headBranch: 'sofiab/tokens',
+                        displayTitle: 'Tokens in ui',
+                        pullRequests: [{ number: 482, headRef: 'sofiab/tokens', baseRef: 'main' }],
+                        runAttempt: 2,
+                    },
+                    status: 'ready',
+                    httpStatus: null,
+                },
+            },
+            () => ({ status: 'ready', log: parseJobLog(LOG_TEXT, BUILD_STEPS) }),
+        ),
+        arrangement: 'panel',
+        pullRequestTitle: 'Move design tokens into the ui package',
+        backToWorkflow: true,
+    },
+    decorators: [() => ({ template: '<div style="width: 1300px"><story /></div>' })],
+};
 
 /** In the panel beside a repository's Workflows section, as narrow as it opens: the box fills it, no edges to drag. */
 export const InPanel: Story = {
@@ -165,11 +207,10 @@ export const Running: Story = {
             },
             () => ({ status: 'loading' }),
         ),
-        stillBroken: true,
     },
 };
 
-/** A run tried again: the summary says which attempt. */
+/** A run tried again: the facts say which attempt. */
 export const SecondAttempt: Story = {
     args: viewOf({ run: { run: { ...RUN, runAttempt: 2 }, status: 'ready', httpStatus: null } }, () => ({
         status: 'ready',
@@ -177,16 +218,18 @@ export const SecondAttempt: Story = {
     })),
 };
 
-/** A run that passed, at its job's address: the job selected, its log, no error. */
+/** A run that passed, at its job's address: the job selected, its log, no error; "Re-run all jobs" alone. */
 export const Passed: Story = {
-    args: viewOf(
-        {
-            jobId: 101,
-            run: { run: { ...RUN, conclusion: 'success' }, status: 'ready', httpStatus: null },
-            jobs: { jobs: [job(101, 'lint', 'success')], status: 'ready', httpStatus: null, checkedAt: null },
-        },
-        () => ({ status: 'ready', log: parseJobLog('2026-11-02T11:46:01.0000000Z All good', []) }),
-    ),
+    args: {
+        ...viewOf(
+            {
+                jobId: 101,
+                run: { run: { ...RUN, conclusion: 'success' }, status: 'ready', httpStatus: null },
+                jobs: { jobs: [job(101, 'lint', 'success')], status: 'ready', httpStatus: null, checkedAt: null },
+            },
+            () => ({ status: 'ready', log: parseJobLog('2026-11-02T11:46:01.0000000Z All good', []) }),
+        ),
+    },
 };
 
 /** W34: a run opened with nothing failed, at its overview: the jobs with a cursor, the overview, the key bar. */
@@ -206,7 +249,75 @@ export const Overview: Story = {
     },
 };
 
-/** A skipped job never ran: its pane says so. */
+/** W58: the failed job's failure and warning above its log, "Re-run job" in the log's toolbar. */
+export const Annotated: Story = {
+    args: viewOf({}, () => ({ status: 'ready', log: parseJobLog(LOG_TEXT, BUILD_STEPS) }), [
+        { level: 'failure', title: null, message: 'Process completed with exit code 1.' },
+        {
+            level: 'warning',
+            title: null,
+            message:
+                'Node.js 16 actions are deprecated. Please update the following actions to use Node.js 20: actions/checkout@v3, actions/setup-node@v3.',
+        },
+    ]),
+};
+
+/** W65: seven annotations, as a test reporter leaves them: three, titles in bold, then "Show 4 more". */
+export const ManyAnnotations: Story = {
+    args: viewOf({}, () => ({ status: 'ready', log: parseJobLog(LOG_TEXT, BUILD_STEPS) }), [
+        {
+            level: 'failure',
+            title: 'Run summary › opens the run at its failed job',
+            message:
+                'expect(received).toBe(expected). Expected: "bundle", received: "verify". at src/run/RunPage.test.ts:42:18',
+        },
+        {
+            level: 'failure',
+            title: 'Run summary › counts a job GitHub never started as failed',
+            message: 'Timed out in 5000 ms waiting for the jobs column to settle.',
+        },
+        { level: 'failure', title: null, message: 'Process completed with exit code 1.' },
+        { level: 'failure', title: 'Run strip › marks a cancelled job', message: 'Snapshot mismatch.' },
+        { level: 'failure', title: null, message: 'Test failed: renders the run summary' },
+        { level: 'warning', title: null, message: 'Node.js 16 actions are deprecated.' },
+        { level: 'warning', title: 'Cache', message: 'Failed to save the cache.' },
+    ]),
+};
+
+/**
+ * W57: a job GitHub never started in a run that failed, in the panel: cancelled on macos-latest with no steps, the
+ * failure annotation its only word of why; "Re-run job" beside "Open on GitHub".
+ */
+export const NeverStarted: Story = {
+    args: {
+        ...viewOf(
+            {
+                jobs: {
+                    jobs: [
+                        job(111, 'verify', 'success'),
+                        job(112, 'sidecar', 'success'),
+                        { ...job(113, 'bundle', 'cancelled'), labels: ['macos-latest'] },
+                    ],
+                    status: 'ready',
+                    httpStatus: null,
+                    checkedAt: null,
+                },
+            },
+            () => ({ status: 'loading' }),
+            [
+                {
+                    level: 'failure',
+                    title: null,
+                    message: 'The job was not acquired by Runner of type hosted even after multiple attempts',
+                },
+            ],
+        ),
+        arrangement: 'panel',
+    },
+    decorators: [() => ({ template: '<div style="width: 1300px"><story /></div>' })],
+};
+
+/** A skipped job never started: its pane says so. */
 export const JobSkipped: Story = { args: viewOf({ jobId: 102 }, () => ({ status: 'loading' })) };
 
 /** Cancelled before it started, as fail-fast does: no steps, and no log to read. */
@@ -253,7 +364,11 @@ export const NoJobYet: Story = {
     ),
 };
 
-function viewOf(params: Partial<BuildWorkflowRunParams>, readLog: () => WorkflowLogState) {
+function viewOf(
+    params: Partial<BuildWorkflowRunParams>,
+    readLog: () => WorkflowLogState,
+    annotations: readonly WorkflowJobAnnotation[] = [],
+) {
     const model = buildWorkflowRun({
         run: { run: RUN, status: 'ready', httpStatus: null },
         jobs: { jobs: JOBS, status: 'ready', httpStatus: null, checkedAt: null },
@@ -269,11 +384,14 @@ function viewOf(params: Partial<BuildWorkflowRunParams>, readLog: () => Workflow
         logPane: getWorkflowLogPane({
             job: model.body.kind === 'jobs' ? model.selectedJob : null,
             readLog,
+            readAnnotations: () => annotations,
             now: SAMPLE_WORKFLOWS_NOW,
         }),
         gitRef: { name: 'main', kind: 'branch' } as const,
-        workflowPath: null,
-        stillBroken: false,
+        // As `canRerunFailedJobs` has it for a user with write access.
+        canRerun: model.rerunnableJobs.length > 0,
+        // The run's own, as `OpenedWorkflowRun` passes it.
+        workflowPath: model.run?.path ?? null,
         now: SAMPLE_WORKFLOWS_NOW,
         // What the styles fall back to, which a story draws in: no shell sets the custom properties.
         codeTypography: PHONE_TYPOGRAPHY.code,
@@ -298,12 +416,14 @@ function job(
 ): GitHubWorkflowJob {
     return {
         id,
+        nodeId: `CR_${id}`,
         name,
         status,
         conclusion,
         startedAt: conclusion === null && status !== 'in_progress' ? null : ago(14 * MINUTE),
         completedAt: conclusion === null ? null : ago(14 * MINUTE - 151_000),
         steps,
+        labels: ['ubuntu-latest'],
     };
 }
 

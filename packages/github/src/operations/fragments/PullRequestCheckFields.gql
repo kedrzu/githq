@@ -4,6 +4,8 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
     ... on CheckRun {
         __typename
         id
+        # For an Actions check run (its suite has a workflow run), the job's id: what a re-run of the job takes.
+        databaseId
         name
         status
         conclusion

@@ -61,8 +61,8 @@ hintGitHub:
   en: GitHub
 resizePage:
   en: Resize the page
-resizeJobs:
-  en: Resize the jobs
+resizeColumn:
+  en: Resize the run's column
 jobCount:
   plural: count
   en:

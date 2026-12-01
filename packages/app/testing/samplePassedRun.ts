@@ -23,6 +23,8 @@ export const SAMPLE_PASSED_RUN: GitHubWorkflowRunDetail = {
     displayTitle: 'Retry the cache warmup on deploy',
     workflowName: 'Deploy',
     headCommitMessage: 'Retry the cache warmup on deploy',
+    path: '.github/workflows/deploy.yml',
+    pullRequests: [],
     runAttempt: 1,
     actor: { login: 'dkim', avatarUrl: 'https://avatars.githubusercontent.com/u/2?v=4' },
 };
@@ -48,6 +50,7 @@ export function sampleRunJob(
 ): GitHubWorkflowJob {
     return {
         id,
+        nodeId: `CR_${id}`,
         name,
         status: completedS !== null ? 'completed' : startedS === null ? 'queued' : 'in_progress',
         conclusion,
@@ -63,6 +66,7 @@ export function sampleRunJob(
                 completedAt: at((startedS ?? 0) + 2),
             },
         ],
+        labels: ['ubuntu-latest'],
     };
 }
 

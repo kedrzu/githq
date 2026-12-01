@@ -12,7 +12,7 @@ import {
 } from '@/testing/sampleItemDetails.js';
 import { CHANGES_REQUESTED_REVIEW, DB_THREAD, SCHEMA_THREAD } from '@/testing/sampleReviews.js';
 import { SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
-import { SAMPLE_MAINTAINER_EDITING } from '@/testing/sampleRepositories.js';
+import { SAMPLE_CONTRIBUTOR_EDITING, SAMPLE_MAINTAINER_EDITING } from '@/testing/sampleRepositories.js';
 import { createSignedInBrowser } from '@/testing/createSignedInBrowser.js';
 import { pressWidthHandle } from '@/testing/pressWidthHandle.js';
 import { trackTabFocus } from '@/testing/trackTabFocus.js';
@@ -1542,3 +1542,52 @@ function expectFollowing(line: Element, gap: number) {
 
     expect(last.right, line.getAttribute('class') ?? undefined).toBeLessThan(line.getBoundingClientRect().right - 300);
 }
+
+test('W64: a failing Actions check re-runs its job as an edit, offered only with write access known for the repository', async () => {
+    const onEdit = vi.fn();
+    await PullRequestFailing.run({ args: { ...PullRequestFailing.args, onEdit } });
+    const rerun = page.getByRole('button', { name: 'Re-run job' });
+    // F1's two failing `ci` jobs; not the one still running, nor those that passed.
+    await expect.element(rerun.first()).toBeInTheDocument();
+    expect(rerun.elements()).toHaveLength(2);
+
+    await userEvent.click(
+        page.getByRole('listitem').filter({ hasText: 'e2e (chromium)' }).getByRole('button', { name: 'Re-run job' }),
+    );
+    expect(onEdit).toHaveBeenCalledExactlyOnceWith({ kind: 'rerunJob', jobId: 1, name: 'ci / e2e (chromium)' });
+
+    // A reader (READ) may not change the runs; nor may anyone while the repository's metadata is not read.
+    await PullRequestFailing.run({ args: { ...PullRequestFailing.args, editing: SAMPLE_CONTRIBUTOR_EDITING } });
+    await expect.element(page.getByText('e2e (chromium)').first()).toBeVisible();
+    expect(rerun.elements()).toHaveLength(0);
+
+    await PullRequestFailing.run({
+        args: { ...PullRequestFailing.args, editing: { ...SAMPLE_MAINTAINER_EDITING, metadata: null } },
+    });
+    await expect.element(page.getByText('e2e (chromium)').first()).toBeVisible();
+    expect(rerun.elements()).toHaveLength(0);
+});
+
+test("W64: a pull request's checks are counted as a commit's, and an Actions check opens its run in the app once the repository is tracked", async () => {
+    await PullRequestFailing.run();
+    await expect
+        .element(page.getByRole('heading', { name: /^Checks/ }))
+        .toHaveTextContent('Checks2 failing · 1 running · 6 passed');
+    const check = page.getByRole('link', { name: 'ci / e2e (chromium)' });
+    await expect.element(check).toHaveAttribute('target', '_blank');
+
+    const tracked = Promise.withResolvers<void>();
+    await PullRequestFailing.run({
+        parameters: {
+            ...PullRequestFailing.parameters,
+            onTracking: (tracking: TrackingStore) => {
+                const { nameWithOwner } = F1_PULL_REQUEST.repository;
+                tracking.choose({ repositories: [{ nameWithOwner, id: 'R_1' }], projects: [] });
+                tracked.resolve();
+            },
+        },
+    });
+    await tracked.promise;
+    await expect.element(check).toHaveAttribute('href', '/acme/web/actions/runs/1');
+    await expect.element(check).not.toHaveAttribute('target');
+});

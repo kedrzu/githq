@@ -70,9 +70,9 @@ refusedText:
 refusedDetail:
   en: 'GET …/jobs/{id}/logs → refused by githq'
 neverRanTitle:
-  en: '{job} never ran'
+  en: '{job} never started'
 neverRanText:
-  en: "It never started, so there's no log to read."
+  en: "GitHub didn't start it, so there's no log to read."
 neverRanDetail:
   en: 'conclusion: {conclusion}'
 search:

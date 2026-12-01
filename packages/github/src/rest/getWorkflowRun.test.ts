@@ -24,6 +24,16 @@ const RUN = {
     head_commit: { id: 'af427d1', message: 'fix(web): grow the track pickers\n\nThe dialogs.' },
     actor: { login: 'kedrzu', id: 1 },
     run_attempt: 3,
+    path: '.github/workflows/deploy.yml',
+    pull_requests: [
+        {
+            id: 1,
+            number: 397,
+            url: 'https://api.github.com/repos/kedrzu/githq/pulls/397',
+            head: { ref: 'feat/org-oauth', sha: 'af427d1', repo: { id: 1, name: 'githq' } },
+            base: { ref: 'main', sha: 'c5e5ae3', repo: { id: 1, name: 'githq' } },
+        },
+    ],
 };
 
 const PARAMS = { nameWithOwner: 'kedrzu/githq', runId: 41_507_834_451 };
@@ -47,6 +57,8 @@ test('reads the run with what its summary needs, and sends the held ETag', async
             headSha: 'af427d1b0fb8f9fc00e6ee5d05578fbc19f1e2c0',
             headCommitMessage: 'fix(web): grow the track pickers\n\nThe dialogs.',
             runAttempt: 3,
+            path: '.github/workflows/deploy.yml',
+            pullRequests: [{ number: 397, headRef: 'feat/org-oauth', baseRef: 'main' }],
         },
     });
     const [input, init] = requests[0] ?? [];
@@ -59,6 +71,18 @@ test('a run without a name or commit still reads, those told as unknown', async 
 
     expect(await getWorkflowRun(rest, PARAMS)).toMatchObject({
         run: { workflowName: null, headCommitMessage: null, runAttempt: 1 },
+    });
+});
+
+test('a run without its path or pull requests still reads, and a malformed pull request is skipped', async () => {
+    const bare = restAnswering([Response.json({ ...RUN, path: undefined, pull_requests: undefined })]);
+    const malformed = restAnswering([
+        Response.json({ ...RUN, pull_requests: [{ number: 1, head: { ref: 'a' } }, null, ...RUN.pull_requests] }),
+    ]);
+
+    expect(await getWorkflowRun(bare, PARAMS)).toMatchObject({ run: { path: null, pullRequests: [] } });
+    expect(await getWorkflowRun(malformed, PARAMS)).toMatchObject({
+        run: { pullRequests: [{ number: 397, headRef: 'feat/org-oauth', baseRef: 'main' }] },
     });
 });
 

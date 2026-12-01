@@ -83,4 +83,5 @@ An item is anything opened from a list: an issue, a pull request, a workflow.
 ## Starting things
 
 A single key never starts a workflow on GitHub: a re-run, a dispatch or a cancel goes through the command menu or an
-explicit button ([actions D10](../actions/DECISIONS.md#d10), [D15](../actions/DECISIONS.md#d15)).
+explicit button ([actions D10](../actions/DECISIONS.md#d10), [D15](../actions/DECISIONS.md#d15)). Re-runs and cancel
+have their buttons on every surface that shows a specific run or job ([actions D17](../actions/DECISIONS.md#d17)).
