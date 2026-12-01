@@ -138,7 +138,7 @@ Changed: a new `Checks` component column in App · Components; `Item / Checks` a
 instance of the new `Checks / List`; every instance's overrides carried over; W64, CH85 and CH86 redrawn and a new CH87.
 W64's round 1 entry was built (ticked) and stays; its redraw is the entry below.
 
-- [ ] App · Components (`pUvet`), row `Components` (`bQRpX`): new column `Checks` (`XcZuB`) after `Item sections`:
+- [x] App · Components (`pUvet`), row `Components` (`bQRpX`): new column `Checks` (`XcZuB`) after `Item sections`:
   - `Checks / Row` (`RHKCE`): 26 px high, padding 0 1 0 8; status icon (`HTUc7`, circle-x red), `Link` (`foSLP`: the
     name `PI1uU` in mono 12 and `Leaves the app` ↗ `TxwA8`, hidden), `Tag Required` (`T5gqsJ`, hidden), the detail
     (`MDsCt`, "failed after 2m 14s"), a spacer, then `Re-run job` (`ij7aN`, `Icon button / sm` with refresh-cw,
@@ -156,12 +156,12 @@ W64's round 1 entry was built (ticked) and stays; its redraw is the entry below.
     shown: ci / lint, ci / typecheck, ci / build, ci / test (node 22), CodeQL, Vercel ↗; 7–12 hidden: ci / unit,
     license / policy, ci / docs, Cloudflare Pages ↗, Codecov ↗, ci / e2e (firefox)), `Skipped fold` (`Q7lwt`,
     hidden), `Skipped rows` (`t7uxO7`, hidden, indented 20 px: deploy / production, release / publish, notify / slack).
-- [ ] `Item / Checks` (`JKPLA`): its rows `Check ci / test (node 20)` (`UGyTm`), `Check ci / e2e (chromium)`
+- [x] `Item / Checks` (`JKPLA`): its rows `Check ci / test (node 20)` (`UGyTm`), `Check ci / e2e (chromium)`
   (`ddP91`), `Check ci / e2e (webkit)` (`WCmgb`) and the folded `Check passed group` (`EezAP`, "6 passed lint, …" with
   a chevron at the end) → one `Check list` (`T2TugZ`, an instance of `Checks / List`); the header (`UYFLP`) stays.
   Its 15 instances follow, and through them the 10 `Item view / PR panel` (`pX8Wm`) instances, the 17
   `Item / Summary · pull request` (`NjMaL`) instances, `Item / Checks · phone` (`KeFvH`) and the 9 phone summaries.
-- [ ] `Commit details / Facts` (`NIaPG`): `Check list` (`a3Wdhx`: a failing row with duration and ↗, a hidden second,
+- [x] `Commit details / Facts` (`NIaPG`): `Check list` (`a3Wdhx`: a failing row with duration and ↗, a hidden second,
   "11 passed" folded) → `Check list` (`PHDAm`, an instance of `Checks / List`): deploy / preview (testing) failed
   after 3m 41s (no Required: a commit has none), 11 passed listed. Its 4 instances and the 11 `Commit details`
   (`CKaTw`) instances follow.
@@ -172,14 +172,14 @@ W64's round 1 entry was built (ticked) and stays; its redraw is the entry below.
   `KeFvH` (8 passed rows with the phone's names; the failing row's "6m 02s" → "4m 51s"), `HKITw`, the phone
   summaries `FUWE9`, `nkkJy`, `q5Pag`, `lCo9U`, `xySZQ`, `OA04b`, `AB1Wt`, and the commits' `AGnlT`, `REdEU`, `CFnEm`,
   `SYbeQ`, `Bwf4W`, `I5SpAE`.
-- [ ] Deleted `Item / Checks · phone, passed unfolded` (`nJ9Rk`) and `Item / Check · passed, nested` (`jA2Lv`): passed
+- [x] Deleted `Item / Checks · phone, passed unfolded` (`nJ9Rk`) and `Item / Check · passed, nested` (`jA2Lv`): passed
   checks no longer fold, so the unfolded state is the default. `Phone / Summary · pull request · checks failing, passed
   unfolded` (`SNC2N`) → `Phone / Summary · pull request · checks failing, every check listed` (`o5oDx`, an instance of
   `AB1Wt` without the replaced checks); MB98's summary (`ptTba` → `M0kXbb`) points at it.
 - [ ] Captions rewritten for the listed checks: CH55 (`nBcAG`), CH57 (`GuQLM`), MB98 (`nCQMK`), MB126 (`rqs3g`),
   MB263 (`PqUdr`).
 - [ ] App · Toolbar (`xFD8r`): x 5921 → 6753, 400 px after App · Components, which is 528 px wider with the new column.
-- [ ] W64 (`kx0Bv`), redrawn: the PR panel's checks (`nYYu8`) are the list with ci / test (node 20) Required, failed
+- [x] W64 (`kx0Bv`), redrawn: the PR panel's checks (`nYYu8`) are the list with ci / test (node 20) Required, failed
   after 2m 14s; ci / e2e (chromium), not required, failed after 6m 02s, hovered (`$bg-2`, underlined, Re-run job at
   the row's end); Vercel ↗ Deployment has failed, no button; 6 passed listed (Codecov ↗ in place of Vercel); "3
   skipped" folded; header "3 failing · 6 passed · 3 skipped"; the merge card's lines "3 checks failing · changes
@@ -191,7 +191,7 @@ W64's round 1 entry was built (ticked) and stays; its redraw is the entry below.
   → 1331, 322). Caption note (`tuUHq`) rewritten.
 - [ ] CH86 (`reMjx`), redrawn: its commit details (`TnYFx`) are CH85's list at rest (no hover, no button); the toast
   and status bar unchanged. Caption note (`U3BQow`) rewritten.
-- [ ] App · Commits (`DtWFt`), `Row of screens · Re-running a check` (`j5mmm`): new `CH87 · Skipped checks unfolded`
+- [x] App · Commits (`DtWFt`), `Row of screens · Re-running a check` (`j5mmm`): new `CH87 · Skipped checks unfolded`
   (`BxY6b`, screen `QkDSa`), CH85's window with the fold open and hovered (`$bg-2`, chevron-down), the names gone
   from the fold row and the three skipped checks listed under it, indented; no row hovered, no tooltip. Caption
   (`VBUX8`, `B21MRs`).

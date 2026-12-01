@@ -356,7 +356,7 @@ test('a failing check opens its run in the app, and Esc comes back to the commit
     await page.keyboard.press('k');
     await page.keyboard.press('Enter');
     await expect(graph.detailsHeadline).toHaveText('feat: sign in with GitHub');
-    await graph.details.getByRole('link', { name: `Log · ci / ci / run ${runId}` }).click();
+    await graph.details.getByRole('link', { name: `ci / ci / run ${runId}` }).click();
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/actions/runs/${runId}`);
     await expect(new WorkflowRunScreenHarness(page).job('build')).toBeVisible();
 

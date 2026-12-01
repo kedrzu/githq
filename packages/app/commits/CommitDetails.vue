@@ -1,4 +1,4 @@
-<!-- A commit's details (git-client D13, D16, CH18, CH20, CH55): the commit opened as an item (`OpenedCommit`), filling the shell's panel beside the repository's Commits section or the commit's page. A toolbar the full width — the repository and short sha; previous and next (`K`, `J`), the other arrangement when it is given ("Open full screen" on `⇧Enter`, "Back to the panel"), GitHub (`O`) and close (`Esc`) — over one scroll, the facts before the message, its content kept to the item's reading width at the left. Its headline; an author line (avatar, name, login, when it was committed, the short sha with a button copying the whole); a card of four titled groups — its pull request (`⇧O`), its checks (how many fail of how many, the failing ones by name, the passed folded into one row; the CI's rollup until they are read, and a link to them on GitHub when the read fails, D24), its parents (`P`, `⇧P`) and the branches and tags pointing at it; then its message (`CommitMessage`). A group not known yet holds an empty bar (CH58), one known to be empty says so in place (CH57). It draws at once from what the graph knows, the message arriving after; a commit not loaded (D12, CH16) says it is not in the graph's loaded history — with the age of the branch or tag chosen for it — and is quiet until it is read, one gone from the graph says so and stays readable (CH41), and a read that fails says so while the rest stays usable (CH40). It shows and reports: its keys are its host's (`OpenedCommit`; in the panel `K`/`J` are the graph's, moving its cursor), each shown on the row it presses. -->
+<!-- A commit's details (git-client D13, D16, CH18, CH20, CH55): the commit opened as an item (`OpenedCommit`), filling the shell's panel beside the repository's Commits section or the commit's page. A toolbar the full width — the repository and short sha; previous and next (`K`, `J`), the other arrangement when it is given ("Open full screen" on `⇧Enter`, "Back to the panel"), GitHub (`O`) and close (`Esc`) — over one scroll, the facts before the message, its content kept to the item's reading width at the left. Its headline; an author line (avatar, name, login, when it was committed, the short sha with a button copying the whole); a card of four titled groups — its pull request (`⇧O`), its checks (how many of each beside the title, as for a pull request, and the one check list, `CheckList`; the CI's rollup until they are read, and a link to them on GitHub when the read fails, D24), its parents (`P`, `⇧P`) and the branches and tags pointing at it; then its message (`CommitMessage`). A group not known yet holds an empty bar (CH58), one known to be empty says so in place (CH57). It draws at once from what the graph knows, the message arriving after; a commit not loaded (D12, CH16) says it is not in the graph's loaded history — with the age of the branch or tag chosen for it — and is quiet until it is read, one gone from the graph says so and stays readable (CH41), and a read that fails says so while the rest stays usable (CH40). It shows and reports: its keys are its host's (`OpenedCommit`; in the panel `K`/`J` are the graph's, moving its cursor), each shown on the row it presses. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -21,6 +21,7 @@ import Button from '@/components/Button.vue';
 import IconButton from '@/components/IconButton.vue';
 import Kbd from '@/components/Kbd.vue';
 import CheckList from '@/item/CheckList.vue';
+import { useCheckTexts } from '@/item/useCheckTexts.js';
 import type { ItemArrangement } from '@/item/itemRoutes.js';
 import type { OtherArrangement } from '@/item/useItemArrangement.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
@@ -69,6 +70,7 @@ const emit = defineEmits<{
 const store = useService(CommitGraphStore);
 const tracking = useService(TrackingStore);
 const t = useTranslate();
+const checkTexts = useCheckTexts();
 /** The one scroll under the toolbar, for the page's reading keys (`OpenedCommit`). */
 const scroll = useTemplateRef('scroll');
 
@@ -120,20 +122,8 @@ const parents = computed(() =>
 const checkList = computed(() =>
   checks.value?.kind === 'read' && checks.value.checks.length > 0 ? checks.value : null,
 );
-/** Beside the title: how many fail of how many, or that some still run; nothing when all passed, as the folded row says it. */
-const checksSummary = computed(() => {
-  const list = checkList.value;
-  if (!list) {
-    return null;
-  }
-
-  const failing = list.checks.filter(check => check.state === 'failing').length;
-  if (failing > 0) {
-    return { kind: 'failing' as const, failing, of: list.checkCount };
-  }
-
-  return list.checks.some(check => check.state === 'pending') ? { kind: 'running' as const } : null;
-});
+/** Beside the title, as for a pull request: "3 failing · 6 passed · 3 skipped". */
+const checksSummary = computed(() => (checkList.value ? checkTexts.count(checkList.value.checks) : null));
 const ci = computed(() => {
   const rollup = state.value?.ci;
   if (!rollup) {
@@ -340,21 +330,12 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
             <div :class="css.commitDetails_groupHead">
               <h3 :class="css.commitDetails_title">{{ t(l.checks) }}</h3>
               <span
-                v-if="checksSummary?.kind === 'failing'"
+                v-if="checksSummary"
                 :class="css.commitDetails_summary"
-              >
-                <span :class="css.commitDetails_ci_danger">{{
-                  t(l.failingCount, { count: checksSummary.failing })
-                }}</span>
-                <span :class="css.commitDetails_dim">{{ t(l.ofCount, { count: checksSummary.of }) }}</span>
-              </span>
-              <span
-                v-else-if="checksSummary?.kind === 'running'"
-                :class="[css.commitDetails_summary, css.commitDetails_ci_warning]"
-                >{{ t(l.ciRunning) }}</span
+                >{{ checksSummary }}</span
               >
             </div>
-            <!-- Keyed: the next commit's list starts folded, read before or not. -->
+            <!-- Keyed: the next commit's skipped checks start folded, read before or not. -->
             <CheckList
               v-if="checkList"
               :key="oid"
@@ -633,9 +614,8 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
 }
 
 .commitDetails_summary {
-  display: inline-flex;
-  gap: $spacing-4;
   font-size: $font-size-xs;
+  color: $color-fg-dim;
 }
 
 // Not known yet (CH58): an empty bar where the answer goes, so it never reads as "has none".

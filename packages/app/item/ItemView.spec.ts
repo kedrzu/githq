@@ -1567,3 +1567,27 @@ test('W64: a failing Actions check re-runs its job as an edit, offered only with
     await expect.element(page.getByText('e2e (chromium)').first()).toBeVisible();
     expect(rerun.elements()).toHaveLength(0);
 });
+
+test("W64: a pull request's checks are counted as a commit's, and an Actions check opens its run in the app once the repository is tracked", async () => {
+    await PullRequestFailing.run();
+    await expect
+        .element(page.getByRole('heading', { name: /^Checks/ }))
+        .toHaveTextContent('Checks2 failing · 1 running · 6 passed');
+    const check = page.getByRole('link', { name: 'ci / e2e (chromium)' });
+    await expect.element(check).toHaveAttribute('target', '_blank');
+
+    const tracked = Promise.withResolvers<void>();
+    await PullRequestFailing.run({
+        parameters: {
+            ...PullRequestFailing.parameters,
+            onTracking: (tracking: TrackingStore) => {
+                const { nameWithOwner } = F1_PULL_REQUEST.repository;
+                tracking.choose({ repositories: [{ nameWithOwner, id: 'R_1' }], projects: [] });
+                tracked.resolve();
+            },
+        },
+    });
+    await tracked.promise;
+    await expect.element(check).toHaveAttribute('href', '/acme/web/actions/runs/1');
+    await expect.element(check).not.toHaveAttribute('target');
+});

@@ -92,7 +92,7 @@ export const LongMessage: Story = {
     render: () => renderPanel({ width: 440, state: MERGED, body: sampleLongCommitBody(), refs: REFS }),
 };
 
-/** CH57: the checks passed and there is no pull request: the group says so, the passed folded into one row. */
+/** CH57: the checks passed and there is no pull request: the group says so, each passed check its own row. */
 export const ChecksPassedNoPullRequest: Story = {
     render: () =>
         renderPanel({

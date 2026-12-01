@@ -212,7 +212,7 @@ test('CH34, CH57, CH58: the pull request and checks not known yet: an empty bar 
     await expect.element(panel.getByText('No checks')).toBeVisible();
 });
 
-test('the rollup shows at once, with no note, while the checks are read; the list then takes its place, in order, what passed folded', async () => {
+test('the rollup shows at once, with no note, while the checks are read; the list then takes its place, in order, only what was skipped folded, its counts as a pull request says them', async () => {
     const answered = createPromise();
     const { panel } = await mount(
         {
@@ -240,18 +240,11 @@ test('the rollup shows at once, with no note, while the checks are read; the lis
     answered.resolve();
     await expect.element(panel.getByText('CI / build')).toBeVisible();
     await expect.element(panel.getByText('Failing', { exact: true })).not.toBeInTheDocument();
-    await expect.element(panel.getByText('1 failing')).toBeVisible();
-    await expect.element(panel.getByText('of 4')).toBeVisible();
-    expect(getRowStarts(panel.element())).toEqual(['CI / build', 'CI / e2e', '1 passed · 1 skipped']);
+    await expect.element(panel.getByText('1 failing · 1 running · 1 passed · 1 skipped')).toBeVisible();
+    expect(getRowStarts(panel.element())).toEqual(['CI / build', 'CI / e2e', 'CI / lint', '1 skipped']);
 
-    await panel.getByRole('button', { name: 'Show the checks that passed' }).click();
-    expect(getRowStarts(panel.element())).toEqual([
-        'CI / build',
-        'CI / e2e',
-        '1 passed · 1 skipped',
-        'CI / lint',
-        'CI / deploy',
-    ]);
+    await panel.getByRole('button', { name: /^1 skipped/ }).click();
+    expect(getRowStarts(panel.element())).toEqual(['CI / build', 'CI / e2e', 'CI / lint', '1 skipped', 'CI / deploy']);
 });
 
 test('an Actions job opens in the app in a tracked repository, and on GitHub in a new tab in any other', async () => {
@@ -260,7 +253,7 @@ test('an Actions job opens in the app in a tracked repository, and on GitHub in 
         states: new Map([['c1', { pullRequest: null, ci: 'FAILURE' }]]),
         checks: new Map([['c1', [sampleCheckRun('build', 'FAILURE')]]]),
     };
-    const log = 'Log · CI / build';
+    const log = 'CI / build';
 
     const tracked = await mount(options, 'c1', { tracked: true });
     const inApp = tracked.panel.getByRole('link', { name: log });
@@ -302,11 +295,11 @@ test("in a tracked repository another check's address opens in a new tab, and a 
         { tracked: true },
     );
 
-    const external = panel.getByRole('link', { name: 'Log · ci/external' });
+    const external = panel.getByRole('link', { name: 'ci/external' });
     await expect.element(external).toHaveAttribute('href', 'https://ci.example.com/build/1');
     await expect.element(external).toHaveAttribute('target', '_blank');
     await expect.element(panel.getByText('CI / build')).toBeVisible();
-    await expect.element(panel.getByRole('link', { name: 'Log · CI / build' })).not.toBeInTheDocument();
+    await expect.element(panel.getByRole('link', { name: 'CI / build' })).not.toBeInTheDocument();
 });
 
 test('a failed read keeps the rollup and links to the checks on GitHub, whatever the rollup; a commit with no checks says so, with no link', async () => {
@@ -351,13 +344,13 @@ test('more checks than a read holds: a link to all of them on GitHub', async () 
     await expect.element(more).toHaveAttribute('target', '_blank');
 });
 
-test("in the narrowest panel a check's name gives way and how long it ran stays; the folded row's names cut before its chevron", async () => {
+test("in the narrowest panel a check's name gives way and how long it ran stays; the skipped fold's names are cut inside the panel", async () => {
     const long = 'integration-tests-against-the-whole-of-the-staging-environment';
     const { panel } = await mount(
         {
             commits: [sampleCommit('c1', 10)],
             states: new Map([['c1', { pullRequest: null, ci: 'FAILURE' }]]),
-            checks: new Map([['c1', [sampleCheckRun(long, 'FAILURE'), sampleCheckRun(`${long}-passing`, 'SUCCESS')]]]),
+            checks: new Map([['c1', [sampleCheckRun(long, 'FAILURE'), sampleCheckRun(`${long}-skipped`, 'SKIPPED')]]]),
         },
         'c1',
         { width: 320 },
@@ -366,13 +359,13 @@ test("in the narrowest panel a check's name gives way and how long it ran stays;
     const ran = panel.getByText('failed after 2m 14s');
     await expect.element(ran).toBeVisible();
     expect(ran.element().scrollWidth).toBeLessThanOrEqual(ran.element().clientWidth);
-    const name = panel.getByText(`CI / ${long}`).element();
+    const name = panel.getByText(`CI / ${long}`, { exact: true }).element();
     expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
 
-    const names = panel.getByText(`${long}-passing`).element();
+    const names = panel.getByText(`CI / ${long}-skipped`).element();
     expect(names.scrollWidth).toBeGreaterThan(names.clientWidth);
-    const chevron = panel.getByRole('button', { name: 'Show the checks that passed' }).element();
-    expect(chevron.getBoundingClientRect().right).toBeLessThanOrEqual(panel.element().getBoundingClientRect().right);
+    const fold = panel.getByRole('button', { name: /^1 skipped/ }).element();
+    expect(fold.getBoundingClientRect().right).toBeLessThanOrEqual(panel.element().getBoundingClientRect().right);
 });
 
 test("CH57: no refs, no pull request, no checks, no parent: each group that stays says so, and a root has no parents' group", async () => {
