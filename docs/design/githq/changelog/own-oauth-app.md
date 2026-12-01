@@ -152,12 +152,12 @@ Choices the brief left open, made here (correct them in the next round if wrong)
 
 ### Landing
 
-- [ ] `Variants · Where the own-app option sits on the landing page` (`TJiU8`) with LP31–LP33: deleted. It was the
+- [x] `Variants · Where the own-app option sits on the landing page` (`TJiU8`) with LP31–LP33: deleted. It was the
   last frame of the web and brand row, so no gap is left.
 - [ ] Components · Landing (`Uk4Lh`): row `Row · Your organization's app` (`YEpdN`) deleted with `Landing / Own app
       gain` (`FZjgg`), `Landing / Own app section` (`jD5Pr`), `· phone` (`KgS63`) and `Landing / Own app line`
   (`cwyVF`).
-- [ ] New top-level `Question · Your organization's app as one more item in the Details bento` (`tFRm7`), amber, at
+- [x] New top-level `Question · Your organization's app as one more item in the Details bento` (`tFRm7`), amber, at
   the end of the web and brand row:
   - `LP34 · Question · Your organization's app in the Details bento` (`pu1hl`): a copy of the Details bento (`yKsf3`)
     whose Row 3 takes a third card, "Your organization's own app" (icon building-2, "Sign in through an OAuth App your
@@ -165,7 +165,7 @@ Choices the brief left open, made here (correct them in the next round if wrong)
     220 → 260 px like Row 2 so the bodies fit at a third of the width.
   - `LP35 · Question · … · on a phone` (`OU3Wo`): the phone bento (`fgrAC`) with the same card after "Stacks read as
     one".
-- [ ] Landing — githq.dev (`JJOFX`) and its mobile page (`ucqck`): unchanged; if LP34 is accepted, the card goes into
+- [x] Landing — githq.dev (`JJOFX`) and its mobile page (`ucqck`): unchanged; if LP34 is accepted, the card goes into
   `yKsf3` and `fgrAC`.
 
 ### Components
@@ -247,3 +247,16 @@ without the app's secret. The missing state is drawn from MB157 and T31's Sign o
 - [x] MB273's sheet (`FMzI0` in that instance): the text node became a frame holding the text and the link, because
   `Phone / Sheet / Sign out` (`xH9iP`) has no place for a link; the component is unchanged. The link is 14 px, the
   sheet's text size, not T31's 12.5 px.
+
+## Round 6 · implementation (the organization's-app card on the landing page)
+
+Asked: the owner approved LP34 and LP35, the round 3 question whether Row 3 of the Details bento may take a third card.
+Built in `packages/app/landing/LandingDetails.vue` (brief `.context/own-oauth-app-brief-impl-t10.md`).
+
+- [x] Landing — githq.dev (`JJOFX`), Details bento (`yKsf3`), `Row 3` (`rCjly`): three cards across like Row 2, height
+  220 → 260 px; new card `Your organization's own app` (`MGxpp`), LP34's card. The page grows by 40 px.
+- [x] Landing — githq.dev (mobile) (`ucqck`), Details bento (`fgrAC`): new last card `Your organization's own app`
+  (`RJyxD`), after "Stacks read as one", LP35's card.
+- [x] `Question · Your organization's app as one more item in the Details bento` (`tFRm7`) with LP34 (`pu1hl`) and LP35
+  (`OU3Wo`): deleted, the question settled. It was the last frame of the web and brand row, so nothing moved. The codes
+  LP34 and LP35 are retired.
