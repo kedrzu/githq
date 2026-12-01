@@ -55,18 +55,31 @@ export async function uploadAttachment(params: UploadAttachmentParams): Promise<
         signal: params.signal,
     });
 
-    // Not necessarily JSON: a refusal on the way (Cloudflare's 413) is HTML.
-    const text = await response.text();
-    const payload = parseJson(text);
+    return readAttachmentAnswer({ status: response.status, text: await response.text() });
+}
 
-    if (response.status === 201 && isPlainObject(payload) && typeof payload.url === 'string') {
+/** GitHub's answer to an attachment upload, as it came: its status and its body's text. */
+export interface AttachmentAnswer {
+    readonly status: number;
+    readonly text: string;
+}
+
+/**
+ * The URL GitHub's answer to an attachment upload gives, wherever the request was sent from. Throws
+ * {@link GitHubApiError} with GitHub's status and message on any other answer than a 201 with a URL.
+ */
+export function readAttachmentAnswer(answer: AttachmentAnswer): string {
+    // Not necessarily JSON: a refusal on the way (Cloudflare's 413) is HTML.
+    const payload = parseJson(answer.text);
+
+    if (answer.status === 201 && isPlainObject(payload) && typeof payload.url === 'string') {
         return payload.url;
     }
 
     const githubMessage = isPlainObject(payload) && typeof payload.message === 'string' ? payload.message : undefined;
     throw new GitHubApiError({
-        status: response.status,
-        message: `GitHub attachment upload failed: ${response.status} ${githubMessage ?? response.statusText}`,
+        status: answer.status,
+        message: `GitHub attachment upload failed: ${answer.status}${githubMessage === undefined ? '' : ` ${githubMessage}`}`,
         githubMessage,
         body: payload,
     });

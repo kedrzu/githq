@@ -61,35 +61,42 @@ export const UploadAttachmentCommand = defineCommand({
                     signal,
                 });
             } catch (error) {
-                throw toUploadError(error, signal);
+                throw toAttachmentUploadError(error, signal);
             }
         };
-
-        function toUploadError(error: unknown, signal: AbortSignal): AttachmentUploadError {
-            // Whatever an aborted upload rejected with, it was cancelled.
-            if (signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
-                return new AttachmentUploadError('aborted');
-            }
-
-            if (error instanceof AttachmentUploadError) {
-                return error;
-            }
-
-            if (!(error instanceof GitHubApiError)) {
-                // `fetch` rejects only when the request did not get an answer.
-                return new AttachmentUploadError('offline');
-            }
-
-            switch (error.status) {
-                case 401:
-                case 403:
-                case 404:
-                    return new AttachmentUploadError('noAccess');
-                case 413:
-                    return new AttachmentUploadError('tooLarge');
-                default:
-                    return new AttachmentUploadError('refused', error.githubMessage);
-            }
-        }
     },
 });
+
+/**
+ * What an attachment upload failed with, as the reason the user is told: whatever an aborted upload rejected with is
+ * `aborted`, GitHub's answer says why it refused, and anything else is no answer at all. Shared by the web and the
+ * desktop upload, so both tell the same failure the same way.
+ *
+ * @__NO_SIDE_EFFECTS__
+ */
+export function toAttachmentUploadError(error: unknown, signal: AbortSignal): AttachmentUploadError {
+    // Whatever an aborted upload rejected with, it was cancelled.
+    if (signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
+        return new AttachmentUploadError('aborted');
+    }
+
+    if (error instanceof AttachmentUploadError) {
+        return error;
+    }
+
+    if (!(error instanceof GitHubApiError)) {
+        // `fetch` rejects only when the request did not get an answer.
+        return new AttachmentUploadError('offline');
+    }
+
+    switch (error.status) {
+        case 401:
+        case 403:
+        case 404:
+            return new AttachmentUploadError('noAccess');
+        case 413:
+            return new AttachmentUploadError('tooLarge');
+        default:
+            return new AttachmentUploadError('refused', error.githubMessage);
+    }
+}
