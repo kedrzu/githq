@@ -7,6 +7,7 @@ import { matchText } from '@/testing/matchText.js';
 import * as stories from './WorkflowRunView.stories.js';
 
 const {
+    Annotated,
     Failed,
     InPanel,
     InvalidFile,
@@ -26,9 +27,10 @@ const {
     Overview,
     Passed,
     RunFailed,
+    NoAccess,
+    PullRequest,
     RunGone,
     Running,
-    SecondAttempt,
 } = composeStories(stories);
 
 const jobs = () => page.getByTestId('workflow-job').elements();
@@ -41,7 +43,7 @@ const matchPart = (text: string) => new RegExp(matchText(text).source.slice(1, -
 test('W4a: failed jobs first, the failed job selected with its steps, its failed step marked; the rest in GitHub’s order', async () => {
     await Failed.run();
 
-    await expect.element(page.getByRole('heading', { name: 'Deploy #4821', level: 1 })).toBeVisible();
+    await expect.element(page.getByRole('article', { name: 'Deploy #4821' })).toBeVisible();
     expect(jobNames()).toEqual(['build', 'lint', 'deploy', 'typecheck']);
     expect(selectedJob()?.textContent).toContain('build');
     await expect.element(page.getByText(matchText('1 failed · 1 skipped · 2 passed'))).toBeVisible();
@@ -52,25 +54,67 @@ test('W4a: failed jobs first, the failed job selected with its steps, its failed
     await expect.element(page.getByText('Failed step:')).toBeInTheDocument();
 });
 
-test('W4a: the summary says what the run is, at once', async () => {
+test('W66: the run’s column says what the run is at once: head, facts, actions', async () => {
     await Failed.run();
 
-    const summary = page.getByTestId('workflow-run-summary');
-    await expect.element(summary).toHaveTextContent('Failed');
-    await expect.element(summary).toHaveTextContent('main');
-    await expect.element(summary).toHaveTextContent('push');
-    await expect.element(summary).toHaveTextContent('4f1c9e2');
-    await expect.element(summary).toHaveTextContent('Move design tokens into the ui package');
-    await expect.element(summary).toHaveTextContent(/14m ago · took 3m 12s/u);
+    const head = page.getByTestId('workflow-run-head');
+    await expect
+        .element(head.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('Move design tokens into the ui package');
+    await expect.element(head).toHaveTextContent(/Deploy\s*#4821\s*Failed\s*took 3m 12s · 14m ago/u);
+    const facts = page.getByTestId('workflow-run-facts');
+    await expect
+        .element(facts)
+        .toHaveTextContent(/Workflow\s*Deploy\s*deploy\.yml\s*Event\s*push\s*Branch\s*main\s*Commit\s*4f1c9e2/u);
+    await expect.element(page.getByRole('button', { name: 'Re-run failed jobs' })).toBeVisible();
 });
 
-test('W4j: past the first attempt the summary says which', async () => {
-    await SecondAttempt.run();
-    // With the event, as the pen draws it, not at the end of the row.
-    await expect.element(page.getByTestId('workflow-run-summary')).toHaveTextContent(/push · attempt 2\s*4f1c9e2/u);
-
+test('W62, authorization: the run’s actions are there only for a user who may change its runs', async () => {
     await Failed.run();
-    await expect.element(page.getByTestId('workflow-run-summary')).not.toHaveTextContent('attempt');
+    await expect.element(page.getByRole('group', { name: 'Run actions' })).toBeVisible();
+
+    await NoAccess.run();
+    await expect.element(page.getByTestId('workflow-run-facts')).toBeVisible();
+    expect(page.getByRole('group', { name: 'Run actions' }).elements()).toHaveLength(0);
+    expect(page.getByRole('button', { name: /Re-run|Cancel run/u }).elements()).toHaveLength(0);
+    expect(jobNames()).toEqual(['build', 'lint', 'deploy', 'typecheck']);
+});
+
+test('the column’s buttons emit what ⌘K’s commands do', async () => {
+    const rerun = vi.fn();
+    const cancel = vi.fn();
+    await Failed.run({ args: { ...Failed.args, onRerun: rerun } });
+    await userEvent.click(page.getByRole('button', { name: 'Re-run failed jobs' }));
+    expect(rerun).toHaveBeenCalledTimes(1);
+
+    await Running.run({ args: { ...Running.args, onCancel: cancel } });
+    await userEvent.click(page.getByRole('button', { name: 'Cancel run' }));
+    expect(cancel).toHaveBeenCalledTimes(1);
+});
+
+test('W58: "Re-run job" in the log’s toolbar emits what ⌘K’s does, for the job showing, and gives the keys back', async () => {
+    const rerunJob = vi.fn();
+    await Annotated.run({ args: { ...Annotated.args, onRerunJob: rerunJob } });
+    const button = page.getByRole('button', { name: 'Re-run job' });
+
+    await userEvent.click(button);
+    expect(rerunJob).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 103, name: 'build' }));
+    expect(document.activeElement).not.toBe(button.element());
+
+    await Annotated.run({ args: { ...Annotated.args, canChangeRuns: false } });
+    await expect.element(page.getByTestId('workflow-annotation').first()).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Re-run job' })).not.toBeInTheDocument();
+});
+
+test('W67: a pull request’s run is titled as the pull request githq holds, which the facts link to in githq', async () => {
+    await PullRequest.run();
+
+    await expect
+        .element(page.getByRole('heading', { name: 'Move design tokens into the ui package', level: 1 }))
+        .toBeVisible();
+    await expect
+        .element(page.getByTestId('workflow-run-pull-request'))
+        .toHaveAttribute('href', '/fitloop/webapp/pull/482');
 });
 
 test('⌥J/⌥K move between the jobs, stopping at the ends; a click selects', async () => {
@@ -109,10 +153,12 @@ test('W34: at the overview ⌥J/⌥K move the cursor on the jobs, no log; Enter 
 test('W34: the toolbar links to the workflow, still named as the run is', async () => {
     await Overview.run();
 
-    await expect.element(page.getByRole('heading', { name: 'Deploy #4825', level: 1 })).toBeVisible();
-    await expect
-        .element(page.getByRole('link', { name: 'Deploy' }))
-        .toHaveAttribute('href', '/fitloop/webapp/actions/workflows/deploy.yml');
+    await expect.element(page.getByRole('article', { name: 'Deploy #4825' })).toBeVisible();
+    const links = page.getByRole('link', { name: 'Deploy' }).elements();
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+        '/fitloop/webapp/actions/workflows/deploy.yml',
+        '/fitloop/webapp/actions/workflows/deploy.yml',
+    ]);
 });
 
 test('in the panel the box fills it with no edges to drag; the button and ⇧Enter open it full screen', async () => {
@@ -141,7 +187,8 @@ test('W4e: the jobs and the log load in place, and Esc and O work meanwhile', as
     const openOnGitHub = vi.fn();
     await JobsLoading.run({ args: { ...JobsLoading.args, onClose: close, onOpenOnGitHub: openOnGitHub } });
 
-    await expect.element(page.getByTestId('workflow-run-summary')).toHaveTextContent('4f1c9e2');
+    await expect.element(page.getByTestId('workflow-run-head')).toHaveTextContent('Failed');
+    await expect.element(page.getByTestId('workflow-run-facts')).toHaveTextContent('4f1c9e2');
     await expect.element(page.getByTestId('workflow-jobs-placeholder')).toBeInTheDocument();
     await expect.element(page.getByTestId('workflow-log-placeholder')).toBeInTheDocument();
     await expect.element(page.getByTestId('workflow-log-size')).toHaveTextContent('Reading…');
@@ -158,11 +205,12 @@ test('W4e: the jobs and the log load in place, and Esc and O work meanwhile', as
 test('with nothing known of the run, the page still stands, naming it by its id', async () => {
     await NothingKnown.run();
 
-    await expect.element(page.getByRole('heading', { name: 'Run 4821', level: 1 })).toBeVisible();
+    await expect.element(page.getByRole('article', { name: 'Run 4821' })).toBeVisible();
+    await expect.element(page.getByText('Run 4821')).toBeVisible();
     await expect.element(page.getByTestId('workflow-jobs-placeholder')).toBeInTheDocument();
 });
 
-test('W4f: an invalid workflow file is a page of its own, the way on is GitHub', async () => {
+test('W4f: an invalid workflow file says so beside the run’s head and facts, the way on is GitHub', async () => {
     const openOnGitHub = vi.fn();
     await InvalidFile.run({ args: { ...InvalidFile.args, onOpenOnGitHub: openOnGitHub } });
 
@@ -172,6 +220,8 @@ test('W4f: an invalid workflow file is a page of its own, the way on is GitHub',
         .toBeVisible();
     await expect.element(page.getByText('deploy.yml · invalid workflow file')).toBeVisible();
     expect(jobs()).toEqual([]);
+    await expect.element(page.getByTestId('workflow-run-head')).toHaveTextContent('Failed');
+    await expect.element(page.getByTestId('workflow-run-facts')).toHaveTextContent('4f1c9e2');
     await userEvent.click(page.getByRole('button', { name: /See the error on GitHub/u }));
     expect(openOnGitHub).toHaveBeenCalledTimes(1);
 });
@@ -239,9 +289,7 @@ test('W4j: a running job says so with the way to GitHub, steps showing their sta
     await expect.element(page.getByText(/^status: in_progress · 14m 00s$/u)).toBeVisible();
     await expect.element(page.getByRole('button', { name: /Watch on GitHub/u })).toBeVisible();
     await expect.element(page.getByTestId('workflow-log-size')).toHaveTextContent('still running');
-    const summary = page.getByTestId('workflow-run-summary');
-    await expect.element(summary).toHaveTextContent('Running');
-    await expect.element(summary).toHaveTextContent(/started 14m ago · Deploy is still broken/u);
+    await expect.element(page.getByTestId('workflow-run-head')).toHaveTextContent(/Running\s*for 14m 00s/u);
     expect(steps().map(step => step.dataset.mark)).toEqual(['passed', 'running']);
     expect(jobNames()).toEqual(['build', 'deploy', 'lint']);
     // Waiting, as the head counts it, whatever GitHub's status for that is.
@@ -255,22 +303,22 @@ test('a passed run’s job works too: selected, its log there, no error', async 
     await Passed.run();
 
     expect(selectedJob()?.textContent).toContain('lint');
-    await expect.element(page.getByTestId('workflow-run-summary')).toHaveTextContent('Succeeded');
+    await expect.element(page.getByTestId('workflow-run-head')).toHaveTextContent('Succeeded');
     await expect.element(page.getByText('All good')).toBeVisible();
 });
 
-test('a skipped job says it never ran, not that its log is gone', async () => {
+test('a skipped job says it never started, not that its log is gone', async () => {
     await JobSkipped.run();
 
-    await expect.element(page.getByRole('heading', { name: 'deploy never ran' })).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'deploy never started' })).toBeVisible();
     await expect.element(page.getByText('conclusion: skipped')).toBeVisible();
     await expect.element(page.getByTestId('workflow-log-size')).toHaveTextContent('skipped');
 });
 
-test('a job cancelled before starting says it never ran, with its real conclusion, and no way to mistake it for a log gone', async () => {
+test('a job cancelled before starting says it never started, with its real conclusion, and no way to mistake it for a log gone', async () => {
     await JobCancelled.run();
 
-    await expect.element(page.getByRole('heading', { name: 'test (macos) never ran' })).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'test (macos) never started' })).toBeVisible();
     await expect.element(page.getByText('conclusion: cancelled')).toBeVisible();
     await expect.element(page.getByTestId('workflow-log-size')).toHaveTextContent('cancelled');
     await expect.element(page.getByRole('heading', { name: 'This log was garbage-collected' })).not.toBeInTheDocument();

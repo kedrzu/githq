@@ -35,6 +35,18 @@ test('D3: no two commands active together share a default key', () => {
     expect(findKeyConflicts(ALL).map(({ key, first, second }) => `${key}: ${first.id} and ${second.id}`)).toEqual([]);
 });
 
+test('actions D10, D17: no key starts a run again or stops it, only a button or the command menu', () => {
+    const runActions = [
+        definitions.rerunFailedJobs,
+        definitions.rerunAllJobs,
+        definitions.rerunJob,
+        definitions.cancelRun,
+    ];
+    expect(runActions.filter(definition => keyOf(definition) !== undefined || definition.otherKeys?.length)).toEqual(
+        [],
+    );
+});
+
 /** With `Mod`, `Alt` or `Control`, or a symbol on its own (`?`, `,`); `Shift` alone still types a letter. */
 function isAppWideKey(key: string) {
     const parts = key.split('+');

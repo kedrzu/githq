@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures.js';
 import { GitHubHttpError } from '../github/GitHubMock.js';
 import type { GitHubWorld } from '../github/GitHubWorld.js';
+import { AppShellHarness } from '../harnesses/AppShell.harness.js';
 import { CommitGraphHarness } from '../harnesses/CommitGraph.harness.js';
 import { ItemViewHarness } from '../harnesses/ItemView.harness.js';
 import { RepositoryScreenHarness } from '../harnesses/RepositoryScreen.harness.js';
@@ -356,7 +357,7 @@ test('a failing check opens its run in the app, and Esc comes back to the commit
     await page.keyboard.press('k');
     await page.keyboard.press('Enter');
     await expect(graph.detailsHeadline).toHaveText('feat: sign in with GitHub');
-    await graph.details.getByRole('link', { name: `Log · ci / ci / run ${runId}` }).click();
+    await graph.details.getByRole('link', { name: `ci / ci / run ${runId}` }).click();
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/actions/runs/${runId}`);
     await expect(new WorkflowRunScreenHarness(page).job('build')).toBeVisible();
 
@@ -375,6 +376,42 @@ test('a failing check opens its run in the app, and Esc comes back to the commit
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/commits`);
     await expect(graph.cursorRow).toContainText("Merge branch 'release/1.0'");
     await expect(graph.details).toHaveCount(0);
+});
+
+test("CH85, CH86: a commit's failing check re-runs its job from its row; GitHub refusing it is the run's refusal toast naming the check, the status bar's segment red, the check as it was", async ({
+    page,
+    github,
+}) => {
+    const sample = createSampleTrackedWork();
+    sample.world.workflow({ repository: SAMPLE_REPOSITORY, name: 'Deploy', runs: [] });
+    const runId = sample.world.workflowRun(SAMPLE_REPOSITORY, 'Deploy', { conclusion: 'failure', minutesAgo: 30 });
+    const [jobId] = sample.world.runJobs(SAMPLE_REPOSITORY, runId, [
+        { name: 'build', conclusion: 'failure', steps: [] },
+    ]);
+    giveHistory(sample.world, SAMPLE_REPOSITORY, [runId]);
+    sample.world.refuseRerun(SAMPLE_REPOSITORY, 403, 'Must have admin rights to Repository.');
+    await openTrackedWork(page, github, sample.world);
+    await page.goto(commitPanel('commits', 'f1'));
+    const graph = new CommitGraphHarness(page, SAMPLE_REPOSITORY);
+    const shell = new AppShellHarness(page);
+    const check = graph.details.getByRole('listitem').filter({ hasText: `ci / run ${runId}` });
+
+    await check.hover();
+    await check.getByRole('button', { name: 'Re-run job' }).click();
+
+    await expect(shell.toasts).toHaveCount(1);
+    await expect(shell.toasts).toContainText(
+        new RegExp(`ci / ci / run ${runId} wasn['’]t\\sre-run:\\sno\\spermission`, 'u'),
+    );
+    await expect(shell.toasts).toContainText(/the\scheck\sis\sstill\sfailed/u);
+    await expect(shell.toasts.getByRole('link', { name: /Open on GitHub/u })).toHaveAttribute(
+        'href',
+        `https://github.com/${SAMPLE_REPOSITORY}/actions/runs/${runId}`,
+    );
+    await expect(shell.failedRerun).toHaveText(/Re-run\srefused\sby\sGitHub/u);
+    await expect(check).toContainText('failed');
+    const rerun = `/repos/${SAMPLE_REPOSITORY}/actions/jobs/${jobId}/rerun`;
+    expect(github.restCalls.filter(call => call.method === 'POST' && call.url.pathname === rerun)).toHaveLength(1);
 });
 
 test('with a workflow open in the panel, a click on a commit in Commits opens the commit in its place', async ({

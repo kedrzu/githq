@@ -40,7 +40,7 @@ test('a workflow failing on the default branch: the sidebar counts it and marks 
     // The world numbers runs as it records them: Deploy's failure is the second.
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/actions/runs/2`);
-    await expect(new WorkflowRunScreenHarness(page).heading('Deploy #2')).toBeVisible();
+    await expect(new WorkflowRunScreenHarness(page).named('Deploy #2')).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL('/dashboard/workflows');
@@ -91,7 +91,7 @@ test('back from a run, the row moved to is still the selected one', async ({ pag
     await expect(screen.workflow('Deploy')).toHaveAttribute('aria-current', 'true');
 
     await page.keyboard.press('Enter');
-    await expect(new WorkflowRunScreenHarness(page).heading('Deploy #1')).toBeVisible();
+    await expect(new WorkflowRunScreenHarness(page).named('Deploy #1')).toBeVisible();
     await page.keyboard.press('Escape');
 
     await expect(screen.workflow('Deploy')).toHaveAttribute('aria-current', 'true');

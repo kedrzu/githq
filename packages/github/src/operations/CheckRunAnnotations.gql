@@ -1,0 +1,20 @@
+# The annotations of check runs, by their node ids (an Actions job's `node_id`): where GitHub tells why a job failed
+# before it started, with no steps and no log. Up to 100 ids a call.
+query CheckRunAnnotations($ids: [ID!]!) {
+    nodes(ids: $ids) {
+        ... on CheckRun {
+            id
+            annotations(first: 50) {
+                nodes {
+                    ...CheckRunAnnotationFields
+                }
+            }
+        }
+    }
+}
+
+fragment CheckRunAnnotationFields on CheckAnnotation {
+    annotationLevel
+    title
+    message
+}

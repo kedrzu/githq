@@ -195,6 +195,15 @@ export class ItemViewHarness {
         );
     }
 
+    /** A pull request's check, by its name, in the Checks list under its properties (`PullRequestChecks`). */
+    check(name: string): Locator {
+        return this.root
+            .locator('section')
+            .filter({ has: this.page.getByRole('heading', { name: /^Checks/u, level: 2 }) })
+            .getByRole('listitem')
+            .filter({ hasText: name });
+    }
+
     /** A comment or a reviewer's line holding `text`. */
     entry(text: string): Locator {
         return this.root.getByRole('listitem').filter({ hasText: text });

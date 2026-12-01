@@ -70,7 +70,7 @@ const props = withDefaults(
     offerRun?: boolean;
     /** The command menu offers "Disable workflow" or "Enable workflow", which the details say. */
     offerToggle?: boolean;
-    /** The user may re-run and cancel the repository's runs: the command menu offers it for the run under the cursor. */
+    /** The user may re-run and cancel the repository's runs: each run's row and, for the run under the cursor, the command menu offer it. */
     canChangeRuns?: boolean;
     /** Epoch ms the ages are counted to. */
     now: number;
@@ -91,6 +91,7 @@ const emit = defineEmits<{
   readMore: [];
   groupBy: [groupBy: WorkflowRunsGroupBy];
   runWorkflow: [];
+  rerun: [run: GitHubWorkflowRun];
   rerunAll: [run: GitHubWorkflowRun];
   cancel: [run: GitHubWorkflowRun];
 }>();
@@ -356,6 +357,7 @@ interface Standing {
             @group-by="emit('groupBy', $event)"
             @read-more="emit('readMore')"
             @open-run="emit('openRun', $event)"
+            @rerun="emit('rerun', $event)"
             @rerun-all="emit('rerunAll', $event)"
             @cancel="emit('cancel', $event)"
           />

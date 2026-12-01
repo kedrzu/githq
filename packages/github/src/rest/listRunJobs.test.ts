@@ -11,6 +11,7 @@ const PARAMS = { nameWithOwner: 'kedrzu/githq', runId: 41_507_834_451 };
 /** A job as GitHub answers it, with fields githq does not keep. */
 const JOB = {
     id: 125_492_293_728,
+    node_id: 'CR_kwDOV9CKMs8AAAAhCLg-4A',
     run_id: 41_507_834_451,
     name: 'deploy',
     status: 'completed',
@@ -29,6 +30,8 @@ const JOB = {
         },
         { name: 'E2E', status: 'pending', conclusion: null, number: 15 },
     ],
+    labels: ['ubuntu-latest'],
+    runner_name: 'GitHub Actions 2',
 };
 
 test('asks 100 a page with the held ETag and reports 304 while the jobs did not move', async () => {
@@ -51,6 +54,7 @@ test('reads a job with its steps, a step’s missing times and a step number’s
         jobs: [
             {
                 id: 125_492_293_728,
+                nodeId: 'CR_kwDOV9CKMs8AAAAhCLg-4A',
                 name: 'deploy',
                 status: 'completed',
                 conclusion: 'failure',
@@ -74,9 +78,22 @@ test('reads a job with its steps, a step’s missing times and a step number’s
                         completedAt: null,
                     },
                 ],
+                labels: ['ubuntu-latest'],
             },
         ],
     });
+});
+
+test('a job without its node id or labels still reads, with none of them', async () => {
+    const job = { ...JOB, node_id: undefined, labels: undefined };
+    const rest = restAnswering([Response.json({ jobs: [job, { ...JOB, labels: ['self-hosted', 7] }] })]);
+
+    const result = await listRunJobs(rest, PARAMS);
+
+    expect(result.status === 200 && result.jobs.map(({ nodeId, labels }) => ({ nodeId, labels }))).toEqual([
+        { nodeId: '', labels: [] },
+        { nodeId: 'CR_kwDOV9CKMs8AAAAhCLg-4A', labels: ['self-hosted'] },
+    ]);
 });
 
 test('follows the `Link` through every page, and keeps no ETag: the first page’s says nothing of a job on another', async () => {

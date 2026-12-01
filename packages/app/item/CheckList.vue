@@ -1,20 +1,17 @@
-<!-- A list of checks, of a pull request's head commit or of a commit: failing ones first, each with how long it ran and its log — a required one tagged "Required" — then those still running; the ones that passed fold into one row that opens, and those GitHub did not give are a link to it. In a narrow panel a check's name gives way before how long it ran, and the folded row's names give way before its chevron. -->
+<!-- The one list of checks, of a pull request's head commit or of a commit (W64, CH85, CH87; `Checks / List`): failing ones first — a required one tagged "Required" — then those still running, then each that passed, every one its own row (`CheckRow`): a link to its run in the app, or out of it marked ↗, and on a failing Actions job, for a user who may change the repository's runs, "Re-run job" at its far right end. Skipped ones fold under one row that is wholly a button — a chevron, "3 skipped", their names muted and clipped — which opens and closes them, listed under it, indented. Those GitHub did not give are a link to it. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { ArrowUpRight, ChevronDown, ChevronRight, CircleCheck } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-vue-next';
+import { computed, ref, useId } from 'vue';
 
 import Button from '@/components/Button.vue';
-import IconButton from '@/components/IconButton.vue';
 import MotionList from '@/components/MotionList.vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import type { ItemCheck } from '@/store/ItemDetailTypes.js';
-import { getWorkflowRunPathOfUrl } from '@/tracking/trackingRoutes.js';
 
 import * as l from './CheckList.loc.js';
+import CheckRow from './CheckRow.vue';
 import { compareChecks } from './compareChecks.js';
-import { getCheckIcon } from './getCheckIcon.js';
-import RequiredTag from './RequiredTag.vue';
 import { useCheckTexts } from './useCheckTexts.js';
 
 const props = defineProps<{
@@ -32,115 +29,84 @@ const props = defineProps<{
   requiredIds?: readonly string[] | null;
   /** The app has a page for the repository's runs: a check that is an Actions run or job links there, not to GitHub. */
   runsInApp?: boolean;
+  /**
+   * The user may re-run the repository's runs (`getRepositoryDispatchBlock`): a failing check that is an Actions job
+   * offers "Re-run job".
+   */
+  canRerun?: boolean;
+}>();
+
+const emit = defineEmits<{
+  /** "Re-run job" on a failing check's row: the caller re-runs its job (`ItemCheck.jobId`). */
+  rerun: [check: ItemCheck];
 }>();
 
 const t = useTranslate();
 const checkTexts = useCheckTexts();
-const nameList = new Intl.ListFormat(APP_LANGUAGE, { style: 'narrow', type: 'unit' });
-const expanded = ref(false);
+const id = useId();
+const nameList = new Intl.ListFormat(APP_LANGUAGE, { style: 'short', type: 'unit' });
+const skippedOpen = ref(false);
 
 const sorted = computed(() => props.checks.toSorted(compareChecks));
-const attention = computed(() => sorted.value.filter(check => check.state === 'failing' || check.state === 'pending'));
-const settled = computed(() => sorted.value.filter(check => check.state === 'passing' || check.state === 'skipped'));
-
-const settledTitle = computed(() => {
-  const passing = settled.value.filter(check => check.state === 'passing').length;
-  const skipped = settled.value.length - passing;
-  const parts: string[] = [];
-  if (passing > 0) {
-    parts.push(t(l.passedCount, { count: passing }));
-  }
-
-  if (skipped > 0) {
-    parts.push(t(l.skippedCount, { count: skipped }));
-  }
-
-  return parts.join(' · ');
-});
-
+const listed = computed(() => sorted.value.filter(check => check.state !== 'skipped'));
+const skipped = computed(() => sorted.value.filter(check => check.state === 'skipped'));
 const more = computed(() => props.checkCount - props.checks.length);
-
-function getLogLink(url: string) {
-  const path = props.runsInApp ? getWorkflowRunPathOfUrl(url) : null;
-  return path === null
-    ? { link: url, icon: ArrowUpRight, target: '_blank', rel: 'noopener noreferrer' }
-    : { link: path };
-}
 </script>
 
 <template>
   <div :class="css.checkList">
     <MotionList :class="css.checkList_list">
-      <li
-        v-for="check in attention"
+      <CheckRow
+        v-for="check in listed"
         :key="check.id"
-        :class="[css.checkList_check, check.state === 'failing' && css.checkList_check_failing]"
-      >
-        <component
-          :is="getCheckIcon(check.state)"
-          :class="[css.checkList_icon, css[`checkList_icon_${check.state}`]]"
-          aria-hidden="true"
-        />
-        <span :class="css.checkList_name">{{ checkTexts.name(check) }}</span>
-        <RequiredTag v-if="check.state === 'failing' && requiredIds?.includes(check.id)" />
-        <span :class="css.checkList_ran">{{ checkTexts.describe(check, now) }}</span>
-        <Button
-          v-if="check.url"
-          v-bind="getLogLink(check.url)"
-          variant="link"
-          tone="accent"
-          size="sm"
-          :aria-label="`${t(l.log)} · ${checkTexts.name(check)}`"
-        >
-          {{ t(l.log) }}
-        </Button>
-      </li>
+        :check="check"
+        :now="now"
+        :required="requiredIds?.includes(check.id)"
+        :runs-in-app="runsInApp"
+        :can-rerun="canRerun"
+        @rerun="emit('rerun', check)"
+      />
       <li
-        v-if="settled.length > 0"
-        key="settled"
-        :class="css.checkList_check"
+        v-if="skipped.length > 0"
+        key="skipped"
       >
-        <CircleCheck
-          :class="[css.checkList_icon, css.checkList_icon_passing]"
-          aria-hidden="true"
-        />
-        <span :class="css.checkList_count">{{ settledTitle }}</span>
-        <span :class="css.checkList_names">{{ nameList.format(settled.map(check => check.name)) }}</span>
-        <IconButton
-          :icon="expanded ? ChevronDown : ChevronRight"
-          :label="expanded ? t(l.hidePassed) : t(l.showPassed)"
-          :aria-expanded="expanded"
-          @click="expanded = !expanded"
-        />
-      </li>
-      <template v-if="expanded">
-        <li
-          v-for="check in settled"
-          :key="check.id"
-          :class="[css.checkList_check, css.checkList_check_nested]"
+        <button
+          type="button"
+          :class="css.checkList_fold"
+          :aria-expanded="skippedOpen"
+          :aria-controls="skippedOpen ? `${id}-skipped` : undefined"
+          @click="skippedOpen = !skippedOpen"
         >
           <component
-            :is="getCheckIcon(check.state)"
-            :class="[css.checkList_icon, css[`checkList_icon_${check.state}`]]"
+            :is="skippedOpen ? ChevronDown : ChevronRight"
+            :class="css.checkList_chevron"
             aria-hidden="true"
           />
-          <span :class="css.checkList_name">{{ checkTexts.name(check) }}</span>
-          <span :class="css.checkList_ran">{{ checkTexts.describe(check, now) }}</span>
-          <Button
-            v-if="check.url"
-            v-bind="getLogLink(check.url)"
-            variant="link"
-            tone="accent"
-            size="sm"
-            :aria-label="`${t(l.log)} · ${checkTexts.name(check)}`"
+          <span :class="css.checkList_count">{{ t(l.skippedCount, { count: skipped.length }) }}</span>
+          <span
+            v-if="!skippedOpen"
+            :class="css.checkList_names"
+            >{{ nameList.format(skipped.map(check => checkTexts.name(check))) }}</span
           >
-            {{ t(l.log) }}
-          </Button>
-        </li>
-      </template>
+        </button>
+        <ul
+          v-if="skippedOpen"
+          :id="`${id}-skipped`"
+          :class="[css.checkList_list, css.checkList_skipped]"
+        >
+          <CheckRow
+            v-for="check in skipped"
+            :key="check.id"
+            :check="check"
+            :now="now"
+            :runs-in-app="runsInApp"
+          />
+        </ul>
+      </li>
     </MotionList>
     <Button
       v-if="more > 0"
+      :class="css.checkList_more"
       variant="link"
       size="sm"
       :icon="ArrowUpRight"
@@ -169,56 +135,41 @@ function getLogLink(url: string) {
   list-style: none;
 }
 
-.checkList_check {
+// The skipped checks, under their fold, indented 20 px.
+.checkList_skipped {
+  padding: 2px 0 0 $spacing-20;
+}
+
+// One 26 px row, wholly the button.
+.checkList_fold {
+  @include focus-ring(-2px);
+
   display: flex;
   gap: $spacing-8;
   align-items: center;
-  min-height: 26px;
-  padding: 2px $spacing-8;
+  width: 100%;
+  height: 26px;
+  padding: 0 $spacing-8;
+  font: inherit;
   font-size: $font-size-xs;
+  color: inherit;
+  text-align: left;
   white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: none;
   border-radius: $radius-md;
+
+  &:hover {
+    background: $color-bg-2;
+  }
 }
 
-.checkList_check_failing {
-  background: $color-bg-3;
-}
-
-.checkList_check_nested {
-  padding-left: 29px;
-}
-
-.checkList_icon {
+.checkList_chevron {
   flex: none;
   width: 13px;
   height: 13px;
-}
-
-.checkList_icon_failing {
-  color: $color-red;
-}
-
-.checkList_icon_pending {
-  color: $color-amber;
-}
-
-.checkList_icon_passing {
-  color: $color-green;
-}
-
-.checkList_icon_skipped {
-  color: $color-fg-3;
-}
-
-// The one thing in a check's row that gives way.
-.checkList_name {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: $font-family-mono;
-  color: $color-fg;
+  color: $color-fg-2;
 }
 
 .checkList_count {
@@ -227,12 +178,13 @@ function getLogLink(url: string) {
   color: $color-fg-2;
 }
 
-// How long it ran never shrinks; it grows to keep the log at the row's end.
-.checkList_ran {
-  flex: 1 0 auto;
-  color: $color-fg-dim;
+// Clear of the rows above by enough for its 24 px target.
+.checkList_more {
+  align-self: flex-start;
+  margin-top: $spacing-4;
 }
 
+// The names give way.
 .checkList_names {
   flex: 1;
   min-width: 0;

@@ -652,6 +652,7 @@ function needsMetadata(request: EditRequest) {
         case 'dequeue':
         case 'deleteBranch':
         case 'rerunFailedChecks':
+        case 'rerunJob':
             return false;
         default:
             return assertNever(request);
@@ -751,6 +752,8 @@ function isAllowed(
             return permissions.restoreBranch;
         case 'rerunFailedChecks':
             return permissions.rerunChecks;
+        case 'rerunJob':
+            return permissions.rerunJob;
         default:
             return assertNever(request);
     }

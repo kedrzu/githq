@@ -29,6 +29,10 @@ export interface ActionsWorldJob {
     readonly status: string;
     readonly conclusion: string | null;
     readonly steps: readonly unknown[];
+    /** Its check run's node id; none when absent. */
+    readonly node_id?: string;
+    /** ISO; `null` when absent. */
+    readonly completed_at?: string;
 }
 
 /** A repository's GitHub Actions in the fake GitHub; the test changes it between polls. */
@@ -239,10 +243,10 @@ function answerRun(request: TestGraphQLRequest, found: ActionsWorldRepository, p
     return conditional(request, {
         total_count: list.length,
         jobs: list.map(job => ({
-            ...job,
             started_at: run.createdAt,
             completed_at: null,
             html_url: `https://github.com/acme/web/actions/runs/${run.id}/job/${job.id}`,
+            ...job,
         })),
     });
 }

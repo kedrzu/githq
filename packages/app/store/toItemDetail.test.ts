@@ -21,6 +21,7 @@ test("neutral and skipped runs are told alike in a pull request's row and its de
     const node = samplePullRequestDetailNode('PR_1', MONDAY);
     const run = {
         __typename: 'CheckRun' as const,
+        databaseId: 1,
         detailsUrl: null,
         startedAt: MONDAY,
         completedAt: MONDAY,
@@ -65,6 +66,7 @@ test("a pull request's checks are told passing, failing, pending or skipped from
     const node = samplePullRequestDetailNode('PR_1', MONDAY);
     const run = {
         __typename: 'CheckRun' as const,
+        databaseId: 1,
         detailsUrl: null,
         startedAt: MONDAY,
         completedAt: MONDAY,
@@ -111,6 +113,7 @@ test("a pull request's checks are told passing, failing, pending or skipped from
         kind: 'status',
         name: 'ci/legacy',
         workflow: null,
+        jobId: null,
         state: 'failing',
         cancelled: false,
         url: 'https://ci.test/1',

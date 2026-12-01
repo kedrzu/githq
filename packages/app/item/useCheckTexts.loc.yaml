@@ -25,3 +25,5 @@ runningCount:
   en: '{count} running'
 passedCount:
   en: '{count} passed'
+skippedCount:
+  en: '{count} skipped'

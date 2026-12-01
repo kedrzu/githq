@@ -1191,6 +1191,7 @@ test('only the commit asked for has its checks read, once a minute, and a re-rea
                 kind: 'checkRun',
                 name: 'first',
                 workflow: 'ci',
+                jobId: 11,
                 state: 'passing',
                 cancelled: false,
                 url: 'https://github.com/acme/web/actions/runs/1',
@@ -1424,6 +1425,7 @@ function checkRun(name: string): PullRequestCheckFieldsFragment {
     return {
         __typename: 'CheckRun',
         id: `CR_${name}`,
+        databaseId: 11,
         name,
         status: 'COMPLETED',
         conclusion: 'SUCCESS',

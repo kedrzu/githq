@@ -385,12 +385,14 @@ export const Huge: Story = {
 function viewOf(steps: readonly GitHubWorkflowStep[], lines: readonly string[], conclusion = 'failure') {
     const job: GitHubWorkflowJob = {
         id: 103,
+        nodeId: 'CR_103',
         name: 'build',
         status: 'completed',
         conclusion,
         startedAt: '2026-11-02T14:00:00Z',
         completedAt: '2026-11-02T14:02:00Z',
         steps,
+        labels: ['ubuntu-latest'],
     };
     return {
         job,

@@ -898,6 +898,7 @@ function check(name: string, state: ItemCheck['state'], completedMinutes: number
         kind: 'checkRun',
         name,
         workflow: 'ci',
+        jobId: 1,
         state,
         cancelled: false,
         url: null,

@@ -1,4 +1,4 @@
-<!-- A job's log, the document the run's page is read in (actions W4a, W4d, W4h). It opens with the cursor on the failed step's first error and the lines above it in view, or at the end with no error marker. Passed steps are folded but part of the document; moving the cursor into one opens it. Only the rows in view are in the DOM, so a log of 100,000 lines stays smooth (`useLogWindow`); a wrapped line's height is estimated, then measured once it shows. Lines are in the Code role's font and size, 2px tighter than its line height (`codeTypography`), sized anew as it changes or its font comes in, holding what you look at. Log text is untrusted: shown as text only, its bidi and invisible characters as what they are, each isolated from the text around it, in the DOM as they were so that they copy; and a very long line is cut, "… N more characters" opening the rest of it, wrapped, whichever way the others go. Keys: J/K line (and the arrows), ⇧J/⇧K step, E/⇧E error, Space fold, G/⇧G top/end, D/U half a page, Enter the rest of a line cut, Y a link to the line, in GitHub's form; W and T are `WorkflowLogToolbar`'s. A selection with the mouse stays, its start kept in the DOM while the view moves. Search (W4b, W4c): / or ⌘F opens the bar in the toolbar's place, ⌘F because the browser's own find can't see lines not drawn. It searches the whole job in memory, folded steps included, and what a marked line is drawn with (`findLogMatches`), a moment after the typing stops; landing on a match opens its step, shows its line past the cut if that is where it is, and brings it into view. Enter or N next, ⇧N previous, wrapping around. Tab shows only the matching lines (`buildLogDocument`'s `only`): Space opens a gap in place, Enter returns to the full log at the line, in the search's field too, and a key that would land in a step left out lands on the nearest row that shows. Esc closes and returns to where the view was, unless Enter from only the matches chose a line. The parent keeps the query as the job changes. -->
+<!-- A job's log, the document the run's page is read in (actions W4a, W4d, W4h). It opens with the cursor on the failed step's first error and the lines above it in view, or at the end with no error marker. Passed steps are folded but part of the document; moving the cursor into one opens it. Only the rows in view are in the DOM, so a log of 100,000 lines stays smooth (`useLogWindow`); a wrapped line's height is estimated, then measured once it shows. Lines are in the Code role's font and size, 2px tighter than its line height (`codeTypography`), sized anew as it changes or its font comes in, holding what you look at. Log text is untrusted: shown as text only, its bidi and invisible characters as what they are, each isolated from the text around it, in the DOM as they were so that they copy; and a very long line is cut, "… N more characters" opening the rest of it, wrapped, whichever way the others go. Keys: J/K line (and the arrows), ⇧J/⇧K step, E/⇧E error, Space fold, G/⇧G top/end, D/U half a page, Enter the rest of a line cut, Y a link to the line, in GitHub's form; W and T are `WorkflowLogToolbar`'s. A selection with the mouse stays, its start kept in the DOM while the view moves. Search (W4b, W4c): / or ⌘F opens the bar in the toolbar's place, ⌘F because the browser's own find can't see lines not drawn. It searches the whole job in memory, folded steps included, and what a marked line is drawn with (`findLogMatches`), a moment after the typing stops; landing on a match opens its step, shows its line past the cut if that is where it is, and brings it into view. Enter or N next, ⇧N previous, wrapping around. Tab shows only the matching lines (`buildLogDocument`'s `only`): Space opens a gap in place, Enter returns to the full log at the line, in the search's field too, and a key that would land in a step left out lands on the nearest row that shows. Esc closes and returns to where the view was, unless Enter from only the matches chose a line. The parent keeps the query as the job changes, and puts its tools after the job's size and the job's annotations under the toolbar. -->
 <script lang="ts" setup>
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -86,6 +86,13 @@ const emit = defineEmits<{
   matches: [matches: LogMatches | null];
   /** The search's field took or lost the focus. */
   searchFieldFocus: [focused: boolean];
+}>();
+
+defineSlots<{
+  /** The job's tools in the toolbar, right after its size. */
+  tools?(): unknown;
+  /** Between the toolbar and the log: the job's annotations. */
+  head?(): unknown;
 }>();
 
 /** What is searched for; `null` with the search closed. Kept by the parent, as it outlives one job's log. */
@@ -1070,6 +1077,9 @@ function measureCharacterWidth() {
       :size="size"
       @pressed="focusLog"
     >
+      <template #tools>
+        <slot name="tools" />
+      </template>
       <span
         v-if="noMarker"
         :class="css.workflowJobLog_noMarker"
@@ -1099,6 +1109,7 @@ function measureCharacterWidth() {
         </Button>
       </span>
     </WorkflowLogToolbar>
+    <slot name="head" />
     <div :class="css.workflowJobLog_body">
       <div :class="css.workflowJobLog_main">
         <div

@@ -1,0 +1,8 @@
+annotations:
+  en: Annotations
+failure:
+  en: 'Failure:'
+warning:
+  en: 'Warning:'
+showMore:
+  en: 'Show {count} more'
