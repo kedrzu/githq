@@ -1,5 +1,6 @@
 import type { BrowserContext, Page, Request, Route } from '@playwright/test';
 
+import { ATTACHMENTS_PATH } from '@githq/github/attachments.js';
 import type { Sdk } from '@githq/github/generated.gen.js';
 import type { GitHubGraphQLErrorEntry } from '@githq/github/GitHubApiError.js';
 import {
@@ -99,6 +100,26 @@ export interface GitHubTokenExchange {
     readonly expiresIn?: number | null;
     readonly scopes: readonly string[];
 }
+
+/**
+ * A file the app uploads to GitHub's user attachments (`POST /api/attachments`, which the Worker passes on to
+ * `uploads.github.com`), as the mock read it from the request it checked.
+ */
+export interface GitHubAttachmentUpload {
+    /** The token from the `Authorization: token <t>` header, the only form GitHub accepts there. */
+    readonly token: string;
+    /** `repository_id`: the repository's `databaseId`. */
+    readonly repositoryId: number;
+    /** `name`: the file's name. */
+    readonly name: string;
+    /** `content_type`: the file's MIME type. */
+    readonly contentType: string;
+    /** The file's bytes, sent as they are. */
+    readonly body: Buffer;
+}
+
+/** What an upload is answered with: the attachment's URL (`https://github.com/user-attachments/assets/<uuid>`), or GitHub refusing it. */
+export type GitHubAttachmentAnswer = string | GitHubHttpError;
 
 /** GitHub's GraphQL allowance, sent with every answer as `x-ratelimit-*`. */
 /**
@@ -219,7 +240,8 @@ const AVATAR_PNG = Buffer.from(
  * always answered `204` and recorded ({@link revokedTokens}), and its renewal of an expiring token
  * (`POST /api/auth/refresh`), answered for the refresh tokens a test registers ({@link tokenRefresh}), and the two
  * requests of the Device Flow of an organization's own app it relays (`POST /api/auth/device/code`, `…/device/token`),
- * answered as a test says ({@link deviceCode}, {@link devicePoll}) and recorded. The Worker's other way to GitHub, the redirect to its consent screen, is answered like a request to that screen (Chromium would
+ * answered as a test says ({@link deviceCode}, {@link devicePoll}) and recorded, and its pass-through of a file's
+ * upload (`POST /api/attachments`), checked and answered as a test says ({@link attachments}). The Worker's other way to GitHub, the redirect to its consent screen, is answered like a request to that screen (Chromium would
  * not route it).
  *
  * The issue search (`GET /search/issues`), which every signed-in app polls for "my work", is always answered:
@@ -272,6 +294,9 @@ export class GitHubMock {
         pattern: RegExp;
         handler: (request: GitHubRestRequest, match: RegExpExecArray) => GitHubRestAnswer;
     }[] = [];
+    private attachmentHandler:
+        | ((upload: GitHubAttachmentUpload) => GitHubAttachmentAnswer | Promise<GitHubAttachmentAnswer>)
+        | null = null;
     private tokenExchangeAnswer: GitHubTokenExchange | GitHubHttpError | null = null;
     private readonly revoked: string[] = [];
     private readonly revocations: object[] = [];
@@ -322,6 +347,11 @@ export class GitHubMock {
         await context.route(
             url => url.pathname === OAUTH_DEVICE_TOKEN_PATH,
             route => this.handleDevicePoll(route),
+        );
+        await context.route(
+            // The upload of a file, which the Worker passes on to `uploads.github.com`: answered in the browser too.
+            url => url.pathname === ATTACHMENTS_PATH,
+            route => this.handleAttachment(route),
         );
     }
 
@@ -423,6 +453,18 @@ export class GitHubMock {
     /** Answers the `github.com` page at `path` (`/login/oauth/authorize`) by its full address. */
     web(path: string, handler: (url: URL) => GitHubWebAnswer): void {
         this.pages.set(path, handler);
+    }
+
+    /**
+     * Answers the app's uploads of a file (`POST /api/attachments`) as the Worker would after passing them to GitHub.
+     * Only a request GitHub would take reaches `handler` — a `token` authorization, a numeric `repository_id`, a name, a
+     * content type and a body; any other is answered `400` and fails the test ({@link assertAllRouted}). Without a
+     * handler, every upload is unrouted.
+     */
+    attachments(
+        handler: (upload: GitHubAttachmentUpload) => GitHubAttachmentAnswer | Promise<GitHubAttachmentAnswer>,
+    ): void {
+        this.attachmentHandler = handler;
     }
 
     /** Answers the app's token exchange (`POST /api/auth/token`) as the Worker would after asking GitHub. */
@@ -681,6 +723,29 @@ export class GitHubMock {
         );
     }
 
+    private async handleAttachment(route: Route) {
+        const request = route.request();
+        const handler = this.attachmentHandler;
+        if (!handler) {
+            await this.reject(route, describe(request));
+            return;
+        }
+
+        const upload = readAttachmentUpload(request);
+        if (typeof upload === 'string') {
+            this.unrouted.push(`${describe(request)} — ${upload}`);
+            await route.fulfill({ status: 400, json: { message: upload } });
+            return;
+        }
+
+        const answer = await handler(upload);
+        await route.fulfill(
+            answer instanceof GitHubHttpError
+                ? { status: answer.status, json: { message: answer.message } }
+                : { status: 201, json: { url: answer } },
+        );
+    }
+
     private async handleRevocation(route: Route) {
         const request = route.request();
         const body: unknown = parseJson(request.postData());
@@ -825,6 +890,33 @@ function readOperationName(query: string) {
 function readToken(request: Request) {
     const authorization = request.headers().authorization;
     return authorization?.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : null;
+}
+
+/** The upload a request to `POST /api/attachments` makes, or what is wrong with it. */
+function readAttachmentUpload(request: Request): GitHubAttachmentUpload | string {
+    if (request.method() !== 'POST') {
+        return 'not a POST';
+    }
+
+    const authorization = request.headers().authorization;
+    if (!authorization?.startsWith('token ')) {
+        return `authorization is not "token <t>": ${authorization}`;
+    }
+
+    const query = new URL(request.url()).searchParams;
+    const repositoryId = Number(query.get('repository_id'));
+    if (!Number.isInteger(repositoryId) || repositoryId <= 0) {
+        return `repository_id is not a repository's databaseId: ${query.get('repository_id')}`;
+    }
+
+    const name = query.get('name');
+    const contentType = query.get('content_type');
+    const body = request.postDataBuffer();
+    if (!name || !contentType || !body || body.length === 0) {
+        return 'no name, content type or body';
+    }
+
+    return { token: authorization.slice('token '.length), repositoryId, name, contentType, body };
 }
 
 function describe(request: Request) {
