@@ -12,7 +12,7 @@ placements of the run's actions.
 Changed: four new rows of screens in App · Workflows below `WKSWz`, a new component group; no existing screen or shared
 component touched.
 
-- [ ] Components · Workflows (`olSuI`): new group `Run annotations and actions` (`Q4M6e`): `Workflow / Annotation`
+- [x] Components · Workflows (`olSuI`): new group `Run annotations and actions` (`Q4M6e`): `Workflow / Annotation`
   (`J85tTh`) and `· warning` (`s35rd6`), `Workflow / Annotations` (`usALV`) and `· capped` (`J92oy`), `Workflow / Run
   actions` (`Q6eXIL`) with `· running` (`wwiOQ`) and `· passed` (`Zuk2P`), `Workflow / Run row · hovered, action`
   (`zFW6B`) and `· selected, action` (`Jx7Uj`).
@@ -20,9 +20,9 @@ component touched.
   summary` (`K0TpGE`), `W56 · Variant B · In the header toolbar` (`qknCi`). Superseded by round 2's layout variants.
 - [ ] App · Workflows (`IEyTW`): new `W57 · A job GitHub never started, with its reason` (`S32Ns`), `W58 · A failed
   job's annotations above its log` (`f98P8`), `W59 · The re-run split button, open` (`KYbxW`), `W60 · A running run`
-  (`MIow3`), `W61 · A passed run` (`tbQpn`), `W62 · Without write access` (`ZYp92`), `W63 · A workflow's runs, with a row
-  action` (`LJ3d5`), `W64 · A pull request's failing check, re-run from its row` (`kx0Bv`), `W65 · Many annotations,
-  capped` (`DMByo`).
+  (`MIow3`), `W61 · A passed run` (`tbQpn`), `W62 · Without write access` (`ZYp92`), `W64 · A pull request's failing
+  check, re-run from its row` (`kx0Bv`), `W65 · Many annotations, capped` (`DMByo`).
+- [x] App · Workflows (`IEyTW`): new `W63 · A workflow's runs, with a row action` (`LJ3d5`).
 
 ## Round 2 · owner feedback, agent brief
 
@@ -50,7 +50,7 @@ they are, to be redrawn once a layout is picked.
     "3 more ▾".
   - In all six the run summary line and the actions bar across the pane are gone, and the toolbar's breadcrumb reads
     repository / workflow, then the run number, with no state icon.
-- [ ] W63 (`LJ3d5`): tooltip `Re-run failed jobs` (`QeTxk`) moved from over run #4822 to beside the hovered row's
+- [x] W63 (`LJ3d5`): tooltip `Re-run failed jobs` (`QeTxk`) moved from over run #4822 to beside the hovered row's
   (#4821) button.
 - [ ] W64 (`kx0Bv`): tooltip `Re-run job` (`bhYOI`) moved from beside the Vercel row to beside the hovered
   `ci / e2e (chromium)` row's button.

@@ -351,7 +351,7 @@ for (const [label, params] of READ_ONLY_REPOSITORIES) {
     });
 }
 
-test('W40: full screen, ⌘K cancels the run under the cursor while it goes, and re-runs all the jobs of one that finished', async ({
+test('W40, W63: full screen, ⌘K cancels the run under the cursor while it goes, re-runs all the jobs of one that finished, and the failed jobs of one that failed', async ({
     page,
     github,
 }) => {
@@ -360,6 +360,7 @@ test('W40: full screen, ⌘K cancels the run under the cursor while it goes, and
         repository: SAMPLE_REPOSITORY,
         name: 'Deploy',
         runs: [
+            { conclusion: 'failure', minutesAgo: 60 },
             { conclusion: 'success', minutesAgo: 40 },
             { conclusion: null, minutesAgo: 20 },
         ],
@@ -367,21 +368,38 @@ test('W40: full screen, ⌘K cancels the run under the cursor while it goes, and
     await openTrackedWork(page, github, world);
     await page.goto(DEPLOY_PAGE);
     const deploy = new WorkflowItemHarness(page, 'Deploy');
-    await expect(deploy.run(2)).toHaveAttribute('aria-current', 'true');
+    await expect(deploy.run(3)).toHaveAttribute('aria-current', 'true');
 
     const menu = new CommandMenuHarness(page);
     await menu.open();
     await expect(menu.option(/Re-run all jobs/u)).toHaveCount(0);
-    await expect(menu.option(/Cancel run/u)).toContainText('#2');
+    await expect(menu.option(/Re-run failed jobs/u)).toHaveCount(0);
+    await expect(menu.option(/Cancel run/u)).toContainText('#3');
     await page.keyboard.press('Escape');
     await menu.run('Cancel run');
     await expect
-        .poll(() => github.restCalls.filter(call => call.url.pathname.endsWith('/actions/runs/2/cancel')).length)
+        .poll(() => github.restCalls.filter(call => call.url.pathname.endsWith('/actions/runs/3/cancel')).length)
         .toBe(1);
+
+    await page.keyboard.press('j');
+    await expect(deploy.run(2)).toHaveAttribute('aria-current', 'true');
+    await menu.open();
+    await expect(menu.option(/Cancel run/u)).toHaveCount(0);
+    await expect(menu.option(/Re-run failed jobs/u)).toHaveCount(0);
+    await expect(menu.option(/Re-run all jobs/u)).toContainText('#2');
+    await page.keyboard.press('Escape');
 
     await page.keyboard.press('j');
     await expect(deploy.run(1)).toHaveAttribute('aria-current', 'true');
     await menu.open();
-    await expect(menu.option(/Cancel run/u)).toHaveCount(0);
     await expect(menu.option(/Re-run all jobs/u)).toContainText('#1');
+    await expect(menu.option(/Re-run failed jobs/u)).toContainText('#1');
+    await page.keyboard.press('Escape');
+    await menu.run('Re-run failed jobs');
+    await expect
+        .poll(
+            () =>
+                github.restCalls.filter(call => call.url.pathname.endsWith('/actions/runs/1/rerun-failed-jobs')).length,
+        )
+        .toBe(1);
 });

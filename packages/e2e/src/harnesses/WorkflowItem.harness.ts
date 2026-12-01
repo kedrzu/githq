@@ -40,9 +40,9 @@ export class WorkflowItemHarness {
         return this.runs.locator('[data-run-key]');
     }
 
-    /** The row of the run numbered `number` (`#12`). */
+    /** The button of the run numbered `number` (`#12`): named by its title and number, it opens the run. */
     run(number: number): Locator {
-        return this.runRows.filter({ hasText: new RegExp(`#${number}(?!\\d)`, 'u') });
+        return this.runs.getByRole('button', { name: new RegExp(`#${number}$`, 'u') });
     }
 
     /** The groups' headings, each its name and how many runs it holds ("Failed 2"). */
