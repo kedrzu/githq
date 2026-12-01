@@ -1,5 +1,6 @@
-<!-- A run's log pane (actions W4a): the job, how far its log is and the toggles of how it shows on top, whatever the log's state, the job's log (`WorkflowJobLog`) — or what stands in for it — and the key hints along the bottom, those that lead somewhere: none past retention, none for errors with no error marker, a search's own while one is open (W4b, W4c), and with its field focused only the field's. In its place: placeholder lines while it is read (W4e); the job still running, its log landing here by itself once it finishes (W4j); past GitHub's retention, with the failed step named (W4g); a read that failed, with GitHub's real answer and Enter to try again (W4i); a log the desktop app refused, which says so and can be tried again, or one too big for it, which GitHub is the way to and nothing tries again; a job that never ran, skipped or cancelled before it started, with its conclusion. A failure stays in here: the jobs and every other job's log keep working. -->
+<!-- A run's log pane (actions W4a): the job, how far its log is and the toggles of how it shows on top, whatever the log's state, the job's log (`WorkflowJobLog`) — or what stands in for it — and the key hints along the bottom, those that lead somewhere: none past retention, none for errors with no error marker, a search's own while one is open (W4b, W4c), and with its field focused only the field's. In its place: placeholder lines while it is read (W4e); the job still running, its log landing here by itself once it finishes (W4j); past GitHub's retention, with the failed step named (W4g); a read that failed, with GitHub's real answer and Enter to try again (W4i); a log the desktop app refused, which says so and can be tried again, or one too big for it, which GitHub is the way to and nothing tries again; a job that never started, skipped or cancelled before it did, with its conclusion and runner in the head and its conclusion again under the message. Above the log or what stands in for it, the job's failures and warnings (`WorkflowAnnotations`, W57, W58, W65). "Re-run job" (the same as ⌘K's, no key: D10) for a finished job, where the user may change the repository's runs: an `sm` tool after the job's size in the head (W58), an `md` action beside "Open on GitHub" for a job that never started (W57). A failure stays in here: the jobs and every other job's log keep working. -->
 <script lang="ts" setup>
+import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { CircleSlash, FileX, Ghost, Github, Hourglass, RotateCw, ShieldX, Unplug } from 'lucide-vue-next';
@@ -23,6 +24,7 @@ import type { WorkflowLogPane } from './buildWorkflowRun.js';
 import type { LogMatches } from './utils/findLogMatches.js';
 import { getJobMark } from './utils/getJobMark.js';
 import type { LogLineAddress } from './utils/logLineHash.js';
+import WorkflowAnnotations from './WorkflowAnnotations.vue';
 import WorkflowJobLog from './WorkflowJobLog.vue';
 import WorkflowLogToolbar from './WorkflowLogToolbar.vue';
 import * as l from './WorkflowRunLogPane.loc.js';
@@ -40,6 +42,8 @@ const props = defineProps<{
   now: number;
   /** The Code role as drawn, which the log is in. */
   codeTypography: TypographyRoleValues<CodeFontId>;
+  /** The user may change the repository's runs and the run has finished (`canChangeRuns`): a finished job can be re-run. */
+  canRerunJob?: boolean;
 }>();
 
 /** What is searched for in the log; `null` with the search closed. It outlives one job's log, as the pane does. */
@@ -52,6 +56,8 @@ const emit = defineEmits<{
   openOnGitHub: [];
   /** "Try again" was pressed. */
   retry: [];
+  /** "Re-run job" was pressed: the job showing. */
+  rerunJob: [job: GitHubWorkflowJob];
 }>();
 
 /** A hint along the bottom: the keys, and what they do. */
@@ -102,7 +108,7 @@ const size = computed(() => {
     case 'refused':
       return t(l.notLoaded);
     case 'neverRan':
-      return getConclusion(pane);
+      return [getConclusion(pane), ...pane.job.labels].join(' · ');
     default:
       return assertNever(pane);
   }
@@ -152,6 +158,11 @@ const message = computed((): LogMessage | null => {
 });
 
 const canRetry = computed(() => props.pane.kind === 'failed' || props.pane.kind === 'refused');
+/** The job showing, when "Re-run job" is offered for it. */
+const rerunnableJob = computed(() => {
+  const { job } = props.pane;
+  return props.canRerunJob && job?.status === 'completed' ? job : null;
+});
 const hints = computed((): readonly KeyHint[] => {
   const { pane } = props;
   const job = { keys: [keyOf(definitions.nextJob), keyOf(definitions.previousJob)], label: t(l.job) };
@@ -285,12 +296,46 @@ function getFailedMessage(pane: Extract<WorkflowLogPane, { kind: 'failed' }>): L
       :code-typography="codeTypography"
       @matches="matches = $event"
       @search-field-focus="searchFieldFocused = $event"
-    />
-    <WorkflowLogToolbar
-      v-else
-      :job="pane.job?.name ?? null"
-      :size="size"
-    />
+    >
+      <template #tools>
+        <Button
+          v-if="rerunnableJob"
+          variant="ghost"
+          size="sm"
+          :icon="definitions.rerunJob.icon"
+          tid="workflow-log-rerun-job"
+          @click="emit('rerunJob', rerunnableJob)"
+        >
+          {{ t(definitions.rerunJob.title) }}
+        </Button>
+      </template>
+      <template #head>
+        <WorkflowAnnotations :annotations="pane.annotations" />
+      </template>
+    </WorkflowJobLog>
+    <template v-else>
+      <WorkflowLogToolbar
+        :job="pane.job?.name ?? null"
+        :size="size"
+      >
+        <template #tools>
+          <Button
+            v-if="rerunnableJob && pane.kind !== 'neverRan'"
+            variant="ghost"
+            size="sm"
+            :icon="definitions.rerunJob.icon"
+            tid="workflow-log-rerun-job"
+            @click="emit('rerunJob', rerunnableJob)"
+          >
+            {{ t(definitions.rerunJob.title) }}
+          </Button>
+        </template>
+      </WorkflowLogToolbar>
+      <WorkflowAnnotations
+        :key="pane.job?.id"
+        :annotations="pane.annotations"
+      />
+    </template>
     <div
       v-if="pane.kind === 'loading'"
       :class="css.workflowRunLogPane_placeholders"
@@ -331,6 +376,15 @@ function getFailedMessage(pane: Extract<WorkflowLogPane, { kind: 'failed' }>): L
             @click="emit('retry')"
           >
             {{ t(l.tryAgain) }}
+          </Button>
+          <Button
+            v-if="rerunnableJob && pane.kind === 'neverRan'"
+            variant="secondary"
+            :icon="definitions.rerunJob.icon"
+            tid="workflow-log-rerun-job"
+            @click="emit('rerunJob', rerunnableJob)"
+          >
+            {{ t(definitions.rerunJob.title) }}
           </Button>
           <Button
             variant="secondary"

@@ -1,4 +1,4 @@
-<!-- A run's overview on its page (actions W34), where a run with nothing failed opens: how it ended and how long it took ("Succeeded in 3m 54s"), how its jobs stand ("All 7 jobs passed."), its jobs over time — a bar per job from when it started to when it completed, against the first start and the last end, a running one to now. What the run is and who started it the run's column says beside it (W61), so the overview doesn't repeat it. No artifacts and no environment (actions D16). -->
+<!-- A run's overview on its page (actions W34), where a run with nothing failed opens: how it ended and how long it took ("Succeeded in 3m 54s"), how its jobs stand ("All 7 jobs passed."), its jobs over time — a bar per job from when it started to when it completed, against the first start and the last end, a running one to now, how long each took right after its bar (W61). What the run is and who started it the run's column says beside it (W61), so the overview doesn't repeat it. No artifacts and no environment (actions D16). -->
 <script lang="ts" setup>
 import type { GitHubWorkflowRunDetail } from '@githq/github/rest/getWorkflowRun.js';
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
@@ -125,9 +125,9 @@ const timeline = computed(() => getJobTimeline(props.jobs, props.now));
 </template>
 
 <style lang="scss" module="css">
-// The bars' column, after the jobs' names; the times follow the bars.
+// The bars' column, after the jobs' names; each time follows its bar (W61), not the far edge.
 $name-width: 160px;
-$time-width: 64px;
+$bar-width: 520px;
 
 .workflowRunOverview {
   display: flex;
@@ -197,7 +197,7 @@ $time-width: 64px;
 
 .workflowRunOverview_bar {
   display: grid;
-  grid-template-columns: $name-width minmax(0, 1fr) $time-width;
+  grid-template-columns: $name-width minmax(0, $bar-width) auto;
   gap: $spacing-12;
   align-items: center;
 }
@@ -243,7 +243,6 @@ $time-width: 64px;
   font-family: $font-family-mono;
   font-size: $font-size-2xs;
   color: $color-fg-dim;
-  text-align: right;
   white-space: nowrap;
 }
 </style>

@@ -1,3 +1,4 @@
+import type { WorkflowJobAnnotation } from '@githq/github/readCheckRunAnnotations.js';
 import type { GitHubWorkflowJob, GitHubWorkflowStep } from '@githq/github/rest/listRunJobs.js';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { fn } from 'storybook/test';
@@ -28,6 +29,16 @@ const LOG_TEXT = [
     `${stepStart(3)} Bye`,
 ].join('\n');
 
+const BUILD_ANNOTATIONS: readonly WorkflowJobAnnotation[] = [
+    { level: 'failure', title: null, message: 'Process completed with exit code 1.' },
+    {
+        level: 'warning',
+        title: null,
+        message:
+            'Node.js 16 actions are deprecated. Please update the following actions to use Node.js 20: actions/checkout@v3, actions/setup-node@v3.',
+    },
+];
+
 const meta = {
     component: WorkflowRunLogPane,
     args: {
@@ -41,6 +52,7 @@ const meta = {
         codeTypography: PHONE_TYPOGRAPHY.code,
         onOpenOnGitHub: fn(),
         onRetry: fn(),
+        onRerunJob: fn(),
     },
     decorators: [() => ({ template: '<div style="display: flex; height: 500px; width: 900px"><story /></div>' })],
 } satisfies Meta<typeof WorkflowRunLogPane>;
@@ -51,6 +63,72 @@ type Story = StoryObj<typeof meta>;
 
 /** W4a: the job's log, with the keys it answers to along the bottom. */
 export const Ready: Story = {};
+
+/**
+ * W58: a job that ran and failed, for a user who may change the repository's runs: its failure and warning above the
+ * log, "Re-run job" after its size.
+ */
+export const Annotated: Story = {
+    args: {
+        pane: {
+            kind: 'ready',
+            job: BUILD_JOB,
+            log: parseJobLog(LOG_TEXT, BUILD_STEPS),
+            annotations: BUILD_ANNOTATIONS,
+        },
+        canRerunJob: true,
+    },
+};
+
+/** W65: seven annotations, failures first: three, then "Show 4 more". */
+export const ManyAnnotations: Story = {
+    args: {
+        pane: {
+            kind: 'ready',
+            job: BUILD_JOB,
+            log: parseJobLog(LOG_TEXT, BUILD_STEPS),
+            annotations: [
+                {
+                    level: 'failure',
+                    title: 'Run summary › opens the run at its failed job',
+                    message: 'Expected "bundle".',
+                },
+                {
+                    level: 'failure',
+                    title: 'Run summary › counts a never started job',
+                    message: 'Timed out in 5000 ms.',
+                },
+                { level: 'failure', title: null, message: 'Process completed with exit code 1.' },
+                { level: 'failure', title: 'Run strip › marks a cancelled job', message: 'Snapshot mismatch.' },
+                { level: 'failure', title: null, message: 'Test failed: renders the run summary' },
+                ...BUILD_ANNOTATIONS.slice(1),
+                { level: 'warning', title: 'Cache', message: 'Failed to save the cache.' },
+            ],
+        },
+        canRerunJob: true,
+    },
+};
+
+/**
+ * W57: a job GitHub never started, cancelled on macos-latest, the failure annotation its only word of why; "Re-run job"
+ * beside "Open on GitHub".
+ */
+export const NeverStartedWithReason: Story = {
+    args: {
+        pane: {
+            kind: 'neverRan',
+            job: { ...job(108, 'bundle', 'cancelled'), labels: ['macos-latest'] },
+            annotations: [
+                {
+                    level: 'failure',
+                    title: null,
+                    message: 'The job was not acquired by Runner of type hosted even after multiple attempts',
+                },
+            ],
+        },
+        canRerunJob: true,
+    },
+};
 
 /** W4h: no error marker: the keys say nothing of errors. */
 export const ReadyNoMarker: Story = {

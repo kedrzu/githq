@@ -1,4 +1,4 @@
-<!-- A workflow's run (actions W4a, W34, W66, W67), the same view on its page or in the panel beside a repository's Workflows section: the toolbar across it, navigation only — the repository, the workflow (a link to its page, when known) and the run's number, the other arrangement ("Open full screen" from the panel: the button, `⇧Enter`, ⌘K; "Back to the panel" from the page while the panel fits: the button, ⌘K), GitHub (`O`) and back (`Esc`) —, then, on the page in a centred box of the item page's width (D9, the same setting, its edges dragged), in the panel across its whole width, one resizable column scrolling as one beside the right side (`ColumnSplit`, dragged from 280 to 560px, kept on this device): what the run is (`WorkflowRunHead`), what it ran and why (`WorkflowRunFacts`), its actions (`WorkflowRunActions`), then its jobs (`WorkflowRunJobs`) with the selected job's steps; on the right the selected job's log (`WorkflowRunLogPane`) or, for a run opened with nothing failed, the run's overview (`WorkflowRunOverview`) with a key bar under it. What is known shows at once; the jobs, then the log, load in place, and nothing else waits for them (W4e). With no jobs to show the column keeps the head and the facts, and the right side says why: an invalid workflow file (W4f), a run GitHub won't show, a read that failed, or a run with no jobs. Keys while it is shown, never from a field — it takes the focus as it opens: ⌥J/⌥K move between the jobs (at the overview, the cursor on them), Enter tries a failed read again or, at the overview, opens the cursor's job's log, O opens the selected job on GitHub, the run with none selected, also in ⌘K. The log's own keys are `WorkflowJobLog`'s, Esc among them while a search is open; the search belongs to this page, not to one job's log: selecting another job keeps the query and searches that job, and its matches count in the jobs' column. Re-running the failed jobs goes by a button in the column and by ⌘K, first in it, with no key anywhere (D10), and with no question asked (W4k); so do, where the user may change the repository's runs, re-running all the jobs of a run that finished and cancelling a run that goes (offered dimmed in ⌘K once it finished, W40); re-running the job under the cursor is ⌘K's. ⌘K also copies the run's link and opens its workflow. -->
+<!-- A workflow's run (actions W4a, W34, W66, W67), the same view on its page or in the panel beside a repository's Workflows section: the toolbar across it, navigation only — the repository, the workflow (a link to its page, when known) and the run's number, the other arrangement ("Open full screen" from the panel: the button, `⇧Enter`, ⌘K; "Back to the panel" from the page while the panel fits: the button, ⌘K), GitHub (`O`) and back (`Esc`) —, then, on the page in a centred box of the item page's width (D9, the same setting, its edges dragged), in the panel across its whole width, one resizable column scrolling as one beside the right side (`ColumnSplit`, dragged from 280 to 560px, kept on this device): what the run is (`WorkflowRunHead`), what it ran and why (`WorkflowRunFacts`), its actions (`WorkflowRunActions`), then its jobs (`WorkflowRunJobs`) with the selected job's steps; on the right the selected job's log (`WorkflowRunLogPane`) or, for a run opened with nothing failed, the run's overview (`WorkflowRunOverview`) with a key bar under it. What is known shows at once; the jobs, then the log, load in place, and nothing else waits for them (W4e). With no jobs to show the column keeps the head and the facts, and the right side says why: an invalid workflow file (W4f), a run GitHub won't show, a read that failed, or a run with no jobs. Keys while it is shown, never from a field — it takes the focus as it opens: ⌥J/⌥K move between the jobs (at the overview, the cursor on them), Enter tries a failed read again or, at the overview, opens the cursor's job's log, O opens the selected job on GitHub, the run with none selected, also in ⌘K. The log's own keys are `WorkflowJobLog`'s, Esc among them while a search is open; the search belongs to this page, not to one job's log: selecting another job keeps the query and searches that job, and its matches count in the jobs' column. Re-running the failed jobs goes by a button in the column and by ⌘K, first in it, with no key anywhere (D10), and with no question asked (W4k); so do, where the user may change the repository's runs, re-running all the jobs of a run that finished and cancelling a run that goes (offered dimmed in ⌘K once it finished, W40); re-running the job under the cursor is ⌘K's, and the job's pane offers it for the job showing. ⌘K also copies the run's link and opens its workflow. -->
 <script lang="ts" setup>
 import { PAGE_WIDTH as ITEM_PAGE_WIDTH } from '@/item/ItemView.vue';
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
@@ -97,7 +97,7 @@ const emit = defineEmits<{
   rerun: [];
   /** "Re-run all jobs", in the column or ⌘K. */
   rerunAll: [];
-  /** "Re-run job" in ⌘K: the job under the cursor. */
+  /** "Re-run job": in ⌘K the job under the cursor, in the job's pane the job showing. */
   rerunJob: [job: GitHubWorkflowJob];
   /** "Cancel run", in the column or ⌘K. */
   cancel: [];
@@ -399,6 +399,12 @@ function selectJob(job: GitHubWorkflowJob) {
   emit('selectJob', job);
 }
 
+function rerunPaneJob(job: GitHubWorkflowJob) {
+  // The button gives the keys back: Enter, pressed again, would start another re-run (D10).
+  root.value?.focus({ preventScroll: true });
+  emit('rerunJob', job);
+}
+
 function moveJob(by: number) {
   const job = props.model.jobs[selectedIndex.value + by];
   if (!job) {
@@ -622,8 +628,10 @@ function getInvalidFileMessage(): RunMessage {
             :run-created-at="model.run?.createdAt ?? null"
             :now="now"
             :code-typography="codeTypography"
+            :can-rerun-job="canChangeRuns && finished"
             @retry="emit('retry')"
             @open-on-git-hub="emit('openOnGitHub', gitHubUrl)"
+            @rerun-job="rerunPaneJob"
           />
           <div
             v-else-if="message"

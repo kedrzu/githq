@@ -1,4 +1,4 @@
-<!-- The log pane's head (actions W4a): the job and how far its log is, whatever the log viewer puts next to them, and the toggles of how a log shows, in every state of the pane as they stay on for the next log (W4e, W4g, W4i, W4j): W wraps, T shows times. -->
+<!-- The log pane's head (actions W4a, W57, W58): the job and how far its log is (or how it ended and on what runner, for a job with no log), the job's tools right after them ("Re-run job"), whatever the log viewer puts next to them, and the toggles of how a log shows, in every state of the pane as they stay on for the next log (W4e, W4g, W4i, W4j): W wraps, T shows times. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
@@ -29,6 +29,8 @@ const emit = defineEmits<{
 defineSlots<{
   /** Before the toggles. */
   default?(): unknown;
+  /** The job's tools, right after its size: "Re-run job". */
+  tools?(): unknown;
 }>();
 
 const t = useTranslate();
@@ -72,6 +74,7 @@ function giveKeysBack(event: MouseEvent) {
       tid="workflow-log-size"
       >{{ size }}</span
     >
+    <slot name="tools" />
     <span :class="css.workflowLogToolbar_spacer" />
     <slot />
     <button

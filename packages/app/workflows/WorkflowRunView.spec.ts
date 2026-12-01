@@ -7,6 +7,7 @@ import { matchText } from '@/testing/matchText.js';
 import * as stories from './WorkflowRunView.stories.js';
 
 const {
+    Annotated,
     Failed,
     InPanel,
     InvalidFile,
@@ -89,6 +90,20 @@ test('the column’s buttons emit what ⌘K’s commands do', async () => {
     await Running.run({ args: { ...Running.args, onCancel: cancel } });
     await userEvent.click(page.getByRole('button', { name: 'Cancel run' }));
     expect(cancel).toHaveBeenCalledTimes(1);
+});
+
+test('W58: "Re-run job" in the log’s toolbar emits what ⌘K’s does, for the job showing, and gives the keys back', async () => {
+    const rerunJob = vi.fn();
+    await Annotated.run({ args: { ...Annotated.args, onRerunJob: rerunJob } });
+    const button = page.getByRole('button', { name: 'Re-run job' });
+
+    await userEvent.click(button);
+    expect(rerunJob).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 103, name: 'build' }));
+    expect(document.activeElement).not.toBe(button.element());
+
+    await Annotated.run({ args: { ...Annotated.args, canChangeRuns: false } });
+    await expect.element(page.getByTestId('workflow-annotation').first()).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Re-run job' })).not.toBeInTheDocument();
 });
 
 test('W67: a pull request’s run is titled as the pull request githq holds, which the facts link to in githq', async () => {
@@ -292,18 +307,18 @@ test('a passed run’s job works too: selected, its log there, no error', async 
     await expect.element(page.getByText('All good')).toBeVisible();
 });
 
-test('a skipped job says it never ran, not that its log is gone', async () => {
+test('a skipped job says it never started, not that its log is gone', async () => {
     await JobSkipped.run();
 
-    await expect.element(page.getByRole('heading', { name: 'deploy never ran' })).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'deploy never started' })).toBeVisible();
     await expect.element(page.getByText('conclusion: skipped')).toBeVisible();
     await expect.element(page.getByTestId('workflow-log-size')).toHaveTextContent('skipped');
 });
 
-test('a job cancelled before starting says it never ran, with its real conclusion, and no way to mistake it for a log gone', async () => {
+test('a job cancelled before starting says it never started, with its real conclusion, and no way to mistake it for a log gone', async () => {
     await JobCancelled.run();
 
-    await expect.element(page.getByRole('heading', { name: 'test (macos) never ran' })).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'test (macos) never started' })).toBeVisible();
     await expect.element(page.getByText('conclusion: cancelled')).toBeVisible();
     await expect.element(page.getByTestId('workflow-log-size')).toHaveTextContent('cancelled');
     await expect.element(page.getByRole('heading', { name: 'This log was garbage-collected' })).not.toBeInTheDocument();

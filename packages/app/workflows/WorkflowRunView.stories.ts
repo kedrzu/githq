@@ -1,3 +1,4 @@
+import type { WorkflowJobAnnotation } from '@githq/github/readCheckRunAnnotations.js';
 import type { GitHubWorkflowRunDetail } from '@githq/github/rest/getWorkflowRun.js';
 import type { GitHubWorkflowJob, GitHubWorkflowStep } from '@githq/github/rest/listRunJobs.js';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
@@ -80,6 +81,7 @@ const meta = {
         onOpenOnGitHub: fn(),
         onClose: fn(),
         onArrange: fn(),
+        onRerunJob: fn(),
     },
     decorators: [() => ({ template: '<div style="height: 700px"><story /></div>' })],
 } satisfies Meta<typeof WorkflowRunView>;
@@ -247,7 +249,75 @@ export const Overview: Story = {
     },
 };
 
-/** A skipped job never ran: its pane says so. */
+/** W58: the failed job's failure and warning above its log, "Re-run job" in the log's toolbar. */
+export const Annotated: Story = {
+    args: viewOf({}, () => ({ status: 'ready', log: parseJobLog(LOG_TEXT, BUILD_STEPS) }), [
+        { level: 'failure', title: null, message: 'Process completed with exit code 1.' },
+        {
+            level: 'warning',
+            title: null,
+            message:
+                'Node.js 16 actions are deprecated. Please update the following actions to use Node.js 20: actions/checkout@v3, actions/setup-node@v3.',
+        },
+    ]),
+};
+
+/** W65: seven annotations, as a test reporter leaves them: three, titles in bold, then "Show 4 more". */
+export const ManyAnnotations: Story = {
+    args: viewOf({}, () => ({ status: 'ready', log: parseJobLog(LOG_TEXT, BUILD_STEPS) }), [
+        {
+            level: 'failure',
+            title: 'Run summary › opens the run at its failed job',
+            message:
+                'expect(received).toBe(expected). Expected: "bundle", received: "verify". at src/run/RunPage.test.ts:42:18',
+        },
+        {
+            level: 'failure',
+            title: 'Run summary › counts a job GitHub never started as failed',
+            message: 'Timed out in 5000 ms waiting for the jobs column to settle.',
+        },
+        { level: 'failure', title: null, message: 'Process completed with exit code 1.' },
+        { level: 'failure', title: 'Run strip › marks a cancelled job', message: 'Snapshot mismatch.' },
+        { level: 'failure', title: null, message: 'Test failed: renders the run summary' },
+        { level: 'warning', title: null, message: 'Node.js 16 actions are deprecated.' },
+        { level: 'warning', title: 'Cache', message: 'Failed to save the cache.' },
+    ]),
+};
+
+/**
+ * W57: a job GitHub never started in a run that failed, in the panel: cancelled on macos-latest with no steps, the
+ * failure annotation its only word of why; "Re-run job" beside "Open on GitHub".
+ */
+export const NeverStarted: Story = {
+    args: {
+        ...viewOf(
+            {
+                jobs: {
+                    jobs: [
+                        job(111, 'verify', 'success'),
+                        job(112, 'sidecar', 'success'),
+                        { ...job(113, 'bundle', 'cancelled'), labels: ['macos-latest'] },
+                    ],
+                    status: 'ready',
+                    httpStatus: null,
+                    checkedAt: null,
+                },
+            },
+            () => ({ status: 'loading' }),
+            [
+                {
+                    level: 'failure',
+                    title: null,
+                    message: 'The job was not acquired by Runner of type hosted even after multiple attempts',
+                },
+            ],
+        ),
+        arrangement: 'panel',
+    },
+    decorators: [() => ({ template: '<div style="width: 1300px"><story /></div>' })],
+};
+
+/** A skipped job never started: its pane says so. */
 export const JobSkipped: Story = { args: viewOf({ jobId: 102 }, () => ({ status: 'loading' })) };
 
 /** Cancelled before it started, as fail-fast does: no steps, and no log to read. */
@@ -294,7 +364,11 @@ export const NoJobYet: Story = {
     ),
 };
 
-function viewOf(params: Partial<BuildWorkflowRunParams>, readLog: () => WorkflowLogState) {
+function viewOf(
+    params: Partial<BuildWorkflowRunParams>,
+    readLog: () => WorkflowLogState,
+    annotations: readonly WorkflowJobAnnotation[] = [],
+) {
     const model = buildWorkflowRun({
         run: { run: RUN, status: 'ready', httpStatus: null },
         jobs: { jobs: JOBS, status: 'ready', httpStatus: null, checkedAt: null },
@@ -310,7 +384,7 @@ function viewOf(params: Partial<BuildWorkflowRunParams>, readLog: () => Workflow
         logPane: getWorkflowLogPane({
             job: model.body.kind === 'jobs' ? model.selectedJob : null,
             readLog,
-            readAnnotations: () => [],
+            readAnnotations: () => annotations,
             now: SAMPLE_WORKFLOWS_NOW,
         }),
         gitRef: { name: 'main', kind: 'branch' } as const,
