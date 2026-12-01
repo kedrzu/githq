@@ -834,7 +834,7 @@ function findStoredRun(stored: RepositoryWorkflows | undefined, runId: number): 
     for (const { workflow, runs } of stored?.workflows ?? []) {
         const run = runs.find(candidate => candidate.id === runId);
         if (run) {
-            return { ...run, workflowName: workflow.name, headCommitMessage: null };
+            return { ...run, workflowName: workflow.name, headCommitMessage: null, path: null, pullRequests: [] };
         }
     }
 

@@ -199,7 +199,13 @@ function setEnabled(enabled: boolean) {
 function getRunTarget(run: GitHubWorkflowRun): WorkflowRunTarget {
   return {
     nameWithOwner: opened.nameWithOwner,
-    run: { ...run, workflowName: opened.state?.workflow.name ?? null, headCommitMessage: null },
+    run: {
+      ...run,
+      workflowName: opened.state?.workflow.name ?? null,
+      headCommitMessage: null,
+      path: null,
+      pullRequests: [],
+    },
   };
 }
 

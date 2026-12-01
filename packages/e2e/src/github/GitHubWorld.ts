@@ -714,6 +714,8 @@ interface WorldMutationHandler<TName extends GitHubWorldMutation> {
 
 /** How many checks a pull request of the world runs. */
 const CHECK_COUNT = 5;
+/** The `databaseId` of a check run of another app than Actions, apart from any job's id (those count from 1). */
+const OUTSIDE_ACTIONS_CHECK_DATABASE_ID = 900_000_000;
 /** The tip of every base branch of the world; each pull request is up to date with it but those behind it. */
 const BASE_OID = '0000000000000000000000000000000000000001';
 /** Where a pull request behind its base branch was last rebased on. */
@@ -1563,6 +1565,10 @@ export class GitHubWorld {
             });
             return { nodes };
         });
+        // No check run of the world was annotated.
+        github.graphql('CheckRunAnnotations', ({ variables }) => ({
+            nodes: readIds(variables).map(id => ({ id, annotations: { nodes: [] } })),
+        }));
         github.graphql('CommitChecks', ({ variables }) => {
             const repository = this.repositories.get(`${String(variables.owner)}/${String(variables.name)}`);
             const commit = repository?.commits.get(String(variables.rev));
@@ -1579,7 +1585,7 @@ export class GitHubWorld {
                             ? {
                                   contextPage: {
                                       totalCount: runs.length,
-                                      nodes: runs.map(runId => toFailedCheckRun(repository.nameWithOwner, runId)),
+                                      nodes: runs.map(runId => toFailedCheckRun(repository, runId)),
                                   },
                               }
                             : null,
@@ -1856,7 +1862,7 @@ export class GitHubWorld {
                         ...node.statusCheckRollup,
                         contextPage: {
                             nodes: [
-                                ...item.pullRequest.failedRuns.map(runId => toFailedCheckRun(item.repository, runId)),
+                                ...item.pullRequest.failedRuns.map(runId => toFailedCheckRun(repository, runId)),
                                 ...item.pullRequest.failedOutsideActions.map(toFailedCheckOutsideActions),
                             ],
                         },
@@ -3849,6 +3855,7 @@ function toHeadChecks(pullRequest: WorldPullRequest) {
     const nodes = [...failed, ...passed].map((name, index) => ({
         __typename: 'CheckRun' as const,
         id: `CR_head_${index + 1}`,
+        databaseId: OUTSIDE_ACTIONS_CHECK_DATABASE_ID + index,
         name,
         status: 'COMPLETED' as const,
         conclusion: index < failed.length ? ('FAILURE' as const) : ('SUCCESS' as const),
@@ -4074,15 +4081,20 @@ function toHeadRefId(item: WorldItem) {
     return `REF_${item.id}`;
 }
 
-/** A failed check of the merge options, of a GitHub Actions run. */
-function toFailedCheckRun(nameWithOwner: string, runId: number) {
+/**
+ * A failed check of the merge options, of a GitHub Actions run: the run's first failed job, whose id is the check
+ * run's `databaseId` as on GitHub (`null` when the run has no failed job in the world).
+ */
+function toFailedCheckRun(repository: WorldRepository, runId: number) {
+    const job = repository.jobs.get(runId)?.find(candidate => candidate.conclusion === 'failure');
     return {
         __typename: 'CheckRun' as const,
         id: `CR_${runId}`,
+        databaseId: job?.id ?? null,
         name: `ci / run ${runId}`,
         status: 'COMPLETED' as const,
         conclusion: 'FAILURE' as const,
-        detailsUrl: `https://github.com/${nameWithOwner}/actions/runs/${runId}`,
+        detailsUrl: `https://github.com/${repository.nameWithOwner}/actions/runs/${runId}`,
         startedAt: null,
         completedAt: null,
         isRequired: false,
@@ -4090,13 +4102,19 @@ function toFailedCheckRun(nameWithOwner: string, runId: number) {
     };
 }
 
+/** A failed check of another app than Actions: it has a `databaseId` too, which is no job's. */
 function toFailedCheckOutsideActions(name: string) {
     return {
-        // Its address is replaced below: a check outside Actions has none of a run's.
-        ...toFailedCheckRun('', 0),
+        __typename: 'CheckRun' as const,
         id: `CR_${name}`,
+        databaseId: OUTSIDE_ACTIONS_CHECK_DATABASE_ID,
         name,
+        status: 'COMPLETED' as const,
+        conclusion: 'FAILURE' as const,
         detailsUrl: null,
+        startedAt: null,
+        completedAt: null,
+        isRequired: false,
         checkSuite: { app: { slug: 'other' }, workflowRun: null },
     };
 }

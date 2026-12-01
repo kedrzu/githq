@@ -332,6 +332,8 @@ function toRestRun(nameWithOwner: string, run: GitHubActionsRun) {
 function toRestJob(nameWithOwner: string, run: GitHubActionsRun, job: GitHubActionsJob) {
     return {
         id: job.id,
+        // The node id of the job's check run, which its annotations are read by.
+        node_id: `CR_job_${job.id}`,
         name: job.name,
         status: job.status,
         conclusion: job.conclusion,
@@ -346,5 +348,6 @@ function toRestJob(nameWithOwner: string, run: GitHubActionsRun, job: GitHubActi
             started_at: step.startedAt,
             completed_at: step.completedAt,
         })),
+        labels: ['ubuntu-latest'],
     };
 }

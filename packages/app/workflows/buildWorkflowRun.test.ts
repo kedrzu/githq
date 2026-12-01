@@ -24,6 +24,8 @@ const RUN: GitHubWorkflowRunDetail = {
     displayTitle: 'Fix',
     workflowName: 'Deploy',
     headCommitMessage: null,
+    path: '.github/workflows/deploy.yml',
+    pullRequests: [],
     runAttempt: 1,
     actor: null,
 };
@@ -297,11 +299,13 @@ function job(
 ) {
     return {
         id,
+        nodeId: `CR_${id}`,
         name,
         status,
         conclusion,
         startedAt: null,
         completedAt: null,
         steps: [],
+        labels: [],
     } satisfies GitHubWorkflowJob;
 }

@@ -33,6 +33,8 @@ const RUN: GitHubWorkflowRunDetail = {
     displayTitle: 'Move design tokens into the ui package',
     workflowName: 'Deploy',
     headCommitMessage: 'Move design tokens into the ui package\n\nAnd the rest.',
+    path: '.github/workflows/deploy.yml',
+    pullRequests: [],
     runAttempt: 1,
     actor: { login: 'kedrzu', avatarUrl: 'https://avatars.githubusercontent.com/u/1?v=4' },
 };
@@ -298,12 +300,14 @@ function job(
 ): GitHubWorkflowJob {
     return {
         id,
+        nodeId: `CR_${id}`,
         name,
         status,
         conclusion,
         startedAt: conclusion === null && status !== 'in_progress' ? null : ago(14 * MINUTE),
         completedAt: conclusion === null ? null : ago(14 * MINUTE - 151_000),
         steps,
+        labels: ['ubuntu-latest'],
     };
 }
 

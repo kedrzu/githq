@@ -139,12 +139,14 @@ function job(
 ): GitHubWorkflowJob {
     return {
         id,
+        nodeId: `CR_${id}`,
         name,
         status,
         conclusion,
         startedAt: status === 'waiting' ? null : ago(14 * MINUTE),
         completedAt: conclusion === null ? null : ago(12 * MINUTE),
         steps,
+        labels: ['ubuntu-latest'],
     };
 }
 
