@@ -1,3 +1,4 @@
+import { ATTACHMENTS_PATH } from '@githq/github/attachments.js';
 import {
     OAUTH_APPROVAL_PATH,
     OAUTH_AUTHORIZE_PATH,
@@ -8,6 +9,7 @@ import {
     OAUTH_TOKEN_PATH,
 } from '@githq/github/oauth.js';
 
+import { forwardAttachment } from './attachments.js';
 import { pollDeviceToken, requestDeviceCode } from './githubDeviceFlow.js';
 import { authorize, exchangeToken, openApproval, refreshAccessToken, revokeToken } from './githubOAuth.js';
 import { isDocsPath, serveDocs } from './docs.js';
@@ -26,7 +28,8 @@ import type { WorkerEnv } from './WorkerEnv.js';
  * unknown addresses get its 404 page instead of the app (`docs.ts`,
  * `docs/decisions/docs-site-under-githq-dev-docs.md`); `/api/*` is GitHub's OAuth (`githubOAuth.ts`, D1):
  * the code exchange, the refresh of an expired token, the revocation of a token on signing out, the way to GitHub's page of the OAuth App, and the Device Flow
- * for an organisation's own OAuth App (`githubDeviceFlow.ts`). It is stateless: it stores nothing and keeps
+ * for an organisation's own OAuth App (`githubDeviceFlow.ts`), and the web app's pass-through to GitHub's user attachments,
+ * which answer no CORS (`attachments.ts`). It is stateless: it stores nothing and keeps
  * no task data. Any other path that reaches it gets a JSON 404 — never the SPA's `index.html`, which a client calling the API would misread as a success.
  */
 export default {
@@ -60,6 +63,8 @@ export default {
                 return await pollDeviceToken(request, env);
             case OAUTH_APPROVAL_PATH:
                 return openApproval(request, env);
+            case ATTACHMENTS_PATH:
+                return await forwardAttachment(request);
             default:
                 return Response.json({ error: 'not_found' }, { status: 404 });
         }
