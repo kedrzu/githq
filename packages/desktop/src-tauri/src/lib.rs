@@ -6,6 +6,7 @@ mod deep_link;
 mod device_flow;
 mod external;
 mod job_logs;
+mod loopback;
 #[cfg(target_os = "macos")]
 mod menu;
 mod updater;
@@ -21,6 +22,7 @@ use credentials::Credentials;
 use deep_link::PendingLink;
 use device_flow::DeviceFlow;
 use job_logs::JobLogs;
+use loopback::Loopback;
 
 /// The event telling the page a trackpad scroll's phases (`report_scroll_phases`).
 #[cfg(target_os = "macos")]
@@ -49,6 +51,7 @@ pub fn run() {
         .manage(Credentials::os())
         .manage(DeviceFlow::github())
         .manage(JobLogs::github())
+        .manage(Loopback::default())
         .manage(PendingLink::default())
         .manage(Uploads::github())
         // Each one is also listed in `build.rs` and allowed for the window in `capabilities/default.json`.
@@ -59,6 +62,9 @@ pub fn run() {
             deep_link::link_take,
             device_flow::device_start,
             device_flow::device_finish,
+            loopback::loopback_start,
+            loopback::loopback_finish,
+            loopback::loopback_cancel,
             external::open_external,
             job_logs::read_job_log,
             attachments::upload_attachment,

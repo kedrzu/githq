@@ -1,10 +1,8 @@
-<!-- What step 1 of signing in through an organization's own OAuth App holds while open (githq.pen "Own app / Step 1 · open"), for whoever creates the app: the organization's login building the link to GitHub's page for a new OAuth App, to open or copy and send to an owner; "The app already exists? Enter its client ID"; the three values to paste there, each with a copy button; the two settings to change on the app afterwards. -->
+<!-- What step 1 of signing in through an organization's own OAuth App holds while open (githq.pen "Own app / Step 1 · open"), for whoever creates the app: the organization's login building the link to GitHub's page for a new OAuth App, to open or copy and send to an owner; "The app already exists? Enter its client ID"; the three values to paste there, each with a copy button — the callback URL any address (`http://localhost`), as githq doesn't use it; what to do on the app's page afterwards: the two settings to change and, optionally, githq's icon to upload as its logo ("Download icon": downloaded on the web, opened in the system browser on the desktop). -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { ArrowDown, ExternalLink, Link, SquareCheck, ToggleLeft } from 'lucide-vue-next';
+import { ArrowDown, Download, ExternalLink, Image, Link, SquareCheck, ToggleLeft } from 'lucide-vue-next';
 import { computed } from 'vue';
-
-import { OAUTH_CALLBACK_PATH } from '@githq/github/oauth.js';
 
 import Button from '@/components/Button.vue';
 import TextField from '@/components/TextField.vue';
@@ -13,15 +11,23 @@ import * as l from './OrganizationAppCreateStep.loc.js';
 import OrganizationAppValueRow from './OrganizationAppValueRow.vue';
 import { isGitHubLogin } from './utils/isGitHubLogin.js';
 
+/**
+ * The app's Authorization callback URL: GitHub's form requires one, but the Device Flow never calls it, so any address
+ * does — this one says so, and fits the web and the desktop alike.
+ */
+const CALLBACK_URL = 'http://localhost';
+
 const props = defineProps<{
-  /** The origin githq signs in on, which the app's Homepage and callback URLs name (`https://githq.dev`). */
+  /** The origin githq signs in on, which the app's Homepage URL names (`https://githq.dev`), and githq's icon is on. */
   origin: string;
+  /** In the desktop app's window: "Download icon" opens the icon in the system browser rather than downloading it. */
+  desktop?: boolean;
 }>();
 
 const emit = defineEmits<{
   /** A copy button or "Copy link": copy the text. */
   copy: [text: string];
-  /** "Open on GitHub": open the page for a new OAuth App beside githq. */
+  /** "Open on GitHub": open the page for a new OAuth App beside githq; on the desktop, "Download icon": open the icon. */
   openUrl: [url: string];
   /** "Enter its client ID": the app exists, go to step 2. */
   enterClientId: [];
@@ -42,8 +48,9 @@ const newAppUrl = computed(() =>
 const values = computed(() => [
   { label: t(l.applicationName), value: 'githq' },
   { label: t(l.homepageUrl), value: props.origin },
-  { label: t(l.callbackUrl), value: `${props.origin}${OAUTH_CALLBACK_PATH}`, note: t(l.callbackNote) },
+  { label: t(l.callbackUrl), value: CALLBACK_URL, note: t(l.callbackNote) },
 ]);
+const iconUrl = computed(() => `${props.origin}/icon-512.png`);
 </script>
 
 <template>
@@ -132,6 +139,37 @@ const values = computed(() => [
           <div>
             <p :class="css.organizationAppCreateStep_settingTitle">{{ t(l.expiringTokens) }}</p>
             <p :class="css.organizationAppCreateStep_settingWhy">{{ t(l.expiringTokensWhy) }}</p>
+          </div>
+        </li>
+        <li :class="css.organizationAppCreateStep_setting">
+          <Image
+            :class="css.organizationAppCreateStep_settingIcon"
+            aria-hidden="true"
+          />
+          <div>
+            <p :class="css.organizationAppCreateStep_settingTitle">{{ t(l.logo) }}</p>
+            <p :class="css.organizationAppCreateStep_settingWhy">{{ t(l.logoWhy) }}</p>
+            <p :class="css.organizationAppCreateStep_settingLink">
+              <Button
+                v-if="desktop"
+                variant="link"
+                tone="accent"
+                @click="emit('openUrl', iconUrl)"
+              >
+                <Download aria-hidden="true" />
+                {{ t(l.downloadIcon) }}
+              </Button>
+              <Button
+                v-else
+                variant="link"
+                tone="accent"
+                :link="iconUrl"
+                download="githq.png"
+              >
+                <Download aria-hidden="true" />
+                {{ t(l.downloadIcon) }}
+              </Button>
+            </p>
           </div>
         </li>
       </ul>
@@ -242,5 +280,16 @@ const values = computed(() => [
   font-size: $font-size-sm;
   line-height: $line-height-normal;
   color: $color-fg-dim;
+}
+
+.organizationAppCreateStep_settingLink {
+  margin-top: $spacing-6;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
 }
 </style>

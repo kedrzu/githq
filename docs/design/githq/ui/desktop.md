@@ -1,9 +1,10 @@
-# Path: the desktop app — signing in with a code, and updating
+# Path: the desktop app — signing in in the browser, and updating
 
 Read `README.md` in this folder first.
 
-**Status:** designed in `githq.pen`, frames "Desktop · Sign in with a device code" (S1–S4) and "Desktop · Updates"
-(U1 chosen, U2 an alternative not chosen, U3–U48 the update streams and the changelog; U26–U37 are gone).
+**Status:** designed in `githq.pen`, frames "Desktop · Sign in" and "App · First sign-in" (S4–S12, and G36–G38 for
+the browser tab's page; S1–S3 are gone) and "Desktop · Updates" (U1 chosen, U2 an alternative not chosen, U3–U48
+the update streams and the changelog; U26–U37 are gone).
 
 ## Purpose
 
@@ -13,28 +14,28 @@ screens of its own. Why the updates work as they do: [desktop releases](../../de
 
 ## The user's task
 
-"Let me sign in without handing my GitHub token to anyone but GitHub, and keep the app current without it
-getting in my way."
+"Let me sign in with GitHub in a click, and keep the app current without it getting in my way."
 
-## Signing in with a code
+## Signing in in the browser
 
-1. **Before signing in (S1).** The desktop app's own screen: the web has no such screen and goes from the landing
-   page straight to GitHub ([D21](../DECISIONS.md#d21)), and the desktop app has no landing page, so it opens here
-   signed out, whatever address it opens at. It says what githq is and what GitHub will ask for, and that the data
-   stays "On this computer, and nowhere else". The action is "Sign in with GitHub" (↵).
-2. **The code (S2).** githq asks GitHub for a short code and shows it large, in the monospace font, with a label.
-   The main action "Copy code and open GitHub" (↵) copies it and opens github.com/login/device in the system
-   browser, where the user pastes it and approves githq. "Cancel" (Esc) abandons the code. A quiet line says
-   githq is waiting for GitHub and how long the code works, using the lifetime GitHub returned (about 15 minutes).
-   The window carries on by itself once GitHub reports the approval. There is nothing to click back in the app.
+1. **Before signing in (S5).** The Sign in page, the same column as the web's ([D50](../DECISIONS.md#d50)). The
+   desktop app has no landing page, so it opens here signed out, whatever address it opens at. It says what GitHub
+   will ask for and that the data stays "On this computer, and nowhere else". The main action is "Sign in with GitHub"
+   (↵); signing in through an organization's own app (S5–S9) keeps its code (S6, S7).
+2. **In the browser (S10).** githq opens GitHub's consent screen in the system browser. The window says to finish
+   there, with "Open GitHub again" (↵), which reopens the same page, and "Cancel" (Esc). A quiet line says githq is
+   waiting for GitHub and stops after 10 minutes. Once the user approves, GitHub sends the browser back to the app on
+   `127.0.0.1`, the tab shows githq.dev's "Return to githq" page (G36), and the window comes to the front and carries
+   on by itself.
 3. **Landing.** Signed in, the user continues as on the web: choosing what to track on first sign-in, or straight
    to my work.
 
 ## States
 
-- **Failed (S3).** The code expired, the user declined on GitHub, GitHub can't be reached, or something else
-  went wrong. One line says which, the action becomes "Get a new code", and what GitHub will ask for waits behind
-  "Why?". The user is never left on "Waiting".
+- **Didn't finish (S11, S12).** Back on the Sign in page with one line saying why: the user cancelled on GitHub
+  (S11), no answer in 10 minutes (S12), GitHub or githq.dev can't be reached, the browser couldn't be opened, or
+  something else went wrong. The browser tab shows G37 after a cancel and G38 when GitHub reported another error. The
+  user is never left on "Waiting".
 - **Less access than needed.** GitHub granted fewer scopes than githq asks for: nothing is kept, and the screen
   says so.
 - **No keychain (S4).** The system keychain can't be reached (a Linux desktop without a Secret Service, a refused
@@ -120,4 +121,5 @@ offers nothing. U40 has the whole sequence.
 - **Links leave the app.** Every link to github.com or anywhere else opens in the system browser, and the app
   stays where it was. This includes "open on GitHub", links in an issue's text, and the organisation-approval
   link.
-- **No sign-in step through githq.dev.** The desktop app never talks to githq's own servers ([D23](../DECISIONS.md#d23)).
+- **githq.dev only for the token.** The desktop app talks to githq's own server only to trade the sign-in's code,
+  renew the token and revoke it on sign-out, which need the client secret ([D23](../DECISIONS.md#d23)).

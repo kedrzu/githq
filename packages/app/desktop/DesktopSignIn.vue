@@ -1,25 +1,26 @@
-<!-- The desktop app's sign-in with a device code (S2–S9), a screen of its own: the sign-in's column (`auth/SignInColumn.vue`) — what githq is, "Sign in with GitHub", the organization's own app and the apps remembered on this computer, and what GitHub will ask for (S5, S8, S9); then the code (`auth/DeviceCodePanel.vue`) while githq waits for GitHub (S2); after a failed attempt one line on why, "Get a new code", and the explanation behind "Why?" (S3). A quiet line says when there is no system keychain to keep the token in (S4). Enter runs the main action, Esc cancels a code. -->
+<!-- The desktop app's sign-in (S4–S12), a screen of its own: the sign-in's column (`auth/SignInColumn.vue`) — what githq is, "Sign in with GitHub", the organization's own app and the apps remembered on this computer, and what GitHub will ask for (S5, S8, S9); while githq waits for the browser to come back from GitHub, "Finish signing in in your browser" with "Open GitHub again" and "Cancel" (S10); after a failed attempt the column again, with one line on why above the headline (S11, S12). A quiet line says when there is no system keychain to keep the token in (S4). Enter runs the main action shown, Esc cancels a sign-in under way. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { CircleAlert, KeyRound } from 'lucide-vue-next';
+import { CircleAlert, Github, KeyRound, LoaderCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 import type { LocationQueryRaw } from 'vue-router';
 
-import DeviceCodePanel from '@/auth/DeviceCodePanel.vue';
-import type { DeviceSignInState } from '@/auth/DeviceSignIn.js';
 import type { OrganizationApp } from '@/auth/OrganizationApps.js';
 import SignInColumn from '@/auth/SignInColumn.vue';
 import { bindCommand } from '@/commands/bindCommand.js';
 import { cancelSignIn, signIn } from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import { useCommands } from '@/commands/useCommands.js';
+import Button from '@/components/Button.vue';
 import Wordmark from '@/components/Wordmark.vue';
 import { WINDOW_CONTROLS_OVERLAID } from '@/shell/windowControls.js';
 
+import type { BrowserSignInState } from './BrowserSignIn.js';
 import * as l from './DesktopSignIn.loc.js';
 
 const props = defineProps<{
-  state: DeviceSignInState;
+  state: BrowserSignInState;
   /** Whether the token outlives this run of the app (`TokenVault.persistent`); `false` says so up front (S4). */
   persistent: boolean;
   /** Signed out because GitHub stopped accepting the kept token. */
@@ -31,11 +32,11 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  /** "Sign in with GitHub" or "Get a new code": ask GitHub for a code. */
+  /** "Sign in with GitHub": open GitHub's consent screen in the browser. */
   start: [];
-  /** "Copy code and open GitHub". */
-  open: [];
-  /** "Cancel" or Esc: abandon the code. */
+  /** "Open GitHub again". */
+  reopen: [];
+  /** "Cancel" or Esc: stop waiting for GitHub. */
   cancel: [];
   /** × on a remembered app: forget it on this computer. */
   forget: [clientId: string];
@@ -50,31 +51,29 @@ const notice = computed(() => {
 
   const failure = props.state.failure;
   switch (failure) {
-    case 'expired':
-      return t(l.expired);
     case 'denied':
       return t(l.denied);
+    case 'timedOut':
+      return t(l.timedOut);
     case 'offline':
       return t(l.offline);
-    case 'failed':
-      return t(l.failed);
     case 'missingScopes':
       return t(l.missingScopes);
-    case 'unknownApp':
-      return t(l.unknownApp);
-    case 'expiringToken':
-      return t(l.expiringToken);
+    case 'noBrowser':
+      return t(l.noBrowser);
+    case 'failed':
+      return t(l.failed);
     default:
-      return assertNever(failure, 'Unknown device sign-in failure');
+      return assertNever(failure, 'Unknown browser sign-in failure');
   }
 });
 
-// While the code is shown, Enter copies it and opens GitHub (before it, the column's own Enter signs in); Esc abandons
-// the code, also while it is being asked for. Each once per press.
+// While githq waits for GitHub, Enter opens GitHub again (otherwise the column's own Enter signs in); Esc stops
+// waiting, also while GitHub is being opened. Each once per press.
 useCommands(() => [
   // Only while the column, which binds it otherwise, is not shown.
   ...(props.state.kind === 'waiting'
-    ? [bindCommand(signIn, { title: t(l.copyAndOpen), section: 'view', once: true, run: () => emit('open') }, t)]
+    ? [bindCommand(signIn, { title: t(l.openAgain), section: 'view', once: true, run: () => emit('reopen') }, t)]
     : []),
   bindCommand(
     cancelSignIn,
@@ -103,14 +102,44 @@ useCommands(() => [
         :class="css.desktopSignIn_column"
       >
         <Wordmark :class="css.desktopSignIn_logo" />
-        <h1 :class="css.desktopSignIn_headline">{{ t(l.codeHeadline) }}</h1>
-        <p :class="css.desktopSignIn_lead">{{ t(l.codeLead) }}</p>
+        <h1 :class="css.desktopSignIn_headline">{{ t(l.waitingHeadline) }}</h1>
+        <p :class="css.desktopSignIn_lead">{{ t(l.waitingLead) }}</p>
 
-        <DeviceCodePanel
-          :code="state.code"
-          @open="emit('open')"
-          @cancel="emit('cancel')"
-        />
+        <div :class="css.desktopSignIn_actions">
+          <div :class="css.desktopSignIn_buttons">
+            <Button
+              variant="light"
+              size="lg"
+              :icon="Github"
+              :kbd="keyOf(signIn)"
+              :keyshortcuts="keyOf(signIn)"
+              @click="emit('reopen')"
+            >
+              {{ t(l.openAgain) }}
+            </Button>
+            <Button
+              size="lg"
+              :kbd="keyOf(cancelSignIn)"
+              :keyshortcuts="keyOf(cancelSignIn)"
+              @click="emit('cancel')"
+            >
+              {{ t(l.cancel) }}
+            </Button>
+          </div>
+
+          <p
+            :class="css.desktopSignIn_waiting"
+            role="status"
+          >
+            <LoaderCircle
+              :class="css.desktopSignIn_waitingIcon"
+              aria-hidden="true"
+            />
+            <span :class="css.desktopSignIn_waitingText">{{ t(l.waiting) }}</span>
+            <span aria-hidden="true">·</span>
+            <span>{{ t(l.stopsWaiting) }}</span>
+          </p>
+        </div>
       </div>
 
       <SignInColumn
@@ -120,7 +149,6 @@ useCommands(() => [
         :apps="apps ?? []"
         :return-query="returnQuery"
         :busy="state.kind === 'requesting'"
-        :retry="state.kind === 'failed'"
         @sign-in="emit('start')"
         @forget="emit('forget', $event)"
       >
@@ -237,6 +265,52 @@ useCommands(() => [
   font-size: $font-size-xl;
   line-height: 1.55;
   color: $color-fg-2;
+}
+
+.desktopSignIn_actions {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-12;
+  align-items: flex-start;
+  padding-top: $spacing-6;
+}
+
+.desktopSignIn_buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-8;
+  align-items: center;
+}
+
+.desktopSignIn_waiting {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding-top: $spacing-4;
+  font-size: $font-size-sm;
+  color: $color-fg-dim;
+}
+
+.desktopSignIn_waitingIcon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: $color-fg-3;
+  animation: desktop-sign-in-spin 1.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.desktopSignIn_waitingText {
+  color: $color-fg-2;
+}
+
+@keyframes desktop-sign-in-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .desktopSignIn_note {

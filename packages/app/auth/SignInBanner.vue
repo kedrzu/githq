@@ -1,13 +1,15 @@
-<!-- G33 (githq.pen "Sign in / Notice banner"): the Sign in page's one line under the top bar on why the user is back from a sign-in — cancelled or failed on the way back from GitHub, granted too little, or signed out because GitHub stopped accepting the token (through githq's app or the organization's own) — with "Try again" and a way to dismiss it. -->
+<!-- G33 (githq.pen "Sign in / Notice banner"): the Sign in page's one line under the top bar on why the user is back from a sign-in — cancelled or failed on the way back from GitHub, granted too little, or signed out because GitHub stopped accepting the token (through githq's app or the organization's own) — with "Try again" and a way to dismiss it. On a phone (`PhoneLayout.active`, MB276) the detail doesn't fit the line: the title alone says what happened. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
+import { useService } from '@nzyme/vue-ioc/useService.js';
 import { CircleAlert, X } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import type { SignInFailure } from '@/auth/AuthStore.js';
 import Button from '@/components/Button.vue';
 import IconButton from '@/components/IconButton.vue';
+import { PhoneLayout } from '@/shell/PhoneLayout.js';
 
 import * as l from './SignInBanner.loc.js';
 
@@ -22,13 +24,14 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslate();
+const phone = useService(PhoneLayout);
 const text = computed(() => {
   const failure = props.failure;
   switch (failure) {
     case 'cancelled':
-      return { title: t(l.didntFinish), detail: t(l.cancelled) };
+      return { title: t(phone.active ? l.cancelledShort : l.didntFinish), detail: t(l.cancelled) };
     case 'failed':
-      return { title: t(l.didntFinish), detail: t(l.failed) };
+      return { title: t(phone.active ? l.failedShort : l.didntFinish), detail: t(l.failed) };
     case 'missingScopes':
       return { title: t(l.missingScopesTitle), detail: t(l.missingScopes) };
     case 'tokenRejected':
@@ -52,7 +55,7 @@ const text = computed(() => {
     />
     <p :class="css.signInBanner_text">
       <strong :class="css.signInBanner_title">{{ text.title }}</strong>
-      {{ text.detail }}
+      {{ phone.active ? '' : text.detail }}
     </p>
     <Button
       :class="css.signInBanner_tryAgain"

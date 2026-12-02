@@ -44,15 +44,15 @@ is turning Smart App Control off.
 
 ### Signing in to the desktop app
 
-The desktop app signs in with a short code instead of a redirect:
+The desktop app signs in in your browser:
 
-1. Choose **Sign in with GitHub**. githq shows a code.
-2. Choose **Copy code and open GitHub**. Your browser opens `github.com/login/device`.
-3. Paste the code there and approve githq. The app's window carries on by itself.
+1. Choose **Sign in with GitHub**. Your browser opens GitHub's consent screen.
+2. Approve githq there. GitHub sends your browser back to the app on this computer, and the tab says you can close it.
+3. The app's window comes to the front, signed in.
 
-The code works for a few minutes. If it expires, choose **Get a new code**. GitHub hands the token straight to the app,
-and the app keeps it in your system's credential store: Keychain on macOS, Credential Manager on Windows, the Secret
-Service (GNOME Keyring, KWallet) on Linux.
+If the browser tab got lost, choose **Open GitHub again**; **Cancel** stops the sign-in. githq stops waiting after 10
+minutes. The app keeps the token in your system's credential store: Keychain on macOS, Credential Manager on Windows,
+the Secret Service (GNOME Keyring, KWallet) on Linux.
 
 ::: info
 If githq can't reach your system's credential store, for example on a Linux desktop without a Secret Service, the
@@ -129,13 +129,15 @@ which you can copy and send to an owner.
 2. Fill in the form, leave the rest as it is, and choose **Register application**:
    - **Application name**: `githq`, or any name. GitHub shows it to everyone who signs in.
    - **Homepage URL**: `https://githq.dev`.
-   - **Authorization callback URL**: `https://githq.dev/auth/callback`. GitHub's form requires it; githq doesn't use
-     it, since it signs in with a code.
+   - **Authorization callback URL**: `http://localhost`. GitHub's form requires one; githq doesn't use it, since it
+     signs in with a code, so any address works.
 3. On the app's page, tick **Enable Device Flow**. githq signs in with a code you enter on GitHub, and that is off for
    a new app.
 4. In **Optional features**, opt out of expiring user tokens. An expiring token can be renewed only with the app's
    client secret, which githq never gets.
-5. Share the **Client ID**, shown under the app's name, with your team. Don't share a client secret: githq never asks
+5. Optionally, upload a logo on the app's page. githq's step offers its icon under **Download icon**; with it there,
+   people recognise the app on GitHub's consent screen.
+6. Share the **Client ID**, shown under the app's name, with your team. Don't share a client secret: githq never asks
    for one.
 
 ### Signing in with it

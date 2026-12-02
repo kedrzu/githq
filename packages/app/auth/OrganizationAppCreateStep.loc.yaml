@@ -25,11 +25,11 @@ homepageUrl:
 callbackUrl:
   en: Authorization callback URL
 callbackNote:
-  en: GitHub's form requires it; githq doesn't use it, since signing in uses a code (Device Flow).
+  en: "GitHub's form requires one, but githq doesn't use it: any address works, this one included."
 leaveTheRest:
   en: Leave the rest as it is, then Register application.
 settingsHeading:
-  en: Then, on the app's page, change two settings
+  en: Then, on the app's page
 deviceFlow:
   en: Tick Enable Device Flow
 deviceFlowWhy:
@@ -38,5 +38,11 @@ expiringTokens:
   en: In Optional features, opt out of expiring user tokens
 expiringTokensWhy:
   en: An expiring token can only be renewed with the app's client secret, and githq never gets it.
+logo:
+  en: Optionally, upload a logo
+logoWhy:
+  en: The app's page lets you upload one. With githq's icon there, people recognise the app on GitHub's consent screen.
+downloadIcon:
+  en: Download icon
 copyClientId:
   en: Copy the Client ID from the app's page into step 2. The client secret stays with your organization.

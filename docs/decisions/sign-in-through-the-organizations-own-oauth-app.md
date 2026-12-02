@@ -44,16 +44,19 @@ Facts the decision rests on:
 
 - **Sign-in.** A second way to sign in, on the web and the desktop: on the Sign in page, "Sign in with your
   organization's app" opens `/auth/organization-app`. Its first step guides an owner through creating the app at
-  `github.com/organizations/<org>/settings/applications/new` (callback URL required by GitHub's form, unused; Device
-  Flow on; expiring user tokens off). The user enters the client ID, which must match `OAUTH_APP_CLIENT_ID_PATTERN`
-  (`Ov23` and 16 characters, or 20 hex; shared by the form, the Worker and Rust through
-  `packages/github/src/oauthClientIdExamples.json`), then enters the code at github.com/login/device. One
-  `DeviceSignIn` (`packages/app/auth/`) runs both platforms behind a `DeviceFlow` seam.
+  `github.com/organizations/<org>/settings/applications/new` (callback URL required by GitHub's form, unused, shown as
+  `http://localhost` since 2026-12-02; Device Flow on; expiring user tokens off; githq's icon offered as the app's logo
+  since 2026-12-02). The user enters the client ID, which must match `OAUTH_APP_CLIENT_ID_PATTERN` (`Ov23` and 16
+  characters, or 20 hex; shared by the form, the Worker and Rust through
+  `packages/github/src/oauthClientIdExamples.json`), then enters the code at github.com/login/device. One `DeviceSignIn`
+  (`packages/app/auth/`) runs both platforms behind a `DeviceFlow` seam.
 - **Web.** The Worker passes the two requests through, `POST /api/auth/device/code` and `POST /api/auth/device/token`
   (`packages/worker/src/githubDeviceFlow.ts`). It holds no secret for the app, stores nothing, logs no device code,
   user code or token, and counts `token_created` unless usage statistics are off. The token passes through it once on
   the way to the browser, as with githq's own app's code exchange.
-- **Desktop.** The native Device Flow takes the client ID per attempt; Rust calls GitHub, githq.dev takes no part.
+- **Desktop.** The native Device Flow takes the client ID per attempt; Rust calls GitHub, githq.dev takes no part. Since
+  2026-12-02 it serves organization apps only and requires the client ID: githq's own app signs in on the desktop in the
+  browser, through the Worker ([decision record](desktop-signs-in-in-the-browser-over-a-loopback-redirect.md)).
 - **Tokens.** Scopes stay `repo project read:org`, and a narrower grant is refused. A grant with a refresh token or an
   expiry is refused and never stored. The session's credentials carry `clientId` (`null` for githq's own app).
 - **Sign-out and approval.** A session through an organization's app never calls the revoke endpoint; Settings ·

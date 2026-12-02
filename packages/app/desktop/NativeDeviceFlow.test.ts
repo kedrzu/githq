@@ -17,7 +17,7 @@ const GRANT: DeviceGrant = {
 };
 
 test('passes the client ID to the native side and answers what it answers', async () => {
-    const started: (string | null)[] = [];
+    const started: string[] = [];
     const flow = createNativeDeviceFlow(
         createBridge({
             startDeviceSignIn: clientId => {
@@ -29,8 +29,7 @@ test('passes the client ID to the native side and answers what it answers', asyn
     );
 
     expect(await flow.requestCode('Ov23liAAAAAAAAAAAAAA')).toEqual({ ok: true, value: CODE });
-    expect(await flow.requestCode(null)).toEqual({ ok: true, value: CODE });
-    expect(started).toEqual(['Ov23liAAAAAAAAAAAAAA', null]);
+    expect(started).toEqual(['Ov23liAAAAAAAAAAAAAA']);
     expect(await flow.awaitGrant(new AbortController().signal)).toEqual({ ok: true, value: GRANT });
 });
 
@@ -52,7 +51,7 @@ test("the native side's rejections become the flow's failures; anything else, `s
             }),
         );
 
-        expect(await flow.requestCode(null)).toEqual({ ok: false, failure });
+        expect(await flow.requestCode('Ov23liAAAAAAAAAAAAAA')).toEqual({ ok: false, failure });
         expect(await flow.awaitGrant(new AbortController().signal)).toEqual({ ok: false, failure });
     }
 });
@@ -76,6 +75,9 @@ function createBridge(device: Pick<NativeBridgeShape, 'startDeviceSignIn' | 'fin
         readJobLog: notExpected,
         uploadAttachment: notExpected,
         cancelAttachment: notExpected,
+        startLoopbackSignIn: notExpected,
+        finishLoopbackSignIn: notExpected,
+        cancelLoopbackSignIn: notExpected,
         onUpdateState: notExpected,
         checkForUpdate: notExpected,
         setUpdateStream: notExpected,

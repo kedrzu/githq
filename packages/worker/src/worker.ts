@@ -2,6 +2,7 @@ import { ATTACHMENTS_PATH } from '@githq/github/attachments.js';
 import {
     OAUTH_APPROVAL_PATH,
     OAUTH_AUTHORIZE_PATH,
+    OAUTH_DESKTOP_TOKEN_PATH,
     OAUTH_DEVICE_CODE_PATH,
     OAUTH_DEVICE_TOKEN_PATH,
     OAUTH_REFRESH_PATH,
@@ -11,7 +12,14 @@ import {
 
 import { forwardAttachment } from './attachments.js';
 import { pollDeviceToken, requestDeviceCode } from './githubDeviceFlow.js';
-import { authorize, exchangeToken, openApproval, refreshAccessToken, revokeToken } from './githubOAuth.js';
+import {
+    authorize,
+    exchangeDesktopToken,
+    exchangeToken,
+    openApproval,
+    refreshAccessToken,
+    revokeToken,
+} from './githubOAuth.js';
 import { isDocsPath, serveDocs } from './docs.js';
 import { DOWNLOAD_PREFIX, serveDownload } from './download.js';
 import { LANDING_PATH, serveHome, serveLanding } from './home.js';
@@ -53,6 +61,8 @@ export default {
                 return authorize(request, env, await getWorkerContainer(env));
             case OAUTH_TOKEN_PATH:
                 return await exchangeToken(request, env, await getWorkerContainer(env));
+            case OAUTH_DESKTOP_TOKEN_PATH:
+                return await exchangeDesktopToken(request, env, await getWorkerContainer(env));
             case OAUTH_REFRESH_PATH:
                 return await refreshAccessToken(request, env, await getWorkerContainer(env));
             case OAUTH_REVOKE_PATH:

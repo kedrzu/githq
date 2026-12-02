@@ -22,14 +22,16 @@ declare const __LOCAL_BUILD__: boolean;
 declare const __DESKTOP__: boolean;
 
 /**
- * The client ID of the OAuth App the desktop app signs in with (chosen by `GITHQ_ENV` at build time, as its native
- * side's is) — in the desktop build only; `null` in the web builds, which link through the Worker.
+ * The client ID of the OAuth App the desktop app signs in with (chosen by `GITHQ_ENV` at build time), which its
+ * browser sign-in puts in GitHub's authorize URL (`desktop/BrowserSignIn.ts`) — in the desktop build only; `null` in
+ * the web builds, which sign in and link through the Worker.
  */
 declare const __GITHUB_CLIENT_ID__: string | null;
 
 /**
- * Where the Worker's API is, prefixed to its paths: `''` (the app's own origin) on the web and in a development
- * desktop build, whose window is on `nuxt dev`; `https://githq.dev` in a desktop build of the production OAuth App
- * (`GITHQ_ENV=prod`), whose window is not on any web origin.
+ * Where the Worker's API is, prefixed to its paths: `''` (the app's own origin) on the web, under `nuxt dev` (the
+ * desktop app's `dev:desktop` too) and in the e2e tests' desktop build (`GITHQ_ENV=e2e`); in a desktop build, whose
+ * window is not on any web origin, `https://githq.dev` for the production OAuth App (`GITHQ_ENV=prod`) and the
+ * development Worker behind `bun run dev`, `http://localhost:8787`, otherwise (`nuxt.config.ts`).
  */
 declare const __WORKER_ORIGIN__: string;

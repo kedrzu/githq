@@ -63,8 +63,9 @@ export const turnOffSync = defineAppCommand({
 });
 
 /**
- * The sign-in's next step (G32–G35, S2–S9): signing in with GitHub or the highlighted remembered organization app,
- * copying the code and opening GitHub, or a new code after a failure. The binding names it.
+ * The sign-in's next step (G32–G35, S4–S12): signing in with GitHub or the highlighted remembered organization app,
+ * opening GitHub again while the desktop app waits for the browser, or, for an organization's app, copying the code and
+ * opening GitHub. The binding names it.
  */
 export const signIn = defineAppCommand({
     id: 'signIn',
@@ -74,7 +75,7 @@ export const signIn = defineAppCommand({
     configurable: false,
 });
 
-/** Abandons the device code the desktop app's sign-in waits on, also while it is being asked for (S2). */
+/** Abandons the desktop app's sign-in under way: the wait for the browser (S10) or an organization app's code (S7). */
 export const cancelSignIn = defineAppCommand({
     id: 'cancelSignIn',
     title: l.cancelSignIn,

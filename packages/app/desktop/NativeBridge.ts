@@ -27,6 +27,31 @@ export type OpenExternalError = 'notWebPage' | 'failed';
  */
 export type DeviceSignInError = 'expired' | 'denied' | 'offline' | 'superseded' | 'unknownApp' | 'failed';
 
+/** What `loopback_start` opens a port on `127.0.0.1` for. */
+export interface LoopbackStartParams {
+    /** The sign-in's `state`: only the callback carrying it ends the attempt (`OAUTH_STATE_PATTERN`). */
+    readonly state: string;
+    /** Where the browser is sent on once the callback came, with how it went as `result`. */
+    readonly doneUrl: string;
+}
+
+/** What `loopback_start` answers: the port to put in the `redirect_uri`. */
+export interface LoopbackStarted {
+    readonly port: number;
+}
+
+/** What `loopback_finish` answers: GitHub's code, for the app to trade with its PKCE verifier. */
+export interface LoopbackCode {
+    readonly code: string;
+}
+
+/**
+ * Why `loopback_finish` (or `loopback_start`) has no code: `denied` — the user declined on GitHub; `timedOut` — the
+ * browser did not come back within 10 minutes; `superseded` — a newer attempt or a cancel ended this one; `failed` —
+ * anything else (a port that could not be opened, a callback without a code, …).
+ */
+export type LoopbackSignInError = 'denied' | 'timedOut' | 'superseded' | 'failed';
+
 /** Why `update_set_stream` refused: `notAvailable` — this platform has no choice of stream (Windows). */
 export type SetUpdateStreamError = 'notAvailable';
 
@@ -91,16 +116,25 @@ export interface NativeBridgeShape {
     /** `open_external`: opens a web page in the system browser; rejects with an {@link OpenExternalError}. */
     openExternal(url: string): Promise<void>;
     /**
-     * `device_start`: asks GitHub for a device code to sign in through the OAuth App `clientId` — an organization's
-     * own — or githq's with `null`, superseding any sign-in already started; rejects with a {@link DeviceSignInError}
-     * (`offline`, `superseded`, `unknownApp`, `failed`).
+     * `device_start`: asks GitHub for a device code to sign in through an organization's own OAuth App `clientId`,
+     * superseding any sign-in already started; rejects with a {@link DeviceSignInError} (`offline`, `superseded`,
+     * `unknownApp`, `failed`).
      */
-    startDeviceSignIn(clientId: string | null): Promise<DeviceCode>;
+    startDeviceSignIn(clientId: string): Promise<DeviceCode>;
     /**
      * `device_finish`: waits until the user approved the started sign-in on GitHub; rejects with a
      * {@link DeviceSignInError}.
      */
     finishDeviceSignIn(): Promise<DeviceGrant>;
+    /**
+     * `loopback_start`: opens a port on `127.0.0.1` for the browser sign-in's callback, closing any attempt under way;
+     * rejects with a {@link LoopbackSignInError} (`failed`).
+     */
+    startLoopbackSignIn(params: LoopbackStartParams): Promise<LoopbackStarted>;
+    /** `loopback_finish`: waits for the browser to come back to the started attempt; rejects with a {@link LoopbackSignInError}. */
+    finishLoopbackSignIn(): Promise<LoopbackCode>;
+    /** `loopback_cancel`: closes the port of the attempt under way, whose `loopback_finish` answers `superseded`. */
+    cancelLoopbackSignIn(): Promise<void>;
     /** `read_job_log`: asks GitHub for a job's log and reads where it redirects; rejects with a {@link ReadJobLogError}. */
     readJobLog(params: ReadJobLogParams): Promise<JobLogAnswer>;
     /**
@@ -203,6 +237,13 @@ function createTauriBridge(): NativeBridgeShape {
         // Tauri hands `clientId` to the command's `client_id`.
         startDeviceSignIn: clientId => tauri.invoke<DeviceCode>('device_start', { clientId }),
         finishDeviceSignIn: () => tauri.invoke<DeviceGrant>('device_finish'),
+        // `doneUrl` goes to the command's `done_url`.
+        startLoopbackSignIn: ({ state, doneUrl }) =>
+            tauri.invoke<LoopbackStarted>('loopback_start', { state, doneUrl }),
+        finishLoopbackSignIn: () => tauri.invoke<LoopbackCode>('loopback_finish'),
+        cancelLoopbackSignIn: async () => {
+            await tauri.invoke<null>('loopback_cancel');
+        },
         readJobLog: ({ owner, name, jobId, token }) =>
             tauri.invoke<JobLogAnswer>('read_job_log', { owner, name, jobId, token }),
         // The file as the raw body: as arguments it would go as JSON, a number per byte. The name is percent-encoded,

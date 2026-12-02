@@ -4,14 +4,12 @@ import { createPromise } from '@nzyme/utils/createPromise.js';
 import type { PromiseWrapper } from '@nzyme/utils/createPromise.js';
 import { createContainer } from '@nzyme/vue-ioc/createContainer.js';
 import { IocPlugin } from '@nzyme/vue-ioc/IocPlugin.js';
-import { expect, onTestFinished, test, vi } from 'vitest';
+import { expect, onTestFinished, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createApp } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { AuthStore } from '@/auth/AuthStore.js';
-import { DeviceFlow } from '@/auth/DeviceFlow.js';
-import type { DeviceCode, DeviceGrant } from '@/auth/DeviceFlow.js';
 import { TokenVault } from '@/auth/TokenVault.js';
 import type { TokenVaultShape } from '@/auth/TokenVault.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
@@ -19,39 +17,40 @@ import { Browser } from '@/services/Browser.js';
 import type { BrowserShape } from '@/services/Browser.js';
 
 import DesktopSignInPage from './DesktopSignInPage.vue';
-import type { NativeBridgeShape } from './NativeBridge.js';
-import { createNativeDeviceFlow } from './NativeDeviceFlow.js';
+import { NativeBridge } from './NativeBridge.js';
+import type { LoopbackCode, NativeBridgeShape } from './NativeBridge.js';
 
 const VIEWER = { login: 'octocat', name: null, avatarUrl: 'https://avatars.test/octocat' };
-const CODE: DeviceCode = { userCode: 'WDJB-MJHT', verificationUri: 'https://github.com/login/device', expiresIn: 900 };
 
-test('leaving the page abandons the attempt: a token approved afterwards is not accepted', async () => {
-    const { leave, auth, vault, finishes } = mount();
+test('leaving the page closes the port and abandons the attempt: a code the browser brings back afterwards is not traded', async () => {
+    const { leave, auth, vault, native, fetched } = mount();
 
     await userEvent.click(page.getByRole('button', { name: 'Sign in with GitHub' }));
-    await expect.element(page.getByText(CODE.userCode)).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'Finish signing in in your browser' })).toBeVisible();
+    expect(native.opened).toEqual([expect.stringMatching(/^https:\/\/github\.com\/login\/oauth\/authorize\?/)]);
 
     leave();
-    finishes[0]?.resolve({ token: 'gho_octocat', scope: 'repo,project,read:org', refreshToken: null, expiresIn: null });
+    expect(native.invoked).toContain('loopback_cancel');
+    native.finishes[0]?.resolve({ code: 'abc123' });
     await new Promise(resolve => {
         setTimeout(resolve, 20);
     });
 
+    expect(fetched).toEqual([]);
     expect(auth.signedIn).toBe(false);
     expect(vault.read()).toBeNull();
 });
 
-test('"Copy code and open GitHub" copies the code and opens GitHub\'s page', async () => {
-    const { opened } = mount();
-    // The test browser may not write to the system clipboard.
-    const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
-    onTestFinished(() => copy.mockRestore());
+test('Esc stops waiting: the port closes and the sign-in comes back', async () => {
+    const { native } = mount();
 
     await userEvent.click(page.getByRole('button', { name: 'Sign in with GitHub' }));
-    await userEvent.click(page.getByRole('button', { name: 'Copy code and open GitHub' }));
+    await expect.element(page.getByRole('heading', { name: 'Finish signing in in your browser' })).toBeVisible();
 
-    await expect.poll(() => opened).toEqual([CODE.verificationUri]);
-    expect(copy).toHaveBeenCalledWith(CODE.userCode);
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+    expect(native.invoked.filter(command => command === 'loopback_cancel')).toHaveLength(1);
 });
 
 /**
@@ -59,15 +58,18 @@ test('"Copy code and open GitHub" copies the code and opens GitHub\'s page', asy
  * token; the token is kept in memory and pages opened beside the app are only recorded.
  */
 function mount() {
-    const finishes: PromiseWrapper<DeviceGrant>[] = [];
-    const opened: string[] = [];
+    const native = createFakeNative();
+    const fetched: string[] = [];
     const stored = new Map<string, string>();
     let credentials: OAuthCredentials | null = null;
 
     const container = createContainer();
     const browser: BrowserShape = {
         ...createContainer().resolve(Browser),
-        fetch: () => Promise.resolve(Response.json({ data: { viewer: VIEWER } })),
+        fetch: input => {
+            fetched.push(input instanceof Request ? input.url : String(input));
+            return Promise.resolve(Response.json({ data: { viewer: VIEWER } }));
+        },
         localStorage: {
             getItem: key => stored.get(key) ?? null,
             setItem: (key, value) => {
@@ -76,9 +78,6 @@ function mount() {
             removeItem: key => {
                 stored.delete(key);
             },
-        },
-        openInNewTab: url => {
-            opened.push(url);
         },
     };
     const vault: TokenVaultShape = {
@@ -95,33 +94,7 @@ function mount() {
     container.set(LanguageContext, () => APP_LANGUAGE);
     container.set(Browser, browser);
     container.set(TokenVault, vault);
-    const bridge: NativeBridgeShape = {
-        loadToken: () => Promise.reject(new Error('Not expected')),
-        saveToken: () => Promise.reject(new Error('Not expected')),
-        deleteToken: () => Promise.reject(new Error('Not expected')),
-        openExternal: () => Promise.reject(new Error('Not expected')),
-        startDeviceSignIn: () => Promise.resolve(CODE),
-        finishDeviceSignIn: () => {
-            const finish = createPromise<DeviceGrant>();
-            finishes.push(finish);
-            return finish.promise;
-        },
-        onUpdateState: () => Promise.reject(new Error('Not expected')),
-        checkForUpdate: () => Promise.reject(new Error('Not expected')),
-        setUpdateStream: () => Promise.reject(new Error('Not expected')),
-        updateStatus: () => Promise.reject(new Error('Not expected')),
-        restartToUpdate: () => Promise.reject(new Error('Not expected')),
-        readJobLog: () => Promise.reject(new Error('Not expected')),
-        uploadAttachment: () => Promise.reject(new Error('Not expected')),
-        cancelAttachment: () => Promise.reject(new Error('Not expected')),
-        onWindowResized: () => Promise.reject(new Error('Not expected')),
-        isFullscreen: () => Promise.reject(new Error('Not expected')),
-        onScrollPhase: () => Promise.reject(new Error('Not expected')),
-        takeOpenedLink: () => Promise.reject(new Error('Not expected')),
-        onLinkOpened: () => Promise.reject(new Error('Not expected')),
-        onCloseWindowPressed: () => Promise.reject(new Error('Not expected')),
-    };
-    container.set(DeviceFlow, createNativeDeviceFlow(bridge));
+    container.set(NativeBridge, native.bridge);
 
     const host = document.createElement('div');
     document.body.append(host);
@@ -140,8 +113,9 @@ function mount() {
     return {
         /** Leaves the page, as navigating away does. */
         leave,
-        finishes,
-        opened,
+        native,
+        /** What the page fetched: the Worker's exchange, GitHub. */
+        fetched,
         auth: container.resolve(AuthStore),
         vault,
     };
@@ -152,4 +126,53 @@ function mount() {
             host.remove();
         }
     }
+}
+
+/** The native side: the loopback commands answered by the test, the system browser a log. */
+function createFakeNative() {
+    const invoked: string[] = [];
+    const opened: string[] = [];
+    const finishes: PromiseWrapper<LoopbackCode>[] = [];
+    const notExpected = () => Promise.reject(new Error('Not expected'));
+    const bridge: NativeBridgeShape = {
+        startLoopbackSignIn: () => {
+            invoked.push('loopback_start');
+            return Promise.resolve({ port: 51_234 });
+        },
+        finishLoopbackSignIn: () => {
+            invoked.push('loopback_finish');
+            const finish = createPromise<LoopbackCode>();
+            finishes.push(finish);
+            return finish.promise;
+        },
+        cancelLoopbackSignIn: () => {
+            invoked.push('loopback_cancel');
+            return Promise.resolve();
+        },
+        openExternal: url => {
+            opened.push(url);
+            return Promise.resolve();
+        },
+        loadToken: notExpected,
+        saveToken: notExpected,
+        deleteToken: notExpected,
+        startDeviceSignIn: notExpected,
+        finishDeviceSignIn: notExpected,
+        onUpdateState: notExpected,
+        checkForUpdate: notExpected,
+        setUpdateStream: notExpected,
+        updateStatus: notExpected,
+        restartToUpdate: notExpected,
+        readJobLog: notExpected,
+        uploadAttachment: notExpected,
+        cancelAttachment: notExpected,
+        onWindowResized: notExpected,
+        isFullscreen: notExpected,
+        onScrollPhase: notExpected,
+        takeOpenedLink: notExpected,
+        onLinkOpened: notExpected,
+        onCloseWindowPressed: notExpected,
+    };
+
+    return { bridge, invoked, opened, finishes };
 }

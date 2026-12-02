@@ -4,6 +4,7 @@ import { ATTACHMENTS_PATH } from '@githq/github/attachments.js';
 import type { Sdk } from '@githq/github/generated.gen.js';
 import type { GitHubGraphQLErrorEntry } from '@githq/github/GitHubApiError.js';
 import {
+    OAUTH_DESKTOP_TOKEN_PATH,
     OAUTH_DEVICE_CODE_PATH,
     OAUTH_DEVICE_TOKEN_PATH,
     OAUTH_REFRESH_PATH,
@@ -301,6 +302,7 @@ export class GitHubMock {
     private readonly revoked: string[] = [];
     private readonly revocations: object[] = [];
     private readonly exchanges: object[] = [];
+    private readonly desktopExchanges: object[] = [];
     /** What each refresh token not spent yet is renewed with ({@link tokenRefresh}). */
     private readonly refreshAnswers = new Map<string, GitHubTokenExchange>();
     private readonly refreshes: object[] = [];
@@ -327,7 +329,12 @@ export class GitHubMock {
         await context.route(
             // The app's token exchange, which the Worker forwards to `github.com`: answered in the browser instead.
             url => url.pathname === OAUTH_TOKEN_PATH,
-            route => this.handleTokenExchange(route),
+            route => this.handleTokenExchange(route, this.exchanges),
+        );
+        await context.route(
+            // The desktop app's exchange of its browser sign-in's code, forwarded to `github.com` too: the same answer.
+            url => url.pathname === OAUTH_DESKTOP_TOKEN_PATH,
+            route => this.handleTokenExchange(route, this.desktopExchanges),
         );
         await context.route(
             // The revocation on signing out, which the Worker forwards to GitHub's API: answered in the browser too.
@@ -365,9 +372,17 @@ export class GitHubMock {
         return this.revocations;
     }
 
-    /** The whole bodies of the app's token exchanges (`POST /api/auth/token`), oldest first. */
+    /** The whole bodies of the web app's token exchanges (`POST /api/auth/token`), oldest first. */
     get tokenExchangeBodies(): readonly object[] {
         return this.exchanges;
+    }
+
+    /**
+     * The whole bodies of the desktop app's exchanges of its browser sign-in's code (`POST /api/auth/desktop/token`),
+     * oldest first: the code, the `redirectUri` and the PKCE verifier.
+     */
+    get desktopTokenExchangeBodies(): readonly object[] {
+        return this.desktopExchanges;
     }
 
     /** The whole bodies of the app's requests for a device code (`POST /api/auth/device/code`), oldest first. */
@@ -467,7 +482,10 @@ export class GitHubMock {
         this.attachmentHandler = handler;
     }
 
-    /** Answers the app's token exchange (`POST /api/auth/token`) as the Worker would after asking GitHub. */
+    /**
+     * Answers the app's token exchange (`POST /api/auth/token`, and the desktop app's `POST /api/auth/desktop/token`) as
+     * the Worker would after asking GitHub.
+     */
     tokenExchange(answer: GitHubTokenExchange | GitHubHttpError): void {
         this.tokenExchangeAnswer = answer;
     }
@@ -779,7 +797,8 @@ export class GitHubMock {
         await this.reject(route, `${describe(request)} — refresh token ${refreshToken}`);
     }
 
-    private async handleTokenExchange(route: Route) {
+    /** Answers a token exchange from {@link tokenExchange}, recording its body in `bodies`. */
+    private async handleTokenExchange(route: Route, bodies: object[]) {
         const request = route.request();
         const answer = this.tokenExchangeAnswer;
         const body: unknown = parseJson(request.postData());
@@ -788,7 +807,7 @@ export class GitHubMock {
             return;
         }
 
-        this.exchanges.push(body);
+        bodies.push(body);
         await route.fulfill(
             answer instanceof GitHubHttpError
                 ? { status: answer.status, json: { error: answer.message } }

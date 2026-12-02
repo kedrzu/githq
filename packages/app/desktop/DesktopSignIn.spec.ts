@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './DesktopSignIn.stories.js';
 
-const { BeforeSigningIn, CodeShown, Expired, NoKeychain } = composeStories(stories);
+const { BeforeSigningIn, NoKeychain, TimedOut, Waiting } = composeStories(stories);
 
 const NO_KEYCHAIN = "githq can't reach your system keychain, so you'll sign in again next time you open it.";
 
@@ -21,7 +21,7 @@ test('with a keychain, there is no note', async () => {
     await expect.element(page.getByText(NO_KEYCHAIN)).not.toBeInTheDocument();
 });
 
-test('before signing in, Enter asks for a code, as the button does; Esc does nothing', async () => {
+test('before signing in, Enter signs in, as the button does; Esc does nothing', async () => {
     const { onStart, onCancel } = BeforeSigningIn.args;
     await BeforeSigningIn.run();
 
@@ -34,16 +34,17 @@ test('before signing in, Enter asks for a code, as the button does; Esc does not
     expect(onCancel).not.toHaveBeenCalled();
 });
 
-test('with the code shown, Enter copies it and opens GitHub, Esc cancels', async () => {
-    const { onStart, onOpen, onCancel } = CodeShown.args;
-    await CodeShown.run();
+test('while githq waits for GitHub, Enter opens GitHub again and Esc cancels, each once per press', async () => {
+    const { onStart, onReopen, onCancel } = Waiting.args;
+    await Waiting.run();
 
-    await expect.element(page.getByText('WDJB-MJHT')).toBeVisible();
-    await expect.element(page.getByText('the code works for 15 minutes')).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'Finish signing in in your browser' })).toBeVisible();
 
     await userEvent.keyboard('{Enter}');
-    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onReopen).toHaveBeenCalledTimes(1);
     expect(onStart).not.toHaveBeenCalled();
+    await userEvent.click(page.getByRole('button', { name: 'Open GitHub again' }));
+    expect(onReopen).toHaveBeenCalledTimes(2);
 
     await userEvent.keyboard('{Escape}');
     expect(onCancel).toHaveBeenCalledTimes(1);
@@ -51,12 +52,12 @@ test('with the code shown, Enter copies it and opens GitHub, Esc cancels', async
     expect(onCancel).toHaveBeenCalledTimes(2);
 });
 
-test('a failed attempt says why and offers a new code, on Enter too', async () => {
-    const { onStart } = Expired.args;
-    await Expired.run();
+test('a failed attempt says why above the headline and offers to sign in again, on Enter too', async () => {
+    const { onStart } = TimedOut.args;
+    await TimedOut.run();
 
-    await expect.element(page.getByText('The code expired before it was used on GitHub.')).toBeVisible();
-    await userEvent.click(page.getByRole('button', { name: 'Get a new code' }));
+    await expect.element(page.getByText("The sign-in wasn't finished on GitHub within 10 minutes.")).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Sign in with GitHub' }));
     expect(onStart).toHaveBeenCalledTimes(1);
     await userEvent.keyboard('{Enter}');
     expect(onStart).toHaveBeenCalledTimes(2);

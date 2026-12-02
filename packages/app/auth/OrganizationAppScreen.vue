@@ -43,7 +43,7 @@ const props = defineProps<{
   state: DeviceSignInState;
   /** In the desktop app's window (S6, S7): its chrome, and the token going straight to this computer. */
   desktop?: boolean;
-  /** The origin githq signs in on, which the app's Homepage and callback URLs name (`https://githq.dev`). */
+  /** The origin githq signs in on, which the app's Homepage URL names (`https://githq.dev`), and githq's icon is on. */
   origin: string;
   /** The client ID to start with: a remembered app's (steps 1 and 2 folded), or the last one's after G30. */
   clientId?: string | null;
@@ -370,6 +370,7 @@ function getNotice(value: DeviceSignInFailure) {
               <OrganizationAppCreateStep
                 v-model:organization="organization"
                 :origin="origin"
+                :desktop="desktop"
                 @copy="emit('copy', $event)"
                 @open-url="emit('openUrl', $event)"
                 @enter-client-id="enterClientId()"
@@ -522,6 +523,7 @@ function getNotice(value: DeviceSignInFailure) {
   max-width: 100%;
 }
 
+// A 32px hit area round the arrow and the text (G20), its padding taken back by the margin so they stay in place.
 .organizationAppScreen_back {
   @include focus-ring;
 
@@ -529,12 +531,17 @@ function getNotice(value: DeviceSignInFailure) {
   gap: $spacing-6;
   align-items: center;
   align-self: flex-start;
+  min-height: 32px;
+  padding: $spacing-8;
+  margin: -$spacing-8;
   font-size: $font-size-md;
   color: $color-fg-2;
   text-decoration: none;
+  border-radius: $radius-md;
 
   &:hover {
     color: $color-fg;
+    background: $color-bg-2;
   }
 }
 

@@ -95,22 +95,25 @@ and the draft it left is removed by the next run. A run never publishes a commit
 
 ## Local development
 
-- `bun run dev:desktop` — the app in a desktop window, against `nuxt dev` (http://localhost:8787, hot reload).
-  Sign-in uses the OAuth App "githq (dev)" (`GITHQ_ENV` defaults to `dev`), with Device Flow enabled (below). The updater is off in dev.
+- `bun run dev:desktop` — the app in a desktop window, against `nuxt dev` (http://localhost:8787, hot reload), with
+  the Worker on 8788 behind it (both started by Nx). Sign-in uses the OAuth App "githq (dev)" (`GITHQ_ENV` defaults
+  to `dev`) in the browser; trading its code needs `GITHUB_CLIENT_SECRET` (`secrets` skill). The updater is off in dev.
 - `bun run build:desktop` — a local installer for this machine, under
-  `packages/desktop/src-tauri/target/release/bundle/`. It needs no signing key: the signed updater bundles are
-  switched on only in CI and in `bun run build:desktop:signed`.
+  `packages/desktop/src-tauri/target/release/bundle/`. It signs in through the development Worker, so `bun run dev`
+  has to run (`src-tauri/tauri.local.conf.json` lets the window reach http://localhost:8787). It needs no signing
+  key: the signed updater bundles are switched on only in CI and in `bun run build:desktop:signed`.
 
 Both need Rust (`rustup`) and, on Linux, Tauri's
 [prerequisites](https://v2.tauri.app/start/prerequisites/#linux).
 
 ## One-time setup
 
-### Device Flow on both OAuth Apps
+### The loopback callback URL on both OAuth Apps
 
-On GitHub → Settings → Developer settings → OAuth Apps, open **githq** and **githq (dev)** and tick **Enable
-Device Flow**. Without it, sign-in fails (GitHub answers `device_flow_disabled`). The desktop app uses the same
-OAuth Apps as the web, but needs only their public client ID and never the secret.
+On GitHub → Settings → Developer settings → OAuth Apps, open **githq** and **githq (dev)** and add
+`http://127.0.0.1/auth/callback` as a callback URL beside the web's. The desktop app signs in in the browser and has
+GitHub send it back to a port on `127.0.0.1` (any port); without the URL GitHub refuses the `redirect_uri`. The desktop
+app holds only the public client ID; the Worker trades the code with the secret.
 
 ### Updater key
 

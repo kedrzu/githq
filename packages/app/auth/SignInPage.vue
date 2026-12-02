@@ -90,6 +90,8 @@ async function dismissFailure() {
 
 <style lang="scss" module="css">
 .signInPage {
+  // The landing top bar folds into its menu by this container's width, as on the landing page.
+  container: landing / inline-size;
   display: flex;
   flex-direction: column;
   min-height: 100%;

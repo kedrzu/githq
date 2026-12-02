@@ -28,11 +28,12 @@ const config: StorybookConfig = {
             css: cssOptions,
             // As in `nuxt.config.ts`: code review's tokenizer loads a language's grammar when first needed.
             worker: { format: 'es' },
-            // `shims.d.ts`: the stories show the web app.
+            // `shims.d.ts`: the stories show the web app. A client ID all the same, for the desktop pages' specs
+            // (`desktop/DesktopSignInPage.spec.ts`), which sign in through githq's own app.
             define: {
                 __LOCAL_BUILD__: 'false',
                 __DESKTOP__: 'false',
-                __GITHUB_CLIENT_ID__: 'null',
+                __GITHUB_CLIENT_ID__: '"Ov23liTestClient0000"',
                 __WORKER_ORIGIN__: '""',
             },
             resolve: {

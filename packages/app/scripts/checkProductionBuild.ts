@@ -31,13 +31,14 @@ export const DEV_SIGN_IN_MARKERS: readonly { text: string; what: string }[] = [
 
 /**
  * Text only the desktop code (`desktop/`) puts into a build: the native side Tauri injects into the desktop app's
- * window, the command the token is read with, the update notice with the command it restarts with, the toasts of an update ready
+ * window, the command the token is read with, the one its sign-in in the browser starts with, the update notice with the command it restarts with, the toasts of an update ready
  * and after an update, and
  * Settings' Updates and Changelog sections. The production build must have none; the desktop build must have all (`checkDesktopBuild.ts`).
  */
 export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
     { text: '__TAURI_INTERNALS__', what: "Tauri's native side" },
     { text: 'token_load', what: "the desktop app's token vault" },
+    { text: 'loopback_start', what: "the desktop app's sign-in in the browser" },
     { text: 'update_restart', what: "the desktop app's updater" },
     { text: 'read_job_log', what: "the desktop app's log reader" },
     { text: 'link_take', what: "the desktop app's opened links" },
@@ -53,7 +54,7 @@ export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
 /**
  * Text only the web's code puts into a build: the toast of a newer deploy, which the desktop app, with its own updater,
  * never shows, and the links to the desktop app (`desktopLinks/`) — the hand-off of a page's link, its screen and the
- * Settings switch. Not the command opening the screen there: its title is its definition's, and every build has every
+ * Settings switch — and the page the desktop app's sign-in leaves the system browser on (`/auth/desktop`). Not the command opening the screen there: its title is its definition's, and every build has every
  * definition (commands D2); its binding has no text of its own. The production build must have all; the desktop build
  * must have none (`checkDesktopBuild.ts`).
  */
@@ -64,6 +65,8 @@ export const WEB_MARKERS: readonly { text: string; what: string }[] = [
     { text: 'Open here instead', what: 'the text of the hand-off screen' },
     { text: 'OpenLinksSwitch', what: "Settings' switch to open links in the desktop app" },
     { text: 'Opens githq links', what: "the text of Settings' switch" },
+    { text: 'DesktopSignInDoneScreen', what: "the page the desktop app's sign-in leaves the browser on" },
+    { text: 'GitHub sent you back.', what: "the text of the desktop app's sign-in page in the browser" },
 ];
 
 /** Text the app's sign-in puts into every build: without it the check would pass on files that are not the app. */

@@ -1,0 +1,12 @@
+receivedHeadline:
+  en: Return to githq
+receivedLine:
+  en: 'GitHub sent you back. githq takes it from here: you can close this tab.'
+deniedHeadline:
+  en: Sign-in cancelled
+deniedLine:
+  en: You can close this tab and try again in githq.
+failedHeadline:
+  en: Sign-in didn't finish
+failedLine:
+  en: Return to githq to try again. You can close this tab.

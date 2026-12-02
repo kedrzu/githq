@@ -1,5 +1,9 @@
 didntFinish:
   en: Sign-in didn't finish.
+cancelledShort:
+  en: Sign-in cancelled on GitHub.
+failedShort:
+  en: GitHub couldn't finish the sign-in.
 cancelled:
   en: Access was cancelled on GitHub's screen, so nothing was shared with githq.
 failed:

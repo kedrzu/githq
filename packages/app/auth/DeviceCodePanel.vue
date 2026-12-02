@@ -1,4 +1,4 @@
-<!-- The code of a device sign-in, shown while githq waits for the user to enter it on GitHub (desktop S2, own-app G22/S7): the code large, "Copy code and open GitHub" with Enter's hint, "Cancel" with Esc's, and a line announcing the wait and how long the code works. The keys themselves are bound by the screen it sits on. -->
+<!-- The code of a device sign-in, shown while githq waits for the user to enter it on GitHub (G22, S7): the code large, "Copy code and open GitHub" with Enter's hint, "Cancel" with Esc's, and a line announcing the wait and how long the code works. The keys themselves are bound by the screen it sits on. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { Copy, LoaderCircle } from 'lucide-vue-next';

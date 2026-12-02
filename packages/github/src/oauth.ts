@@ -20,6 +20,16 @@ export const OAUTH_AUTHORIZE_PATH = '/api/auth/authorize';
 export const OAUTH_TOKEN_PATH = '/api/auth/token';
 
 /**
+ * The Worker's endpoint that trades the code of the desktop app's browser sign-in for a token: `POST` JSON
+ * `{ code, redirectUri, codeVerifier, telemetry? }`, answering an {@link OAuthTokenExchangeResult}. GitHub sent the
+ * code to the app's loopback listener, so `redirectUri` must be `http://127.0.0.1:<port>/auth/callback` (a port of
+ * 1024–65535) and `codeVerifier` the PKCE verifier (43–128 characters of `A–Z a–z 0–9 . _ ~ -`, RFC 7636); anything
+ * else answers `400` before GitHub is asked. Answers CORS like {@link OAUTH_REFRESH_PATH}, for the desktop app's
+ * webview: a code is useless without the verifier only its caller holds.
+ */
+export const OAUTH_DESKTOP_TOKEN_PATH = '/api/auth/desktop/token';
+
+/**
  * The Worker's endpoint that trades a refresh token for a new access token and a new refresh token, which needs the
  * client secret: `POST` JSON `{ refreshToken }`, answering an {@link OAuthTokenExchangeResult}. GitHub's OAuth App
  * tokens expire after 8 hours; once refreshed, the old access and refresh tokens stop working. A refresh token GitHub

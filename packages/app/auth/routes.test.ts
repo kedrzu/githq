@@ -29,6 +29,8 @@ const NOT_SIGNED_IN = new Map<string, RouteAuth | undefined>([
     ['/auth/callback', undefined],
     // Signing in through an organization's own app; signed in, it says through which.
     ['/auth/organization-app', undefined],
+    // Where the desktop app's sign-in leaves the system browser: the same signed in or out.
+    ['/auth/desktop', undefined],
     // Every desktop build, for anyone.
     ['/download', undefined],
     // The hand-off to github.com: nothing of the user's is shown, so signed out too.
@@ -89,4 +91,14 @@ test('signed in, the Sign in page goes home keeping where the sign-in was headin
     const sent = resolveRouteAccess(login, SIGNED_IN, 'web');
     expect(sent).toEqual({ path: '/', query: { next: '/pulls' } });
     expect(resolveRouteAccess(router.resolve('/?next=/pulls'), SIGNED_IN, 'web')).toBe('/pulls');
+});
+
+test("the desktop app's sign-in lands on its own page, not on `/auth`'s hand-off to github.com", () => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    const landed = router.resolve('/auth/desktop?result=received');
+    expect(landed.name).toBe('desktop-sign-in-done');
+
+    for (const session of [SIGNED_OUT, SIGNED_IN]) {
+        expect(resolveRouteAccess(landed, session, 'web')).toBeUndefined();
+    }
 });

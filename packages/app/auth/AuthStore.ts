@@ -24,6 +24,7 @@ import { GitHubSdkFactory } from '@/services/GitHubSdkFactory.js';
 
 import { safeNextPath } from './routeAccess.js';
 import { TokenVault } from './TokenVault.js';
+import { encodeBase64Url } from './utils/encodeBase64Url.js';
 import { readOAuthTokenAnswer } from './utils/readOAuthTokenAnswer.js';
 import { withUsageStatisticsChoice } from './utils/withUsageStatisticsChoice.js';
 
@@ -760,10 +761,7 @@ export const AuthStore = defineService({
             const bytes = new Uint8Array(32);
             browser.getRandomValues(bytes);
             // base64url, 43 characters: what the Worker accepts as `state` (`OAUTH_STATE_PATTERN`).
-            return btoa(String.fromCodePoint(...bytes))
-                .replaceAll('+', '-')
-                .replaceAll('/', '_')
-                .replace(/[=]+$/, '');
+            return encodeBase64Url(bytes);
         }
     },
 });

@@ -50,6 +50,18 @@ export const SIGN_IN_PATH = '/login';
 export const ORGANIZATION_APP_PATH = '/auth/organization-app';
 
 /**
+ * Where the desktop app's sign-in sends the system browser once GitHub came back to it (G36–G38), with how it went
+ * (`result`): the web's page saying the tab can close. Open to everyone, on the web only.
+ */
+export const AUTH_DESKTOP_PATH = '/auth/desktop';
+
+/**
+ * githq.dev's origin, for what the desktop app points the web at — the organization apps' Homepage URL, githq's icon,
+ * the page its browser sign-in ends on — since its window's own origin is not a web address.
+ */
+export const DESKTOP_APP_ORIGIN = 'https://githq.dev';
+
+/**
  * Which app the guard decides for: the desktop app's signed-out `/` is its sign-in, so its failures stay there and
  * its `/login` leads there too (otherwise `/` and `/login` would send to each other).
  */
