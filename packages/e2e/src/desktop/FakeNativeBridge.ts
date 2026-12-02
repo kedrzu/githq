@@ -141,6 +141,7 @@ export class FakeNativeBridge {
     private readonly jobLogReads: unknown[] = [];
     private readonly deviceClientIds: string[] = [];
     private readonly loopbackStartArgs: unknown[] = [];
+    private loopbackCancels = 0;
     private readonly listeners: FakeEventListener[] = [];
     private readonly unknownCommands: string[] = [];
     private restarts = 0;
@@ -194,6 +195,11 @@ export class FakeNativeBridge {
         return this.loopbackStartArgs;
     }
 
+    /** How many times `loopback_cancel` closed the browser sign-in's port. */
+    get loopbackCancelCount(): number {
+        return this.loopbackCancels;
+    }
+
     /** How many times `update_restart` restarted into the ready update. */
     get restartCount(): number {
         return this.restarts;
@@ -237,6 +243,14 @@ export class FakeNativeBridge {
      */
     returnFromGitHub(code: string): void {
         this.loopbackAnswer.resolve({ ok: true, value: { code } });
+    }
+
+    /**
+     * The browser sign-in ended without a code: GitHub sent the browser back with `access_denied` (`denied`), or it did
+     * not come back within 10 minutes (`timedOut`) — `loopback_finish` rejects with `failure`.
+     */
+    failBrowserSignIn(failure: 'denied' | 'timedOut'): void {
+        this.loopbackAnswer.resolve({ ok: false, error: failure });
     }
 
     /** The updater's state changed: `update_status` answers it, and every page listening hears `update-state`. */
@@ -335,6 +349,7 @@ export class FakeNativeBridge {
             case 'loopback_finish':
                 return await this.loopbackAnswer.promise;
             case 'loopback_cancel':
+                this.loopbackCancels++;
                 this.loopbackAnswer.resolve({ ok: false, error: 'superseded' });
                 return { ok: true, value: null };
             case 'update_status':
