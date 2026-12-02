@@ -99,6 +99,8 @@ test("from the landing page through the organization's app to a code, signed in 
         await expect(signInPage.rememberedApp(CLIENT_ID)).toBeVisible();
         await expect(signInPage.organizationAppLink).toBeHidden();
 
+        // Not approved on GitHub this time, so the cancel ends the attempt however long it takes to come.
+        github.devicePoll('pending');
         await signInPage.rememberedAppLink(CLIENT_ID).click();
         const appPage = new OrganizationAppPageHarness(page);
         await expect(appPage.deviceCode).toHaveText(SAMPLE_DEVICE_CODE.userCode);
