@@ -35,9 +35,6 @@ export const Desktop: Story = { args: { desktop: true } };
 /** S9: the desktop app's, with two remembered apps. */
 export const DesktopRememberedApps: Story = { args: { desktop: true, apps: [ACME, TYPED_ID] } };
 
-/** After a failed attempt: "Get a new code", what GitHub asks for behind "Why?". */
-export const Retry: Story = { args: { desktop: true, retry: true } };
-
 /** MB275: the web's Sign in page on a phone, its column at the phone's width. */
 export const Phone: Story = {
     decorators: [() => ({ template: '<div style="width: 350px"><story /></div>' }), withPhoneLayout(true)],

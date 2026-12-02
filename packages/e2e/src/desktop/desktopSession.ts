@@ -1,6 +1,8 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { OAUTH_SCOPES } from '@githq/github/oauth.js';
+
 import type { GitHubMock } from '../github/GitHubMock.js';
 import type { GitHubWorld } from '../github/GitHubWorld.js';
 import {
@@ -28,8 +30,8 @@ export interface SignInOnDesktopParams {
 }
 
 /**
- * Signs in to the desktop app as {@link SAMPLE_VIEWER} with a device code, the native side approving it at once with an
- * expiring token and its refresh token, as GitHub issues them, goes
+ * Signs in to the desktop app as {@link SAMPLE_VIEWER} in the browser: GitHub opens and sends the browser back with a
+ * code at once, which the Worker trades for an expiring token and its refresh token, as GitHub issues them. Then goes
  * through the first sign-in's choice — with nothing to track, unless told to — and waits for the shell — and, given a
  * `world`, for "my work" to arrive.
  */
@@ -47,13 +49,7 @@ export async function signInOnDesktop({
     }
 
     await page.goto('/login');
-    const signIn = new DesktopSignInScreenHarness(page);
-    await signIn.signInButton.click();
-    await expect(signIn.deviceCode).toHaveText(native.deviceCode.userCode);
-    native.approveDeviceSignIn(SAMPLE_TOKEN, {
-        refreshToken: SAMPLE_REFRESH_TOKEN,
-        expiresIn: SAMPLE_TOKEN_LIFETIME_SECONDS,
-    });
+    await signInInTheBrowser({ page, github, native });
     const firstSignIn = new FirstSignInHarness(page);
     if (track) {
         await firstSignIn.trackAndOpenMyWork();
@@ -68,6 +64,30 @@ export async function signInOnDesktop({
     }
 
     return shell;
+}
+
+/** The parameters of {@link signInInTheBrowser}. */
+export interface SignInInTheBrowserParams {
+    readonly page: Page;
+    readonly github: GitHubMock;
+    readonly native: FakeNativeBridge;
+}
+
+/**
+ * Starts the desktop app's sign-in in the browser from its sign-in screen and has GitHub send the browser back with a
+ * code, which the Worker trades for {@link SAMPLE_TOKEN}, expiring, with its refresh token. GitHub says whose it is.
+ */
+export async function signInInTheBrowser({ page, github, native }: SignInInTheBrowserParams): Promise<void> {
+    github.tokenExchange({
+        accessToken: SAMPLE_TOKEN,
+        refreshToken: SAMPLE_REFRESH_TOKEN,
+        expiresIn: SAMPLE_TOKEN_LIFETIME_SECONDS,
+        scopes: [...OAUTH_SCOPES],
+    });
+    const signIn = new DesktopSignInScreenHarness(page);
+    await signIn.signInButton.click();
+    await expect(signIn.waitingHeading).toBeVisible();
+    native.returnFromGitHub('sample-code');
 }
 
 /** The values of the app's `localStorage` and `sessionStorage`, to look for the token in. */

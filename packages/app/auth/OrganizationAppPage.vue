@@ -14,18 +14,13 @@ import { OrganizationApps } from './OrganizationApps.js';
 import OrganizationAppScreen from './OrganizationAppScreen.vue';
 import type { OrganizationAppSession } from './OrganizationAppScreen.vue';
 import {
+  DESKTOP_APP_ORIGIN,
   HOME_PATH,
   SIGN_IN_PATH,
   pickSignInReturnQuery,
   readSignInFailure,
   readSignInReturnPath,
 } from './routeAccess.js';
-
-/**
- * The origin the desktop app's organization apps name as their Homepage URL, and githq's icon is downloaded from:
- * githq.dev's, since its window's own origin is not a web address.
- */
-const DESKTOP_APP_ORIGIN = 'https://githq.dev';
 
 const auth = useService(AuthStore);
 const signIn = useService(DeviceSignIn);

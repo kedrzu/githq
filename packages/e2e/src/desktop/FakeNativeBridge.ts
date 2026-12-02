@@ -43,6 +43,12 @@ export interface FakeTauriInternals {
     transformCallback(callback: (message: unknown) => void, once?: boolean): number;
 }
 
+/** GitHub's consent screen, which the browser sign-in opens. */
+const GITHUB_AUTHORIZE_URL = 'https://github.com/login/oauth/authorize?';
+
+/** The port `loopback_start` answers: GitHub's `redirect_uri` is `http://127.0.0.1:<it>/auth/callback`. */
+export const FAKE_LOOPBACK_PORT = 51_234;
+
 /** The device code `device_start` answers. */
 export interface FakeDeviceCode {
     readonly userCode: string;
@@ -87,7 +93,7 @@ interface FakeEventListener {
  * The desktop app's native side for the e2e tests (`packages/desktop/src-tauri`): the commands of the app's
  * `NativeBridge` (`packages/app/desktop/NativeBridge.ts`), answered here in the test through what Tauri injects into
  * its window, `window.__TAURI_INTERNALS__` — the OS credential store a field, the system browser a log of the pages it
- * opened, GitHub's device flow answered when the test says, the updater's state, `update-state`, the window's full
+ * opened, GitHub coming back to the browser sign-in and GitHub's device flow answered when the test says, the updater's state, `update-state`, the window's full
  * screen, a trackpad scroll's phases and the githq links opened in the app ({@link openLink}), sent when the test says. One per test; a command it does not know is recorded and fails the test ({@link assertKnownCommands}).
  */
 export class FakeNativeBridge {
@@ -131,8 +137,10 @@ export class FakeNativeBridge {
     private fullscreen = false;
 
     private readonly openedUrls: string[] = [];
+    private readonly openedConsentScreens: string[] = [];
     private readonly jobLogReads: unknown[] = [];
-    private readonly deviceClientIds: (string | null)[] = [];
+    private readonly deviceClientIds: string[] = [];
+    private readonly loopbackStartArgs: unknown[] = [];
     private readonly listeners: FakeEventListener[] = [];
     private readonly unknownCommands: string[] = [];
     private restarts = 0;
@@ -140,6 +148,8 @@ export class FakeNativeBridge {
     private readonly chosenStreams: string[] = [];
     /** What the current attempt's `device_finish` answers, once the test says. */
     private deviceAnswer = createPromise<FakeNativeAnswer>();
+    /** What the current browser sign-in's `loopback_finish` answers, once the test says. */
+    private loopbackAnswer = createPromise<FakeNativeAnswer>();
 
     /** Puts the native side into every page of `context`, from the next page loaded on. */
     async install(context: BrowserContext): Promise<void> {
@@ -156,9 +166,17 @@ export class FakeNativeBridge {
         await context.addInitScript(installTauriInternals);
     }
 
-    /** The pages `open_external` opened in the system browser, oldest first. */
+    /**
+     * The pages `open_external` opened in the system browser, oldest first — but GitHub's consent screen of the
+     * browser sign-in, which every signed-in test opens: {@link consentScreens}.
+     */
     get opened(): readonly string[] {
         return this.openedUrls;
+    }
+
+    /** GitHub's consent screens (`/login/oauth/authorize`) `open_external` opened for the browser sign-in, oldest first. */
+    get consentScreens(): readonly string[] {
+        return this.openedConsentScreens;
     }
 
     /** The arguments of each `read_job_log`, oldest first. */
@@ -166,9 +184,14 @@ export class FakeNativeBridge {
         return this.jobLogReads;
     }
 
-    /** The client ID each `device_start` was given, oldest first; `null` for githq's own app. */
-    get deviceStartClientIds(): readonly (string | null)[] {
+    /** The client ID each `device_start` was given, oldest first. */
+    get deviceStartClientIds(): readonly string[] {
         return this.deviceClientIds;
+    }
+
+    /** The arguments of each `loopback_start` (`{ state, doneUrl }`), oldest first. */
+    get loopbackStarts(): readonly unknown[] {
+        return this.loopbackStartArgs;
     }
 
     /** How many times `update_restart` restarted into the ready update. */
@@ -206,6 +229,14 @@ export class FakeNativeBridge {
                 expiresIn: renewal?.expiresIn ?? null,
             },
         });
+    }
+
+    /**
+     * GitHub sent the browser back to the browser sign-in's port with `code` and the attempt's `state`:
+     * `loopback_finish` answers the code.
+     */
+    returnFromGitHub(code: string): void {
+        this.loopbackAnswer.resolve({ ok: true, value: { code } });
     }
 
     /** The updater's state changed: `update_status` answers it, and every page listening hears `update-state`. */
@@ -263,9 +294,16 @@ export class FakeNativeBridge {
             case 'token_delete':
                 this.keychain = null;
                 return { ok: true, value: null };
-            case 'open_external':
-                this.openedUrls.push(readString(args, 'url'));
+            case 'open_external': {
+                const url = readString(args, 'url');
+                if (url.startsWith(GITHUB_AUTHORIZE_URL)) {
+                    this.openedConsentScreens.push(url);
+                } else {
+                    this.openedUrls.push(url);
+                }
+
                 return { ok: true, value: null };
+            }
             case 'read_job_log': {
                 this.jobLogReads.push(args);
                 const jobId = isPlainObject(args) && typeof args.jobId === 'number' ? args.jobId : -1;
@@ -278,8 +316,7 @@ export class FakeNativeBridge {
                 return log ? { ok: true, value: log } : { ok: false, error: 'offline' };
             }
             case 'device_start': {
-                const clientId = isPlainObject(args) ? args.clientId : undefined;
-                this.deviceClientIds.push(typeof clientId === 'string' ? clientId : null);
+                this.deviceClientIds.push(readString(args, 'clientId'));
                 // A new attempt supersedes the one under way, as the native side does.
                 this.deviceAnswer.resolve({ ok: false, error: 'superseded' });
                 this.deviceAnswer = createPromise();
@@ -289,6 +326,17 @@ export class FakeNativeBridge {
             }
             case 'device_finish':
                 return await this.deviceAnswer.promise;
+            case 'loopback_start':
+                this.loopbackStartArgs.push(args);
+                // A new attempt closes the one under way, as the native side does.
+                this.loopbackAnswer.resolve({ ok: false, error: 'superseded' });
+                this.loopbackAnswer = createPromise();
+                return { ok: true, value: { port: FAKE_LOOPBACK_PORT } };
+            case 'loopback_finish':
+                return await this.loopbackAnswer.promise;
+            case 'loopback_cancel':
+                this.loopbackAnswer.resolve({ ok: false, error: 'superseded' });
+                return { ok: true, value: null };
             case 'update_status':
                 return { ok: true, value: this.updateState };
             case 'update_check':

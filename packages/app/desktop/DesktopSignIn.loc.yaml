@@ -1,25 +1,29 @@
-codeHeadline:
-  en: Enter this code on GitHub
-codeLead:
-  en: githq opens github.com/login/device in your browser. Paste the code there and approve githq, and this window carries on by itself.
-copyAndOpen:
-  en: Copy code and open GitHub
+waitingHeadline:
+  en: Finish signing in in your browser
+waitingLead:
+  en: GitHub opened in your browser. Approve githq there, and this window carries on by itself.
+openAgain:
+  en: Open GitHub again
+cancel:
+  en: Cancel
+waiting:
+  en: Waiting for GitHub…
+stopsWaiting:
+  en: githq stops waiting after 10 minutes
 noKeychain:
   en: githq can't reach your system keychain, so you'll sign in again next time you open it.
-expired:
-  en: The code expired before it was used on GitHub.
 denied:
-  en: Access was cancelled on GitHub, so nothing was shared with githq.
+  en: You cancelled the sign-in on GitHub.
+timedOut:
+  en: The sign-in wasn't finished on GitHub within 10 minutes.
 offline:
-  en: githq can't reach GitHub. Check your connection, then get a new code.
+  en: githq can't reach GitHub. Check your connection, then sign in again.
 failed:
   en: Something went wrong with GitHub, so githq isn't signed in.
 missingScopes:
   en: GitHub granted less access than githq needs, so nothing was kept.
-unknownApp:
-  en: GitHub didn't accept this client ID.
-expiringToken:
-  en: Your organization's app gives tokens that expire, so nothing was kept.
+noBrowser:
+  en: githq couldn't open your browser, so the sign-in didn't start.
 signedOut:
   en: GitHub no longer accepts githq's access, so you were signed out.
 footerOpenSource:

@@ -4,8 +4,6 @@ lead:
   en: githq is a fast, keyboard-first client for GitHub Issues, pull requests and Projects. GitHub stays the only place your work lives.
 signIn:
   en: Sign in with GitHub
-newCode:
-  en: Get a new code
 ownAppTitle:
   en: Prefer not to approve a third-party app?
 ownAppDetail:
@@ -36,7 +34,3 @@ asksDataDetail:
   en: In this browser, and nowhere else. githq has no server that stores your issues.
 asksDataDetailDesktop:
   en: On this computer, and nowhere else. githq has no server that stores your issues.
-asksShort:
-  en: GitHub will ask for access to your repositories.
-why:
-  en: Why?

@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './SignInColumn.stories.js';
 
-const { OneRememberedApp, Phone, PhoneRememberedApp, Retry, TwoRememberedApps, Web } = composeStories(stories);
+const { OneRememberedApp, Phone, PhoneRememberedApp, TwoRememberedApps, Web } = composeStories(stories);
 
 test('with no app remembered, Enter signs in with GitHub, and the organization app is one link away', async () => {
     const { onSignIn } = Web.args;
@@ -67,15 +67,6 @@ test('× forgets that app alone', async () => {
 
     await userEvent.click(page.getByRole('button', { name: 'Forget this app' }).nth(1));
     expect(onForget).toHaveBeenCalledExactlyOnceWith('Ov23liKd3sP8vYt1nQ6r');
-});
-
-test('after a failure, what GitHub asks for waits behind "Why?"', async () => {
-    await Retry.run();
-
-    await expect.element(page.getByRole('button', { name: 'Get a new code' })).toBeVisible();
-    await expect.element(page.getByText("What GitHub's next screen will ask for")).not.toBeInTheDocument();
-    await userEvent.click(page.getByRole('button', { name: 'Why?' }));
-    await expect.element(page.getByText("What GitHub's next screen will ask for")).toBeVisible();
 });
 
 test('on a phone, the organization-app button fills the column at 40px, and Sign in with GitHub shows no ↵', async () => {

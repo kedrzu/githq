@@ -1,9 +1,9 @@
-<!-- The sign-in's column (githq.pen "Sign in / Column"), on the web's Sign in page (G32–G35) and the desktop app's sign-in (S5, S8, S9): the headline and lead, "Sign in with GitHub" through githq's own app, "Prefer not to approve a third-party app?" leading to the organization-app page, and what GitHub's next screen will ask for. With organization apps remembered on this device, their rows come first — the highlighted one light, ↵ signs in with it, ↑↓ move between them, × forgets one — "Sign in with GitHub" turns secondary and "Use another app" replaces the "Prefer not…" block. After a failed attempt (`retry`), "Get a new code" and the explanation behind "Why?". The desktop app's wordmark heads it; on the web the landing page's top bar carries it. On a phone (`PhoneLayout.active`, "Sign in / Column · phone", MB275–MB277) no key hints, the organization-app button and the other ways across the column at 40px, and a remembered app's × a finger's size. -->
+<!-- The sign-in's column (githq.pen "Sign in / Column"), on the web's Sign in page (G32–G35) and the desktop app's sign-in (S5, S8, S9): the headline and lead, "Sign in with GitHub" through githq's own app, "Prefer not to approve a third-party app?" leading to the organization-app page, and what GitHub's next screen will ask for. With organization apps remembered on this device, their rows come first — the highlighted one light, ↵ signs in with it, ↑↓ move between them, × forgets one — "Sign in with GitHub" turns secondary and "Use another app" replaces the "Prefer not…" block. The desktop app's wordmark heads it; on the web the landing page's top bar carries it. On a phone (`PhoneLayout.active`, "Sign in / Column · phone", MB275–MB277) no key hints, the organization-app button and the other ways across the column at 40px, and a remembered app's × a finger's size. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { provideContext } from '@nzyme/vue-utils/context.js';
-import { BookLock, Building2, Github, HardDrive, Plus, RotateCw, SquareKanban, X } from 'lucide-vue-next';
+import { BookLock, Building2, Github, HardDrive, Plus, SquareKanban, X } from 'lucide-vue-next';
 import { computed, ref, useId, watch } from 'vue';
 import type { LocationQueryRaw } from 'vue-router';
 import { RouterLink, useRouter } from 'vue-router';
@@ -30,14 +30,12 @@ const props = defineProps<{
   desktop?: boolean;
   /** Where the sign-in is heading (`next`, `return_to`), kept on the way to the organization-app page. */
   returnQuery?: LocationQueryRaw;
-  /** "Sign in with GitHub" is busy: asking GitHub for a code. */
+  /** "Sign in with GitHub" is busy: the desktop app opening GitHub in the browser. */
   busy?: boolean;
-  /** After a failed attempt: "Get a new code", and what GitHub asks for behind "Why?". */
-  retry?: boolean;
 }>();
 
 const emit = defineEmits<{
-  /** "Sign in with GitHub" (or "Get a new code"): through githq's own app. */
+  /** "Sign in with GitHub": through githq's own app. */
   signIn: [];
   /** × on a remembered app: forget it on this device. */
   forget: [clientId: string];
@@ -54,15 +52,11 @@ const t = useTranslate();
 const router = useRouter();
 const phone = useService(PhoneLayout);
 const appsLabelId = useId();
-const explainerId = useId();
 
 // The remembered app ↵ signs in with: the most recent one, until ↑↓ move.
 const highlighted = ref(0);
 const highlightedApp = computed(() => props.apps[Math.min(highlighted.value, props.apps.length - 1)] ?? null);
 const otherAppLink = computed(() => ({ path: ORGANIZATION_APP_PATH, query: props.returnQuery ?? {} }));
-// After a failure the explainer waits behind "Why?"; before signing in it is shown up front.
-const explainerOpen = ref(false);
-const showExplainer = computed(() => !props.retry || explainerOpen.value);
 
 // A phone has no keyboard to press ↵ on.
 provideContext(KeyHintsContext, {
@@ -84,7 +78,7 @@ useCommands(() => [
   bindCommand(
     signIn,
     {
-      title: highlightedApp.value ? t(l.organizationApp) : t(props.retry ? l.newCode : l.signIn),
+      title: highlightedApp.value ? t(l.organizationApp) : t(l.signIn),
       section: 'view',
       once: true,
       when: () => !props.busy,
@@ -192,12 +186,12 @@ function moveHighlight(step: number) {
         <div :class="css.signInColumn_otherWays">
           <Button
             size="lg"
-            :icon="retry ? RotateCw : Github"
+            :icon="Github"
             :busy="busy"
             :block="phone.active"
             @click="emit('signIn')"
           >
-            {{ retry ? t(l.newCode) : t(l.signIn) }}
+            {{ t(l.signIn) }}
           </Button>
           <Button
             size="lg"
@@ -214,33 +208,17 @@ function moveHighlight(step: number) {
         <Button
           variant="light"
           size="lg"
-          :icon="retry ? RotateCw : Github"
+          :icon="Github"
           :kbd="keyOf(signIn)"
           :keyshortcuts="keyOf(signIn)"
           :busy="busy"
           @click="emit('signIn')"
         >
-          {{ retry ? t(l.newCode) : t(l.signIn) }}
+          {{ t(l.signIn) }}
         </Button>
       </template>
 
       <slot name="note" />
-
-      <p
-        v-if="retry"
-        :class="css.signInColumn_asksShort"
-      >
-        {{ t(l.asksShort) }}
-        <Button
-          variant="link"
-          :class="css.signInColumn_why"
-          :aria-expanded="explainerOpen"
-          :aria-controls="explainerId"
-          @click="explainerOpen = !explainerOpen"
-        >
-          {{ t(l.why) }}
-        </Button>
-      </p>
 
       <section
         v-if="!apps.length"
@@ -268,11 +246,7 @@ function moveHighlight(step: number) {
       </section>
     </div>
 
-    <section
-      v-if="showExplainer"
-      :id="explainerId"
-      :class="css.signInColumn_explainer"
-    >
+    <section :class="css.signInColumn_explainer">
       <h2 :class="css.signInColumn_explainerTitle">{{ t(l.asksTitle) }}</h2>
       <ul :class="css.signInColumn_asks">
         <li :class="css.signInColumn_ask">
@@ -495,15 +469,6 @@ function moveHighlight(step: number) {
   flex-wrap: wrap;
   gap: $spacing-8;
   padding-top: $spacing-8;
-}
-
-.signInColumn_asksShort {
-  font-size: $font-size-sm;
-  color: $color-fg-dim;
-}
-
-.signInColumn_why {
-  margin-left: $spacing-4;
 }
 
 .signInColumn_ownApp {

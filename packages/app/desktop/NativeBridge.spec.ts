@@ -62,16 +62,30 @@ test("the updater's commands are the native ones, the stream its argument", asyn
     ]);
 });
 
-test("a device sign-in starts with the client ID as the command's argument, `null` for githq's own app", async () => {
+test("a device sign-in starts with the organization app's client ID as the command's argument", async () => {
     const tauri = fakeTauri();
     const bridge = createContainer().resolve(NativeBridge);
 
     await bridge.startDeviceSignIn('Ov23lif2w5Bag9u6xwag');
-    await bridge.startDeviceSignIn(null);
+
+    expect(tauri.invoked).toEqual([{ command: 'device_start', args: { clientId: 'Ov23lif2w5Bag9u6xwag' } }]);
+});
+
+test("the browser sign-in's commands are the native ones, the state and where the browser goes after as arguments", async () => {
+    const tauri = fakeTauri();
+    const bridge = createContainer().resolve(NativeBridge);
+
+    await bridge.startLoopbackSignIn({ state: 'state-0123456789abcdef', doneUrl: 'https://githq.dev/auth/desktop' });
+    await bridge.finishLoopbackSignIn();
+    await bridge.cancelLoopbackSignIn();
 
     expect(tauri.invoked).toEqual([
-        { command: 'device_start', args: { clientId: 'Ov23lif2w5Bag9u6xwag' } },
-        { command: 'device_start', args: { clientId: null } },
+        {
+            command: 'loopback_start',
+            args: { state: 'state-0123456789abcdef', doneUrl: 'https://githq.dev/auth/desktop' },
+        },
+        { command: 'loopback_finish' },
+        { command: 'loopback_cancel' },
     ]);
 });
 

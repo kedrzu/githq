@@ -4,6 +4,7 @@ import { ATTACHMENTS_PATH } from '@githq/github/attachments.js';
 import type { Sdk } from '@githq/github/generated.gen.js';
 import type { GitHubGraphQLErrorEntry } from '@githq/github/GitHubApiError.js';
 import {
+    OAUTH_DESKTOP_TOKEN_PATH,
     OAUTH_DEVICE_CODE_PATH,
     OAUTH_DEVICE_TOKEN_PATH,
     OAUTH_REFRESH_PATH,
@@ -330,6 +331,11 @@ export class GitHubMock {
             route => this.handleTokenExchange(route),
         );
         await context.route(
+            // The desktop app's exchange of its browser sign-in's code, forwarded to `github.com` too: the same answer.
+            url => url.pathname === OAUTH_DESKTOP_TOKEN_PATH,
+            route => this.handleTokenExchange(route),
+        );
+        await context.route(
             // The revocation on signing out, which the Worker forwards to GitHub's API: answered in the browser too.
             url => url.pathname === OAUTH_REVOKE_PATH,
             route => this.handleRevocation(route),
@@ -365,7 +371,10 @@ export class GitHubMock {
         return this.revocations;
     }
 
-    /** The whole bodies of the app's token exchanges (`POST /api/auth/token`), oldest first. */
+    /**
+     * The whole bodies of the app's token exchanges (`POST /api/auth/token`, and the desktop app's
+     * `POST /api/auth/desktop/token`), oldest first.
+     */
     get tokenExchangeBodies(): readonly object[] {
         return this.exchanges;
     }
@@ -467,7 +476,10 @@ export class GitHubMock {
         this.attachmentHandler = handler;
     }
 
-    /** Answers the app's token exchange (`POST /api/auth/token`) as the Worker would after asking GitHub. */
+    /**
+     * Answers the app's token exchange (`POST /api/auth/token`, and the desktop app's `POST /api/auth/desktop/token`) as
+     * the Worker would after asking GitHub.
+     */
     tokenExchange(answer: GitHubTokenExchange | GitHubHttpError): void {
         this.tokenExchangeAnswer = answer;
     }

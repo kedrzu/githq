@@ -3,7 +3,6 @@ import type { OAuthDeviceCode } from '@githq/github/oauth.js';
 import { parseJson } from '@githq/github/utils/parseJson.js';
 import { defineInterface } from '@nzyme/ioc/Interface.js';
 import { Logger } from '@nzyme/logging/Logger.js';
-import { assert } from '@nzyme/utils/assert.js';
 import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 
 import { Browser } from '@/services/Browser.js';
@@ -50,10 +49,10 @@ export type DeviceFlowResult<T> =
 /** GitHub's device flow, one attempt at a time: a code for the user to approve, then the wait for their approval. */
 export interface DeviceFlowShape {
     /**
-     * Asks GitHub for a code to sign in through the OAuth App `clientId` — an organization's own — or githq's own with
-     * `null` (the desktop app only), superseding any attempt started before.
+     * Asks GitHub for a code to sign in through an organization's own OAuth App `clientId`, superseding any attempt
+     * started before.
      */
-    requestCode(clientId: string | null): Promise<DeviceFlowResult<DeviceCode>>;
+    requestCode(clientId: string): Promise<DeviceFlowResult<DeviceCode>>;
     /**
      * Waits until the user approved the code {@link requestCode} gave last, declined it, or it expired. Once `signal`
      * aborts, what it answers is not to be heard.
@@ -108,8 +107,7 @@ function createWorkerDeviceFlow({ browser, clock, logger }: CreateWorkerDeviceFl
 
     return { requestCode, awaitGrant };
 
-    async function requestCode(clientId: string | null): Promise<DeviceFlowResult<DeviceCode>> {
-        assert(clientId !== null, "githq's own app signs in on the web with the redirect flow, not a device code");
+    async function requestCode(clientId: string): Promise<DeviceFlowResult<DeviceCode>> {
         const request = ++requests;
         started = null;
 

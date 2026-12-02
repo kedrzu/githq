@@ -10,38 +10,27 @@ import { OrganizationAppPageHarness } from '../harnesses/OrganizationAppPage.har
 import { answerTrackingCandidates } from '../tracking/answerTracking.js';
 
 import { expect, test } from './desktopFixtures.js';
-import { readWebStorage, signInOnDesktop } from './desktopSession.js';
+import { readWebStorage, signInInTheBrowser, signInOnDesktop } from './desktopSession.js';
 
 const LOGIN = SAMPLE_VIEWER.viewer.login;
 
-test("signing in shows a device code, opens GitHub's device page in the system browser, and lands in the app once GitHub approves it — asking githq's servers nothing", async ({
+test("signing in opens GitHub's consent screen in the system browser, waits for it to come back, and lands in the app once the code is traded", async ({
     page,
     github,
     native,
-    githqRequests,
 }) => {
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerTrackingCandidates(github, { login: LOGIN });
 
     await page.goto('/');
-    const signIn = new DesktopSignInScreenHarness(page);
-    await signIn.signInButton.click();
-    await expect(signIn.deviceCode).toHaveText('WDJB-MJHT');
+    await signInInTheBrowser({ page, github, native });
+    expect(native.consentScreens).toHaveLength(1);
+    expect(native.opened).toEqual([]);
 
-    await signIn.copyAndOpenButton.click();
-    await expect.poll(() => native.opened).toEqual(['https://github.com/login/device']);
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('WDJB-MJHT');
-    // The window stays on the code, waiting for GitHub.
-    await expect(page).toHaveURL('/');
-    await expect(signIn.deviceCode).toBeVisible();
-
-    native.approveDeviceSignIn(SAMPLE_TOKEN);
     await expect(page).toHaveURL('/settings/tracking/new');
     await new FirstSignInHarness(page).continueButton.click();
     await expect(new AppShellHarness(page).account(LOGIN)).toBeVisible();
     await expect(page).toHaveURL('/');
-
-    expect(githqRequests).toEqual([]);
     expect(page.context().pages()).toHaveLength(1);
 });
 

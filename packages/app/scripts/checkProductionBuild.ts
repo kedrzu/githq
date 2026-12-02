@@ -31,13 +31,14 @@ export const DEV_SIGN_IN_MARKERS: readonly { text: string; what: string }[] = [
 
 /**
  * Text only the desktop code (`desktop/`) puts into a build: the native side Tauri injects into the desktop app's
- * window, the command the token is read with, the update notice with the command it restarts with, the toasts of an update ready
+ * window, the command the token is read with, the one its sign-in in the browser starts with, the update notice with the command it restarts with, the toasts of an update ready
  * and after an update, and
  * Settings' Updates and Changelog sections. The production build must have none; the desktop build must have all (`checkDesktopBuild.ts`).
  */
 export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
     { text: '__TAURI_INTERNALS__', what: "Tauri's native side" },
     { text: 'token_load', what: "the desktop app's token vault" },
+    { text: 'loopback_start', what: "the desktop app's sign-in in the browser" },
     { text: 'update_restart', what: "the desktop app's updater" },
     { text: 'read_job_log', what: "the desktop app's log reader" },
     { text: 'link_take', what: "the desktop app's opened links" },
