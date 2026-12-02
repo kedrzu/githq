@@ -93,15 +93,69 @@ test("the window's resizing is listened for as Tauri listens, and full screen as
     expect(resized).toBe(1);
 });
 
+test('an attachment goes as the raw body, what it is as headers, its name percent-encoded; a cancel names it', async () => {
+    const tauri = fakeTauri();
+    const bridge = createContainer().resolve(NativeBridge);
+    const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    // macOS names a screenshot with a narrow no-break space (U+202F), which no header can carry.
+    const name = 'Zrzut ekranu 2026-12-01 o 10.41.07\u202fPM żółć.png';
+
+    await bridge.uploadAttachment({
+        id: 'u-1',
+        name,
+        contentType: 'image/png',
+        repositoryId: 1296269,
+        token: 'gho_x',
+        bytes,
+    });
+    await bridge.cancelAttachment('u-1');
+
+    expect(tauri.invoked).toEqual([
+        {
+            command: 'upload_attachment',
+            args: bytes,
+            options: {
+                headers: {
+                    'x-githq-upload-id': 'u-1',
+                    'x-githq-name':
+                        'Zrzut%20ekranu%202026-12-01%20o%2010.41.07%E2%80%AFPM%20%C5%BC%C3%B3%C5%82%C4%87.png',
+                    'x-githq-content-type': 'image/png',
+                    'x-githq-repository-id': '1296269',
+                    'x-githq-token': 'gho_x',
+                },
+            },
+        },
+        { command: 'cancel_attachment', args: { id: 'u-1' } },
+    ]);
+    // What Tauri's own `invoke` does with them: a header beyond Latin-1 would throw here.
+    const [upload] = tauri.invoked;
+    expect(() => new Headers(upload?.options?.headers)).not.toThrow();
+});
+
+/** A command the fake Tauri was asked to run. */
+interface FakeInvocation {
+    readonly command: string;
+    readonly args?: Record<string, unknown> | Uint8Array;
+    readonly options?: FakeInvokeOptions;
+}
+
+interface FakeInvokeOptions {
+    readonly headers?: Readonly<Record<string, string>>;
+}
+
 /** Puts a fake of what Tauri injects into the window for the test's length. */
 function fakeTauri() {
     const callbacks = new Map<number, (message: unknown) => void>();
-    const invoked: { command: string; args?: Record<string, unknown> }[] = [];
+    const invoked: FakeInvocation[] = [];
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
         configurable: true,
         value: {
-            invoke: (command: string, args?: Record<string, unknown>) => {
-                invoked.push(args === undefined ? { command } : { command, args });
+            invoke: (command: string, args?: Record<string, unknown> | Uint8Array, options?: FakeInvokeOptions) => {
+                invoked.push({
+                    command,
+                    ...(args === undefined ? {} : { args }),
+                    ...(options === undefined ? {} : { options }),
+                });
                 return Promise.resolve(null);
             },
             transformCallback: (callback: (message: unknown) => void) => {

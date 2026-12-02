@@ -1,5 +1,6 @@
 //! The githq desktop app: the app's desktop build (`bun --cwd packages/app build:desktop`) in one native window.
 
+mod attachments;
 mod credentials;
 mod deep_link;
 mod device_flow;
@@ -15,6 +16,7 @@ use tauri::{AppHandle, Url, WebviewUrl, WebviewWindowBuilder};
 use tauri::{Webview, WebviewWindow, WindowEvent};
 use tauri_plugin_deep_link::DeepLinkExt;
 
+use attachments::Uploads;
 use credentials::Credentials;
 use deep_link::PendingLink;
 use device_flow::DeviceFlow;
@@ -48,6 +50,7 @@ pub fn run() {
         .manage(DeviceFlow::github())
         .manage(JobLogs::github())
         .manage(PendingLink::default())
+        .manage(Uploads::github())
         // Each one is also listed in `build.rs` and allowed for the window in `capabilities/default.json`.
         .invoke_handler(tauri::generate_handler![
             credentials::token_load,
@@ -58,6 +61,8 @@ pub fn run() {
             device_flow::device_finish,
             external::open_external,
             job_logs::read_job_log,
+            attachments::upload_attachment,
+            attachments::cancel_attachment,
             updater::update_status,
             updater::update_check,
             updater::update_set_stream,

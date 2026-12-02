@@ -23,6 +23,7 @@ import * as stories from './ItemView.stories.js';
 const {
     ContributorView,
     IssueInPanel,
+    IssueInPanelUploading,
     IssueLongThreadOnPage,
     IssueOnNarrowPage,
     IssueOnPage,
@@ -509,6 +510,15 @@ test("⇧X closes an open issue as completed at once, as the composer's button d
 
     expect(IssueInPanel.args.onEdit).toHaveBeenCalledExactlyOnceWith({ kind: 'close', reason: 'COMPLETED' });
     await expect.element(page.getByRole('menu')).not.toBeInTheDocument();
+});
+
+test('⇧X waits while a file uploads into the comment box: it would post the placeholder', async () => {
+    await IssueInPanelUploading.run();
+
+    await userEvent.click(page.getByRole('heading', { level: 1 }));
+    await userEvent.keyboard('{Shift>}X{/Shift}');
+
+    expect(IssueInPanelUploading.args.onEdit).not.toHaveBeenCalled();
 });
 
 test('the item menu still closes an issue as not planned', async () => {

@@ -74,6 +74,8 @@ function createBridge(device: Pick<NativeBridgeShape, 'startDeviceSignIn' | 'fin
         deleteToken: notExpected,
         openExternal: notExpected,
         readJobLog: notExpected,
+        uploadAttachment: notExpected,
+        cancelAttachment: notExpected,
         onUpdateState: notExpected,
         checkForUpdate: notExpected,
         setUpdateStream: notExpected,

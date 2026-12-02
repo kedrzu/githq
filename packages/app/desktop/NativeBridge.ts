@@ -1,3 +1,4 @@
+import type { AttachmentAnswer } from '@githq/github/attachments.js';
 import { defineInterface } from '@nzyme/ioc/Interface.js';
 import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 
@@ -52,6 +53,24 @@ export interface JobLogAnswer {
  */
 export type ReadJobLogError = 'invalid' | 'refused' | 'tooLarge' | 'offline' | 'failed';
 
+/** What `upload_attachment` uploads to GitHub's user attachments; the token goes to GitHub only. */
+export interface UploadAttachmentParams {
+    /** The app's id for the upload, which {@link NativeBridgeShape.cancelAttachment} names. */
+    readonly id: string;
+    readonly name: string;
+    readonly contentType: string;
+    /** The repository's numeric REST id (`databaseId`). */
+    readonly repositoryId: number;
+    readonly token: string;
+    readonly bytes: Uint8Array;
+}
+
+/**
+ * Why `upload_attachment` has no answer: `invalid` — something it was given is missing or malformed; `offline` — GitHub
+ * could not be reached; `aborted` — `cancel_attachment` stopped it; `failed` — anything else.
+ */
+export type UploadAttachmentError = 'invalid' | 'offline' | 'aborted' | 'failed';
+
 /** A trackpad scroll's phase (`report_scroll_phases` in `packages/desktop/src-tauri/src/lib.rs`). */
 export type ScrollPhase = 'began' | 'ended' | 'cancelled';
 
@@ -84,6 +103,13 @@ export interface NativeBridgeShape {
     finishDeviceSignIn(): Promise<DeviceGrant>;
     /** `read_job_log`: asks GitHub for a job's log and reads where it redirects; rejects with a {@link ReadJobLogError}. */
     readJobLog(params: ReadJobLogParams): Promise<JobLogAnswer>;
+    /**
+     * `upload_attachment`: uploads a file to GitHub's user attachments and answers GitHub's answer, whatever its status;
+     * rejects with an {@link UploadAttachmentError}.
+     */
+    uploadAttachment(params: UploadAttachmentParams): Promise<AttachmentAnswer>;
+    /** `cancel_attachment`: stops the upload with this id, which then rejects `aborted`; nothing if it has ended. */
+    cancelAttachment(id: string): Promise<void>;
     /**
      * Calls `listener` with the whole state each time it changes (the `update-state` event; a payload that isn't one is
      * ignored); resolves once it listens. Then ask {@link updateStatus}: what changed before is not told again.
@@ -142,10 +168,19 @@ export const NativeBridge = defineInterface<NativeBridgeShape>({
 
 /** The part of `window.__TAURI_INTERNALS__` the bridge uses. */
 interface TauriInternals {
-    /** Runs a command; resolves with what it returns, rejects with its error. */
-    invoke<T>(command: string, args?: Record<string, unknown>): Promise<T>;
+    /**
+     * Runs a command; resolves with what it returns, rejects with its error. A typed array as `args` goes as the raw
+     * body, which the command reads with its `headers`.
+     */
+    invoke<T>(command: string, args?: Record<string, unknown> | Uint8Array, options?: TauriInvokeOptions): Promise<T>;
     /** Registers a callback the native side can call; answers its id. */
     transformCallback(callback: (message: unknown) => void, once?: boolean): number;
+}
+
+/** What else an invoke sends. */
+interface TauriInvokeOptions {
+    /** Header values are Latin-1 only: anything else is percent-encoded first. */
+    readonly headers?: Readonly<Record<string, string>>;
 }
 
 /** What a native event's callback receives. */
@@ -170,6 +205,21 @@ function createTauriBridge(): NativeBridgeShape {
         finishDeviceSignIn: () => tauri.invoke<DeviceGrant>('device_finish'),
         readJobLog: ({ owner, name, jobId, token }) =>
             tauri.invoke<JobLogAnswer>('read_job_log', { owner, name, jobId, token }),
+        // The file as the raw body: as arguments it would go as JSON, a number per byte. The name is percent-encoded,
+        // as a header can carry no macOS screenshot's narrow no-break space, nor a Polish letter.
+        uploadAttachment: ({ id, name, contentType, repositoryId, token, bytes }) =>
+            tauri.invoke<AttachmentAnswer>('upload_attachment', bytes, {
+                headers: {
+                    'x-githq-upload-id': id,
+                    'x-githq-name': encodeURIComponent(name),
+                    'x-githq-content-type': contentType,
+                    'x-githq-repository-id': String(repositoryId),
+                    'x-githq-token': token,
+                },
+            }),
+        cancelAttachment: async id => {
+            await tauri.invoke<null>('cancel_attachment', { id });
+        },
         onUpdateState: listener =>
             listen('update-state', payload => {
                 if (isUpdateState(payload)) {

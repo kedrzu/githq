@@ -1,4 +1,4 @@
-<!-- `Review / New comment` (D39): the shared Markdown editor, headed by where it goes, with what is typed, and two buttons carrying their label and key, which is all it says (D33): `⌘↵` and `⌘⇧↵` do what they name, the choice of a single comment or a draft (D17), and with a draft open a comment can only join it, the second key adding it and submitting all of it (D22). They act only from here. Between the head and the editor, an amber line once the code has changed under a comment (D33, CR87), said politely and moving no focus, and what GitHub refused, the text staying. A reply (`Review / Thread · replying`) says who it answers and its buttons are the reply's. `⌘G` or "Suggest a change", first in the editor's tools where GitHub would take one, puts a suggestion block at the cursor, of the commented lines as they are (D18); `⇧↓` in an empty box takes in the next line and `⇧↑` gives back the last (CR73), and with text in it they select text as anywhere. Escape or Cancel closes an empty box; on one with text the editor's footer asks instead (D40, `· asks to discard`, CR97): "Discard what you wrote?", Keep writing (Escape) and Discard (Enter), as `MarkdownEditor` asks. Every other key typed stays in the field, and the keys it acts on there are announced on it. -->
+<!-- `Review / New comment` (D39): the shared Markdown editor, headed by where it goes, with what is typed, and two buttons carrying their label and key, which is all it says (D33): `⌘↵` and `⌘⇧↵` do what they name, the choice of a single comment or a draft (D17), and with a draft open a comment can only join it, the second key adding it and submitting all of it (D22). They act only from here, and not while a file attached to it uploads. Between the head and the editor, an amber line once the code has changed under a comment (D33, CR87), said politely and moving no focus, and what GitHub refused, the text staying. A reply (`Review / Thread · replying`) says who it answers and its buttons are the reply's. `⌘G` or "Suggest a change", first in the editor's tools where GitHub would take one, puts a suggestion block at the cursor, of the commented lines as they are (D18); `⇧↓` in an empty box takes in the next line and `⇧↑` gives back the last (CR73), and with text in it they select text as anywhere. Escape or Cancel closes an empty box; on one with text the editor's footer asks instead (D40, `· asks to discard`, CR97): "Discard what you wrote?", Keep writing (Escape) and Discard (Enter), as `MarkdownEditor` asks. Every other key typed stays in the field, and the keys it acts on there are announced on it. -->
 <script lang="ts">
 /**
  * The keys the box takes while the cursor is in its text, its own (commands D11): `⌘↵` sends the default way, `⇧⌘↵` the
@@ -72,6 +72,8 @@ const getFailureText = useCommentFailureText();
 const editor = useTemplateRef<InstanceType<typeof MarkdownEditor>>('editor');
 /** Its footer asks whether to discard what is written. */
 const asking = ref(false);
+/** An attachment is still uploading: the text holds its placeholder, so it is not sent yet. */
+const uploading = ref(false);
 
 const isReply = computed(() => props.target.threadId !== null);
 const where = computed(() => {
@@ -123,7 +125,7 @@ function getLabel(way: ReviewCommentWay) {
 }
 
 function send(way: ReviewCommentWay) {
-  if (hasText.value && !asking.value) {
+  if (hasText.value && !asking.value && !uploading.value) {
     emit('send', way);
   }
 }
@@ -235,6 +237,7 @@ function getRangeStep(event: KeyboardEvent) {
       ref="editor"
       v-model="text"
       v-model:asking="asking"
+      v-model:uploading="uploading"
       :class="css.reviewCommentBox_editor"
       :repository="repository"
       :item-number="itemNumber"
@@ -260,7 +263,7 @@ function getRangeStep(event: KeyboardEvent) {
         </Button>
         <Button
           size="md"
-          :disabled="!hasText"
+          :disabled="!hasText || uploading"
           :kbd="COMMENT_BOX_KEYS.sendSecond"
           :keyshortcuts="formatAriaKeyShortcuts(COMMENT_BOX_KEYS.sendSecond)"
           @click="send(second.way)"
@@ -270,7 +273,7 @@ function getRangeStep(event: KeyboardEvent) {
         <Button
           size="md"
           variant="primary"
-          :disabled="!hasText"
+          :disabled="!hasText || uploading"
           :kbd="COMMENT_BOX_KEYS.sendFirst"
           :keyshortcuts="formatAriaKeyShortcuts(COMMENT_BOX_KEYS.sendFirst)"
           @click="send(first.way)"

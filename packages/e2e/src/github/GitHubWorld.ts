@@ -53,8 +53,10 @@ import type {
     GitHubActionsRunPullRequest,
     GitHubActionsWorkflow,
 } from './answerRepositoryActions.js';
-import { GitHubPartialAnswer } from './GitHubMock.js';
+import { GitHubHttpError, GitHubPartialAnswer } from './GitHubMock.js';
 import type {
+    GitHubAttachmentAnswer,
+    GitHubAttachmentUpload,
     GitHubGraphQLAnswer,
     GitHubMock,
     GitHubOperationData,
@@ -480,6 +482,20 @@ export interface GitHubWorldEdit {
     readonly itemId: string;
 }
 
+/** A file GitHub took into its user attachments ({@link GitHubWorld.attachments}). */
+export interface GitHubWorldAttachment {
+    /** `owner/name` of the repository whose `databaseId` the upload named. */
+    readonly repository: string;
+    readonly name: string;
+    readonly contentType: string;
+    /** The token it was uploaded with. */
+    readonly token: string;
+    /** How many bytes it has. */
+    readonly size: number;
+    /** Where GitHub keeps it: `https://github.com/user-attachments/assets/<uuid>`. */
+    readonly url: string;
+}
+
 /** What an item of the world is now, for a test to check what the app's edits did on GitHub. */
 export interface GitHubWorldItemState {
     readonly state: 'CLOSED' | 'OPEN';
@@ -813,8 +829,9 @@ const PROJECT_FIRST_PAGE = 100;
  * files also all at once at a ref (`RepositoryWorkflowFiles`); running one by hand queues a run ({@link refuseDispatch}).
  *
  * It answers the app's edits as GitHub does: each mutation changes the world and answers with the state it
- * then has — unless the test said GitHub fails it ({@link failEdit}). {@link holdEdits} keeps their answers
- * back, to see an edit before GitHub confirms it; {@link edits} lists what the app sent, {@link stateOf} what an
+ * then has — unless the test said GitHub fails it ({@link failEdit}). It takes a file into its user attachments
+ * ({@link attachments}) for the repository whose `databaseId` the upload names. {@link holdEdits} keeps their answers
+ * (an upload's too) back, to see an edit before GitHub confirms it; {@link edits} lists what the app sent, {@link stateOf} what an
  * item is now. It merges pull requests as GitHub's asynchronous merge does (`PUT …/pulls/{n}/merge-async`, then
  * `GET …/merge-async/{uuid}`): refused at once when the head commit named is not the pull request's
  * ({@link headOf}) or the test said so ({@link refuseMerge}), else accepted — and kept pending while
@@ -832,6 +849,7 @@ export class GitHubWorld {
     private readonly failures = new Map<string, GitHubWorldFailure>();
     private readonly received: GitHubWorldEdit[] = [];
     private heldEdits: Promise<void> | null = null;
+    private readonly uploads: GitHubWorldAttachment[] = [];
     private readonly mergeRefusals = new Map<string, string>();
     /** The merges GitHub accepted, by their `uuid`. */
     private readonly merges = new Map<string, WorldMerge>();
@@ -851,6 +869,11 @@ export class GitHubWorld {
     /** The mutations the app sent, oldest first — those held back and those failed included. */
     get edits(): readonly GitHubWorldEdit[] {
         return this.received;
+    }
+
+    /** The files GitHub took into its user attachments, oldest first. */
+    get attachments(): readonly GitHubWorldAttachment[] {
+        return this.uploads;
     }
 
     /** Sets up the repository `nameWithOwner` (`owner/name`), or changes it; items create theirs as needed. */
@@ -1367,7 +1390,7 @@ export class GitHubWorld {
     }
 
     /**
-     * Keeps every mutation unanswered — and the world as it was — until the returned function is called, to
+     * Keeps every mutation and upload unanswered — and the world as it was — until the returned function is called, to
      * see an edit before GitHub confirms it. The test calls it before it ends: a request still waiting when the
      * browser closes cannot be answered.
      */
@@ -1450,6 +1473,7 @@ export class GitHubWorld {
         this.installReads(github);
         this.installTracking(github);
         this.installEdits(github);
+        github.attachments(upload => this.uploadAttachment(upload));
         for (const repository of this.repositories.values()) {
             this.answerRepositoryPoll(github, repository);
         }
@@ -1474,6 +1498,7 @@ export class GitHubWorld {
             return {
                 repository: {
                     id: `R_${slug(repository.nameWithOwner)}`,
+                    databaseId: this.getDatabaseId(repository.nameWithOwner),
                     nameWithOwner: repository.nameWithOwner,
                     viewerPermission: repository.viewerPermission,
                     isArchived: repository.isArchived,
@@ -2219,6 +2244,34 @@ export class GitHubWorld {
     }
 
     /** The repository the variables name (`owner`, `name`) in any case, as GitHub finds it; `undefined` with none. */
+    /** A repository's `databaseId`: counts from 1 in the order the world's repositories were added. */
+    private getDatabaseId(nameWithOwner: string) {
+        return [...this.repositories.keys()].indexOf(nameWithOwner) + 1;
+    }
+
+    /**
+     * Takes a file into GitHub's user attachments, once {@link holdEdits} lets it, for the repository whose
+     * `databaseId` it names; refused as GitHub refuses one for a repository it does not know.
+     */
+    private async uploadAttachment(upload: GitHubAttachmentUpload): Promise<GitHubAttachmentAnswer> {
+        await this.heldEdits;
+        const repository = [...this.repositories.keys()].find(name => this.getDatabaseId(name) === upload.repositoryId);
+        if (repository === undefined) {
+            return new GitHubHttpError(404, 'Not Found');
+        }
+
+        const url = `https://github.com/user-attachments/assets/${crypto.randomUUID()}`;
+        this.uploads.push({
+            repository,
+            name: upload.name,
+            contentType: upload.contentType,
+            token: upload.token,
+            size: upload.body.length,
+            url,
+        });
+        return url;
+    }
+
     private findRepository(variables: Readonly<Record<string, unknown>>) {
         const name = `${String(variables.owner)}/${String(variables.name)}`.toLowerCase();
         return [...this.repositories.values()].find(repository => repository.nameWithOwner.toLowerCase() === name);

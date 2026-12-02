@@ -994,6 +994,7 @@ function repositoryMetadata(): RepositoryMetadataQuery {
     return {
         repository: {
             id: 'R_web',
+            databaseId: 1296269,
             nameWithOwner: 'acme/web',
             // The row's permission decides for I_3 (READ); the repository's as read here would say WRITE.
             viewerPermission: null,
