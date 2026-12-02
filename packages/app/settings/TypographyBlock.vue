@@ -256,7 +256,7 @@ const interfaceSampleStyle = computed(() => ({
 
 .typographyBlock_code {
   overflow: hidden;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   font-size: $font-size-code;
   line-height: $line-height-code;
 }

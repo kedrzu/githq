@@ -1343,7 +1343,7 @@ $job-log-line-height: calc(#{$line-height-code} - 2px);
   width: max-content;
   min-width: 100%;
   margin: 0;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   font-size: $font-size-code;
   line-height: $job-log-line-height;
   color: $color-fg-2;
@@ -1525,7 +1525,7 @@ $job-log-line-height: calc(#{$line-height-code} - 2px);
 .workflowJobLog_gapDots {
   flex: none;
   width: 52px;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   text-align: right;
 }
 

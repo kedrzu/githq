@@ -144,7 +144,7 @@ const isCommented = computed(() => {
 .diffRowUnified_sign {
   flex: none;
   width: 28px;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   font-size: $font-size-code;
   line-height: $line-height-code;
   color: $color-fg-dim;

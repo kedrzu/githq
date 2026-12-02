@@ -171,7 +171,7 @@ function isTracked(nameWithOwner: string) {
 
     code {
       padding: 1px 4px;
-      font-family: $font-family-mono;
+      font-family: $font-family-code;
       font-size: 0.85em;
       background: $color-bg-3;
       border-radius: $radius-sm;

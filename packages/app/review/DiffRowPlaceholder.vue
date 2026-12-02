@@ -119,7 +119,7 @@ function getBarStyle(bar: PlaceholderBar) {
   align-items: center;
   min-width: 0;
   overflow: hidden;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   font-size: $font-size-code;
 }
 
