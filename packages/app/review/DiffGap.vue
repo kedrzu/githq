@@ -258,7 +258,7 @@ function expandFromRow() {
 .diffGap_enclosing {
   min-width: 0;
   overflow: hidden;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   font-size: $font-size-code-small;
   color: $color-fg-2;
   text-overflow: ellipsis;
