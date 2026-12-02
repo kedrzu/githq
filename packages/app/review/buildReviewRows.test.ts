@@ -242,6 +242,29 @@ test("a thread that found no line comes first, closed off from the diff; one in 
     expect(off[0]).toMatchObject({ threadsUnder: false, threads: { open: 1 } });
 });
 
+test('a gap under the header, a thread at the top of the file or the whitespace bar draws no top edge of its own, being 1 px shorter', () => {
+    const edges = (rows: readonly ReviewRow[]) =>
+        rows.flatMap(row => (row.kind === 'gap' ? [[row.underEdge, estimateReviewRowHeight(row, LINE_HEIGHT)]] : []));
+
+    expect(edges(buildFileLineRows({ path: A.path, diff: DIFF, layout: 'split' }))).toEqual([
+        [true, 25],
+        [false, 25],
+    ]);
+
+    const fileTop = placeThreads({ kind: 'open', diff: DIFF, expanded: [] }, [
+        threadOnLine(1, { isOutdated: true, comments: [] }),
+    ]);
+    const underThread = buildFileLineRows({ path: A.path, diff: DIFF, layout: 'split', threads: fileTop });
+    expect(underThread.slice(0, 2).map(row => row.kind)).toEqual(['thread', 'gap']);
+    expect(edges(underThread)[0]).toEqual([true, 25]);
+
+    const before = lines(10);
+    const diff = computeFileDiff({ before, after: before.replace('line 2\n', '  line 2\n'), ignoreWhitespace: true });
+    const whitespace = buildFileLineRows({ path: A.path, diff, layout: 'split', expanded: [{ start: 4, end: 6 }] });
+    expect(whitespace.slice(0, 2).map(row => row.kind)).toEqual(['onlyWhitespace', 'gap']);
+    expect(edges(whitespace)[0]).toEqual([true, 25]);
+});
+
 test('each file is its header, what shows under it and its end; the last is followed by room to land on', () => {
     const rows = buildReviewRows({
         files: [A, B],
@@ -876,7 +899,7 @@ test('each kind of gap has its arrows: up at the top of a file, down at its end,
         [8, 'all'],
         [32, 'down'],
     ]);
-    expect(gaps.map(gap => estimateReviewRowHeight(gap, LINE_HEIGHT))).toEqual([26, 26, 26, 25]);
+    expect(gaps.map(gap => estimateReviewRowHeight(gap, LINE_HEIGHT))).toEqual([25, 26, 26, 25]);
 });
 
 test('an arrow shows 20 lines from its side of the gap: down below the hunk above, up above the hunk below', () => {
