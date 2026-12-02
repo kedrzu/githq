@@ -88,6 +88,8 @@ export interface ReviewGapRow {
     readonly enclosing: string | null;
     /** The file's first gap, saying that the context expanded in it was reset by a push (CR62). */
     readonly expansionReset: boolean;
+    /** The row above it draws its own bottom edge ({@link hasBottomEdge}): the gap draws no top edge, which would double it. */
+    readonly underEdge: boolean;
 }
 
 /**
@@ -489,6 +491,7 @@ export function buildFileLineRows({
             atFileEnd,
             enclosing: findEnclosing(diff.after, atFileEnd ? range.afterStart : range.afterEnd),
             expansionReset: saysReset,
+            underEdge: false,
         };
     });
 
@@ -496,15 +499,26 @@ export function buildFileLineRows({
         threads.length > 0 ? insertThreadRows({ path, diff, syntax, layout, rows, threads, expansionReset }) : rows,
         { path, layout, comments },
     );
-    if (!isOnlyWhitespaceChanged(diff)) {
-        return withThreads;
+    // In place of the gap that would be the whole file, nothing having been expanded.
+    const result: ReviewRow[] = isOnlyWhitespaceChanged(diff)
+        ? [
+              { kind: 'onlyWhitespace', key: path + KEY_SEPARATOR + 'onlyWhitespace' + KEY_SEPARATOR + layout },
+              ...withThreads.filter(row => row.kind !== 'gap' || !isWholeFile(row)),
+          ]
+        : withThreads;
+
+    return result.map((row, index) =>
+        row.kind === 'gap' && hasBottomEdge(result[index - 1]) ? { ...row, underEdge: true } : row,
+    );
+}
+
+/** A row drawing its own bottom edge, `undefined` being the file's header above its first row. */
+function hasBottomEdge(row: ReviewRow | undefined) {
+    if (row === undefined) {
+        return true;
     }
 
-    // In place of the gap that would be the whole file, nothing having been expanded.
-    return [
-        { kind: 'onlyWhitespace', key: path + KEY_SEPARATOR + 'onlyWhitespace' + KEY_SEPARATOR + layout },
-        ...withThreads.filter(row => row.kind !== 'gap' || !isWholeFile(row)),
-    ];
+    return row.kind === 'onlyWhitespace' || (row.kind === 'thread' && row.placement.kind === 'fileTop');
 }
 
 /** Nothing changed, as far as the diff goes, and yet the lines differ: only hidden whitespace can do that. */
@@ -917,7 +931,7 @@ export function estimateReviewRowHeight(row: ReviewRow, codeLineHeight: number):
         case 'line':
             return codeLineHeight;
         case 'gap':
-            return getGapHeight(row.atFileEnd);
+            return getGapHeight(row.underEdge, row.atFileEnd);
         case 'distance':
         case 'fileEnd':
             return 26;
@@ -945,9 +959,9 @@ export function estimateReviewRowHeight(row: ReviewRow, codeLineHeight: number):
     }
 }
 
-/** The arrows and the edges: none under a file's last gap, the block's own following it. */
-function getGapHeight(atFileEnd: boolean) {
-    return GAP_ARROW_HEIGHT + (atFileEnd ? 1 : 2);
+/** The arrows and the edges: none above under a row's own edge, none under a file's last gap, the block's own following it. */
+function getGapHeight(underEdge: boolean, atFileEnd: boolean) {
+    return GAP_ARROW_HEIGHT + (underEdge ? 0 : 1) + (atFileEnd ? 0 : 1);
 }
 
 function estimatePlaceholderHeight({ file, part }: ReviewPlaceholderRow, codeLineHeight: number) {
@@ -959,7 +973,7 @@ function estimatePlaceholderHeight({ file, part }: ReviewPlaceholderRow, codeLin
         case 'line':
             return codeLineHeight;
         case 'gap':
-            return getGapHeight(part.gap.way === 'down');
+            return getGapHeight(part.gap.way === 'up', part.gap.way === 'down');
         default:
             return assertNever(part);
     }
