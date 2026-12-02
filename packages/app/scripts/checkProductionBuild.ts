@@ -53,7 +53,7 @@ export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
 /**
  * Text only the web's code puts into a build: the toast of a newer deploy, which the desktop app, with its own updater,
  * never shows, and the links to the desktop app (`desktopLinks/`) — the hand-off of a page's link, its screen and the
- * Settings switch. Not the command opening the screen there: its title is its definition's, and every build has every
+ * Settings switch — and the page the desktop app's sign-in leaves the system browser on (`/auth/desktop`). Not the command opening the screen there: its title is its definition's, and every build has every
  * definition (commands D2); its binding has no text of its own. The production build must have all; the desktop build
  * must have none (`checkDesktopBuild.ts`).
  */
@@ -64,6 +64,8 @@ export const WEB_MARKERS: readonly { text: string; what: string }[] = [
     { text: 'Open here instead', what: 'the text of the hand-off screen' },
     { text: 'OpenLinksSwitch', what: "Settings' switch to open links in the desktop app" },
     { text: 'Opens githq links', what: "the text of Settings' switch" },
+    { text: 'DesktopSignInDoneScreen', what: "the page the desktop app's sign-in leaves the browser on" },
+    { text: 'GitHub sent you back.', what: "the text of the desktop app's sign-in page in the browser" },
 ];
 
 /** Text the app's sign-in puts into every build: without it the check would pass on files that are not the app. */
