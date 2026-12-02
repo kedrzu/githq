@@ -1,6 +1,8 @@
-<!-- The sign-in's column (githq.pen "Sign in / Column"), on the web's Sign in page (G32–G35) and the desktop app's sign-in (S5, S8, S9): the headline and lead, "Sign in with GitHub" through githq's own app, "Prefer not to approve a third-party app?" leading to the organization-app page, and what GitHub's next screen will ask for. With organization apps remembered on this device, their rows come first — the highlighted one light, ↵ signs in with it, ↑↓ move between them, × forgets one — "Sign in with GitHub" turns secondary and "Use another app" replaces the "Prefer not…" block. After a failed attempt (`retry`), "Get a new code" and the explanation behind "Why?". The desktop app's wordmark heads it; on the web the landing page's top bar carries it. -->
+<!-- The sign-in's column (githq.pen "Sign in / Column"), on the web's Sign in page (G32–G35) and the desktop app's sign-in (S5, S8, S9): the headline and lead, "Sign in with GitHub" through githq's own app, "Prefer not to approve a third-party app?" leading to the organization-app page, and what GitHub's next screen will ask for. With organization apps remembered on this device, their rows come first — the highlighted one light, ↵ signs in with it, ↑↓ move between them, × forgets one — "Sign in with GitHub" turns secondary and "Use another app" replaces the "Prefer not…" block. After a failed attempt (`retry`), "Get a new code" and the explanation behind "Why?". The desktop app's wordmark heads it; on the web the landing page's top bar carries it. On a phone (`PhoneLayout.active`, "Sign in / Column · phone", MB275–MB277) no key hints, the organization-app button and the other ways across the column at 40px, and a remembered app's × a finger's size. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
+import { useService } from '@nzyme/vue-ioc/useService.js';
+import { provideContext } from '@nzyme/vue-utils/context.js';
 import { BookLock, Building2, Github, HardDrive, Plus, RotateCw, SquareKanban, X } from 'lucide-vue-next';
 import { computed, ref, useId, watch } from 'vue';
 import type { LocationQueryRaw } from 'vue-router';
@@ -13,7 +15,9 @@ import { useCommands } from '@/commands/useCommands.js';
 import Button from '@/components/Button.vue';
 import IconButton from '@/components/IconButton.vue';
 import Kbd from '@/components/Kbd.vue';
+import { KeyHintsContext } from '@/components/KeyHintsContext.js';
 import Wordmark from '@/components/Wordmark.vue';
+import { PhoneLayout } from '@/shell/PhoneLayout.js';
 
 import type { OrganizationApp } from './OrganizationApps.js';
 import { ORGANIZATION_APP_PATH } from './routeAccess.js';
@@ -48,6 +52,7 @@ defineSlots<{
 
 const t = useTranslate();
 const router = useRouter();
+const phone = useService(PhoneLayout);
 const appsLabelId = useId();
 const explainerId = useId();
 
@@ -58,6 +63,13 @@ const otherAppLink = computed(() => ({ path: ORGANIZATION_APP_PATH, query: props
 // After a failure the explainer waits behind "Why?"; before signing in it is shown up front.
 const explainerOpen = ref(false);
 const showExplainer = computed(() => !props.retry || explainerOpen.value);
+
+// A phone has no keyboard to press ↵ on.
+provideContext(KeyHintsContext, {
+  get hidden() {
+    return phone.active;
+  },
+});
 
 watch(
   () => props.apps.length,
@@ -110,7 +122,7 @@ function moveHighlight(step: number) {
 </script>
 
 <template>
-  <div :class="css.signInColumn">
+  <div :class="[css.signInColumn, phone.active && css.signInColumn_phone]">
     <Wordmark
       v-if="desktop"
       :class="css.signInColumn_logo"
@@ -182,6 +194,7 @@ function moveHighlight(step: number) {
             size="lg"
             :icon="retry ? RotateCw : Github"
             :busy="busy"
+            :block="phone.active"
             @click="emit('signIn')"
           >
             {{ retry ? t(l.newCode) : t(l.signIn) }}
@@ -190,6 +203,7 @@ function moveHighlight(step: number) {
             size="lg"
             :icon="Plus"
             :link="otherAppLink"
+            :block="phone.active"
           >
             {{ t(l.useAnotherApp) }}
           </Button>
@@ -246,6 +260,8 @@ function moveHighlight(step: number) {
           :class="css.signInColumn_ownAppButton"
           :icon="Building2"
           :link="otherAppLink"
+          :size="phone.active ? 'lg' : undefined"
+          :block="phone.active"
         >
           {{ t(l.organizationApp) }}
         </Button>
@@ -303,6 +319,23 @@ function moveHighlight(step: number) {
   gap: 22px;
   width: 440px;
   max-width: 100%;
+}
+
+// A phone (MB275–MB277): the other ways one under the other, the organization-app button under the icon too, and a
+// remembered app's × a finger's size.
+.signInColumn_phone {
+  .signInColumn_otherWays {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .signInColumn_ownAppButton {
+    margin-left: 0;
+  }
+
+  .signInColumn_forget {
+    @include touch-icon-buttons(18px);
+  }
 }
 
 // The design's 26px under the logo, on top of the column's gap.

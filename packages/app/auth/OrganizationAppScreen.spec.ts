@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './OrganizationAppScreen.stories.js';
 
-const { CodeShown, Expired, ExpiringToken, Fresh, UnknownApp } = composeStories(stories);
+const { CodeShown, Desktop, Expired, ExpiringToken, Fresh, UnknownApp } = composeStories(stories);
 
 const CLIENT_ID = 'Ov23liA7kQ2mX9pR4sTe';
 
@@ -77,4 +77,51 @@ test('with the code shown, Enter copies it and opens GitHub; Esc and Change aban
     expect(onCancel).toHaveBeenCalledTimes(1);
     await userEvent.click(page.getByRole('button', { name: 'Change' }));
     expect(onCancel).toHaveBeenCalledTimes(2);
+});
+
+test('the callback URL is any address, http://localhost, and its copy button copies it', async () => {
+    const { onCopy } = Fresh.args;
+    await Fresh.run();
+
+    await expect
+        .element(page.getByRole('definition').filter({ hasText: 'http://localhost' }))
+        .toHaveTextContent('any address works');
+    await userEvent.click(page.getByRole('button', { name: 'Copy Authorization callback URL' }));
+    expect(onCopy).toHaveBeenCalledWith('http://localhost');
+});
+
+test("on the web, Download icon downloads githq's icon", async () => {
+    const { onOpenUrl } = Fresh.args;
+    await Fresh.run();
+
+    const download = page.getByRole('link', { name: 'Download icon' });
+    await expect.element(download).toHaveAttribute('href', 'https://githq.dev/icon-512.png');
+    await expect.element(download).toHaveAttribute('download', 'githq.png');
+    expect(onOpenUrl).not.toHaveBeenCalled();
+});
+
+test("on the desktop, Download icon opens githq's icon on githq.dev, which the desktop app hands to the system browser", async () => {
+    const { onOpenUrl } = Desktop.args;
+    await Desktop.run();
+
+    await userEvent.click(page.getByRole('button', { name: 'Download icon' }));
+    expect(onOpenUrl).toHaveBeenCalledWith('https://githq.dev/icon-512.png');
+});
+
+test('Back is a 32px hit area with a focus ring, its arrow where the headline starts', async () => {
+    await Fresh.run();
+
+    const back = page.getByRole('link', { name: 'Other ways to sign in' }).element();
+    const headline = page.getByRole('heading', { level: 1 }).element();
+    const arrow = back.querySelector('svg');
+    expect(back.getBoundingClientRect().height).toBeGreaterThanOrEqual(32);
+    expect(arrow?.getBoundingClientRect().left).toBe(headline.getBoundingClientRect().left);
+
+    // Past the top bar's links, by the keyboard: the ring is for keyboard focus.
+    for (let presses = 0; presses < 10 && document.activeElement !== back; presses++) {
+        await userEvent.tab();
+    }
+    expect(document.activeElement).toBe(back);
+    expect(getComputedStyle(back).outlineStyle).toBe('solid');
+    expect(getComputedStyle(back).outlineWidth).toBe('2px');
 });

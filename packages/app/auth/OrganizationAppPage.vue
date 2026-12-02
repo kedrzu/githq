@@ -22,8 +22,8 @@ import {
 } from './routeAccess.js';
 
 /**
- * The origin the desktop app's organization apps name as their Homepage and callback URLs: githq.dev's, since its
- * window's own origin is not a web address.
+ * The origin the desktop app's organization apps name as their Homepage URL, and githq's icon is downloaded from:
+ * githq.dev's, since its window's own origin is not a web address.
  */
 const DESKTOP_APP_ORIGIN = 'https://githq.dev';
 

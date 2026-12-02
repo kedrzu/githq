@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './SignInColumn.stories.js';
 
-const { OneRememberedApp, Retry, TwoRememberedApps, Web } = composeStories(stories);
+const { OneRememberedApp, Phone, PhoneRememberedApp, Retry, TwoRememberedApps, Web } = composeStories(stories);
 
 test('with no app remembered, Enter signs in with GitHub, and the organization app is one link away', async () => {
     const { onSignIn } = Web.args;
@@ -76,4 +76,45 @@ test('after a failure, what GitHub asks for waits behind "Why?"', async () => {
     await expect.element(page.getByText("What GitHub's next screen will ask for")).not.toBeInTheDocument();
     await userEvent.click(page.getByRole('button', { name: 'Why?' }));
     await expect.element(page.getByText("What GitHub's next screen will ask for")).toBeVisible();
+});
+
+test('on a phone, the organization-app button fills the column at 40px, and Sign in with GitHub shows no ↵', async () => {
+    await Phone.run();
+
+    const signIn = page.getByRole('button', { name: 'Sign in with GitHub' });
+    await expect.element(signIn).toBeVisible();
+    expect(signIn.element().querySelector('kbd')).toBeNull();
+
+    const ownApp = page.getByRole('link', { name: "Sign in with your organization's app" }).element();
+    const card = ownApp.closest('section')?.getBoundingClientRect();
+    expect(ownApp.getBoundingClientRect().height).toBe(40);
+    // The card's 16px padding and 1px border on each side.
+    expect(ownApp.getBoundingClientRect().width).toBe((card?.width ?? 0) - 34);
+});
+
+test("on a phone, a remembered app's × is a finger's size, its row shows no ↵, and the other ways stack across the column", async () => {
+    await PhoneRememberedApp.run();
+
+    const forget = page.getByRole('button', { name: 'Forget this app' }).element();
+    expect(forget.getBoundingClientRect().height).toBe(44);
+    expect(forget.getBoundingClientRect().width).toBe(44);
+    const row = page.getByRole('link', { name: 'acme-health Ov23liA7fQk2mZ9xWb4e' }).element();
+    expect(row.querySelector('kbd')).toBeNull();
+
+    const signIn = page.getByRole('button', { name: 'Sign in with GitHub' }).element().getBoundingClientRect();
+    const another = page.getByRole('link', { name: 'Use another app' }).element().getBoundingClientRect();
+    expect(another.top).toBeGreaterThan(signIn.bottom);
+    expect(another.width).toBe(signIn.width);
+    expect(signIn.width).toBe(row.closest('ul')?.getBoundingClientRect().width);
+});
+
+test('off the phone, the remembered app keeps its ↵ and the other ways sit side by side', async () => {
+    await OneRememberedApp.run();
+
+    const row = page.getByRole('link', { name: 'acme-health Ov23liA7fQk2mZ9xWb4e' });
+    await expect.element(row).toBeVisible();
+    expect(row.element().querySelector('kbd')).not.toBeNull();
+    const signIn = page.getByRole('button', { name: 'Sign in with GitHub' }).element().getBoundingClientRect();
+    const another = page.getByRole('link', { name: 'Use another app' }).element().getBoundingClientRect();
+    expect(another.top).toBe(signIn.top);
 });
