@@ -105,7 +105,7 @@ const shown = computed(() => props.lines.slice(-MAX_LINES));
   flex: none;
   width: 36px;
   margin-right: $spacing-4;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   font-size: $font-size-code-small;
   line-height: $line-height-code;
   color: $color-fg-dim;
@@ -116,7 +116,7 @@ const shown = computed(() => props.lines.slice(-MAX_LINES));
 .reviewThreadCode_sign {
   flex: none;
   width: 22px;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   font-size: $font-size-code;
   line-height: $line-height-code;
   color: $color-fg-dim;

@@ -1166,7 +1166,8 @@ comments and job logs, Interface is everything else. Each role takes a font from
 (Monaspace among the code ones); Reading and Code also take a size and a line height, Code's in whole pixels. Presets set both
 sizes at once: Compact 13 / 1.5 and 12 / 18 px, Default 14 / 1.5 and 12 / 20 px (GitHub's sizes), Spaced 15 / 1.65 and
 13 / 22 px; a value changed by hand makes it Custom, and a preset drops the hand-made values but keeps the fonts. The job log
-runs 2 px denser than the diff. Interface monospace (SHAs, keys) follows the Code font at its own size. Saved in
+runs 2 px denser than the diff. Interface monospace (SHAs, keys, counts) stays JetBrains Mono whatever the Code font (owner,
+2026-12-02: in another font a key hint drifted off its chip's centre). Saved in
 `settings.json`, applied only in the desktop layout; the phone keeps its fixed type.
 
 **Rejected.** Scaling the interface's sizes: its rows have fixed heights across the app. A setting per screen: too many

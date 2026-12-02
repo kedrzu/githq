@@ -181,8 +181,11 @@ $color-focus: $color-accent;
 
 // The Interface role's font: the app's chrome, lists, labels.
 $font-family-sans: var(--font-family-interface, 'Inter', 'Inter Fallback', system-ui, sans-serif);
-// The Code role's font. Monospace text in the chrome (a SHA, a key) takes it too, at its own fixed size.
-$font-family-mono: var(--font-family-code, 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace);
+// Monospace text in the chrome (a SHA, a key, a count): always JetBrains Mono, whatever the Code role's font. Its boxes
+// have fixed heights (a key's chip) that a font with other metrics would throw off.
+$font-family-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
+// The Code role's font: a diff, a job's log, code in a comment.
+$font-family-code: var(--font-family-code, #{$font-family-mono});
 $font-family-brand: 'Geist', 'Geist Fallback', $font-family-sans;
 // The Reading role's font: what people wrote, a description or a comment.
 $font-family-reading: var(--font-family-reading, 'Inter', 'Inter Fallback', system-ui, sans-serif);

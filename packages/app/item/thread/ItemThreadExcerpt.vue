@@ -201,7 +201,7 @@ const range = computed(() => {
   display: flex;
   height: $line-height-code;
   padding-right: $spacing-10;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   line-height: $line-height-code;
   color: $color-fg;
 }

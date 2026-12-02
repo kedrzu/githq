@@ -89,7 +89,7 @@ test('Spaced in Settings › Display sets comments at 15px and diff lines 22px t
     });
 });
 
-test('Monaspace Neon for Code and IBM Plex Sans for Reading set the diff, a commit sha in the graph and a comment, none of their files fetched before they are chosen', async ({
+test('Monaspace Neon for Code and IBM Plex Sans for Reading set the diff and a comment, not a commit sha in the graph, which stays JetBrains Mono; none of their files fetched before they are chosen', async ({
     page,
     github,
 }) => {
@@ -124,7 +124,7 @@ test('Monaspace Neon for Code and IBM Plex Sans for Reading set the diff, a comm
     expect((await getText(line)).fontFamily).toMatch(/^"Monaspace Neon"/u);
     expect((await getText(comment)).fontFamily).toMatch(/^"IBM Plex Sans"/u);
     await page.goto(`/${SAMPLE_REPOSITORY}/commits`);
-    expect((await getText(sha)).fontFamily).toMatch(/^"Monaspace Neon"/u);
+    expect((await getText(sha)).fontFamily).toMatch(/^"JetBrains Mono"/u);
 });
 
 test('in the phone layout Display offers no typography and a comment keeps the phone size with Spaced saved', async ({
