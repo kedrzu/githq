@@ -58,7 +58,7 @@ test("a gap is drawn as tall as estimated: two arrows between hunks, one at a fi
         [...document.querySelectorAll('[tid="review-gap"]')].map(gap => gap.getBoundingClientRect().height);
 
     expect(gaps()).toEqual([
-        estimateReviewRowHeight(gapRow({ hidden: 26, afterStart: 0, afterEnd: 26 }), LINE_HEIGHT),
+        estimateReviewRowHeight(gapRow({ hidden: 26, afterStart: 0, afterEnd: 26, underEdge: true }), LINE_HEIGHT),
         estimateReviewRowHeight(gapRow({ hidden: 33, afterStart: 33, afterEnd: 66 }), LINE_HEIGHT),
         estimateReviewRowHeight(gapRow({ hidden: 8, afterStart: 73, afterEnd: 81 }), LINE_HEIGHT),
         estimateReviewRowHeight(gapRow({ hidden: 32, afterStart: 88, afterEnd: 120, atFileEnd: true }), LINE_HEIGHT),
@@ -89,6 +89,10 @@ test('a resolved thread is drawn as the one line estimated, a reply on its way l
 });
 
 test("a placeholder from the patch is drawn as tall as estimated, which is the diff's: its lines a line each, its gaps a gap's height", async () => {
+    const topGap = estimateReviewRowHeight(
+        gapRow({ hidden: 10, afterStart: 0, afterEnd: 10, underEdge: true }),
+        LINE_HEIGHT,
+    );
     const gap = estimateReviewRowHeight(gapRow({ hidden: 30, afterStart: 10, afterEnd: 40 }), LINE_HEIGHT);
     const lastGap = estimateReviewRowHeight(
         gapRow({ hidden: 30, afterStart: 10, afterEnd: 40, atFileEnd: true }),
@@ -100,8 +104,8 @@ test("a placeholder from the patch is drawn as tall as estimated, which is the d
         const isGap = (row: Element) => row.querySelector('[tid="review-placeholder-gap"]') !== null;
         const height = (row: Element) => row.getBoundingClientRect().height;
 
-        // A gap at the top, two between hunks, one after the last, which the block's own edge follows.
-        expect(rows.filter(isGap).map(height)).toEqual([gap, gap, gap, lastGap]);
+        // A gap at the top under the header's edge, two between hunks, one after the last, which the block's own edge follows.
+        expect(rows.filter(isGap).map(height)).toEqual([topGap, gap, gap, lastGap]);
         const lines = rows.filter(row => !isGap(row));
         expect(lines.length).toBeGreaterThan(20);
         expect(lines.every(row => height(row) === LINE_HEIGHT)).toBe(true);
@@ -211,9 +215,10 @@ interface GapRowParams {
     readonly afterStart: number;
     readonly afterEnd: number;
     readonly atFileEnd?: boolean;
+    readonly underEdge?: boolean;
 }
 
-function gapRow({ hidden, afterStart, afterEnd, atFileEnd = false }: GapRowParams): ReviewGapRow {
+function gapRow({ hidden, afterStart, afterEnd, atFileEnd = false, underEdge = false }: GapRowParams): ReviewGapRow {
     return {
         kind: 'gap',
         key: 'gap',
@@ -224,6 +229,7 @@ function gapRow({ hidden, afterStart, afterEnd, atFileEnd = false }: GapRowParam
         atFileEnd,
         enclosing: null,
         expansionReset: false,
+        underEdge,
     };
 }
 

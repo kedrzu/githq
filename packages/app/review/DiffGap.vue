@@ -1,4 +1,4 @@
-<!-- The lines a diff leaves out between hunks, at a file's top or at its end (D42): arrows side by side in the number gutter, as on github.com — ↓ shows 20 lines below the hunk above, ↑ 20 above the hunk below, a file's top having only ↑ and its end only ↓, a gap of 20 or fewer one ↕ for all of it — then the declaration what follows sits in, when it is a real one, and how many lines are hidden. Hovering an arrow lights it and has the count say what it does, and with the keyboard's focus on it the count says what ↵ does; the rest of the row is a click showing 20 toward the hunk `toward` names, and hovering it lights that arrow, as does the line cursor on the row (D44). The first gap of a file a push reset says so (CR62); one with nothing hidden, its lines all shown for threads, says only that, with no arrow and no click. The edge under a file's last gap is the block's own. A file still on its way draws its patch's gaps the same, as tall, and still: its arrows do nothing and take no focus, and the one after its last hunk says no count, which the patch doesn't know (D45). -->
+<!-- The lines a diff leaves out between hunks, at a file's top or at its end (D42): arrows side by side in the number gutter, as on github.com — ↓ shows 20 lines below the hunk above, ↑ 20 above the hunk below, a file's top having only ↑ and its end only ↓, a gap of 20 or fewer one ↕ for all of it — then the declaration what follows sits in, when it is a real one, and how many lines are hidden. Hovering an arrow lights it and has the count say what it does, and with the keyboard's focus on it the count says what ↵ does; the rest of the row is a click showing 20 toward the hunk `toward` names, and hovering it lights that arrow, as does the line cursor on the row (D44). The first gap of a file a push reset says so (CR62); one with nothing hidden, its lines all shown for threads, says only that, with no arrow and no click. The edge under a file's last gap is the block's own, and the one above a gap under the header, a thread at the file's top or the whitespace bar is theirs. A file still on its way draws its patch's gaps the same, as tall, and still: its arrows do nothing and take no focus, and the one after its last hunk says no count, which the patch doesn't know (D45). -->
 <script lang="ts">
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 
@@ -44,6 +44,8 @@ const real = computed(() => (props.row.kind === 'gap' ? props.row : null));
 /** Its lines are all shown for threads: the row is there only to say a push reset it. */
 const nothingHidden = computed(() => props.row.hidden === 0);
 const atFileEnd = computed(() => (props.row.kind === 'gap' ? props.row.atFileEnd : props.row.way === 'down'));
+/** Under a row with its own bottom edge; a file on its way has only its header above its first gap. */
+const underEdge = computed(() => (props.row.kind === 'gap' ? props.row.underEdge : props.row.way === 'up'));
 const arrows = computed((): Arrow[] => {
   if (nothingHidden.value) {
     return [];
@@ -130,7 +132,12 @@ function expandFromRow() {
 <template>
   <!-- The row's click is the pointer's shortcut to an arrow; the keyboard has the arrows themselves, and E. -->
   <div
-    :class="[css.diffGap, atFileEnd && css.diffGap_fileEnd, (nothingHidden || !real) && css.diffGap_still]"
+    :class="[
+      css.diffGap,
+      underEdge && css.diffGap_underEdge,
+      atFileEnd && css.diffGap_fileEnd,
+      (nothingHidden || !real) && css.diffGap_still,
+    ]"
     :tid="real ? 'review-gap' : 'review-placeholder-gap'"
     @click="expandFromRow"
     @mousemove="lightRowArrow"
@@ -196,6 +203,11 @@ function expandFromRow() {
   background: $color-bg-2;
   border-top: 1px solid $color-border;
   border-bottom: 1px solid $color-border;
+}
+
+// The edge of the row above is its own.
+.diffGap_underEdge {
+  border-top: 0;
 }
 
 // The block's own edge follows it.
