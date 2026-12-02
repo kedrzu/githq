@@ -20,6 +20,15 @@ import type { WorkerEnv } from './WorkerEnv.js';
  * 4. GitHub's access tokens expire after 8 hours: the app trades the refresh token for new ones at
  *    `POST /api/auth/refresh` ({@link refreshAccessToken}), which needs the client secret as well.
  *
+ * The desktop app signs in in the system browser over a loopback redirect (RFC 8252) with PKCE (S256):
+ *
+ * 1. The app listens on `127.0.0.1:<a random port>` and opens GitHub's consent screen itself, with the client ID,
+ *    `redirect_uri=http://127.0.0.1:<port>/auth/callback`, `state` and the `code_challenge` of a verifier it keeps.
+ * 2. GitHub sends the browser to the listener with `code` and `state`; the app checks the state.
+ * 3. The webview calls `POST /api/auth/desktop/token` with `{ code, redirectUri, codeVerifier }`
+ *    ({@link exchangeDesktopToken}); the Worker adds the client secret, and GitHub checks the verifier against the
+ *    challenge. Refresh and revocation then work as for the web app.
+ *
  * A token created, refreshed or revoked is counted (`usage.ts`) unless the body carries `telemetry: false`; a refused
  * or failed request is not.
  *
@@ -50,11 +59,25 @@ const MAX_CODE_LENGTH = 256;
  */
 const OAUTH_APP_TOKEN_PATTERN = /^gh[ou]_[A-Za-z0-9]{1,251}$/;
 
+/**
+ * The desktop app's loopback callback (RFC 8252): `127.0.0.1` only (not `localhost`, which a hosts file may point
+ * elsewhere), a port without a leading zero, and {@link OAUTH_CALLBACK_PATH} with nothing after it. The port's range is
+ * checked apart.
+ */
+const DESKTOP_REDIRECT_URI_PATTERN = /^http:\/\/127\.0\.0\.1:([1-9]\d{3,4})\/auth\/callback$/;
+
+/** The ports a desktop callback may use: unprivileged ones only. */
+const MIN_DESKTOP_PORT = 1024;
+const MAX_DESKTOP_PORT = 65_535;
+
+/** A PKCE `code_verifier` (RFC 7636): 43–128 unreserved characters. */
+const CODE_VERIFIER_PATTERN = /^[A-Za-z0-9._~-]{43,128}$/;
+
 /** A refresh token: `ghr_` and base62 (the prefix GitHub Apps' refresh tokens carry; unverified for OAuth Apps). */
 const REFRESH_TOKEN_PATTERN = /^ghr_[A-Za-z0-9]{1,251}$/;
 
 /**
- * What {@link refreshAccessToken} and {@link revokeToken} answer every origin with: a plain JSON `POST`, no
+ * What {@link exchangeDesktopToken}, {@link refreshAccessToken} and {@link revokeToken} answer every origin with: a plain JSON `POST`, no
  * credentials.
  */
 const OPEN_CORS_HEADERS = {
@@ -157,6 +180,69 @@ export async function exchangeToken(request: Request, env: WorkerEnv, container:
         recordUsage(env, 'token_created', { client: getUsageClient(request), platform: '' });
     }
     return response;
+}
+
+/**
+ * `POST /api/auth/desktop/token` with JSON `{ code, redirectUri, codeVerifier }`: trades the code of the desktop app's
+ * browser sign-in for an access token at GitHub, forwarding the PKCE verifier. Answers like {@link exchangeToken}.
+ *
+ * It answers CORS for any origin, like {@link refreshAccessToken}: the desktop app's webview calls it, and a code
+ * caught on its way to the loopback listener is useless without the verifier only the app holds. `redirectUri` must
+ * be a loopback callback and `codeVerifier` well-formed, or the request is refused before GitHub is asked.
+ */
+export async function exchangeDesktopToken(request: Request, env: WorkerEnv, container: Container): Promise<Response> {
+    if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: OPEN_CORS_HEADERS });
+    }
+
+    if (request.method !== 'POST') {
+        return withOpenCors(methodNotAllowed('POST, OPTIONS'));
+    }
+
+    const app = getOAuthApp(env, container);
+    if (!app) {
+        return withOpenCors(notConfigured());
+    }
+
+    const body = await readJsonObject(request);
+    if (body instanceof Response) {
+        return withOpenCors(body);
+    }
+
+    const code = 'code' in body ? body.code : undefined;
+    if (typeof code !== 'string' || code === '' || code.length > MAX_CODE_LENGTH) {
+        return withOpenCors(authError(400, { error: 'invalid_request', description: 'code is missing or malformed' }));
+    }
+
+    const redirectUri = 'redirectUri' in body ? body.redirectUri : undefined;
+    if (typeof redirectUri !== 'string' || !isDesktopRedirectUri(redirectUri)) {
+        return withOpenCors(
+            authError(400, {
+                error: 'invalid_redirect_uri',
+                description: `redirectUri must be http://127.0.0.1:<${MIN_DESKTOP_PORT}–${MAX_DESKTOP_PORT}>${OAUTH_CALLBACK_PATH}`,
+            }),
+        );
+    }
+
+    const codeVerifier = 'codeVerifier' in body ? body.codeVerifier : undefined;
+    if (typeof codeVerifier !== 'string' || !CODE_VERIFIER_PATTERN.test(codeVerifier)) {
+        return withOpenCors(
+            authError(400, {
+                error: 'invalid_request',
+                description: 'codeVerifier must be 43–128 characters of A–Z, a–z, 0–9, ., _, ~ and -',
+            }),
+        );
+    }
+
+    const response = await requestToken({
+        app,
+        grant: { code, redirect_uri: redirectUri, code_verifier: codeVerifier },
+    });
+    // As with the web app's exchange, only a 200 carries the token: a refused or failed exchange is not counted.
+    if (response.ok && !isUsageOptedOut(body)) {
+        recordUsage(env, 'token_created', { client: getUsageClient(request), platform: '' });
+    }
+    return withOpenCors(response);
 }
 
 /**
@@ -400,6 +486,11 @@ export function readTokenGrant(answer: object): OAuthTokenExchangeResult | undef
             : null;
 
     return { accessToken, refreshToken, expiresIn, scopes };
+}
+
+function isDesktopRedirectUri(redirectUri: string): boolean {
+    const port = DESKTOP_REDIRECT_URI_PATTERN.exec(redirectUri)?.[1];
+    return port != null && Number(port) >= MIN_DESKTOP_PORT && Number(port) <= MAX_DESKTOP_PORT;
 }
 
 function callbackUrl(request: Request): string {
