@@ -350,8 +350,7 @@ says what githq is, so a screen between it and GitHub only adds a click). What G
   dismissible banner and "Try again" (screen G1, formerly G1c);
 - a visitor who already holds a token goes from githq.dev straight into the app.
 
-The desktop app keeps its own screen before signing in (S1): it has no landing page in front of the Device
-Flow.
+The desktop app keeps its own screen before signing in (S1): it has no landing page in front of its sign-in.
 
 ### D22
 
@@ -387,24 +386,35 @@ the installable PWA with extra steps. Would win if releasing the shell became a 
   reusing `gh auth token` (gh's default token lacks `project` and carries broader scopes such as `gist` and
   `workflow`).
   Update 2026-12-01: the native Device Flow takes the client ID per attempt, the compiled-in one or an organization's
-  own OAuth App's ([D50](#d50)); Rust still talks to GitHub directly and githq.dev plays no part.
-- **Its own screen before signing in (S1).** The desktop app has no landing page in front of the Device Flow
+  own OAuth App's ([D50](#d50)); Rust talks to GitHub directly and githq.dev plays no part in the sign-in.
+  Update 2026-12-02: through githq's own app the desktop signs in in the system browser over a loopback redirect
+  (RFC 8252): GitHub sends the browser back to `http://127.0.0.1:<random port>/auth/callback`, where Rust listens for
+  that attempt only, and the Worker's `POST /api/auth/desktop/token` trades the code with the secret and a PKCE
+  verifier the app kept. The browser tab lands on `githq.dev/auth/desktop` (G36–G38); the window shows S10–S12 in
+  place of S2 and S3. Why: since [#274](https://github.com/kedrzu/githq/issues/274) the app renews its token through the
+  Worker, which holds the secret, so the reasons above for Device Flow (no secret in the app, githq.dev plays no part,
+  the token never passes our server) no longer held and Device Flow only cost clicks. The loopback flow rejected above
+  needed the secret in the app; the Worker's exchange doesn't. The token passes through the Worker once, as on the web,
+  and is kept in the keychain and renewed as before. Device Flow stays only for an organization's own OAuth App
+  ([D50](#d50)), and the native one takes no compiled-in client ID. Rejected: a deep link back into the app through a
+  githq.dev page (the browser asks "Open githq?", unreliable on Linux, another app can register `githq://`).
+  [The decision record](../../decisions/desktop-signs-in-in-the-browser-over-a-loopback-redirect.md).
+- **Its own screen before signing in (S1, drawn as S5 since [D50](#d50)).** The desktop app has no landing page in front of its sign-in
   ([D21](#d21)), so S1 stands on its own rather than reusing a web screen, which no longer exists: its explanation,
   layout and copy live in `desktop/DesktopSignIn.vue`. The desktop build prerenders nothing, so `/` in its window is
   `index.html`, the app shell, and signed out home shows S1 at `/`, with `/login` and every other address of the
   app leading there as on the web.
 - **Architecture "A — minimal interface"** (owner, at planning). The SPA builds for a third target,
-  `GITHQ_TARGET=desktop` (define `__DESKTOP__`, output `.output-desktop`), and the web builds drop the desktop
-  code entirely (`checkProductionBuild.ts` asserts it). All desktop code lives in `packages/app/desktop/` and comes
-  in through one gate, `installDesktop` from `plugins/iocPlugin.ts`, plus five `__DESKTOP__` choices (the signed-out
-  home page, the status bar's update segment, the organisation-approval URL, the GitHub hand-off page and the macOS
-  window controls). The native
-  bridge (`desktop/NativeBridge.ts`) talks to `window.__TAURI_INTERNALS__` directly, with no `@tauri-apps/*`
-  packages in the SPA. The Device Flow, the keychain, opening links and the updater are Rust commands in
-  `packages/desktop/src-tauri`. The token reaches `AuthStore` through a `TokenVault` seam: `localStorage` on the
-  web, as before, and the native store on desktop. Rejected: a flexible "host contributions" design, where the
-  shell registers services and UI into the app (more surface than four choices need); and a shim shaped like
-  `Storage` for the token (it would hide that the desktop store is asynchronous and may be unavailable).
+  `GITHQ_TARGET=desktop` (define `__DESKTOP__`, output `.output-desktop`), and the web builds drop the desktop code
+  entirely (`checkProductionBuild.ts` asserts it). All desktop code lives in `packages/app/desktop/` and comes in
+  through one gate, `installDesktop` from `plugins/iocPlugin.ts`, plus five `__DESKTOP__` choices (the signed-out home
+  page, the status bar's update segment, the organisation-approval URL, the GitHub hand-off page and the macOS window
+  controls). The native bridge (`desktop/NativeBridge.ts`) talks to `window.__TAURI_INTERNALS__` directly, with no
+  `@tauri-apps/*` packages in the SPA. The Device Flow, the sign-in's loopback listener, the keychain, opening links and
+  the updater are Rust commands in `packages/desktop/src-tauri`. The token reaches `AuthStore` through a `TokenVault`
+  seam: `localStorage` on the web, as before, and the native store on desktop. Rejected: a flexible "host contributions"
+  design, where the shell registers services and UI into the app (more surface than four choices need); and a shim
+  shaped like `Storage` for the token (it would hide that the desktop store is asynchronous and may be unavailable).
 - **macOS window controls over the sidebar.** On a Mac the window has no title bar of its own: the controls sit in a
   36px strip along the top of the sidebar, and the rail is 80px there, not 56px, to hold them (owner, 2026-11-01).
   With no title bar the page says what moves the window (`shell/windowControls.ts`): that strip, each screen's top
@@ -417,7 +427,8 @@ the installable PWA with extra steps. Would win if releasing the shell became a 
 - **The window stays on the app.** Every address outside the app opens in the system browser: the page
   intercepts links and the `Browser` service, and the window's `on_navigation`/`on_new_window` handlers back it
   up. The content security policy allows `connect-src` only to `api.github.com` and to githq.dev, whose Worker
-  revokes the token on signing out (it alone holds the OAuth App's secret), and images only from GitHub's hosts.
+  trades the sign-in's code, renews the token and revokes it on signing out (it alone holds the OAuth App's secret),
+  and images only from GitHub's hosts.
 - **Links open in the app** (owner, 2026-11-06). The app registers `githq://`, where `githq://<path>` is the app's
   `/<path>`, and runs as a single instance. A signed macOS build also takes `https://githq.dev/...` as a Universal Link,
   and a githq.dev link inside the window stays in it. Every other browser hands off through an opt-in on the web.
@@ -454,6 +465,12 @@ the installable PWA with extra steps. Would win if releasing the shell became a 
 
 > **Checked 2026-10-12:** the Device Flow needs no client secret, and its endpoints answer no CORS, so it runs
 > from the native side, not the webview. Evidence under [Q1](#q1).
+
+> **Checked 2026-12-01 (GitHub Docs, "Creating an OAuth app" and "Authorizing OAuth apps"):** an OAuth App takes up
+> to 10 callback URLs; for a loopback address "The `redirect_uri` does not need to match the port specified in the
+> callback URL for the app", while the same page's section on wildcards says the port must match (unverified against
+> the real app as of 2026-12-02); PKCE is S256 only, `code_verifier` is required when a challenge was sent, and the
+> exchange still requires `client_secret`.
 
 > **Checked 2026-10-31 (live, Task 1 of the plan, macOS):** the built desktop app opened a deep path directly,
 > so Tauri v2 serves `index.html` for unknown asset paths (the fallback added in tauri commit 8a7921e, 2021), and
@@ -1105,8 +1122,9 @@ user gives, on the web and the desktop.** (owner, 2026-11-30; spec `.context/spe
   with Device Flow on and expiring user tokens off. Everyone signs in at `/auth/organization-app` with its client ID
   (`Ov23…` or 20 hex characters), enters the code at github.com/login/device and approves on GitHub's screen, which
   shows the app's real name and logo. githq never has the app's secret. On the web the Worker passes the two Device
-  Flow requests on ([D1](#d1)); the desktop's Rust asks GitHub directly ([D23](#d23)). The session records which app
-  it came through (`clientId`, `null` for githq's own).
+  Flow requests on ([D1](#d1)); on the desktop Rust asks GitHub directly ([D23](#d23)), for an organization's app only:
+  githq's own app signs in there in the browser, through the Worker (D23's update of 2026-12-02). The session records
+  which app it came through (`clientId`, `null` for githq's own).
 - **Tokens.** Same scopes, `repo project read:org`; a narrower grant is refused. Without the secret githq can't renew
   or revoke: a grant with a refresh token or an expiry is refused, and signing out doesn't revoke. Settings · Account
   says so and links to `github.com/settings/connections/applications/<client id>`, as do approval links for such a

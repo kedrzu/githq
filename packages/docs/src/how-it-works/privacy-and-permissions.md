@@ -47,7 +47,7 @@ GitHub's sign-in in a browser needs a secret that a web page can't keep. So gith
 githq.dev, next to the app's files, that does only this:
 
 - sends you to GitHub's consent screen when you choose **Sign in with GitHub**;
-- trades the one-time code GitHub sends back for your token, and hands it to your browser;
+- trades the one-time code GitHub sends back for your token, and hands it to your browser or the desktop app;
 - renews your token: GitHub's tokens expire after 8 hours, so githq trades the refresh token GitHub issued with it for
   new ones;
 - revokes your token at GitHub when you sign out;
@@ -60,8 +60,12 @@ carry only statuses and error codes. Cloudflare's own request logs still record 
 your issues, pull requests or projects. When a sign-in, a renewal of your token or a sign-out goes through it, it adds
 one to an anonymous count, unless you turned [usage statistics](#usage-statistics) off.
 
-The desktop app signs in with a device code instead, directly with GitHub, so this service takes no part in its sign-in.
-It is asked only to renew the token every 8 hours and to revoke it when you sign out of the desktop app.
+The desktop app opens GitHub's consent screen in your browser. GitHub sends the browser back to the app, to an address
+on your own computer (`127.0.0.1`) that the app listens on only while you sign in, and the browser tab then shows a
+githq.dev page saying you can close it. The app has the service trade the code, along with a one-time secret only the
+app knows (PKCE), so a code caught on the way is useless to anyone else. Your token passes through the service once, as
+it does in the browser. The service also renews the token every 8 hours and revokes it when you sign out of the desktop
+app.
 
 ## Your organisation's own app {#your-organisations-own-app}
 
@@ -70,13 +74,13 @@ An organisation can create an OAuth App of its own for githq, and you sign in th
 organisation owns see its private data with no approval. githq gets the client ID, which is public, and never the app's
 client secret.
 
-The sign-in uses GitHub's device code, as the desktop app does. GitHub doesn't answer those requests from a web page, so
-in the browser githq's sign-in service passes two of them on: the one that asks GitHub for a code, with the client ID,
-and the one that asks whether you have entered and approved it. The second one's answer carries your token, which
-passes through the service once on its way to your browser, as it does when you sign in through githq's own app. The
-service never has the app's secret, stores nothing, and logs neither the code nor the token; it counts the sign-in
-like any other, unless you turned [usage statistics](#usage-statistics) off. The desktop app asks GitHub directly, and
-githq.dev takes no part.
+The sign-in uses GitHub's device code: githq shows a code, and you enter it on GitHub. GitHub doesn't answer those
+requests from a web page, so in the browser githq's sign-in service passes two of them on: the one that asks GitHub for
+a code, with the client ID, and the one that asks whether you have entered and approved it. The second one's answer
+carries your token, which passes through the service once on its way to your browser, as it does when you sign in
+through githq's own app. The service never has the app's secret, stores nothing, and logs neither the code nor the
+token; it counts the sign-in like any other, unless you turned [usage statistics](#usage-statistics) off. The desktop
+app asks GitHub directly for a sign-in through your organisation's app, and githq.dev takes no part.
 
 Without the app's secret, githq can neither renew nor revoke such a token:
 
@@ -121,13 +125,14 @@ and Cloudflare keeps the counts for three months.
 
 |Event|When|What it holds|
 |-|-|-|
-|`token_created`|You sign in on githq.dev.|The event, and that it came from the web app.|
+|`token_created`|You sign in on githq.dev or in the desktop app.|The event, and whether it came from the web or the desktop app.|
 |`token_refreshed`|githq renews your token, which GitHub makes expire after 8 hours, on githq.dev or in the desktop app.|The event, and whether it came from the web or the desktop app.|
 |`token_revoked`|You sign out, and githq asks GitHub to revoke your token.|The event, and whether it came from the web or the desktop app.|
 |`installer_download`|Someone downloads the desktop app from githq.dev.|The event, and which installer, such as `macos-silicon` or `windows`.|
 
 A count holds nothing about who made it: no IP address, browser, device or country. Two sign-ins by you and one each by
-two other people look the same. Signing in to the desktop app goes straight to GitHub, so it is never counted.
+two other people look the same. Signing in to the desktop app through your organisation's own app goes straight to
+GitHub, so it is never counted.
 
 On githq.dev's landing page and on these docs, githq also loads
 [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/), which counts page visits without cookies

@@ -19,7 +19,9 @@ Facts the decision rests on:
 - Cloudflare Web Analytics is cookieless and stores nothing in the browser, but it records each page's path. githq's
   addresses are GitHub's (`/owner/repo/issues/12`), so in the app a path names a repository, private ones included.
 - The desktop app signs in with GitHub's device flow, straight with `github.com`; the Worker takes part only when it
-  revokes the token at sign-out. The desktop webview is not on githq.dev.
+  revokes the token at sign-out. The desktop webview is not on githq.dev. (Since 2026-12-02 the desktop signs in in
+  the browser and the Worker trades its code:
+  [decision record](desktop-signs-in-in-the-browser-over-a-loopback-redirect.md).)
 - Installer downloads already go through the Worker (`/download/<build>` redirects to the latest Stable release), and
   nobody is signed in there.
 
@@ -39,12 +41,11 @@ Facts the decision rests on:
 ## Decision
 
 - **Events.** `USAGE_EVENTS` in `packages/github/src/usageStatistics.ts`: `token_created` (the web sign-in's code
-  exchange succeeded), `token_refreshed` (a renewal of the 8-hour token through `/api/auth/refresh` succeeded, web or
-  desktop), `token_revoked` (a sign-out revoked the token, web or desktop) and `installer_download` (a
-  `/download/<build>` redirect).
-  `recordUsage()` in `packages/worker/src/usage.ts` writes `blobs: [event, client, installer]`, `doubles: [1]`,
-  `indexes: [event]` to the `githq_usage` dataset, and nothing else: no login, IP address, User-Agent, country, code,
-  token or repository.
+  exchange succeeded; since 2026-12-02 the desktop's too), `token_refreshed` (a renewal of the 8-hour token through
+  `/api/auth/refresh` succeeded, web or desktop), `token_revoked` (a sign-out revoked the token, web or desktop) and
+  `installer_download` (a `/download/<build>` redirect). `recordUsage()` in `packages/worker/src/usage.ts` writes
+  `blobs: [event, client, installer]`, `doubles: [1]`, `indexes: [event]` to the `githq_usage` dataset, and nothing
+  else: no login, IP address, User-Agent, country, code, token or repository.
 - **Opt-out.** **Settings → Privacy → Share usage statistics**, on by default, stored in the account's settings
   (`TrackingStore`) and synced through `githq-settings` when saving settings is on. `UsageStatisticsFlag` mirrors it
   into a `localStorage` flag on githq.dev, which survives signing out; an account that never chose takes the flag's
@@ -60,8 +61,9 @@ Facts the decision rests on:
 ## Consequences
 
 - No unique users: the counts say how many sign-ins, renewals and sign-outs happened, not how many people made them.
-- Desktop sign-ins are not counted, since they never reach the Worker; desktop use shows only in renewals, sign-outs
-  and downloads.
+- Desktop sign-ins were not counted until 2026-12-02, since they never reached the Worker. Since then a desktop sign-in
+  through githq's own app is traded by the Worker and counts `token_created` with the client `desktop`; one through an
+  organization's app goes straight to GitHub and still isn't counted.
 - On a new device, before the user's saved settings load, githq doesn't know their choice, so the first sign-in there
   is counted even if they turned statistics off elsewhere.
 - Forged events are accepted where they are cheap. A download counts for any request to `/download/<build>`, and the

@@ -52,11 +52,11 @@ githq is a single-page app that talks to GitHub's GraphQL API straight from your
 kept in IndexedDB as a cache that can always be rebuilt from GitHub; tracked repositories and projects are
 refreshed with conditional REST requests, which cost nothing from your rate limit when nothing changed.
 
-The app is static files on Cloudflare. The only code that runs on a server is one stateless Worker that serves
-GitHub's OAuth token endpoints (sign-in, refresh, revoke), because they need the client secret, and passes on the two
-Device Flow requests of a sign-in through an organization's own OAuth App, which GitHub answers with no CORS. It has no
-database and never sees your issues. The design and every decision behind it, with the evidence, are in
-[`docs/design/githq/`](docs/design/githq/README.md) and [`DECISIONS.md`](docs/design/githq/DECISIONS.md).
+The app is static files on Cloudflare. The only code that runs on a server is one stateless Worker that serves GitHub's
+OAuth token endpoints (sign-in on the web and the desktop, refresh, revoke), because they need the client secret, and
+passes on the two Device Flow requests of a sign-in through an organization's own OAuth App, which GitHub answers with
+no CORS. It has no database and never sees your issues. The design and every decision behind it, with the evidence, are
+in [`docs/design/githq/`](docs/design/githq/README.md) and [`DECISIONS.md`](docs/design/githq/DECISIONS.md).
 
 ## Permissions and privacy
 
@@ -164,18 +164,21 @@ these hosts and no others:
 
 - `api.github.com`, for your issues, pull requests, the code they change and projects, and for any change you make, on your behalf
   with your token;
-- `github.com`, to sign in with a device code, and to check for and download updates from this repository's
-  GitHub Releases;
+- `github.com`, to sign in through your organization's own OAuth App with a device code, and to check for and
+  download updates from this repository's GitHub Releases;
 - GitHub's image hosts (`avatars.githubusercontent.com` and other `*.githubusercontent.com` hosts), for avatars
   and images in issues;
-- `githq.dev`, githq's own sign-in service, only to renew your token, which GitHub makes expire after 8 hours, and to
-  revoke it at GitHub when you sign out.
+- `githq.dev`, githq's own sign-in service, only to trade the code GitHub gives at sign-in for your token, to renew
+  the token, which GitHub makes expire after 8 hours, and to revoke it at GitHub when you sign out.
 
-**Anonymous usage counts.** When githq.dev renews or revokes a token, it adds one to a count of renewals or sign-outs,
-so we know roughly how many people use githq. A count holds only the event and that it came from the desktop app: no
-GitHub login, token, IP address, device, country, nor anything about your repositories, issues or pull requests. It
-can't tell one person from another, and nothing is sent for it beyond the renewal or sign-out itself. Turn it off in
-Settings → Privacy → **Share usage statistics**; githq works the same either way
+Signing in through githq's own app happens in your browser: GitHub sends it back to the app on `127.0.0.1`, and the
+tab then shows a githq.dev page.
+
+**Anonymous usage counts.** When githq.dev creates, renews or revokes a token, it adds one to a count of sign-ins,
+renewals or sign-outs, so we know roughly how many people use githq. A count holds only the event and that it came
+from the desktop app: no GitHub login, token, IP address, device, country, nor anything about your repositories, issues
+or pull requests. It can't tell one person from another, and nothing is sent for it beyond the sign-in, renewal or
+sign-out itself. Turn it off in Settings → Privacy → **Share usage statistics**; githq works the same either way
 ([what githq counts](https://githq.dev/docs/how-it-works/privacy-and-permissions#usage-statistics)).
 
 Your token stays in your system's keychain. The copy of your GitHub data stays on your computer. Links you open
