@@ -147256,7 +147256,7 @@
       "type": "frame",
       "id": "JJOFX",
       "x": 0,
-      "y": 143211,
+      "y": 143644,
       "name": "Landing — githq.dev",
       "clip": true,
       "width": 1440,
@@ -155205,7 +155205,7 @@
       "type": "frame",
       "id": "ucqck",
       "x": 1840,
-      "y": 143211,
+      "y": 143644,
       "name": "Landing — githq.dev (mobile)",
       "clip": true,
       "width": 390,
@@ -163389,7 +163389,7 @@
       "type": "frame",
       "id": "XCfAD",
       "x": 2630,
-      "y": 143211,
+      "y": 143644,
       "name": "Landing — motion storyboard",
       "width": 1440,
       "fill": "$bg",
@@ -164022,7 +164022,7 @@
       "type": "frame",
       "id": "S5J7kt",
       "x": 13580,
-      "y": 143211,
+      "y": 143644,
       "name": "Logo — git/hq",
       "width": 1600,
       "fill": "#0B0C0F",
@@ -167307,7 +167307,7 @@
       "type": "frame",
       "id": "nCTdq",
       "x": 15580,
-      "y": 143211,
+      "y": 143644,
       "name": "App icons — generated (review)",
       "width": 1600,
       "fill": "#0B0C0F",
@@ -169157,7 +169157,7 @@
       "type": "frame",
       "id": "PiKGF",
       "x": 17580,
-      "y": 143211,
+      "y": 143644,
       "name": "OpenGraph images",
       "fill": "#0A0B0D",
       "layout": "vertical",
@@ -474865,7 +474865,7 @@
       "type": "frame",
       "id": "jv9Tp",
       "x": 4470,
-      "y": 143211,
+      "y": 143644,
       "name": "Landing · Download page",
       "fill": "#08090B",
       "layout": "vertical",
@@ -478297,7 +478297,7 @@
       "type": "frame",
       "id": "ykYxo",
       "x": 8460,
-      "y": 143211,
+      "y": 143644,
       "name": "Landing · Hero picture as built — My work and broken workflows",
       "clip": true,
       "width": 1200,
@@ -526249,7 +526249,7 @@
                   "id": "lveII",
                   "name": "Title",
                   "fill": "$fg",
-                  "content": "Setting up on a phone · MB133–MB172",
+                  "content": "Setting up on a phone · MB134–MB172, MB275–MB277",
                   "fontFamily": "$font",
                   "fontSize": 22,
                   "fontWeight": "600"
@@ -526261,7 +526261,7 @@
                   "fill": "$fg-2",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "Brief: docs/design/mobile/ui/set-up-on-a-phone.md. The first sign-in after GitHub, landing on My work while the download runs, and Settings with every section the computer has but the repository layout. Everything here is picked by the owner (D31–D35 in docs/design/mobile/DECISIONS.md) or follows from it. New components are in Components · Mobile → Setting up.",
+                  "content": "Brief: docs/design/mobile/ui/set-up-on-a-phone.md. The Sign in page, the first sign-in after GitHub, landing on My work while the download runs, and Settings with every section the computer has but the repository layout. Everything here is picked by the owner (D31–D35 in docs/design/mobile/DECISIONS.md) or follows from it. New components are in Components · Mobile → Setting up.",
                   "lineHeight": 1.5,
                   "fontFamily": "$font",
                   "fontSize": 14,
@@ -526294,14 +526294,18 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "RNO9o",
-                      "name": "Slot · MB133 · Back on the landing page · sign-in cancelled",
+                      "id": "ED8Ni",
+                      "name": "Slot · MB275 · Question · Sign in",
+                      "fill": "#D299221A",
+                      "stroke": "#D29922",
+                      "strokeWidth": 2,
                       "layout": "vertical",
                       "gap": 14,
+                      "padding": 24,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "t2tJu",
+                          "id": "f1NCze",
                           "name": "Caption",
                           "width": 390,
                           "layout": "vertical",
@@ -526309,24 +526313,24 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "tXn64",
+                              "id": "nz4UN",
                               "name": "Caption title",
                               "fill": "$fg",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "MB133 · Back on the landing page · sign-in cancelled",
+                              "content": "MB275 · Question · Sign in",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "500"
                             },
                             {
                               "type": "text",
-                              "id": "OjB1D",
+                              "id": "a3nNuk",
                               "name": "Caption note",
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Drawn before G33: on the computer, a cancelled or failed sign-in on GitHub now comes back to the Sign in page. Here it still lands back on the landing page's phone layout with one line under its bar. Try again restarts the sign-in. On an error the line reads \"GitHub couldn't finish the sign-in\".",
+                              "content": "G32 at phone width: every Sign in on the landing page's phone layout opens the Sign in page at githq.dev/login. The landing page's phone bar, then Sign in / Column without the wordmark (the bar carries it): the headline and lead, Sign in with GitHub (githq's own app, then GitHub's consent screen), \"Prefer not to approve a third-party app?\" opening G20, and what GitHub's next screen will ask for, with \"Where your data goes\" reading \"In this browser\". Drawn whole: the page scrolls past the fold. No ↵ hints, as a phone has no keyboard.\n\nQuestion: Sign in / Column doesn't fit 350 px as it is. Its Own app / Option is a fixed 440 px, and the option's Button / md is 32 px tall. Drawn here with what it would need, as overrides on this instance: the option fills the column, and its button is a Button / lg (40 px) spanning the card. Proposed: a Sign in / Column · phone variant, an instance of the column carrying these changes and MB277's, so G32–G35 and S5–S9 stay as they are.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -526336,11 +526340,10 @@
                         },
                         {
                           "type": "frame",
-                          "id": "JtINR",
-                          "name": "MB133 · Back on the landing page · sign-in cancelled",
+                          "id": "ziQBW",
+                          "name": "MB275 · Question · Sign in",
                           "clip": true,
                           "width": 390,
-                          "height": 844,
                           "fill": "$bg",
                           "cornerRadius": 24,
                           "stroke": "$border",
@@ -526348,67 +526351,25 @@
                           "layout": "vertical",
                           "children": [
                             {
-                              "id": "xbDK2",
+                              "id": "WOm2D",
                               "type": "ref",
                               "ref": "BpXu0",
                               "name": "Status strip",
                               "width": "fill_container"
                             },
                             {
-                              "id": "t2FSH",
+                              "id": "g6Dnq9",
                               "type": "ref",
                               "ref": "r3LJJZ",
                               "name": "Nav",
                               "width": "fill_container"
                             },
                             {
-                              "id": "wy7B5",
-                              "type": "ref",
-                              "ref": "EwpS9",
-                              "name": "Banner",
-                              "width": "fill_container",
-                              "descendants": {
-                                "xpQ2U": {
-                                  "icon": "circle-alert"
-                                },
-                                "eYvZy": {
-                                  "content": "Sign-in cancelled on GitHub"
-                                },
-                                "rIM01": {
-                                  "content": "Try again"
-                                }
-                              }
-                            },
-                            {
                               "type": "frame",
-                              "id": "Zv1F4",
-                              "name": "Hero",
+                              "id": "eHtfe",
+                              "name": "Body",
                               "width": "fill_container",
-                              "fill": {
-                                "type": "gradient",
-                                "gradientType": "radial",
-                                "enabled": true,
-                                "rotation": 0,
-                                "size": {
-                                  "width": 1.1,
-                                  "height": 0.7
-                                },
-                                "colors": [
-                                  {
-                                    "color": "#7B87F72E",
-                                    "position": 0
-                                  },
-                                  {
-                                    "color": "#7B87F700",
-                                    "position": 1
-                                  }
-                                ],
-                                "center": {
-                                  "y": 0.18
-                                }
-                              },
                               "layout": "vertical",
-                              "gap": 20,
                               "padding": [
                                 32,
                                 20,
@@ -526417,18 +526378,342 @@
                               ],
                               "children": [
                                 {
-                                  "id": "D3PaA",
+                                  "id": "Vpjx4",
                                   "type": "ref",
-                                  "ref": "h8b0Ag",
-                                  "name": "Head",
-                                  "width": "fill_container"
+                                  "ref": "DjNAF",
+                                  "name": "Column",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "AyqUn": {
+                                      "enabled": false
+                                    },
+                                    "VCqyy": {
+                                      "enabled": false
+                                    },
+                                    "xkuD5": {
+                                      "width": "fill_container"
+                                    },
+                                    "xkuD5/Vp4Im": {
+                                      "padding": 0,
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "id": "n6mLo",
+                                          "type": "ref",
+                                          "ref": "r7YsD",
+                                          "name": "Button Sign in with your organization's app",
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "v1vM9": {
+                                              "enabled": true,
+                                              "icon": "building-2"
+                                            },
+                                            "ct37E": {
+                                              "content": "Sign in with your organization's app"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "tnj3z": {
+                                      "content": "In this browser, and nowhere else. githq has no server that stores your issues."
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t4Xxu9",
+                      "name": "Slot · MB276 · Question · Sign in · back from GitHub, cancelled or failed",
+                      "fill": "#D299221A",
+                      "stroke": "#D29922",
+                      "strokeWidth": 2,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "BcCkN",
+                          "name": "Caption",
+                          "width": 390,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Np5ow",
+                              "name": "Caption title",
+                              "fill": "$fg",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "MB276 · Question · Sign in · back from GitHub, cancelled or failed",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Hr3cS",
+                              "name": "Caption note",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "G33 at phone width: a sign-in cancelled or refused on GitHub's screen comes back to the Sign in page, MB275 with Sign in / Notice banner under the bar. The banner's detail doesn't fit its one line at 390 px, so it is hidden and the title says what happened: \"Sign-in cancelled on GitHub.\", on an error \"GitHub couldn't finish the sign-in.\" Try again restarts the same sign-in; × dismisses the line. The banner is 36 px tall, as the phone's own Phone / Banner, so Try again and × are links, not 40 px buttons. A failure through the organization's app stays on its own page.\n\nQuestion: the same as MB275's, Sign in / Column at phone width.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "aawaH",
+                          "name": "MB276 · Question · Sign in · back from GitHub, cancelled or failed",
+                          "clip": true,
+                          "width": 390,
+                          "fill": "$bg",
+                          "cornerRadius": 24,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "UDb6M",
+                              "type": "ref",
+                              "ref": "BpXu0",
+                              "name": "Status strip",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "vU4Eb",
+                              "type": "ref",
+                              "ref": "r3LJJZ",
+                              "name": "Nav",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "dwXyU",
+                              "type": "ref",
+                              "ref": "Gj8XR",
+                              "name": "Banner",
+                              "width": "fill_container",
+                              "descendants": {
+                                "c7Zuy": {
+                                  "content": "Sign-in cancelled on GitHub."
                                 },
+                                "Y1wfyF": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vmxyI",
+                              "name": "Body",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "padding": [
+                                32,
+                                20,
+                                56,
+                                20
+                              ],
+                              "children": [
                                 {
-                                  "id": "GnsQM",
+                                  "id": "nymag",
                                   "type": "ref",
-                                  "ref": "aXHUn",
-                                  "name": "Actions",
-                                  "width": "fill_container"
+                                  "ref": "DjNAF",
+                                  "name": "Column",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "AyqUn": {
+                                      "enabled": false
+                                    },
+                                    "VCqyy": {
+                                      "enabled": false
+                                    },
+                                    "xkuD5": {
+                                      "width": "fill_container"
+                                    },
+                                    "xkuD5/Vp4Im": {
+                                      "padding": 0,
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "id": "EYDc1",
+                                          "type": "ref",
+                                          "ref": "r7YsD",
+                                          "name": "Button Sign in with your organization's app",
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "v1vM9": {
+                                              "enabled": true,
+                                              "icon": "building-2"
+                                            },
+                                            "ct37E": {
+                                              "content": "Sign in with your organization's app"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "tnj3z": {
+                                      "content": "In this browser, and nowhere else. githq has no server that stores your issues."
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "b9heQo",
+                      "name": "Slot · MB277 · Question · Sign in · one remembered app",
+                      "fill": "#D299221A",
+                      "stroke": "#D29922",
+                      "strokeWidth": 2,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DzAyn",
+                          "name": "Caption",
+                          "width": 390,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lxeyH",
+                              "name": "Caption title",
+                              "fill": "$fg",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "MB277 · Question · Sign in · one remembered app",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "t3IEPR",
+                              "name": "Caption note",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "G34 at phone width: the phone remembers the organization app it signed in through, and its row is the main action: it asks GitHub for a code with that client ID and opens the own-app page at the code step (G22). Under it, Sign in with GitHub and Use another app (G20, empty); the \"Prefer not to approve…\" block is gone. × forgets the app on this phone only; with none left the page is MB275 again. No forget tooltip: a phone has no hover. Two or more apps stack as G35: the most recently used one is the light row, the others secondary rows under it.\n\nQuestion: as MB275, plus two more needs of Sign in / Column at 350 px, drawn as overrides. The two Other ways buttons don't fit side by side (183 + 166 px), so they stack, full width. The row's × is a 24 px Icon button / sm, so here it is a 44 px Phone / Corner button.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yrW8y",
+                          "name": "MB277 · Question · Sign in · one remembered app",
+                          "clip": true,
+                          "width": 390,
+                          "fill": "$bg",
+                          "cornerRadius": 24,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "CoQFD",
+                              "type": "ref",
+                              "ref": "BpXu0",
+                              "name": "Status strip",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "cqjmx",
+                              "type": "ref",
+                              "ref": "r3LJJZ",
+                              "name": "Nav",
+                              "width": "fill_container"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "j9dMq",
+                              "name": "Body",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "padding": [
+                                32,
+                                20,
+                                56,
+                                20
+                              ],
+                              "children": [
+                                {
+                                  "id": "p9sfg",
+                                  "type": "ref",
+                                  "ref": "DjNAF",
+                                  "name": "Column",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "AyqUn": {
+                                      "enabled": false
+                                    },
+                                    "wuv2v": {
+                                      "enabled": true
+                                    },
+                                    "G7YQx/QVUzH": {
+                                      "enabled": false
+                                    },
+                                    "G7YQx/Rwmil": {
+                                      "id": "rS6K5",
+                                      "type": "ref",
+                                      "ref": "G5xXSH",
+                                      "name": "Forget",
+                                      "descendants": {
+                                        "LG7b7": {
+                                          "icon": "x",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "#0D1117B3"
+                                        }
+                                      }
+                                    },
+                                    "XbGir": {
+                                      "enabled": false
+                                    },
+                                    "VCqyy": {
+                                      "enabled": false
+                                    },
+                                    "MfhU7": {
+                                      "enabled": true,
+                                      "layout": "vertical"
+                                    },
+                                    "x9Ihs": {
+                                      "width": "fill_container"
+                                    },
+                                    "kMMQr": {
+                                      "width": "fill_container"
+                                    },
+                                    "xkuD5": {
+                                      "width": "fill_container(350)",
+                                      "enabled": false
+                                    },
+                                    "tnj3z": {
+                                      "content": "In this browser, and nowhere else. githq has no server that stores your issues."
+                                    }
+                                  }
                                 }
                               ]
                             }
@@ -540678,7 +540963,7 @@
       "type": "frame",
       "id": "I5wWZ",
       "x": 10060,
-      "y": 143211,
+      "y": 143644,
       "name": "Docs · githq.dev/docs — template",
       "fill": "#08090B",
       "layout": "vertical",

@@ -118,3 +118,40 @@ gap under the flows and states row grew to 2221 px. Brought back to 1200 px by a
 - [ ] Platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`): `y` 101491 → 100470 (bottom of `Zk4sa` 99270 + 1200).
 - [ ] Web and brand row (`JJOFX`, `ucqck`, `XCfAD`, `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): `y`
   144232 → 143211 (bottom of `jy6bO` 142011 + 1200).
+
+## Round 5 · agent brief
+
+Asked (brief `.context/desktop-browser-sign-in-brief-5.md`): the phone's side of the web Sign in page (G32–G34) in
+place of MB133, which still landed a cancelled sign-in on the landing page: MB275 Sign in, MB276 back from GitHub
+cancelled or failed, MB277 one remembered app; MB133 deleted; captions that cite MB133 as live fixed.
+
+Changed: three phone screens, drawn as `Question ·` because `Sign in / Column` (`DjNAF`) doesn't fit 350 px as it
+is: its `Own app / Option` is a fixed 440 px, and at phone width its Button / md (32 px), the remembered row's 24 px
+× and the two side-by-side Other ways buttons (183 + 166 px) fail the 40 px target or the width. Each screen draws what
+the column would need as overrides on its instance; the captions propose a `Sign in / Column · phone` variant carrying
+them, so G32–G35 and S5–S9 don't change. No component changed. Choices the brief left open, made here: no ↵ hints
+on the phone; the notice banner's detail hidden (it doesn't fit one line) and its title carrying the reason; no forget
+tooltip (no hover); the screens drawn whole (1012–1048 px) rather than cut at 844 px, since the page scrolls.
+
+### App · Mobile (`jy6bO`), `Row · First sign-in` (`a6GGV`)
+
+- [ ] `Slot · MB133 · Back on the landing page · sign-in cancelled` (`RNO9o`) deleted, with its screen (`JtINR`) and
+  caption (`OjB1D`). The code is not reused.
+- [ ] New `Slot · MB275 · Question · Sign in` (`ED8Ni`, amber; caption note `a3nNuk`, screen `ziQBW`): status strip,
+  `Landing / Toolbar · phone`, body 32/20/56/20 with a `Sign in / Column` instance (`Vpjx4`) at fill width: wordmark
+  hidden, "Where your data goes" → "In this browser…", ↵ key hidden; option fills the column (`xkuD5`), its actions
+  row unindented and its button replaced by a full-width `Button / lg` (`n6mLo`).
+- [ ] New `Slot · MB276 · Question · Sign in · back from GitHub, cancelled or failed` (`t4Xxu9`, amber; caption note
+  `Hr3cS`, screen `aawaH`): MB275 with a `Sign in / Notice banner` (`dwXyU`) under the bar, detail hidden, title
+  "Sign-in cancelled on GitHub."; column `nymag`, option button `EYDc1`.
+- [ ] New `Slot · MB277 · Question · Sign in · one remembered app` (`b9heQo`, amber; caption note `t3IEPR`, screen
+  `yrW8y`): column `p9sfg` as G34 (remembered apps and Other ways shown, Sign in with GitHub and the option hidden),
+  Other ways stacked with both buttons full width, the row's ↵ hidden and its × replaced by a 44 px `Phone / Corner
+  button` (`rS6K5`).
+- [ ] Section `Setting up on a phone` (`RwOFW`): title (`lveII`) "MB133–MB172" → "MB134–MB172, MB275–MB277";
+  description (`oSlcl`) starts "The Sign in page, the first sign-in after GitHub, …".
+
+### Layout
+
+- [ ] Web and brand row (`JJOFX`, `ucqck`, `XCfAD`, `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): `y`
+  143211 → 143644 (bottom of `jy6bO` 142444 + 1200): the row grew 1013 → 1446 px.
