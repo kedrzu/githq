@@ -468,8 +468,8 @@ the installable PWA with extra steps. Would win if releasing the shell became a 
 
 > **Checked 2026-12-01 (GitHub Docs, "Creating an OAuth app" and "Authorizing OAuth apps"):** an OAuth App takes up
 > to 10 callback URLs; for a loopback address "The `redirect_uri` does not need to match the port specified in the
-> callback URL for the app", while the same page's section on wildcards says the port must match (unverified against
-> the real app as of 2026-12-02); PKCE is S256 only, `code_verifier` is required when a challenge was sent, and the
+> callback URL for the app", while the same page's section on wildcards says the port must match. Checked 2026-12-02 against
+> the development OAuth App: a random port (53211) was redirected to, so it need not match; PKCE is S256 only, `code_verifier` is required when a challenge was sent, and the
 > exchange still requires `client_secret`.
 
 > **Checked 2026-10-31 (live, Task 1 of the plan, macOS):** the built desktop app opened a deep path directly,

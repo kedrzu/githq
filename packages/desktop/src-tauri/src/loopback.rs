@@ -583,7 +583,14 @@ mod tests {
         let port = harness.start().await;
         let finish = harness.finish().await;
 
-        let response = get(port, &callback(&format!("code={CODE}&state={STATE}"))).await;
+        // GitHub's real callback (checked 2026-12-02) also carries `iss`, which is ignored.
+        let response = get(
+            port,
+            &callback(&format!(
+                "code={CODE}&iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state={STATE}"
+            )),
+        )
+        .await;
 
         assert_eq!(
             redirect(&response),

@@ -23,7 +23,10 @@ Facts the decision rests on (GitHub Docs, "Creating an OAuth app" and "Authorizi
 - An OAuth App takes up to 10 callback URLs.
 - "The `redirect_uri` does not need to match the port specified in the callback URL for the app" for a loopback
   address, so one registered `http://127.0.0.1/auth/callback` covers a random port. The same page's section on
-  wildcards says the port must match. Which one GitHub follows is unverified against the real app as of this writing.
+  wildcards says the port must match. **Checked 2026-12-02 against the development OAuth App** with
+  `http://127.0.0.1/auth/callback` registered: GitHub redirected an authorization with
+  `redirect_uri=http://127.0.0.1:53211/auth/callback` to that port, adding `code`, `state` and `iss`. The port need not
+  match.
 - PKCE is supported, S256 only. When the authorization request carried a `code_challenge`, the exchange requires the
   `code_verifier`. The exchange still requires `client_secret`.
 - RFC 8252 (OAuth 2.0 for Native Apps) recommends the system browser and a loopback redirect on a port the app picks
@@ -80,7 +83,6 @@ Facts the decision rests on (GitHub Docs, "Creating an OAuth app" and "Authorizi
 - The token passes through githq.dev once at sign-in. Together with the renewal and the revocation, the desktop app now
   depends on githq.dev for every operation that needs the secret; GitHub's API calls still go straight from the app.
 - githq's OAuth Apps, production and development, need `http://127.0.0.1/auth/callback` as a second callback URL
-  (`docs/desktop/RELEASING.md`). If GitHub turns out to require the registered port to match, the random port has to
-  give way to a fixed one.
+  (`docs/desktop/RELEASING.md`); GitHub ignores its port, so one entry covers every attempt's random port.
 - Desktop sign-ins are now counted like the web's.
 - Device Flow remains in Rust and in the Worker for organization apps only.
