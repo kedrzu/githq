@@ -155,3 +155,42 @@ tooltip (no hover); the screens drawn whole (1012–1048 px) rather than cut at 
 
 - [ ] Web and brand row (`JJOFX`, `ucqck`, `XCfAD`, `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): `y`
   143211 → 143644 (bottom of `jy6bO` 142444 + 1200): the row grew 1013 → 1446 px.
+
+## Round 6 · agent brief
+
+Asked (brief `.context/desktop-browser-sign-in-brief-6.md`): the owner accepted round 5's proposal. A `Sign in / Column
+· phone` variant carrying round 5's overrides, MB275–MB277 rebuilt on it, and their question settled.
+
+Changed: one new component, three columns swapped for its instances, the three slots out of amber. The variant is an
+instance of `Sign in / Column`, layout changes included (Other ways stacks through an override), so it needed no
+component of its own. Choices the brief left open, made here: the variant also hides the wordmark and says "In this
+browser", since every phone Sign in page is the web page under the phone bar; the second remembered app's × and ↵ get
+the same treatment as the first's, so a G35-like phone screen needs no override; the component is a fixed 350 px (it
+sits in a row, where it can't fill), which its instances keep, as 350 px is the phone body's width.
+
+### App · First sign-in (`Zk4sa`)
+
+- [ ] New component `Sign in / Column · phone` (`EW9Xm`) in `Row · Sign in page` (`ULBIz`), after `Sign in / Column`
+  (`DjNAF`), an instance of it: width 440 → 350; wordmark (`AyqUn`) hidden; Sign in with GitHub's ↵ (`VCqyy`) hidden;
+  both remembered apps' ↵ (`G7YQx/QVUzH`, `dYHLy/QVUzH`) hidden and their × (`Rwmil`) replaced by a 44 px `Phone /
+  Corner button` (`Ta4Ol`, `e7Fju`, icon `x` 18 px); Other ways (`MfhU7`) vertical with both buttons (`x9Ihs`,
+  `kMMQr`) full width; the option (`xkuD5`) fills the column, its actions row (`Vp4Im`) unindented with a full-width
+  `Button / lg` (`KBxEH`, 40 px) in place of the Button / md; "Where your data goes" (`tnj3z`) → "In this browser, and
+  nowhere else…". `ULBIz` and `Components · First sign-in` (`kXJQ5`) grow 2904 → 3302 px; the frame keeps its size.
+
+### App · Mobile (`jy6bO`), `Row · First sign-in` (`a6GGV`)
+
+- [ ] MB275: column `Vpjx4` (with `n6mLo`) → `Sign in / Column · phone` instance `Yw14P`, no overrides.
+- [ ] MB276: column `nymag` (with `EYDc1`) → instance `A2VFKs`, no overrides; the banner (`dwXyU`) stays.
+- [ ] MB277: column `p9sfg` (with `rS6K5`) → instance `HEFWY`, content only: remembered apps (`wuv2v`) and Other ways
+  (`MfhU7`) shown, Sign in with GitHub (`XbGir`) and the option (`xkuD5`) hidden.
+- [ ] Slots `ED8Ni`, `t4Xxu9`, `b9heQo`: `Question · ` dropped from their names, their screens' (`ziQBW`, `aawaH`,
+  `yrW8y`) and their caption titles (`nz4UN`, `Np5ow`, `lxeyH`); amber fill, stroke and 24 px padding removed, as the
+  other phone slots.
+- [ ] Caption notes `a3nNuk`, `Hr3cS`, `t3IEPR`: the "Question:" paragraph removed; `a3nNuk` "then Sign in / Column
+  without the wordmark" → "then Sign in / Column · phone, the column at the phone's width without the wordmark".
+
+### Layout
+
+- [ ] Web and brand row (`JJOFX`, `ucqck`, `XCfAD`, `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): `y`
+  143644 → 143498 (bottom of `jy6bO` 142298 + 1200): the row shrank 1446 → 1300 px.
