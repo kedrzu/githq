@@ -45,6 +45,8 @@ fn main() {
             "device_finish",
             "open_external",
             "read_job_log",
+            "upload_attachment",
+            "cancel_attachment",
             "update_status",
             "update_check",
             "update_set_stream",

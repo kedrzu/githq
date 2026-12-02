@@ -1127,6 +1127,35 @@ installations, no REST for user-owned Projects); classic PATs in production ([D1
 them, and a long-lived broad credential would sit in the browser); reading the app's name and logo off GitHub's public
 sign-in page (owner: fragile).
 
+### D51
+
+**The Markdown editor attaches images and videos as github.com does, uploading each to GitHub's user attachments:
+through the Worker on the web, from Rust on the desktop.** (owner, 2026-12-01; spec
+`.context/specs/2026-12-01-markdown-editor-attachments.md`, design `changelog/markdown-editor-attachments.md`,
+F39–F44, MB274; why and the options:
+[the decision record](../../decisions/attachments-through-the-worker-and-rust.md).)
+
+- **Endpoint.** `POST https://uploads.github.com/user-attachments/assets?name&content_type&repository_id` with the raw
+  bytes and `Authorization: token <t>` answers `201 {"url": "https://github.com/user-attachments/assets/<uuid>"}`, the
+  URL the Markdown links. It needs write access to the repository; `Bearer` gets a 404.
+- **Web.** GitHub sends no CORS there, so the browser posts to the Worker's `/api/attachments`, which streams the
+  request to GitHub and GitHub's answer back. The user's token passes through githq's server, the first time outside
+  the OAuth exchange ([D1](#d1)); nothing is stored or logged. The Worker checks only the method, a `token` header, a
+  numeric repository id and Content-Length; the file's type is GitHub's to refuse.
+- **Desktop.** Rust uploads straight to GitHub; githq.dev takes no part ([D23](#d23), [D50](#d50)).
+- **Images and video only**, as GitHub accepts (other types answer 422).
+- **Editor.** Closing an editor aborts its uploads; placeholders a closed editor left are removed when one opens. While
+  an upload runs, whatever posts the text waits, including the item view's `⇧X`, which posts the draft before closing.
+  Below WRITE the control is off; a permission GitHub hasn't told allows it.
+
+> **Checked 2026-12-01 (curl):** an upload as above → 201 with the URL; `text/plain` and `application/pdf` → 422
+> "content_type is not included in the list of allowed content types"; `OPTIONS` with an `Origin` → 400, no
+> `Access-Control-*` headers.
+
+Rejected: the Worker for the desktop too (its token would pass through githq.dev); upload on the desktop only;
+committing files to the repository (writes commits, and private repositories' raw URLs don't render); full validation
+in the Worker with a shared type table (owner, 2026-12-01: GitHub refuses a bad type itself).
+
 ## Open questions
 
 ### D49

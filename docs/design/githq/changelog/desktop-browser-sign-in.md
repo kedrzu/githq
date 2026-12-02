@@ -63,3 +63,13 @@ signs this browser in; S7's caption no longer points at the deleted S2; Back's h
 
 - [ ] The platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`) and the web and brand row (`JJOFX`, `ucqck`, `XCfAD`,
   `S5J7kt`, `nCTdq`, `PiKGF`, `jv9Tp`, `ykYxo`, `I5wWZ`) moved down 1188 px: App · First sign-in grew.
+
+## Round 2 · merge with main
+
+Forced by: main (#400's attachments design) also grew the flows and states row and moved the rows below by 860 px,
+while round 1 moved them by 1188 px; the merge kept ours. Resolved by a `pen` run (brief
+`.context/merge-layout-brief.md`) measuring the row bottoms.
+
+- [ ] Platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`): `y` 100631 → 101491 (bottom of `Zk4sa` 100291 + 1200).
+- [ ] Web and brand row (`JJOFX`, `ucqck`, `XCfAD`, `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): `y`
+  142926 → 144232 (bottom of `jy6bO` 143032 + 1200).

@@ -440,6 +440,7 @@ function metadata(nameWithOwner: string): RepositoryMetadataQuery {
     return {
         repository: {
             id: `R_${nameWithOwner}`,
+            databaseId: 1296269,
             nameWithOwner,
             viewerPermission: nameWithOwner === 'acme/oss' ? 'READ' : 'WRITE',
             isArchived: false,

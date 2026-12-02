@@ -9140,6 +9140,7 @@ export type RepositoryMetadataQueryVariables = Exact<{
 export type RepositoryMetadataQuery = {
     repository: {
         id: string;
+        databaseId: number | null;
         nameWithOwner: string;
         viewerPermission: RepositoryPermission | null;
         isArchived: boolean;
@@ -26377,6 +26378,7 @@ export const RepositoryMetadataDocument = new TypedDocumentString(`
     query RepositoryMetadata($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     id
+    databaseId
     nameWithOwner
     viewerPermission
     isArchived

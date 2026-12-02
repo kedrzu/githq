@@ -4,8 +4,17 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './ItemThreadComposer.stories.js';
 
-const { Archived, ClosedIssue, ClosedPullRequest, CommentOnly, Locked, MergedPullRequest, OpenIssue, OpenPullRequest } =
-    composeStories(stories);
+const {
+    Archived,
+    ClosedIssue,
+    ClosedPullRequest,
+    CommentOnly,
+    Locked,
+    MergedPullRequest,
+    OpenIssue,
+    OpenIssueUploading,
+    OpenPullRequest,
+} = composeStories(stories);
 
 const box = () => page.getByRole('textbox', { name: 'Comment' });
 const commentButton = () => page.getByRole('button', { name: 'Comment', exact: true });
@@ -46,6 +55,22 @@ test('Comment is dimmed and does nothing while nothing is typed; ⌘↵ and the 
     await userEvent.click(commentButton());
     expect(onEdit).toHaveBeenLastCalledWith({ kind: 'comment', body: 'Second', keptInThread: true });
     await expect.element(box()).toHaveValue('');
+});
+
+test('while a file uploads, neither Comment nor Close with comment sends, by click or ⌘↵', async () => {
+    await OpenIssueUploading.run();
+    const { onEdit } = OpenIssueUploading.args;
+
+    const closeWithComment = page.getByRole('button', { name: 'Close with comment', exact: true });
+    for (const button of [commentButton(), closeWithComment]) {
+        await expect.element(button).toHaveAttribute('aria-disabled', 'true');
+        // Playwright won't press a button announced as unavailable; a click still reaches it.
+        button.element().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    }
+    await userEvent.click(box());
+    await userEvent.keyboard('{ControlOrMeta>}{Enter}{/ControlOrMeta}');
+
+    expect(onEdit).not.toHaveBeenCalled();
 });
 
 test('an open pull request closes from its button; a closed one, issue or pull request, reopens', async () => {

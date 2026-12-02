@@ -84,6 +84,7 @@ function repositoryMetadata(): RepositoryMetadataQuery {
     return {
         repository: {
             id: 'R_web',
+            databaseId: 1296269,
             nameWithOwner: 'acme/web',
             viewerPermission: 'WRITE',
             isArchived: false,
