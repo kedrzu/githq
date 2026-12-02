@@ -100935,6 +100935,64 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "cXXrl",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Notice",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "fill": "$bg-2",
+                      "cornerRadius": 8,
+                      "stroke": "$border-2",
+                      "strokeWidth": 1,
+                      "gap": 10,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "IDQMv",
+                          "name": "Icon",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "cloZz",
+                              "name": "icon circle-alert",
+                              "width": 15,
+                              "height": 15,
+                              "icon": "circle-alert",
+                              "library": "lucide",
+                              "fill": "$amber"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fvT9q",
+                          "name": "Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "egOci",
+                              "name": "Notice text",
+                              "fill": "$fg",
+                              "content": "The sign-in didn't finish.",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
                       "type": "text",
                       "id": "UsyU2",
                       "name": "Headline",
@@ -101064,6 +101122,60 @@
                               }
                             }
                           }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cLhNF",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Keychain notice",
+                          "enabled": false,
+                          "width": "fill_container(0)",
+                          "gap": 7,
+                          "padding": [
+                            2,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "JDKVJ",
+                              "name": "Icon",
+                              "padding": [
+                                2,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Dr0C6",
+                                  "name": "icon key-round",
+                                  "width": 13,
+                                  "height": 13,
+                                  "icon": "key-round",
+                                  "library": "lucide",
+                                  "fill": "$fg-3"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "T8xKX",
+                              "name": "Keychain text",
+                              "fill": "$fg-dim",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "githq can't reach your system keychain, so you'll sign in again next time you open it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
                         },
                         {
                           "type": "frame",
@@ -101420,228 +101532,6 @@
                       "fontFamily": "$font",
                       "fontSize": 15,
                       "fontWeight": "normal"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "kXtO6",
-          "name": "Row of screens",
-          "gap": 80,
-          "children": [
-            {
-              "type": "frame",
-              "id": "yYkmi",
-              "name": "Slot · G1 · Back from GitHub · sign-in cancelled or failed",
-              "layout": "vertical",
-              "gap": 14,
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "mgx2r",
-                  "name": "Caption",
-                  "width": 1440,
-                  "layout": "vertical",
-                  "gap": 4,
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "jYcjc",
-                      "name": "Caption title",
-                      "fill": "$fg",
-                      "content": "G1 · Back from GitHub · sign-in cancelled or failed",
-                      "fontFamily": "$font",
-                      "fontSize": 15,
-                      "fontWeight": "500"
-                    },
-                    {
-                      "type": "text",
-                      "id": "dai6k",
-                      "name": "Caption note",
-                      "fill": "$fg-2",
-                      "textGrowth": "fixed-width",
-                      "width": "fill_container",
-                      "content": "Superseded by G33: a cancelled or failed sign-in now comes back to the Sign in page with this line, and the landing page no longer shows it. No separate sign-in screen: \"Sign in with GitHub\" on the landing page goes straight to GitHub's consent screen. If the user cancels there, or GitHub returns an error, they come back to the landing page with a one-line banner. Nothing was shared, nothing to fix; Try again restarts the sign-in. On an error the detail reads \"GitHub couldn't complete the sign-in. Try again in a moment.\"",
-                      "lineHeight": 1.45,
-                      "fontFamily": "$font",
-                      "fontSize": 13,
-                      "fontWeight": "normal"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "MTMyQ",
-                  "name": "G1 · Landing · Back from GitHub, sign-in cancelled",
-                  "clip": true,
-                  "width": 1440,
-                  "height": 900,
-                  "fill": "$bg",
-                  "cornerRadius": 10,
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "layout": "vertical",
-                  "children": [
-                    {
-                      "id": "cM3ew",
-                      "type": "ref",
-                      "ref": "ip47m",
-                      "name": "Nav"
-                    },
-                    {
-                      "id": "JmBt2",
-                      "type": "ref",
-                      "ref": "Gj8XR",
-                      "name": "Banner",
-                      "width": "fill_container"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "IowAq",
-                      "name": "Hero",
-                      "width": "fill_container",
-                      "fill": {
-                        "type": "gradient",
-                        "gradientType": "radial",
-                        "enabled": true,
-                        "rotation": 0,
-                        "size": {
-                          "width": 1.1,
-                          "height": 0.7
-                        },
-                        "colors": [
-                          {
-                            "color": "#7B87F72E",
-                            "position": 0
-                          },
-                          {
-                            "color": "#7B87F700",
-                            "position": 1
-                          }
-                        ],
-                        "center": {
-                          "y": 0.18
-                        }
-                      },
-                      "layout": "vertical",
-                      "gap": 28,
-                      "padding": [
-                        88,
-                        120,
-                        0,
-                        120
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "id": "jc2cJ",
-                          "type": "ref",
-                          "ref": "cWyob",
-                          "name": "Star pill"
-                        },
-                        {
-                          "id": "ui2kr",
-                          "type": "ref",
-                          "ref": "f96ZHs",
-                          "name": "Head"
-                        },
-                        {
-                          "id": "A35pqa",
-                          "type": "ref",
-                          "ref": "NiNh9",
-                          "name": "Actions"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "idkDX",
-                          "name": "Screenshot stage",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "padding": [
-                            40,
-                            0,
-                            0,
-                            0
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "D4bCnY",
-                              "name": "App screenshot — My work",
-                              "clip": true,
-                              "width": 1200,
-                              "height": 750,
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "docs/design/githq/landing/my-work.png",
-                                "mode": "cover"
-                              },
-                              "cornerRadius": 14,
-                              "stroke": "$border-2",
-                              "strokeWidth": 1,
-                              "effect": [
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#000000CC",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": 40
-                                  },
-                                  "blur": 120
-                                },
-                                {
-                                  "type": "shadow",
-                                  "shadowType": "outer",
-                                  "color": "#7B87F733",
-                                  "offset": {
-                                    "x": 0,
-                                    "y": -10
-                                  },
-                                  "blur": 90
-                                }
-                              ],
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "C7oFI7",
-                                  "layoutPosition": "absolute",
-                                  "x": 0,
-                                  "y": 430,
-                                  "name": "Bottom fade",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 180,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#0D111700",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#0D1117",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 1200,
-                                  "height": 320
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
                     }
                   ]
                 }
@@ -108317,7 +108207,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Replaces G1's banner on the landing page: a sign-in cancelled or refused on GitHub's screen comes back to the Sign in page, with the same one-line notice under the nav (Sign in / Notice banner, which G1 now uses too). Try again restarts the same sign-in; × dismisses the line. On an error the detail reads \"GitHub couldn't complete the sign-in. Try again in a moment.\" A failure through the organization's app stays on its own page (G23–G30).",
+                      "content": "Replaces G1's banner on the landing page: a sign-in cancelled or refused on GitHub's screen comes back to the Sign in page, with a one-line notice under the nav (Sign in / Notice banner). Try again restarts the same sign-in; × dismisses the line. On an error the detail reads \"GitHub couldn't complete the sign-in. Try again in a moment.\" A failure through the organization's app stays on its own page (G23–G30).",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -133774,7 +133664,7 @@
       "type": "frame",
       "id": "rV6qN",
       "x": 0,
-      "y": 101491,
+      "y": 100470,
       "name": "Desktop · Sign in",
       "fill": "#08090B",
       "layout": "vertical",
@@ -133834,485 +133724,6 @@
           "children": [
             {
               "type": "frame",
-              "id": "GsOTA",
-              "name": "Slot · S1 · Before signing in",
-              "layout": "vertical",
-              "gap": 14,
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "M56eqf",
-                  "name": "Caption",
-                  "width": 1440,
-                  "layout": "vertical",
-                  "gap": 4,
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "m7kBEc",
-                      "name": "Caption title",
-                      "fill": "$fg",
-                      "content": "S1 · Before signing in",
-                      "fontFamily": "$font",
-                      "fontSize": 15,
-                      "fontWeight": "500"
-                    },
-                    {
-                      "type": "text",
-                      "id": "wk9Mg",
-                      "name": "Caption note",
-                      "fill": "$fg-2",
-                      "textGrowth": "fixed-width",
-                      "width": "fill_container",
-                      "content": "The desktop app's only screen before signing in (the web goes from the landing page straight to GitHub). It explains up front what GitHub will ask for and that the data stays on this computer. Enter or the button opens GitHub's consent screen in the system browser and moves to S10.",
-                      "lineHeight": 1.45,
-                      "fontFamily": "$font",
-                      "fontSize": 13,
-                      "fontWeight": "normal"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "h9Sxek",
-                  "name": "S1 · Desktop · Before signing in",
-                  "clip": true,
-                  "width": 1440,
-                  "height": 900,
-                  "fill": "$bg",
-                  "cornerRadius": 10,
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "layout": "vertical",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "KnoOF",
-                      "name": "Body",
-                      "width": "fill_container",
-                      "height": "fill_container",
-                      "layout": "vertical",
-                      "padding": [
-                        0,
-                        0,
-                        56,
-                        0
-                      ],
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "eaLH7",
-                          "name": "Column",
-                          "width": 440,
-                          "layout": "vertical",
-                          "gap": 22,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "srauW",
-                              "name": "Logo",
-                              "padding": [
-                                0,
-                                0,
-                                26,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "h9avdp",
-                                  "type": "ref",
-                                  "ref": "Jdpz4",
-                                  "name": "Wordmark",
-                                  "descendants": {
-                                    "vRWIQ": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    },
-                                    "LgB4e": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    },
-                                    "N78Orz": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    }
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "c6x8i",
-                              "name": "Headline",
-                              "fill": "$fg",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Everything on your plate across GitHub, one keystroke away.",
-                              "lineHeight": 1.2,
-                              "fontFamily": "$font",
-                              "fontSize": 30,
-                              "fontWeight": "600",
-                              "letterSpacing": -0.6
-                            },
-                            {
-                              "type": "text",
-                              "id": "eZjN9",
-                              "name": "Lead",
-                              "fill": "$fg-2",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "githq is a fast, keyboard-first client for GitHub Issues, pull requests and Projects. GitHub stays the only place your work lives.",
-                              "lineHeight": 1.55,
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "n7UeGc",
-                              "name": "Actions",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 12,
-                              "padding": [
-                                6,
-                                0,
-                                0,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "dm8FP",
-                                  "type": "ref",
-                                  "ref": "e2B8m",
-                                  "name": "Button Sign in with GitHub",
-                                  "descendants": {
-                                    "v1vM9": {
-                                      "enabled": true,
-                                      "icon": "github"
-                                    },
-                                    "ct37E": {
-                                      "content": "Sign in with GitHub"
-                                    },
-                                    "KBHqf": {
-                                      "id": "Z7MUAE",
-                                      "type": "ref",
-                                      "ref": "oPSI9",
-                                      "name": "Key",
-                                      "height": 18,
-                                      "fill": "#0D111729",
-                                      "stroke": "#0D111733",
-                                      "descendants": {
-                                        "YRrEc": {
-                                          "name": "Key corner-down-left",
-                                          "icon": "corner-down-left",
-                                          "fill": "$on-light"
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "TUyu5",
-                              "name": "Permission explainer",
-                              "width": "fill_container",
-                              "fill": "$bg-2",
-                              "cornerRadius": 10,
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "I6rE5",
-                                  "name": "Head",
-                                  "width": "fill_container",
-                                  "stroke": "$border",
-                                  "strokeWidth": {
-                                    "bottom": 1
-                                  },
-                                  "padding": [
-                                    12,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Nu3Dk",
-                                      "name": "What GitHub's next screen will a",
-                                      "fill": "$fg-2",
-                                      "content": "What GitHub's next screen will ask for",
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "500"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "N18jkQ",
-                                  "name": "Item Full access to repositories",
-                                  "width": "fill_container",
-                                  "gap": 12,
-                                  "padding": [
-                                    12,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "U24qW",
-                                      "name": "Icon",
-                                      "padding": [
-                                        2,
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "MNlen",
-                                          "name": "icon book-lock",
-                                          "width": 15,
-                                          "height": 15,
-                                          "icon": "book-lock",
-                                          "library": "lucide",
-                                          "fill": "$fg-2"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "wdnWv",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 4,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "R14Ngi",
-                                          "name": "Full access to repositories",
-                                          "fill": "$fg",
-                                          "content": "Full access to repositories",
-                                          "fontFamily": "$font",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "OVqmZ",
-                                          "name": "Detail",
-                                          "fill": "$fg-dim",
-                                          "textGrowth": "fixed-width",
-                                          "width": "fill_container",
-                                          "content": "GitHub has nothing narrower for issues and pull requests. githq only reads and edits issues, pull requests, labels, milestones and comments and, if you ask, its own settings repository. It never touches code, branches or the settings of your repositories.",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font",
-                                          "fontSize": 12.5,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "bEFrt",
-                                  "name": "Item Projects",
-                                  "width": "fill_container",
-                                  "gap": 12,
-                                  "padding": [
-                                    12,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "c1OjC9",
-                                      "name": "Icon",
-                                      "padding": [
-                                        2,
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "uFloN",
-                                          "name": "icon square-kanban",
-                                          "width": 15,
-                                          "height": 15,
-                                          "icon": "square-kanban",
-                                          "library": "lucide",
-                                          "fill": "$fg-2"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "qAUAh",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 4,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "V3LLji",
-                                          "name": "Projects",
-                                          "fill": "$fg",
-                                          "content": "Projects",
-                                          "fontFamily": "$font",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "wRhD8",
-                                          "name": "Detail",
-                                          "fill": "$fg-dim",
-                                          "textGrowth": "fixed-width",
-                                          "width": "fill_container",
-                                          "content": "To show and edit your GitHub Projects and their fields.",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font",
-                                          "fontSize": 12.5,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "seSFM",
-                                  "name": "Item Where your data goes",
-                                  "width": "fill_container",
-                                  "gap": 12,
-                                  "padding": [
-                                    12,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "Jqt4g",
-                                      "name": "Icon",
-                                      "padding": [
-                                        2,
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "Owuqr",
-                                          "name": "icon hard-drive",
-                                          "width": 15,
-                                          "height": 15,
-                                          "icon": "hard-drive",
-                                          "library": "lucide",
-                                          "fill": "$fg-2"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "DGMMQ",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 4,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "L54iIA",
-                                          "name": "Where your data goes",
-                                          "fill": "$fg",
-                                          "content": "Where your data goes",
-                                          "fontFamily": "$font",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "u3TueT",
-                                          "name": "Detail",
-                                          "fill": "$fg-dim",
-                                          "textGrowth": "fixed-width",
-                                          "width": "fill_container",
-                                          "content": "On this computer, and nowhere else. githq has no server that stores your issues.",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font",
-                                          "fontSize": 12.5,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "tV3jY",
-                      "name": "Footer",
-                      "width": "fill_container",
-                      "gap": 16,
-                      "padding": [
-                        16,
-                        24
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "PPJ9y",
-                          "name": "Free and open source",
-                          "fill": "$fg-dim",
-                          "content": "Free and open source",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "normal"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "INPAu",
-                          "name": "spacer",
-                          "width": "fill_container",
-                          "height": 1
-                        },
-                        {
-                          "type": "text",
-                          "id": "PVTbw",
-                          "name": "Your work stays on GitHub",
-                          "fill": "$fg-dim",
-                          "content": "Your work stays on GitHub",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "normal"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
               "id": "XcMgt",
               "name": "Slot · S4 · No system keychain",
               "layout": "vertical",
@@ -134357,7 +133768,7 @@
                   "name": "S4 · Desktop · Before signing in · No keychain",
                   "clip": true,
                   "width": 1440,
-                  "height": 900,
+                  "height": 1060,
                   "fill": "$bg",
                   "cornerRadius": 10,
                   "stroke": "$border",
@@ -134381,418 +133792,15 @@
                       "alignItems": "center",
                       "children": [
                         {
-                          "type": "frame",
-                          "id": "yV6Lh",
+                          "id": "JdYTK",
+                          "type": "ref",
+                          "ref": "DjNAF",
                           "name": "Column",
-                          "width": 440,
-                          "layout": "vertical",
-                          "gap": 22,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "nxb0y",
-                              "name": "Logo",
-                              "padding": [
-                                0,
-                                0,
-                                26,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "uOUKw",
-                                  "type": "ref",
-                                  "ref": "Jdpz4",
-                                  "name": "Wordmark",
-                                  "descendants": {
-                                    "vRWIQ": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    },
-                                    "LgB4e": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    },
-                                    "N78Orz": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    }
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "iyqOT",
-                              "name": "Headline",
-                              "fill": "$fg",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Everything on your plate across GitHub, one keystroke away.",
-                              "lineHeight": 1.2,
-                              "fontFamily": "$font",
-                              "fontSize": 30,
-                              "fontWeight": "600",
-                              "letterSpacing": -0.6
-                            },
-                            {
-                              "type": "text",
-                              "id": "V78dJH",
-                              "name": "Lead",
-                              "fill": "$fg-2",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "githq is a fast, keyboard-first client for GitHub Issues, pull requests and Projects. GitHub stays the only place your work lives.",
-                              "lineHeight": 1.55,
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "w1lyk",
-                              "name": "Actions",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 12,
-                              "padding": [
-                                6,
-                                0,
-                                0,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "g3PND",
-                                  "type": "ref",
-                                  "ref": "e2B8m",
-                                  "name": "Button Sign in with GitHub",
-                                  "descendants": {
-                                    "v1vM9": {
-                                      "enabled": true,
-                                      "icon": "github"
-                                    },
-                                    "ct37E": {
-                                      "content": "Sign in with GitHub"
-                                    },
-                                    "KBHqf": {
-                                      "id": "kivX5",
-                                      "type": "ref",
-                                      "ref": "oPSI9",
-                                      "name": "Key",
-                                      "height": 18,
-                                      "fill": "#0D111729",
-                                      "stroke": "#0D111733",
-                                      "descendants": {
-                                        "YRrEc": {
-                                          "name": "Key corner-down-left",
-                                          "icon": "corner-down-left",
-                                          "fill": "$on-light"
-                                        }
-                                      }
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "d7BQmG",
-                                  "name": "Keychain notice",
-                                  "width": "fill_container",
-                                  "gap": 7,
-                                  "padding": [
-                                    2,
-                                    0,
-                                    0,
-                                    0
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "F7rpxp",
-                                      "name": "Icon",
-                                      "padding": [
-                                        2,
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "qqQ3c",
-                                          "name": "icon key-round",
-                                          "width": 13,
-                                          "height": 13,
-                                          "icon": "key-round",
-                                          "library": "lucide",
-                                          "fill": "$fg-3"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "C95Ah",
-                                      "name": "Keychain text",
-                                      "fill": "$fg-dim",
-                                      "textGrowth": "fixed-width",
-                                      "width": "fill_container",
-                                      "content": "githq can't reach your system keychain, so you'll sign in again next time you open it.",
-                                      "lineHeight": 1.5,
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "r4tK2",
-                              "name": "Permission explainer",
-                              "width": "fill_container",
-                              "fill": "$bg-2",
-                              "cornerRadius": 10,
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "P7p4J1",
-                                  "name": "Head",
-                                  "width": "fill_container",
-                                  "stroke": "$border",
-                                  "strokeWidth": {
-                                    "bottom": 1
-                                  },
-                                  "padding": [
-                                    12,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "l1VS0V",
-                                      "name": "What GitHub's next screen will a",
-                                      "fill": "$fg-2",
-                                      "content": "What GitHub's next screen will ask for",
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "500"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "oRFx9",
-                                  "name": "Item Full access to repositories",
-                                  "width": "fill_container",
-                                  "gap": 12,
-                                  "padding": [
-                                    12,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "jUZis",
-                                      "name": "Icon",
-                                      "padding": [
-                                        2,
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "mM126",
-                                          "name": "icon book-lock",
-                                          "width": 15,
-                                          "height": 15,
-                                          "icon": "book-lock",
-                                          "library": "lucide",
-                                          "fill": "$fg-2"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "J4UmN",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 4,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "gfYuv",
-                                          "name": "Full access to repositories",
-                                          "fill": "$fg",
-                                          "content": "Full access to repositories",
-                                          "fontFamily": "$font",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "JU4Tj",
-                                          "name": "Detail",
-                                          "fill": "$fg-dim",
-                                          "textGrowth": "fixed-width",
-                                          "width": "fill_container",
-                                          "content": "GitHub has nothing narrower for issues and pull requests. githq only reads and edits issues, pull requests, labels, milestones and comments and, if you ask, its own settings repository. It never touches code, branches or the settings of your repositories.",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font",
-                                          "fontSize": 12.5,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "VhtWl",
-                                  "name": "Item Projects",
-                                  "width": "fill_container",
-                                  "gap": 12,
-                                  "padding": [
-                                    12,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "XjV8c",
-                                      "name": "Icon",
-                                      "padding": [
-                                        2,
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "wbNLL",
-                                          "name": "icon square-kanban",
-                                          "width": 15,
-                                          "height": 15,
-                                          "icon": "square-kanban",
-                                          "library": "lucide",
-                                          "fill": "$fg-2"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "L7bDc",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 4,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "X8gg8I",
-                                          "name": "Projects",
-                                          "fill": "$fg",
-                                          "content": "Projects",
-                                          "fontFamily": "$font",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "S0xB2c",
-                                          "name": "Detail",
-                                          "fill": "$fg-dim",
-                                          "textGrowth": "fixed-width",
-                                          "width": "fill_container",
-                                          "content": "To show and edit your GitHub Projects and their fields.",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font",
-                                          "fontSize": 12.5,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "ZjRAW",
-                                  "name": "Item Where your data goes",
-                                  "width": "fill_container",
-                                  "gap": 12,
-                                  "padding": [
-                                    12,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "yfBrm",
-                                      "name": "Icon",
-                                      "padding": [
-                                        2,
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "rRYBm",
-                                          "name": "icon hard-drive",
-                                          "width": 15,
-                                          "height": 15,
-                                          "icon": "hard-drive",
-                                          "library": "lucide",
-                                          "fill": "$fg-2"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "bRNKV",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 4,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "hQffg",
-                                          "name": "Where your data goes",
-                                          "fill": "$fg",
-                                          "content": "Where your data goes",
-                                          "fontFamily": "$font",
-                                          "fontSize": 13,
-                                          "fontWeight": "500"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "V1EpyB",
-                                          "name": "Detail",
-                                          "fill": "$fg-dim",
-                                          "textGrowth": "fixed-width",
-                                          "width": "fill_container",
-                                          "content": "On this computer, and nowhere else. githq has no server that stores your issues.",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font",
-                                          "fontSize": 12.5,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                              ]
+                          "descendants": {
+                            "cLhNF": {
+                              "enabled": true
                             }
-                          ]
+                          }
                         }
                       ]
                     },
@@ -134881,7 +133889,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Supersedes S1. The same screen with a second way in under the main one, in the landing page's words: sign in through an OAuth App the organization owns. Its button opens S6. Enter still means Sign in with GitHub.",
+                      "content": "The same screen with a second way in under the main one, in the landing page's words: sign in through an OAuth App the organization owns. Its button opens S6. Enter still means Sign in with GitHub.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -135567,7 +134575,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Replaces S2: there is no code. Sign in with GitHub (S1, S5, S8, S9) opens GitHub's consent screen in the system browser and the window shows this while githq waits on this computer for GitHub to send the browser back. Once the user approves, the window comes to the front and carries on by itself; the tab shows G36. Open GitHub again (↵) reopens the same address, for a tab closed by mistake. Esc or Cancel stops waiting and goes back to the screen the sign-in started from. With no answer in 10 minutes githq stops waiting (S12).",
+                      "content": "Replaces S2: there is no code. Sign in with GitHub (S5, S8, S9) opens GitHub's consent screen in the system browser and the window shows this while githq waits on this computer for GitHub to send the browser back. Once the user approves, the window comes to the front and carries on by itself; the tab shows G36. Open GitHub again (↵) reopens the same address, for a tab closed by mistake. Esc or Cancel stops waiting and goes back to the screen the sign-in started from. With no answer in 10 minutes githq stops waiting (S12).",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -135871,7 +134879,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Replaces S3. GitHub sent the browser back with the sign-in cancelled (the tab shows G37). S1 with the calm one-line notice above the headline: what happened, nothing more. The way out is Sign in with GitHub again (↵), which opens GitHub in the browser anew (S10). The explanation waits behind “Why?”.",
+                      "content": "Replaces S3. GitHub sent the browser back with the sign-in cancelled (the tab shows G37). S5 with the calm one-line notice above the headline: what happened, nothing more. The way out is Sign in with GitHub again (↵), which opens GitHub in the browser anew (S10).",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -135885,7 +134893,7 @@
                   "name": "S11 · The sign-in didn't finish · cancelled on GitHub",
                   "clip": true,
                   "width": 1440,
-                  "height": 900,
+                  "height": 1060,
                   "fill": "$bg",
                   "cornerRadius": 10,
                   "stroke": "$border",
@@ -135909,205 +134917,18 @@
                       "alignItems": "center",
                       "children": [
                         {
-                          "type": "frame",
-                          "id": "Ydkoh",
+                          "id": "P1iEgL",
+                          "type": "ref",
+                          "ref": "DjNAF",
                           "name": "Column",
-                          "width": 440,
-                          "layout": "vertical",
-                          "gap": 22,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "ACGhP",
-                              "name": "Logo",
-                              "padding": [
-                                0,
-                                0,
-                                26,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "DeQU9",
-                                  "type": "ref",
-                                  "ref": "Jdpz4",
-                                  "name": "Wordmark",
-                                  "descendants": {
-                                    "vRWIQ": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    },
-                                    "LgB4e": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    },
-                                    "N78Orz": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    }
-                                  }
-                                }
-                              ]
+                          "descendants": {
+                            "cXXrl": {
+                              "enabled": true
                             },
-                            {
-                              "type": "frame",
-                              "id": "HPU2o",
-                              "name": "Notice",
-                              "width": "fill_container",
-                              "fill": "$bg-2",
-                              "cornerRadius": 8,
-                              "stroke": "$border-2",
-                              "strokeWidth": 1,
-                              "gap": 10,
-                              "padding": [
-                                10,
-                                12
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "fQRE7",
-                                  "name": "Icon",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "grnHO",
-                                      "name": "icon circle-alert",
-                                      "width": 15,
-                                      "height": 15,
-                                      "icon": "circle-alert",
-                                      "library": "lucide",
-                                      "fill": "$amber"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "YQNvt",
-                                  "name": "Text",
-                                  "width": "fill_container",
-                                  "layout": "vertical",
-                                  "gap": 3,
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "ylGT2",
-                                      "name": "Sign-in didn't finish",
-                                      "fill": "$fg",
-                                      "content": "You cancelled the sign-in on GitHub.",
-                                      "fontFamily": "$font",
-                                      "fontSize": 13,
-                                      "fontWeight": "500"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "H4Sr6Y",
-                              "name": "Headline",
-                              "fill": "$fg",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Everything on your plate across GitHub, one keystroke away.",
-                              "lineHeight": 1.2,
-                              "fontFamily": "$font",
-                              "fontSize": 30,
-                              "fontWeight": "600",
-                              "letterSpacing": -0.6
-                            },
-                            {
-                              "type": "text",
-                              "id": "uZBDI",
-                              "name": "Lead",
-                              "fill": "$fg-2",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "githq is a fast, keyboard-first client for GitHub Issues, pull requests and Projects. GitHub stays the only place your work lives.",
-                              "lineHeight": 1.55,
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "h9qe2",
-                              "name": "Actions",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 12,
-                              "padding": [
-                                6,
-                                0,
-                                0,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "gEAs0",
-                                  "type": "ref",
-                                  "ref": "e2B8m",
-                                  "name": "Button Sign in with GitHub",
-                                  "descendants": {
-                                    "v1vM9": {
-                                      "enabled": true,
-                                      "icon": "github"
-                                    },
-                                    "ct37E": {
-                                      "content": "Sign in with GitHub"
-                                    },
-                                    "KBHqf": {
-                                      "id": "A07iC4",
-                                      "type": "ref",
-                                      "ref": "oPSI9",
-                                      "name": "Key",
-                                      "height": 18,
-                                      "fill": "#0D111729",
-                                      "stroke": "#0D111733",
-                                      "descendants": {
-                                        "YRrEc": {
-                                          "name": "Key corner-down-left",
-                                          "icon": "corner-down-left",
-                                          "fill": "$on-light"
-                                        }
-                                      }
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "z8i2r",
-                                  "name": "Why link",
-                                  "gap": 6,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "k41I8J",
-                                      "name": "GitHub will ask for access to yo",
-                                      "fill": "$fg-dim",
-                                      "content": "GitHub will ask for access to your repositories.",
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "normal"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "w9zzEw",
-                                      "name": "Why",
-                                      "fill": "$fg-2",
-                                      "content": "Why?",
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                }
-                              ]
+                            "egOci": {
+                              "content": "You cancelled the sign-in on GitHub."
                             }
-                          ]
+                          }
                         }
                       ]
                     },
@@ -136202,7 +135023,7 @@
                   "name": "S12 · The sign-in didn't finish · no answer in 10 minutes",
                   "clip": true,
                   "width": 1440,
-                  "height": 900,
+                  "height": 1060,
                   "fill": "$bg",
                   "cornerRadius": 10,
                   "stroke": "$border",
@@ -136226,205 +135047,18 @@
                       "alignItems": "center",
                       "children": [
                         {
-                          "type": "frame",
-                          "id": "SGeQN",
+                          "id": "U9lnTI",
+                          "type": "ref",
+                          "ref": "DjNAF",
                           "name": "Column",
-                          "width": 440,
-                          "layout": "vertical",
-                          "gap": 22,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "YH4GW",
-                              "name": "Logo",
-                              "padding": [
-                                0,
-                                0,
-                                26,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "nJOqN",
-                                  "type": "ref",
-                                  "ref": "Jdpz4",
-                                  "name": "Wordmark",
-                                  "descendants": {
-                                    "vRWIQ": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    },
-                                    "LgB4e": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    },
-                                    "N78Orz": {
-                                      "fontSize": 34,
-                                      "letterSpacing": -1.5
-                                    }
-                                  }
-                                }
-                              ]
+                          "descendants": {
+                            "cXXrl": {
+                              "enabled": true
                             },
-                            {
-                              "type": "frame",
-                              "id": "d7T48y",
-                              "name": "Notice",
-                              "width": "fill_container",
-                              "fill": "$bg-2",
-                              "cornerRadius": 8,
-                              "stroke": "$border-2",
-                              "strokeWidth": 1,
-                              "gap": 10,
-                              "padding": [
-                                10,
-                                12
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "pciIB",
-                                  "name": "Icon",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "jtSME",
-                                      "name": "icon circle-alert",
-                                      "width": 15,
-                                      "height": 15,
-                                      "icon": "circle-alert",
-                                      "library": "lucide",
-                                      "fill": "$amber"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "NuPZa",
-                                  "name": "Text",
-                                  "width": "fill_container",
-                                  "layout": "vertical",
-                                  "gap": 3,
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "uLbW3",
-                                      "name": "Sign-in didn't finish",
-                                      "fill": "$fg",
-                                      "content": "The sign-in wasn't finished on GitHub within 10 minutes.",
-                                      "fontFamily": "$font",
-                                      "fontSize": 13,
-                                      "fontWeight": "500"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "LIj3q",
-                              "name": "Headline",
-                              "fill": "$fg",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Everything on your plate across GitHub, one keystroke away.",
-                              "lineHeight": 1.2,
-                              "fontFamily": "$font",
-                              "fontSize": 30,
-                              "fontWeight": "600",
-                              "letterSpacing": -0.6
-                            },
-                            {
-                              "type": "text",
-                              "id": "S2onax",
-                              "name": "Lead",
-                              "fill": "$fg-2",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "githq is a fast, keyboard-first client for GitHub Issues, pull requests and Projects. GitHub stays the only place your work lives.",
-                              "lineHeight": 1.55,
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "pHM5i",
-                              "name": "Actions",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 12,
-                              "padding": [
-                                6,
-                                0,
-                                0,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "LIOMA",
-                                  "type": "ref",
-                                  "ref": "e2B8m",
-                                  "name": "Button Sign in with GitHub",
-                                  "descendants": {
-                                    "v1vM9": {
-                                      "enabled": true,
-                                      "icon": "github"
-                                    },
-                                    "ct37E": {
-                                      "content": "Sign in with GitHub"
-                                    },
-                                    "KBHqf": {
-                                      "id": "Ob0gC",
-                                      "type": "ref",
-                                      "ref": "oPSI9",
-                                      "name": "Key",
-                                      "height": 18,
-                                      "fill": "#0D111729",
-                                      "stroke": "#0D111733",
-                                      "descendants": {
-                                        "YRrEc": {
-                                          "name": "Key corner-down-left",
-                                          "icon": "corner-down-left",
-                                          "fill": "$on-light"
-                                        }
-                                      }
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "U3PbK",
-                                  "name": "Why link",
-                                  "gap": 6,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "jJ8uj",
-                                      "name": "GitHub will ask for access to yo",
-                                      "fill": "$fg-dim",
-                                      "content": "GitHub will ask for access to your repositories.",
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "normal"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "WJJQV",
-                                      "name": "Why",
-                                      "fill": "$fg-2",
-                                      "content": "Why?",
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                }
-                              ]
+                            "egOci": {
+                              "content": "The sign-in wasn't finished on GitHub within 10 minutes."
                             }
-                          ]
+                          }
                         }
                       ]
                     },
@@ -136481,7 +135115,7 @@
       "type": "frame",
       "id": "ohwJa",
       "x": 6560,
-      "y": 101491,
+      "y": 100470,
       "name": "Desktop · Updates",
       "fill": "#08090B",
       "layout": "vertical",
@@ -148622,7 +147256,7 @@
       "type": "frame",
       "id": "JJOFX",
       "x": 0,
-      "y": 144232,
+      "y": 143211,
       "name": "Landing — githq.dev",
       "clip": true,
       "width": 1440,
@@ -156571,7 +155205,7 @@
       "type": "frame",
       "id": "ucqck",
       "x": 1840,
-      "y": 144232,
+      "y": 143211,
       "name": "Landing — githq.dev (mobile)",
       "clip": true,
       "width": 390,
@@ -164755,7 +163389,7 @@
       "type": "frame",
       "id": "XCfAD",
       "x": 2630,
-      "y": 144232,
+      "y": 143211,
       "name": "Landing — motion storyboard",
       "width": 1440,
       "fill": "$bg",
@@ -165388,7 +164022,7 @@
       "type": "frame",
       "id": "S5J7kt",
       "x": 13580,
-      "y": 144232,
+      "y": 143211,
       "name": "Logo — git/hq",
       "width": 1600,
       "fill": "#0B0C0F",
@@ -168673,7 +167307,7 @@
       "type": "frame",
       "id": "nCTdq",
       "x": 15580,
-      "y": 144232,
+      "y": 143211,
       "name": "App icons — generated (review)",
       "width": 1600,
       "fill": "#0B0C0F",
@@ -170523,7 +169157,7 @@
       "type": "frame",
       "id": "PiKGF",
       "x": 17580,
-      "y": 144232,
+      "y": 143211,
       "name": "OpenGraph images",
       "fill": "#0A0B0D",
       "layout": "vertical",
@@ -371590,7 +370224,7 @@
       "type": "frame",
       "id": "Ri8IR",
       "x": 16160,
-      "y": 101491,
+      "y": 100470,
       "name": "Desktop · Commits",
       "fill": "#08090B",
       "layout": "vertical",
@@ -476231,7 +474865,7 @@
       "type": "frame",
       "id": "jv9Tp",
       "x": 4470,
-      "y": 144232,
+      "y": 143211,
       "name": "Landing · Download page",
       "fill": "#08090B",
       "layout": "vertical",
@@ -479663,7 +478297,7 @@
       "type": "frame",
       "id": "ykYxo",
       "x": 8460,
-      "y": 144232,
+      "y": 143211,
       "name": "Landing · Hero picture as built — My work and broken workflows",
       "clip": true,
       "width": 1200,
@@ -495453,7 +494087,7 @@
       "type": "frame",
       "id": "jy6bO",
       "x": 19680,
-      "y": 101491,
+      "y": 100470,
       "name": "App · Mobile",
       "fill": "#08090B",
       "layout": "vertical",
@@ -527692,7 +526326,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "As on the computer (G1): no sign-in screen of githq's own, so a cancelled or failed sign-in on GitHub lands back on the landing page's phone layout with one line under its bar. Try again restarts the sign-in. On an error the line reads \"GitHub couldn't finish the sign-in\".",
+                              "content": "Drawn before G33: on the computer, a cancelled or failed sign-in on GitHub now comes back to the Sign in page. Here it still lands back on the landing page's phone layout with one line under its bar. Try again restarts the sign-in. On an error the line reads \"GitHub couldn't finish the sign-in\".",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -542044,7 +540678,7 @@
       "type": "frame",
       "id": "I5wWZ",
       "x": 10060,
-      "y": 144232,
+      "y": 143211,
       "name": "Docs · githq.dev/docs — template",
       "fill": "#08090B",
       "layout": "vertical",

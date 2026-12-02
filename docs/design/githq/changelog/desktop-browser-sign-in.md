@@ -73,3 +73,48 @@ while round 1 moved them by 1188 px; the merge kept ours. Resolved by a `pen` ru
 - [ ] Platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`): `y` 100631 → 101491 (bottom of `Zk4sa` 100291 + 1200).
 - [ ] Web and brand row (`JJOFX`, `ucqck`, `XCfAD`, `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): `y`
   142926 → 144232 (bottom of `jy6bO` 143032 + 1200).
+
+## Round 3 · agent brief
+
+Asked (brief `.context/desktop-browser-sign-in-brief-3.md`): delete the superseded S1 and G1 instead of captioning
+them, rebase S4, S11 and S12 on S5's `Sign in / Column`, and point every caption that cites S1 or G1 as a live screen
+at S5 or G33.
+
+Changed: two screens deleted, three screens rebuilt as column instances, the column gained two hidden parts, five
+captions. Choices the brief left open, made here: the column had no place for a notice or the keychain line, so both
+are hidden parts of the component, shown by override; S11 and S12 lose the "Why?" link for S5's permission explainer,
+and S11's caption loses the sentence about it; MB133's caption says it was drawn before G33 rather than citing G33 for
+a behaviour G33 changed; "Replaces G1's banner" (G33) and G1's quoted words (G32) stay as history, as "Replaces S2"
+does in S10.
+
+- [ ] Sign in / Column (`DjNAF`): new hidden `Notice` (`cXXrl`, text `egOci`) between the logo and the headline, S11's
+  amber-icon notice; new hidden `Keychain notice` (`cLhNF`, text `T8xKX`) in Actions under Sign in with GitHub, S4's
+  line. No other instance changes.
+- [ ] `Slot · S1 · Before signing in` (`GsOTA`) deleted; S4 moves left in its row (`f85rR4`).
+- [ ] S4 (`v2H2wH`): its own column (`yV6Lh`) → a `Sign in / Column` instance (`JdYTK`) with the keychain notice on;
+  screen 900 → 1060 px tall.
+- [ ] S11 (`tY9Un`): column (`Ydkoh`) → instance (`P1iEgL`), notice on, "You cancelled the sign-in on GitHub."; 900 →
+  1060 px.
+- [ ] S12 (`DpGjB`): column (`SGeQN`) → instance (`U9lnTI`), notice on, "The sign-in wasn't finished on GitHub within
+  10 minutes."; 900 → 1060 px.
+- [ ] `Slot · G1 · Back from GitHub · sign-in cancelled or failed` (`yYkmi`) deleted with its now empty row (`kXtO6`);
+  the rows below it in App · First sign-in move up 1021 px, the frame shrinks 18979 → 17958 px. Top-level frames
+  below stay where they are.
+- [ ] S5 caption (`MV7ZB`): drops "Supersedes S1.".
+- [ ] S10 caption (`InVd7`): "(S1, S5, S8, S9)" → "(S5, S8, S9)".
+- [ ] S11 caption (`CndY9`): "S1 with the calm one-line notice" → "S5 with…"; "The explanation waits behind “Why?”."
+  removed.
+- [ ] G33 caption (`BV6D2`): "with the same one-line notice under the nav (Sign in / Notice banner, which G1 now uses
+  too)" → "with a one-line notice under the nav (Sign in / Notice banner)".
+- [ ] MB133 caption (`OjB1D`): "As on the computer (G1): no sign-in screen of githq's own, so a cancelled or failed
+  sign-in on GitHub lands back…" → "Drawn before G33: on the computer, a cancelled or failed sign-in on GitHub now
+  comes back to the Sign in page. Here it still lands back…".
+
+## Round 4 · layout after round 3
+
+Round 3 shortened App · First sign-in (`Zk4sa`) to 17958 px (bottom 99270) and left the rows below in place, so the
+gap under the flows and states row grew to 2221 px. Brought back to 1200 px by a `pen` run (brief `.context/layout-gap-brief.md`); layout only.
+
+- [ ] Platform row (`rV6qN`, `ohwJa`, `Ri8IR`, `jy6bO`): `y` 101491 → 100470 (bottom of `Zk4sa` 99270 + 1200).
+- [ ] Web and brand row (`JJOFX`, `ucqck`, `XCfAD`, `jv9Tp`, `ykYxo`, `I5wWZ`, `S5J7kt`, `nCTdq`, `PiKGF`): `y`
+  144232 → 143211 (bottom of `jy6bO` 142011 + 1200).
