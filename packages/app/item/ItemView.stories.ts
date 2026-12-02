@@ -29,6 +29,8 @@ import { SAMPLE_NOW } from '@/testing/sampleMyWork.js';
 import { SAMPLE_CONTRIBUTOR_EDITING, SAMPLE_MAINTAINER_EDITING } from '@/testing/sampleRepositories.js';
 import { GLYPHS_STACK, sampleStackDescription, SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
 import { setIndexedDbPersistence } from '@/testing/setIndexedDbPersistence.js';
+import { transferFiles } from '@/testing/transferFiles.js';
+import { withHeldUploads } from '@/testing/withHeldUploads.js';
 import { withPhoneLayout } from '@/testing/withPhoneLayout.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
 
@@ -69,6 +71,21 @@ type Story = StoryObj<typeof meta>;
 
 /** D1: an issue in the panel — properties with their keys, two projects with every field, the body, the latest comments. */
 export const IssueInPanel: Story = {};
+
+/** F41: a comment typed with a file still uploading into it; nothing posts it, `⇧X` included. */
+export const IssueInPanelUploading: Story = {
+    args: { commentDraft: 'Before and after:' },
+    decorators: [withHeldUploads()],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        transferFiles({
+            target: canvas.getByRole('textbox', { name: 'Comment' }),
+            kind: 'paste',
+            files: [new File(['png'], 'screenshot.png', { type: 'image/png' })],
+        });
+        await canvas.findByRole('button', { name: /^Uploading 1\sfile…$/u });
+    },
+};
 
 /** F23: the same issue on a page of a 1440px window — the summary and the timeline beside it in a centred box. */
 export const IssueOnPage: Story = { args: { arrangement: 'page' } };

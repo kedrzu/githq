@@ -17,6 +17,8 @@ import { D1_ISSUE, F1_PULL_REQUEST } from '@/testing/sampleItemDetails.js';
 import { sampleUser } from '@/testing/sampleMyWork.js';
 import { SAMPLE_VIEWER } from '@/testing/sampleViewer.js';
 import { setIndexedDbPersistence } from '@/testing/setIndexedDbPersistence.js';
+import { transferFiles } from '@/testing/transferFiles.js';
+import { withHeldUploads } from '@/testing/withHeldUploads.js';
 import { withPhoneLayout } from '@/testing/withPhoneLayout.js';
 
 import ItemThreadComposer from './ItemThreadComposer.vue';
@@ -66,6 +68,23 @@ export const OpenIssue: Story = {};
 
 /** `Activity / Composer · issue, writing`: text typed, "Close with comment". */
 export const OpenIssueWriting: Story = { args: { text: TYPED } };
+
+/**
+ * `F41` in the composer: text typed and a screenshot pasted, still uploading — Comment and "Close with comment" wait for
+ * it.
+ */
+export const OpenIssueUploading: Story = {
+    args: { text: TYPED },
+    decorators: [withHeldUploads()],
+    play: async ({ canvas }) => {
+        transferFiles({
+            target: canvas.getByRole('textbox', { name: 'Comment' }),
+            kind: 'paste',
+            files: [new File(['png'], 'screenshot.png', { type: 'image/png' })],
+        });
+        await canvas.findByRole('button', { name: /^Uploading 1\sfile…$/u });
+    },
+};
 
 /** `Activity / Composer`: an open pull request, "Close pull request". */
 export const OpenPullRequest: Story = { args: { item: F1_PULL_REQUEST } };

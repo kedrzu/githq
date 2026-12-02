@@ -100,6 +100,8 @@ function createFakeNative(): FakeNative {
             startDeviceSignIn: notExpected,
             finishDeviceSignIn: notExpected,
             readJobLog: notExpected,
+            uploadAttachment: notExpected,
+            cancelAttachment: notExpected,
             onUpdateState: notExpected,
             updateStatus: notExpected,
             checkForUpdate: notExpected,

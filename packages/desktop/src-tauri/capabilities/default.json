@@ -14,6 +14,8 @@
         "allow-device-finish",
         "allow-open-external",
         "allow-read-job-log",
+        "allow-upload-attachment",
+        "allow-cancel-attachment",
         "allow-update-status",
         "allow-update-check",
         "allow-update-set-stream",
