@@ -171,6 +171,19 @@ test('a gap a push reset with nothing hidden says only that: no arrow, no click'
     expect(ExpansionResetNothingHidden.args.onExpand).not.toHaveBeenCalled();
 });
 
+test("the arrows fill the gap's gutter, one alone, two in halves, all of its height", async () => {
+    await Gaps.run();
+    const gutters = document.querySelectorAll('[class*="diffGap_gutter"]');
+    expect(gutters).toHaveLength(4);
+
+    for (const gutter of gutters) {
+        const arrows = [...gutter.querySelectorAll('button')].map(arrow => arrow.getBoundingClientRect());
+
+        expect(arrows.map(arrow => arrow.width)).toEqual(arrows.map(() => gutter.clientWidth / arrows.length));
+        expect(arrows.map(arrow => arrow.height)).toEqual(arrows.map(() => gutter.clientHeight));
+    }
+});
+
 test('an arrow says what it shows on hover; on the rest of the row the arrow a click takes lights and says it', async () => {
     await Gaps.run();
     const between = page.getByText('33 lines').element().closest('[tid="review-gap"]');
