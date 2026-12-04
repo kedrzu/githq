@@ -110,16 +110,19 @@ test('with the keys in a text field the cursor shows only by its comment button,
             .first()
             .evaluate(row => getComputedStyle(row).backgroundColor);
 
+    // Polled: a row's colour fades for a moment while the animations are on (`$motion-color`).
+    const tinted = async () => (await tint()) !== (await plain());
+
     await review.pointAt(review.code('const line19 = 19;').last());
-    expect(await tint()).not.toBe(await plain());
+    await expect.poll(tinted).toBe(true);
 
     await review.filterField.focus();
     await review.pointAt(review.code('const line19 = 19;').first());
     await expect(review.commentButton(19)).toBeVisible();
-    expect(await tint()).toBe(await plain());
+    await expect.poll(tinted).toBe(false);
 
     await review.diff.focus();
-    expect(await tint()).not.toBe(await plain());
+    await expect.poll(tinted).toBe(true);
 });
 
 test('↓ moves the cursor to the next stop and onto the thread under a line, where R replies; ↑ moves it back (D44)', async ({
