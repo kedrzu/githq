@@ -73,7 +73,7 @@ test('declined on GitHub, or not finished within 10 minutes, the sign-in says so
     const signIn = new DesktopSignInScreenHarness(page);
     await page.goto('/');
 
-    await signIn.signInButton.click();
+    await signIn.startSignIn();
     await expect(signIn.waitingHeading).toBeVisible();
     native.failBrowserSignIn('denied');
     await expect(signIn.root.getByText('You cancelled the sign-in on GitHub.')).toBeVisible();
@@ -96,7 +96,7 @@ test('while it waits for the browser, "Open GitHub again" opens the same consent
     const signIn = new DesktopSignInScreenHarness(page);
     await page.goto('/');
 
-    await signIn.signInButton.click();
+    await signIn.startSignIn();
     await expect(signIn.waitingHeading).toBeVisible();
     await signIn.openAgainButton.click();
     await expect.poll(() => native.consentScreens).toHaveLength(2);
