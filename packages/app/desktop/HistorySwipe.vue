@@ -50,13 +50,6 @@ const swipe = useHistorySwipe();
   box-shadow: $shadow-popover;
   opacity: var(--progress);
   transform: translate(calc(-100% + var(--progress) * (100% + 16px)), -50%);
-
-  @include motion {
-    transition:
-      color 0.1s,
-      background-color 0.1s,
-      border-color 0.1s;
-  }
 }
 
 .historySwipe_forward {
