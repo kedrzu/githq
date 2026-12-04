@@ -5,7 +5,7 @@ import type { PropType } from 'vue';
 
 import type { PullRequestItem, PullRequestQueueEntry } from '@/store/ItemTypes.js';
 import { SAMPLE_PASSED_CHECKS } from '@/testing/sampleMergeChecks.js';
-import { sampleStack, sampleStackDescription, SAMPLE_STACKS } from '@/testing/sampleStacks.js';
+import { CONVENTION_STACK, sampleStack, sampleStackDescription, SAMPLE_STACKS } from '@/testing/sampleStacks.js';
 
 import type { MergeSettings } from './getMergeMethods.js';
 import MergePanel from './MergePanel.vue';
@@ -286,6 +286,9 @@ export const WholeStack: Story = {};
 
 /** SP41: four, from the entry — `↑` moves the line, later ones stay open and the button counts. */
 export const LineMoved: Story = { args: { members: CALENDAR } };
+
+/** A stack titled "Stack — Part": the dialog and the head name the stack, the rows show each one's own part. */
+export const Convention: Story = { args: { members: CONVENTION_STACK } };
 
 /** SP42: opened on #1204 — everything up to it, the header the stack's. */
 export const FromPullRequest: Story = { args: { members: CALENDAR, openedOn: 1204 } };

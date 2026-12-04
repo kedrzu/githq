@@ -17,6 +17,7 @@ import type { MyWorkMembership } from '@/store/ItemStoreTypes.js';
 import type { Item } from '@/store/ItemTypes.js';
 import { D1_ITEMS, D1_MEMBERSHIP, SAMPLE_NOW, sampleMembership, sampleMyWork } from '@/testing/sampleMyWork.js';
 import {
+    CONVENTION_STACK,
     sampleStack,
     STACK_UNDER_ISSUE_ITEMS,
     STACK_UNDER_ISSUE_MEMBERSHIP,
@@ -547,6 +548,44 @@ test('stacked PRs D16, SP13: the last open pull request of a stack is a plain ro
     await expect.element(row).toHaveTextContent('3 of 3');
     // No other row of my work carries the marker.
     expect(page.getByRole('img', { name: 'In a stack' }).elements()).toHaveLength(1);
+});
+
+/** The convention's stack of the user's own, and a stack of it whose first two landed, its last part left alone. */
+const CONVENTION_TAIL = sampleStack({
+    id: 'S_convention_tail',
+    number: 50,
+    members: [
+        { state: 'MERGED', merged: true },
+        { state: 'MERGED', merged: true },
+        { title: 'Sync engine — Retry the push' },
+    ],
+});
+
+test('stacks "Stack — Part": an expanded stack lists its pull requests by their own part, one without a part and a lone one keep the full title', async () => {
+    mount(
+        [...D1_ITEMS, ...CONVENTION_STACK, ...CONVENTION_TAIL],
+        sampleMembership({
+            reviewRequested: [...(D1_MEMBERSHIP.reviewRequested ?? [])],
+            authored: [
+                ...(D1_MEMBERSHIP.authored ?? []),
+                ...CONVENTION_STACK.map(pr => pr.id),
+                'PR_S_convention_tail_3',
+            ],
+            assigned: [...(D1_MEMBERSHIP.assigned ?? [])],
+            mentioned: [...(D1_MEMBERSHIP.mentioned ?? [])],
+        }),
+    );
+
+    const mine = page.getByRole('region', { name: 'My pull requests' });
+    const entry = mine.getByRole('listitem').filter({ hasText: 'Offline queue' }).first();
+    await userEvent.click(entry.getByRole('button', { name: 'Expand the stack' }));
+
+    await expect.element(mine.getByText('Store edits locally', { exact: true })).toBeVisible();
+    await expect.element(mine.getByText('Show the sync state', { exact: true })).toBeVisible();
+    await expect.element(mine.getByText('Fix a typo in the queue docs', { exact: true })).toBeVisible();
+    await expect.element(mine.getByText('Offline queue — Store edits locally')).not.toBeInTheDocument();
+    // Listed alone out of its stack, with its marker: the full title.
+    await expect.element(mine.getByText('Sync engine — Retry the push', { exact: true })).toBeVisible();
 });
 
 test('stacked PRs D16, SP13: on the board the last open pull request of a stack is a plain card with the marker', async () => {

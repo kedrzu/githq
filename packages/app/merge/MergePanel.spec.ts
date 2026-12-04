@@ -8,6 +8,7 @@ import * as stories from './MergePanel.stories.js';
 
 const {
     AlreadyMerged,
+    TitledByConvention,
     AutoMergeInStack,
     AutoMergeNotForViewer,
     AutoMergeOffered,
@@ -76,6 +77,13 @@ const {
     SentReopened,
     SettingsBeingRead,
 } = composeStories(stories);
+
+test('D4: a single pull request titled "Stack — Part" keeps its full title in the head and the squash commit title', async () => {
+    await TitledByConvention.run();
+
+    await expect.element(panel()).toHaveTextContent('Offline queue — Store edits locally');
+    await expect.element(panel()).toHaveTextContent('Offline queue — Store edits locally (#477)');
+});
 
 test('PM8: ⌘↵ merges before the read arrives, with no commit text — GitHub writes its default (D6)', async () => {
     await BeingRead.run();

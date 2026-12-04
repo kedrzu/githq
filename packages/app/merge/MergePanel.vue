@@ -1844,6 +1844,7 @@ function onOpenFocus(event: Event) {
 
         <StackMergeMembers
           v-if="stack"
+          :name="stack.description.name"
           :rows="stackRows"
           :line="stackLine"
         />
