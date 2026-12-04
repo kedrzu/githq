@@ -81,6 +81,8 @@ test('the most frequent stack part names the stack, a tie going to the earliest 
         pr(1, { title: 'No convention here' }),
         pr(2, { title: 'Queue — Two' }),
         pr(3, { title: 'Sync — Three' }),
+        pr(4, { title: 'Sync — Four' }),
+        pr(5, { title: 'Queue — Five' }),
     ]);
 
     expect(majority.name.title).toBe('Queue');
