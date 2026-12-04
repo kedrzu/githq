@@ -1,14 +1,28 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { waitForFonts } from '../utils/waitForFonts.js';
+
 /**
  * Playwright harness for the desktop app's sign-in (home signed out, `DesktopSignIn.vue` — S4–S12): "Sign in with
  * GitHub", then the wait for the browser with "Open GitHub again".
  */
 export class DesktopSignInScreenHarness {
     readonly root: Locator;
+    private readonly page: Page;
 
     constructor(page: Page) {
+        this.page = page;
         this.root = page.getByRole('main');
+    }
+
+    /**
+     * Clicks "Sign in with GitHub" on a screen just opened, once its fonts came: a click while they arrive lands
+     * wherever the button moved to between the press and the release, and starts nothing.
+     */
+    async startSignIn(): Promise<void> {
+        await this.signInButton.waitFor();
+        await waitForFonts(this.page);
+        await this.signInButton.click();
     }
 
     /** "Sign in with GitHub" (S5). */
