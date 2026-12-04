@@ -470,6 +470,11 @@ export const EditingCommit: Story = {
     },
 };
 
+/** A pull request titled "Stack — Part", opened alone: its head and its squash commit title keep the full title. */
+export const TitledByConvention: Story = {
+    args: { pr: { ...PR, title: 'Offline queue — Store edits locally' }, readLater: true },
+};
+
 /** PM24: reopened while being merged — amber, nothing to repeat; Esc closes and the merge goes on. */
 export const BeingMerged: Story = { args: { pr: { ...PR, merging: 'SQUASH' } } };
 

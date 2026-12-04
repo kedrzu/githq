@@ -27,6 +27,7 @@ function getPath(pullRequest: PullRequestItem) {
       />
       <span :class="css.reviewStackStrip_name">{{ stack.name.title }}</span>
       <StackPlaces
+        :name="stack.name"
         :pips="stack.pips"
         :current-id="currentId"
         :get-path="getPath"

@@ -4,7 +4,7 @@ import { expect, within } from 'storybook/test';
 
 import type { PullRequestItem } from '@/store/ItemTypes.js';
 import type { StackPullRequestPipKind } from '@/store/stacks/describeStack.js';
-import { sampleStack } from '@/testing/sampleStacks.js';
+import { sampleStack, sampleStackDescription } from '@/testing/sampleStacks.js';
 
 import StackMergeMembers from './StackMergeMembers.vue';
 import type { StackMergeRow, StackMergeRowState } from './StackMergeTypes.js';
@@ -31,7 +31,7 @@ const RUNNING = { state: 'PENDING', passing: 3, failing: 0, pending: 1 } as cons
 
 const meta = {
     component: StackMergeMembers,
-    args: { rows: [], line: null },
+    args: { rows: [], line: null, name: sampleStackDescription(STACK).name },
 } satisfies Meta<typeof StackMergeMembers>;
 
 export default meta;

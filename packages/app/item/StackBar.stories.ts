@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { GLYPHS_STACK, sampleStackDescription, SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
+import { CONVENTION_STACK, GLYPHS_STACK, sampleStackDescription, SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
 import { withPhoneLayout } from '@/testing/withPhoneLayout.js';
 
 import StackBar from './StackBar.vue';
@@ -98,4 +98,9 @@ export const Phone: Story = {
 export const PhoneAtBase: Story = {
     ...Phone,
     args: { currentId: SYNC_ENGINE_STACK[0]!.id },
+};
+
+/** A stack named by the title convention: the squares' labels carry each pull request's own part. */
+export const Convention: Story = {
+    args: { stack: sampleStackDescription(CONVENTION_STACK), currentId: CONVENTION_STACK[1]!.id },
 };

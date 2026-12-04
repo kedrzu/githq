@@ -131,6 +131,22 @@ export const GLYPHS_STACK: readonly PullRequestItem[] = sampleStack({
     ],
 });
 
+/**
+ * A stack titled by the convention "Stack — Part" (D4): named "Offline queue", its pull requests showing their own
+ * parts, the last — which has no stack part — its full title.
+ */
+export const CONVENTION_STACK: readonly PullRequestItem[] = sampleStack({
+    id: 'S_offline_queue',
+    repository: TASKLET,
+    number: 66,
+    members: [
+        { title: 'Offline queue — Store edits locally', author: ME },
+        { title: 'Offline queue — Replay on reconnect', author: ME },
+        { title: 'Offline queue — Show the sync state', author: ME },
+        { title: 'Fix a typo in the queue docs', author: ME },
+    ],
+});
+
 /** Waiting for #65 to be reviewed after its fixes, as SP31's later ones are. */
 const AWAITING_REVIEW = { reviewDecision: 'REVIEW_REQUIRED', mergeStateStatus: 'BLOCKED' } as const;
 

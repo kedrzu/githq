@@ -7,7 +7,14 @@ import { SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
 
 import * as stories from './StackBar.stories.js';
 
-const { Phone, PhoneAtBase, RowsAway, RowsInView } = composeStories(stories);
+const { Convention, Phone, PhoneAtBase, RowsAway, RowsInView } = composeStories(stories);
+
+test('D4: the squares are labelled with the pull request\'s own part of a "Stack — Part" title', async () => {
+    await Convention.run();
+
+    await expect.element(page.getByRole('button', { name: '2: #67 Replay on reconnect' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: '4: #69 Fix a typo in the queue docs' })).toBeVisible();
+});
 
 const TOGGLE = /^Pull requests of\sthe stack: /u;
 
