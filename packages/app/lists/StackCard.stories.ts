@@ -4,7 +4,7 @@ import { expect, fn, within } from 'storybook/test';
 import type { PullRequestItem } from '@/store/ItemTypes.js';
 import { describeStackShare } from '@/store/stacks/describeStackShare.js';
 import { SAMPLE_NOW } from '@/testing/sampleMyWork.js';
-import { SAMPLE_STACKS, sampleListStack } from '@/testing/sampleStacks.js';
+import { CONVENTION_STACK, SAMPLE_STACKS, sampleListStack } from '@/testing/sampleStacks.js';
 
 import { ITEM_PROPERTIES } from './ItemProperty.js';
 import type { ListStack } from './ListTypes.js';
@@ -64,6 +64,19 @@ export const Expanded: Story = {
         await expect(second).toHaveAttribute('aria-current', 'true');
         await userEvent.click(canvas.getByRole('button', { name: /#1204/ }));
         await expect(args.onOpen).toHaveBeenCalledWith(SAMPLE_STACKS.held[0]?.id);
+    },
+};
+
+/** A stack titled "Stack — Part": the card is named by the stack, each pull request inside shows its own part. */
+export const ConventionTitles: Story = {
+    args: { stack: sampleListStack(CONVENTION_STACK), expanded: true },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByText('Offline queue')).toBeVisible();
+        await expect(canvas.getByText('Store edits locally')).toBeVisible();
+        // No part of its own: the full title.
+        await expect(canvas.getByText('Fix a typo in the queue docs')).toBeVisible();
+        await expect(canvas.queryByText('Offline queue — Store edits locally')).toBeNull();
     },
 };
 
