@@ -108,6 +108,25 @@ html {
     }
 }
 
+// Every colour change fades for `$motion-color` instead of jumping, by the `motion` mixin's gate written by hand (a global
+// sheet has no `:global`). At zero specificity (`:where`; at most (0,0,1) on a pseudo-element), so a component's own
+// `transition` wins, and whatever it lists is all that transitions there. Not the focus ring (`outline`) or a selection's
+// outline (`box-shadow`): where you are shows at once. Nor a field's focus border: gaining focus is instant, losing it
+// fades.
+@media (prefers-reduced-motion: no-preference) {
+    :where(html[data-motion='on'] *),
+    :where(html[data-motion='on'] *)::before,
+    :where(html[data-motion='on'] *)::after {
+        transition-timing-function: ease-out;
+        transition-duration: $motion-color;
+        transition-property: color, background-color, border-color, fill, stroke, text-decoration-color;
+    }
+
+    :where(html[data-motion='on'] :focus-visible) {
+        transition: none;
+    }
+}
+
 // Global, for every component's `@include motion` to name as `global(motion-fade-in)`: in a CSS module's `@keyframes` the
 // name would be hashed per file.
 @keyframes motion-fade-in {

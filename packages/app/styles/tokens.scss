@@ -482,12 +482,15 @@ $motion-open: 150ms;
 // A phone's sheet (`Dialog` with `edge` left or bottom) sliding in from its edge and back out, its overlay fading with
 // it. Closing animates too: on a touch screen there are no keys for it to lose.
 $motion-sheet: 200ms;
+// A colour changing — hover, selection, a state — fades this long instead of jumping (the global rule in `main.scss`).
+$motion-color: 100ms;
 // What an overlay slides in by, towards where it rests (`@keyframes motion-slide-in`, `main.scss`).
 $motion-slide-distance: 4px;
 
 // Motion in the app, opt-in: it plays only under the attribute the shell sets while the switch is on
 // (`layouts/shell.vue`), and never for a user who asked for reduced motion. So stories, the landing page and screens
-// outside the shell have none, and no screen knows about the switch.
+// outside the shell have none, and no screen knows about the switch. Colour changes fade everywhere without it, by a
+// global rule in `main.scss` that a component's own `transition` overrides.
 @mixin motion {
     @media (prefers-reduced-motion: no-preference) {
         :global(html[data-motion='on']) & {
