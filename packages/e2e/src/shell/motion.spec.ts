@@ -21,6 +21,9 @@ const ISSUE = 'Crash on start';
 const PHONE = { width: 390, height: 844 };
 // How long a phone's sheet slides (`$motion-sheet`).
 const SHEET_MS = 200;
+// What fades and how long, as a colour changes (`$motion-color`, `main.scss`).
+const COLOURS = 'color, background-color, border-color, fill, stroke, text-decoration-color';
+const COLOUR_MS = 100;
 
 /** One kind of overlay: how it opens, what it is in the page, and how it closes. */
 interface Overlay {
@@ -139,6 +142,36 @@ test('on a phone, a tap on the places panel while it slides out does nothing', a
 
     await expect(places.surface).toHaveCount(0);
     expect(page.url()).toBe(address);
+});
+
+test('with animations on, a colour change fades for 100 ms where nothing transitions of its own; off, it jumps', async ({
+    page,
+    github,
+}) => {
+    const { shell, myWork } = await openOverlayApp(page, github);
+    const surface = myWork.row(ISSUE);
+
+    expect(await colourTransitionOf(surface, '::after')).toEqual({ property: COLOURS, durationMs: COLOUR_MS });
+
+    // A focused field shows its focus at once: its border is a colour too.
+    const menu = new CommandMenuHarness(page);
+    await menu.open();
+    await expect(menu.field).toBeFocused();
+    expect((await colourTransitionOf(menu.field)).durationMs).toBe(0);
+    await page.keyboard.press('Escape');
+
+    const settings = await openDisplaySettings(page);
+    const knob = settings.animationsSwitch.locator('span');
+    // The switch's knob slides by a transition of its own, which the global colour fade does not replace.
+    expect((await colourTransitionOf(knob)).property).toBe('transform');
+    expect(await colourTransitionOf(settings.animationsSwitch)).toEqual({ property: COLOURS, durationMs: COLOUR_MS });
+
+    await settings.animationsSwitch.click();
+    await expect(settings.animationsSwitch).not.toBeChecked();
+    expect((await colourTransitionOf(settings.animationsSwitch)).durationMs).toBe(0);
+    await shell.myWorkLink('My work').click();
+    await expect(surface).toBeVisible();
+    expect((await colourTransitionOf(surface, '::after')).durationMs).toBe(0);
 });
 
 test('the Animations switch applies without a reload and is still as set after one', async ({ page, github }) => {
@@ -341,6 +374,20 @@ async function transitionOf(element: Locator): Promise<{ durationMs: number }> {
     return await element.evaluate(node => ({
         durationMs: Number.parseFloat(getComputedStyle(node).transitionDuration) * 1000,
     }));
+}
+
+/** What `element` (or its `pseudo` element) transitions, and for how long (the first of its durations), as computed. */
+async function colourTransitionOf(
+    element: Locator,
+    pseudo?: '::after',
+): Promise<{ property: string; durationMs: number }> {
+    return await element.first().evaluate((node, pseudoElement) => {
+        const style = getComputedStyle(node, pseudoElement);
+        return {
+            property: style.transitionProperty,
+            durationMs: Number.parseFloat(style.transitionDuration) * 1000,
+        };
+    }, pseudo ?? null);
 }
 
 /**
