@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { AuthStore } from '@/auth/AuthStore.js';
 import { HOME_PATH, pickSignInReturnQuery } from '@/auth/routeAccess.js';
+import { goBack } from '@/utils/goBack.js';
 
 import TokenSignIn from './TokenSignIn.vue';
 
@@ -21,14 +22,8 @@ async function signIn(token: string) {
   }
 }
 
-// Back through the history when the sign-in is right behind, so going forward again is possible; otherwise to it.
 function back() {
-  const behind = router.options.history.state.back;
-  if (typeof behind === 'string' && router.resolve(behind).path === HOME_PATH) {
-    router.back();
-  } else {
-    void router.replace({ path: HOME_PATH, query: pickSignInReturnQuery(route.query) });
-  }
+  goBack(router, { path: HOME_PATH, query: pickSignInReturnQuery(route.query) });
 }
 </script>
 
