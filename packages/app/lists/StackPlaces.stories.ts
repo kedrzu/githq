@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { getItemReference, getReviewPath } from '@/item/itemRoutes.js';
-import type { PullRequestItem } from '@/store/ItemTypes.js';
 import { GLYPHS_STACK, sampleStackDescription, SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
 
 import StackPlaces from './StackPlaces.vue';
@@ -24,33 +22,15 @@ type Story = StoryObj<typeof meta>;
 const DRAFT = { id: 'PRR_1', commentCount: 3, createdAt: '2026-11-01T10:00:00Z' };
 const WITH_DRAFT = GLYPHS_STACK.map(pr => ({ ...pr, pendingReview: DRAFT }));
 
-function getPath(pullRequest: PullRequestItem) {
-    return getReviewPath(getItemReference(pullRequest));
-}
-
-/** Without a path, a square is a button asking to open its pull request; the open one outlined with its mark. */
+/** A square is a button asking to open its pull request; the open one outlined with its mark. */
 export const Buttons: Story = {
     args: { pips: sampleStackDescription(GLYPHS_STACK).pips, currentId: GLYPHS_STACK[1]!.id },
     play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.queryAllByRole('link')).toHaveLength(0);
         const current = canvas.getByRole('button', { name: /^2: #41 Use the glyphs in the palette$/ });
         await expect(current).toHaveAttribute('aria-current', 'true');
         await userEvent.click(canvas.getByRole('button', { name: /^1: / }));
         await expect(args.onOpen).toHaveBeenCalledWith(GLYPHS_STACK[0]!.id);
-    },
-};
-
-/** Given a path, a square is a link to it, replacing the address (D2). */
-export const Links: Story = {
-    args: { pips: sampleStackDescription(GLYPHS_STACK).pips, currentId: GLYPHS_STACK[1]!.id, getPath },
-    play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
-        await expect(canvas.queryAllByRole('button')).toHaveLength(0);
-        const links = canvas.getAllByRole('link');
-        await expect(links).toHaveLength(2);
-        await expect(links[0]).toHaveAttribute('href', getPath(GLYPHS_STACK[0]!));
-        await expect(links[1]).toHaveAttribute('aria-current', 'true');
     },
 };
 
