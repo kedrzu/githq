@@ -382367,92 +382367,99 @@
                       "id": "W8CeDn",
                       "name": "Review / Stack place",
                       "reusable": true,
-                      "gap": 10,
+                      "height": 24,
+                      "cornerRadius": 6,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        4,
+                        0,
+                        8
+                      ],
                       "alignItems": "center",
                       "children": [
                         {
+                          "type": "icon",
+                          "id": "p2KP7",
+                          "name": "Icon",
+                          "width": 13,
+                          "height": 13,
+                          "icon": "layers",
+                          "library": "lucide",
+                          "fill": "$fg-2"
+                        },
+                        {
                           "type": "frame",
-                          "id": "XK15P",
-                          "name": "Squares",
-                          "height": 23,
-                          "gap": 6,
+                          "id": "bt11Y",
+                          "name": "Segments",
+                          "gap": 2,
                           "alignItems": "center",
                           "children": [
                             {
-                              "id": "OiRO7",
+                              "id": "YgmLV",
                               "type": "ref",
-                              "ref": "iXHgN",
-                              "name": "Square 1"
-                            },
-                            {
-                              "id": "n5ZpR8",
-                              "type": "ref",
-                              "ref": "eL9mw",
-                              "name": "Square 2",
-                              "fill": "#D299221A",
-                              "stroke": "#D2992259",
+                              "ref": "pGU1s",
+                              "name": "Segment 1",
                               "descendants": {
-                                "daH1z": {
-                                  "content": "2",
-                                  "fill": "$amber"
+                                "eb6Uu": {
+                                  "content": "1"
                                 }
                               }
                             },
                             {
-                              "id": "j9R7Za",
+                              "id": "PxMti",
                               "type": "ref",
-                              "ref": "eL9mw",
-                              "name": "Square 3",
-                              "fill": "#656C761A",
-                              "stroke": "#656C7666",
+                              "ref": "EcPxn",
+                              "name": "Segment 2",
                               "descendants": {
-                                "daH1z": {
-                                  "content": "3",
-                                  "fill": "$fg-2"
+                                "eb6Uu": {
+                                  "content": "2"
                                 }
                               }
                             },
                             {
-                              "id": "sUUEw",
+                              "id": "PcA9s",
                               "type": "ref",
-                              "ref": "JBqdu",
-                              "name": "Square 4",
+                              "ref": "EcPxn",
+                              "name": "Segment 3",
                               "descendants": {
-                                "pSIAO": {
-                                  "fill": "#656C761A",
-                                  "stroke": "#656C7666"
-                                },
-                                "pSIAO/daH1z": {
-                                  "content": "4",
-                                  "fill": "$fg-2"
+                                "eb6Uu": {
+                                  "content": "3"
                                 }
                               }
                             },
                             {
-                              "id": "XrBdn",
+                              "id": "a8BYNO",
                               "type": "ref",
-                              "ref": "eL9mw",
-                              "name": "Square 5",
-                              "fill": "#656C761A",
-                              "stroke": "#656C7666",
+                              "ref": "eiUF7",
+                              "name": "Segment 4",
                               "descendants": {
-                                "daH1z": {
-                                  "content": "5",
-                                  "fill": "$fg-2"
+                                "eb6Uu": {
+                                  "content": "4"
                                 }
                               }
                             },
                             {
-                              "id": "Vgj7C",
+                              "id": "SUlwl",
                               "type": "ref",
-                              "ref": "eL9mw",
-                              "name": "Square 6",
-                              "fill": "#656C761A",
-                              "stroke": "#656C7666",
+                              "ref": "EcPxn",
+                              "name": "Segment 5",
                               "descendants": {
-                                "daH1z": {
-                                  "content": "6",
-                                  "fill": "$fg-2"
+                                "eb6Uu": {
+                                  "content": "5"
+                                }
+                              }
+                            },
+                            {
+                              "id": "cyxST",
+                              "type": "ref",
+                              "ref": "EcPxn",
+                              "name": "Segment 6",
+                              "descendants": {
+                                "eb6Uu": {
+                                  "content": "6"
                                 }
                               }
                             }
@@ -382529,6 +382536,96 @@
                       "ref": "kAjoD",
                       "name": "Review / Stack place · compact, hovered",
                       "fill": "$bg-3"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OrnD1",
+                      "name": "Stack segments",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "EcPxn",
+                          "name": "Review / Stack segment",
+                          "reusable": true,
+                          "width": 22,
+                          "height": 20,
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "eb6Uu",
+                              "name": "Number",
+                              "fill": "$fg-2",
+                              "content": "2",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "s9uDaz",
+                              "layoutPosition": "absolute",
+                              "x": 15,
+                              "y": 2,
+                              "name": "Draft",
+                              "enabled": false,
+                              "fill": "$amber",
+                              "width": 6,
+                              "height": 6
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 1,
+                              "id": "T0Y00X",
+                              "layoutPosition": "absolute",
+                              "x": 6,
+                              "y": 17,
+                              "name": "Marker",
+                              "enabled": false,
+                              "fill": "$accent",
+                              "width": 10,
+                              "height": 2
+                            }
+                          ]
+                        },
+                        {
+                          "id": "pGU1s",
+                          "type": "ref",
+                          "reusable": true,
+                          "ref": "EcPxn",
+                          "name": "Review / Stack segment · current",
+                          "fill": "$bg-3",
+                          "descendants": {
+                            "eb6Uu": {
+                              "content": "1",
+                              "fill": "$fg",
+                              "fontWeight": "600"
+                            },
+                            "T0Y00X": {
+                              "enabled": true
+                            }
+                          }
+                        },
+                        {
+                          "id": "eiUF7",
+                          "type": "ref",
+                          "reusable": true,
+                          "ref": "EcPxn",
+                          "name": "Review / Stack segment · draft",
+                          "descendants": {
+                            "eb6Uu": {
+                              "content": "4"
+                            },
+                            "s9uDaz": {
+                              "enabled": true
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -476532,7 +476629,7 @@
               "fill": "$fg-2",
               "textGrowth": "fixed-width",
               "width": "fill_container",
-              "content": "The review's header says where you are in two calm lines: the repository and the stack's name (a button that opens the menu on the Stack tab) on the first; the state, the number and the pull request's own part of its title on the second, followed by the stack's squares and ⌘J. When the squares and the whole title don't both fit, the squares collapse into one \"1 of 6 ⌘J\" button; only when even that doesn't fit is the title cut (CR172, CR179). No \"Review\" label. The left column carries no stack: it starts with Files, and J/K, ⌘J and the header switch between the stack's pull requests. The command menu gets underlined tabs under its input row, contextual to the screen: All · Files · Stack on a review in a stack, All · Stack on an opened pull request in a stack, none elsewhere. ⌘K opens All, ⌘P Files (what Go to file was), ⌘J Stack; Tab and ⇧Tab cycle the tabs, the typed text kept and filtering in the new tab. The Stack tab lists the pull requests as two-line found items. Still open: icons in the tabs. The stack is healedcare/healed's \"[DEV-516] Remove patient-linkable identifiers from production Sentry [Drata compliance]\", six pull requests; the diff and the file list under it are CR47's.",
+              "content": "The review's header says where you are in two calm lines: the repository and the stack's name (a button that opens the menu on the Stack tab) on the first; the state, the number and the pull request's own part of its title on the second, followed by the stack's place: one bordered control, the layers icon, a segment per pull request and ⌘J. When it and the whole title don't both fit, the segments collapse into \"1 of 6\" in the same border; only when even that doesn't fit is the title cut (CR172, CR179). No \"Review\" label. The left column carries no stack: it starts with Files, and J/K, ⌘J and the header switch between the stack's pull requests. The command menu gets underlined tabs under its input row, contextual to the screen: All · Files · Stack on a review in a stack, All · Stack on an opened pull request in a stack, none elsewhere. ⌘K opens All, ⌘P Files (what Go to file was), ⌘J Stack; Tab and ⇧Tab cycle the tabs, the typed text kept and filtering in the new tab. The Stack tab lists the pull requests as two-line found items. Still open: icons in the tabs. The stack is healedcare/healed's \"[DEV-516] Remove patient-linkable identifiers from production Sentry [Drata compliance]\", six pull requests; the diff and the file list under it are CR47's.",
               "lineHeight": 1.5,
               "fontFamily": "$font",
               "fontSize": 14,
@@ -476579,7 +476676,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Two lines in one family. The first, 12 px $fg-2: the repository, then the stack as a button (layers and its name) that opens the menu on the Stack tab. The second, 14 px medium: the state, #699 in $fg-dim, the pull request's own part of the title in $fg, then the pull request's place in the stack (drawn here as Variant A of \"The stack's place in the header\": its squares and ⌘J). No \"Review\" label. The stepper keeps K and J; its \"1 / 6\" goes, the place already follows the title.",
+                      "content": "Two lines in one family. The first, 12 px $fg-2: the repository, then the stack as a button (layers and its name) that opens the menu on the Stack tab. The second, 14 px medium: the state, #699 in $fg-dim, the pull request's own part of the title in $fg, then the pull request's place in the stack (Review / Stack place, CR170). No \"Review\" label. The stepper keeps K and J; its \"1 / 6\" goes, the place already follows the title.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -479944,7 +480041,7 @@
             {
               "type": "frame",
               "id": "DmyWZ",
-              "name": "Slot · CR170 · The stack's squares after the title",
+              "name": "Slot · CR170 · The stack's place after the title",
               "width": 1440,
               "layout": "vertical",
               "gap": 12,
@@ -479962,7 +480059,7 @@
                       "id": "w1j8s",
                       "name": "Caption title",
                       "fill": "$fg",
-                      "content": "CR170 · The stack's squares after the title",
+                      "content": "CR170 · The stack's place after the title",
                       "fontFamily": "$font",
                       "fontSize": 15,
                       "fontWeight": "500"
@@ -479974,7 +480071,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Line 2 is the state, #699, the pull request's own part of the title, then the stack's squares and ⌘J (Review / Stack place): one square per pull request, first to last, tinted by its state (#728's checks running in amber, the rest waiting in grey), the open one with a full outline and the mark under it, #730 with the amber dot of your draft review, as the stack bar draws them. No \"1 of 6\": every square carries its number and the open one is marked. A square is a button (the browser's tooltip \"4: #730 Sentry user identified by telemetry id\", as SP83), J and K step, ⌘J opens the Stack tab. The left column starts with Files. When the squares and the whole title don't both fit, the squares collapse (CR172, CR179).",
+                      "content": "Line 2 is the state, #699, the pull request's own part of the title, then the stack's place (Review / Stack place): one bordered control, 24 px high with the compact button's 1 px $border and radius 6, drawn like the repository's tab group. The layers icon, then a segment per pull request, first to last, each a click to that pull request (the browser's tooltip \"4: #730 Sentry user identified by telemetry id\", as SP83), and ⌘J at the end inside the border. The open one is the current segment: a $bg-3 fill, its number in $fg semibold (14:1 against the $fg-2 numbers' 6:1) and a 2 px $accent bar under it, the menu's selected tab. #730 keeps the amber dot of your draft review. The segments carry no state tint: the Stack tab's rows say checks and standing. J and K step, ⌘J opens the Stack tab. Six pull requests measure 208 px, ten 304 px (it fits here with 240 px to spare). When it and the whole title don't both fit, the segments collapse into \"1 of 6\" in the same border (CR172, CR179).",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -479985,7 +480082,7 @@
                 {
                   "type": "frame",
                   "id": "AtID9",
-                  "name": "CR170 · The stack's squares after the title",
+                  "name": "CR170 · The stack's place after the title",
                   "clip": true,
                   "width": 1440,
                   "height": 900,
@@ -481103,7 +481200,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "A long part title in a 1280 px window. The squares and the whole title don't both fit, so the squares collapse into one button, \"1 of 6\" with ⌘J (Review / Stack place · compact): the layers icon, the place, the key. It is the header's 24 px control height with a quiet 1 px border, the list toolbar's collapsed tabs (Tabs / dropdown); hovered it fills with $bg-3 (Review / Stack place · compact, hovered). A click opens the menu on the Stack tab, as ⌘J does. The title is whole. Line 2 gives way in steps, as the list toolbar does (ListToolbar.vue measures each part and picks the first step that fits): the squares, then the compact button, and only then the title is cut.",
+                      "content": "A long part title in a 1280 px window. The stack's place and the whole title don't both fit, so the place shrinks: its segments collapse into \"1 of 6\" (Review / Stack place · compact), the layers icon, the border and ⌘J staying where they were. It is the header's 24 px control height with a quiet 1 px border, the list toolbar's collapsed tabs (Tabs / dropdown); hovered it fills with $bg-3 (Review / Stack place · compact, hovered). A click opens the menu on the Stack tab, as ⌘J does. The title is whole. Line 2 gives way in steps, as the list toolbar does (ListToolbar.vue measures each part and picks the first step that fits): the segments, then the compact button, and only then the title is cut.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -487226,7 +487323,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "⌘J, the header's squares or its compact \"1 of 6\" button open the menu on the Stack tab: the stack's pull requests first to last, as two-line found items like every other pull request in the menu (Command / Item result · stack). Line 1: the kind-and-state icon, the pull request's own part of the title (the tab already names the stack), the open one's check and your draft's amber dot after the title, then the age. Line 2 starts with the place (\"2 of 6\"), so the places line up in a column down the list, then the reference, checks and standing (#729–#732 wait for their base). No avatar: one author per stack, six identical faces would say nothing. #699, open, has the check; #728 is selected, so ⌘J ↵ goes to the next pull request's review. Typing filters by number and title.",
+                      "content": "⌘J, the header's stack place or its compact \"1 of 6\" button open the menu on the Stack tab: the stack's pull requests first to last, as two-line found items like every other pull request in the menu (Command / Item result · stack). Line 1: the kind-and-state icon, the pull request's own part of the title (the tab already names the stack), the open one's check and your draft's amber dot after the title, then the age. Line 2 starts with the place (\"2 of 6\"), so the places line up in a column down the list, then the reference, checks and standing (#729–#732 wait for their base). No avatar: one author per stack, six identical faces would say nothing. #699, open, has the check; #728 is selected, so ⌘J ↵ goes to the next pull request's review. Typing filters by number and title.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,

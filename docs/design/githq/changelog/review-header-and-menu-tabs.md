@@ -186,7 +186,7 @@ Nodes:
 
 - [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Stack place` (`W8CeDn`), new: gap 10, `Squares` (`XK15P`) and `Kbd ⌘J` (`t93AW`) moved here from
-    `Review / Header`.
+    `Review / Header`. Round 4 made it a bordered segmented group and deleted `Squares`.
   - `Review / Stack place · compact` (`kAjoD`), new: a button, 24 px high, radius 6, 1 px `$border`, padding 0 4 0 8,
     gap 6: `layers` 13 `$fg-2`, "1 of 6" (`$font` 12 medium `$fg`), `Kbd / icon + key` ⌘J. Opens the menu on Stack.
   - `Review / Stack place · compact, hovered` (`pXysH`), new instance: fill `$bg-3`.
@@ -238,3 +238,42 @@ Nodes:
 - [ ] App · Stacked pull requests (`LIEPU`), SP94 (`g2H9n`): the rows are `Command / Item result · stack` (#36 selected,
   #41 the check), the tabs `Command / Tabs · underlined, with icons` with Files hidden; caption rewritten.
 - [ ] Layout: `CEDLB` shrank 1100 px; the 25 top-level frames from the menus row down moved up 1100 px.
+
+## Round 4 · agent brief
+
+Asked (`.context/review-header-tabs-brief-4.md`): the full stack place (the six squares and ⌘J) looked unlike the
+compact "1 of 6 ⌘J" button. Redraw it as one bordered control like the compact one, drawn as a segmented tab group
+after the repository view's `Tabs / group`, so going from full to compact reads as the same control shrinking. Changed:
+`Review / Stack place` rebuilt, three new segment components, CR170 renamed, captions rewritten.
+
+Where it departs from the brief, and why:
+
+- The current segment is not the repository's `Tab / segment · current` but its own component: the same `$bg-3` fill
+  and `$fg` label, plus a 10 × 2 px `$accent` bar at its bottom, the menu's selected tab. The
+  fill alone is 1.1:1 against the background; the label is what carries it (`$fg` semibold, 14:1 against the other
+  numbers' `$fg-2`, 6:1), the bar ties it to the Stack tab that ⌘J opens. An outline was tried first and dropped: the
+  outlined, filled "1" read as a second key chip next to `⌘J`.
+- The segments carry no state tint (the squares had #699 green, #728 amber, the rest grey): a tab group is plain, and
+  the Stack tab's rows say each pull request's checks and standing.
+- Each segment is a fixed 22 px wide so the targets stay even and "10" fits (13 px). The place measures 208 px for six
+  pull requests and 304 px for ten; on CR170 (1384 px header) the ten-segment place would end at 773 px, 243 px before
+  the stepper. No screen drawn for ten.
+
+Nodes:
+
+- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+  - `Review / Stack place` (`W8CeDn`): was `Squares` (`XK15P`, six `Stack bar / Place · soft…` instances, deleted)
+    and `Kbd ⌘J` (`t93AW`) with gap 10 → one bordered control as `Review / Stack place · compact`: height 24, radius 6,
+    1 px `$border`, padding 0 4 0 8, gap 6; `Icon` (`p2KP7`, lucide `layers` 13 `$fg-2`), `Segments` (`bt11Y`, gap 2:
+    `Segment 1` current, `Segment 4` draft, the rest plain), `Kbd ⌘J`.
+  - New row `Stack segments` (`OrnD1`) with three new components:
+    - `Review / Stack segment` (`EcPxn`): 22 × 20, radius 4, centred `Number` (`eb6Uu`, `$font` 12 `$fg-2`), hidden
+      absolute `Draft` (`s9uDaz`, 6 px `$amber` dot at 15, 2) and `Marker` (`T0Y00X`, 10 × 2 `$accent`, radius 1, at
+      6, 17).
+    - `Review / Stack segment · current` (`pGU1s`), instance: fill `$bg-3`, `Number` `$fg` 600, `Marker` shown.
+    - `Review / Stack segment · draft` (`eiUF7`), instance: `Draft` shown.
+- [ ] App · Code review (`CEDLB`):
+  - CR170 renamed "CR170 · The stack's squares after the title" → "CR170 · The stack's place after the title" (slot
+    `DmyWZ`, screen `AtID9`, caption `w1j8s`); caption `C4pSio` rewritten for the segmented place.
+  - Captions `eIn9l` (CR160), `iDaLF` (CR172), `l46ZY` (CR168) and the group note `A79HjE`: "squares" → the stack's
+    place and its segments.
