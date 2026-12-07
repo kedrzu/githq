@@ -2411,7 +2411,7 @@ function toRow(group: string, row: SampleStackEntry | string): ListRow<string> {
     const stack: ListStack = {
         id: row.stack,
         description: row.description ?? {
-            name: { title: row.stack, issueId: null },
+            name: { title: row.stack, issueId: null, convention: false },
             size: row.members.length,
             held: row.members.length,
             pips: [],

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { fn } from 'storybook/test';
 
 import {
+    CONVENTION_STACK,
     GLYPHS_STACK,
     SAMPLE_STACKS,
     sampleStack,
@@ -121,3 +122,12 @@ const WITH_DRAFT = sampleStackDescription(
 );
 
 export const WithDraft: Story = { args: { stack: WITH_DRAFT } };
+
+/** A stack named by the title convention: each row shows its pull request's own part, the one without a stack part its full title. */
+export const PanelConvention: Story = {
+    args: {
+        stack: sampleStackDescription(CONVENTION_STACK),
+        currentId: CONVENTION_STACK[1]!.id,
+        neighbours: { previous: CONVENTION_STACK[0]!.id, next: CONVENTION_STACK[2]!.id },
+    },
+};

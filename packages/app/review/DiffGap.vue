@@ -225,25 +225,26 @@ function expandFromRow() {
   cursor: default;
 }
 
-// Two arrows side by side fill it, its edge outside them; one sits in its middle; with none it keeps the row as tall.
+// The arrows fill it, two side by side, one alone, all of the row's height, its edge outside them; with none it keeps the
+// row as tall.
 .diffGap_gutter {
   box-sizing: content-box;
   display: flex;
   flex: none;
-  justify-content: center;
+  align-self: stretch;
   width: 48px;
   min-height: 24px;
   border-right: 1px solid $color-border;
 }
 
-// WCAG's 24 px a target (2.5.8).
+// At least WCAG's 24 px a target (2.5.8); what it lights is its whole share of the gutter.
 .diffGap_arrow {
   display: flex;
-  flex: none;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   padding: 0;
   color: $color-fg-3;
   cursor: pointer;

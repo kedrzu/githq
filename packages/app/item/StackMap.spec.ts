@@ -10,6 +10,7 @@ const {
     PageTen,
     PagePartlyRead,
     PanelBeingMerged,
+    PanelConvention,
     PanelLastOpen,
     PanelReviewRequested,
     PanelTen,
@@ -143,4 +144,14 @@ test('SP7: while the stack is being merged every row going says so, none reads m
     await expect.element(page.getByRole('button', { name: /#41/u })).toHaveTextContent('Being merged');
     await expect.element(page.getByText('Stacks take longer · not merged yet')).toBeVisible();
     await expect.element(page.getByText('Merged', { exact: true })).not.toBeInTheDocument();
+});
+
+test('D4: a stack titled "Stack — Part" shows each row\'s own part, the title without a stack part in full', async () => {
+    await PanelConvention.run();
+
+    expect(getRowNames().map(name => name.slice(0, 3))).toEqual(['#66', '#67', '#68', '#69']);
+    const list = page.getByRole('list', { name: 'Pull requests of the stack' });
+    await expect.element(list.getByText('Store edits locally')).toBeVisible();
+    await expect.element(list.getByText('Fix a typo in the queue docs')).toBeVisible();
+    expect(list.getByText('Offline queue').query()).toBeNull();
 });

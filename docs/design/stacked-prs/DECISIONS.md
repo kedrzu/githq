@@ -79,8 +79,16 @@ requests in my work.
 
 ## D4
 
-**A stack's name is the title of the issue it closes, otherwise the title of its first pull request, with the
-count.** (2026-11-01, owner, on the design agent's proposal)
+**A stack's name is the part its pull requests' titles share before a dash ("Offline queue — Store edits locally"), otherwise
+the title of the issue it closes, otherwise the title of its first pull request, with the count. Inside the stack each pull
+request shows its own part of the title.** (2026-11-01, owner, on the design agent's proposal; amended 2026-12-04, owner: the
+title convention first)
+
+**The convention (2026-12-04).** A title splits at its first em dash `—` or en dash `–`, spaces around it optional, both parts
+trimmed; with no such dash, or an empty part, it does not split, and a plain hyphen never does. `A — B — C` is stack `A`, own
+part `B — C`. The stack part most pull requests of the copy share (exact, case-sensitive) names the stack; a tie goes to the
+earliest member's. Fallback is per pull request: one with no dash or another stack part shows its full title and changes
+nothing for the others. With no conforming title, the rules below apply as before.
 
 **Why.** GitHub has no title for a stack, and "Stack #42" says nothing. The first pull request's title, by position, stays
 the same after a partial merge. If it closes several issues or the issue is not in the copy, it falls to the next rule: the
@@ -91,6 +99,11 @@ first in the list, then the pull request's title.
 
 **Rejected.**
 
+- All-or-nothing fallback (the convention only when every pull request follows it) — one stray title would bring back full
+  titles all through the stack.
+- A plain hyphen as the separator — it is in ordinary titles ("Pre-commit - fix") and would split them.
+- The closed issue winning over the convention — the authors named the stack in the titles on purpose; the issue's title is a
+  guess at it. (owner, 2026-12-04)
 - Always the first pull request's title — one rule with no lookup, but it names only the first piece.
 - "Stack #42", as GitHub's proposal does — says nothing.
 

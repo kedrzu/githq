@@ -139,6 +139,7 @@ function findHeld(index: number, direction: 1 | -1) {
       </span>
     </button>
     <StackPlaces
+      :name="stack.name"
       :pips="stack.pips"
       :current-id="currentId"
       @open="emit('open', $event)"

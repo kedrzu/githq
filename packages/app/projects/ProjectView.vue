@@ -684,7 +684,19 @@ function hasItemView(entry: ProjectEntry) {
         @move="emit('move', $event)"
       >
         <template
-          #row="{ entry, parent, selected, checked, halfChecked, stack, stackMarker, nested, expanded, toggleStack }"
+          #row="{
+            entry,
+            parent,
+            selected,
+            checked,
+            halfChecked,
+            stack,
+            stackMarker,
+            memberOf,
+            nested,
+            expanded,
+            toggleStack,
+          }"
         >
           <StackRow
             v-if="stack"
@@ -717,6 +729,7 @@ function hasItemView(entry: ProjectEntry) {
             :now="now"
             :checked="checked"
             :undone="undone.get(entry.id)"
+            :in-stack="memberOf?.description.name"
             :stack="stackMarker"
           >
             <template #fields>

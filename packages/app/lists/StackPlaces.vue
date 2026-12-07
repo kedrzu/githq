@@ -1,4 +1,4 @@
-<!-- A stack's places as a row of numbered squares (stacked PRs D25, `Stack bar / Place`), shared by the review's stack strip and the panel's stack bar: one per pull request, soft in its state, the open one outlined with a mark under it, one with the viewer's draft review with an amber dot on its corner. Given a path for a pull request, a square is a link replacing the address (D2); without one, a button asking to open it. A place the copy doesn't hold yet is a hollow square going nowhere. Too long for the room, the squares scroll sideways, the open one brought into view, again whenever another one is opened. -->
+<!-- A stack's places as a row of numbered squares (stacked PRs D25, `Stack bar / Place`), shared by the review's stack strip and the panel's stack bar: one per pull request, labelled with its title inside the stack, soft in its state, the open one outlined with a mark under it, one with the viewer's draft review with an amber dot on its corner. Given a path for a pull request, a square is a link replacing the address (D2); without one, a button asking to open it. A place the copy doesn't hold yet is a hollow square going nowhere. Too long for the room, the squares scroll sideways, the open one brought into view, again whenever another one is opened. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { computed, onMounted, useTemplateRef, watch } from 'vue';
@@ -6,11 +6,14 @@ import { computed, onMounted, useTemplateRef, watch } from 'vue';
 import { getPullRequestLook } from '@/lists/utils/getPullRequestLook.js';
 import { getStackMemberKind } from '@/lists/utils/getStackMemberKind.js';
 import type { PullRequestItem } from '@/store/ItemTypes.js';
-import type { StackPip } from '@/store/stacks/describeStack.js';
+import type { StackName, StackPip } from '@/store/stacks/describeStack.js';
+import { getStackMemberTitle } from '@/store/stacks/getStackMemberTitle.js';
 
 import * as l from './StackPlaces.loc.js';
 
 const props = defineProps<{
+  /** The stack's name: a square's label carries its pull request's title inside the stack, not the full one. */
+  name: StackName;
   /** The stack's places, first to last. */
   pips: readonly StackPip[];
   /** The id of the pull request open now, outlined and marked. */
@@ -43,7 +46,7 @@ const squares = computed(() =>
         label: t(pullRequest.pendingReview ? l.pullRequestWithDraft : l.pullRequest, {
           position,
           number: pullRequest.number,
-          title: pullRequest.title,
+          title: getStackMemberTitle(props.name, pullRequest),
         }),
         draft: pullRequest.pendingReview !== null,
         tone: getPullRequestLook(getStackMemberKind(pip)).tone,
