@@ -527131,6 +527131,7 @@
                           "name": "Line 1",
                           "clip": true,
                           "width": "fill_container",
+                          "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
@@ -527160,6 +527161,30 @@
                                   "fontWeight": "normal"
                                 }
                               ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "Xa9Sl",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Current",
+                              "enabled": false,
+                              "width": 14,
+                              "height": 14,
+                              "icon": "check",
+                              "library": "lucide",
+                              "fill": "$fg-2"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "QLaf6",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Draft dot",
+                              "enabled": false,
+                              "fill": "$amber",
+                              "width": 7,
+                              "height": 7
                             }
                           ]
                         },
@@ -527172,6 +527197,19 @@
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
+                            {
+                              "type": "text",
+                              "id": "rZLx2",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Place",
+                              "enabled": false,
+                              "fill": "$fg-2",
+                              "content": "1 of 6",
+                              "fontFamily": "$font",
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
+                            },
                             {
                               "type": "text",
                               "id": "AVL0i",
@@ -529199,6 +529237,745 @@
                     },
                     "R9SxoV/G1CkY": {
                       "content": "Platform Q4"
+                    }
+                  }
+                },
+                {
+                  "id": "p4aV16",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "OyV9N",
+                  "name": "Command / Item result · phone, stack",
+                  "descendants": {
+                    "UG8UF/TZbKU": {
+                      "name": "icon git-pull-request",
+                      "icon": "git-pull-request",
+                      "fill": "$green"
+                    },
+                    "tdjxM": {
+                      "enabled": false
+                    },
+                    "vqA4n": {
+                      "content": "Telemetry id engine and its docs"
+                    },
+                    "rZLx2": {
+                      "enabled": true,
+                      "content": "2 of 6"
+                    },
+                    "AVL0i": {
+                      "content": "healed#728"
+                    },
+                    "JPlZZ": {
+                      "enabled": false
+                    },
+                    "FkIW7": {
+                      "enabled": true
+                    },
+                    "FkIW7/muoMv": {
+                      "name": "icon hourglass",
+                      "icon": "hourglass",
+                      "fill": "$fg-3"
+                    },
+                    "FkIW7/uYfBa": {
+                      "fill": "$fg-dim",
+                      "content": "Waiting for review"
+                    },
+                    "jT5ze": {
+                      "enabled": false
+                    },
+                    "Lk2sF": {
+                      "enabled": false
+                    },
+                    "NwGm5": {
+                      "enabled": false
+                    },
+                    "c8wn2S": {
+                      "content": "1d"
+                    }
+                  }
+                },
+                {
+                  "id": "Y73wzf",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "ztLOA",
+                  "name": "Command / Tab · underlined · phone",
+                  "height": 44,
+                  "padding": [
+                    0,
+                    2
+                  ],
+                  "descendants": {
+                    "LGeHv": {
+                      "enabled": true,
+                      "width": 16,
+                      "height": 16
+                    },
+                    "x53ISl": {
+                      "fontSize": 14
+                    },
+                    "n56nhW": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "id": "d44q10",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "Y73wzf",
+                  "name": "Command / Tab · underlined, selected · phone",
+                  "stroke": "$accent",
+                  "descendants": {
+                    "LGeHv": {
+                      "fill": "$fg"
+                    },
+                    "x53ISl": {
+                      "fill": "$fg",
+                      "fontWeight": "500"
+                    }
+                  }
+                },
+                {
+                  "id": "AJjUA",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "RSmeE",
+                  "name": "Command / Tabs · underlined, with icons · phone",
+                  "width": 390,
+                  "gap": 24,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "descendants": {
+                    "G67pc": {
+                      "id": "m8w0g7",
+                      "type": "ref",
+                      "ref": "d44q10",
+                      "name": "Tab All",
+                      "descendants": {
+                        "LGeHv": {
+                          "icon": "search"
+                        }
+                      }
+                    },
+                    "Q1RsTP": {
+                      "enabled": false
+                    },
+                    "PKaKY": {
+                      "id": "tjkqu",
+                      "type": "ref",
+                      "ref": "Y73wzf",
+                      "name": "Tab Stack",
+                      "descendants": {
+                        "LGeHv": {
+                          "icon": "layers"
+                        },
+                        "x53ISl": {
+                          "content": "Stack"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "c8I4PP",
+                  "name": "Phone / Command sheet / Pull request in a stack · All",
+                  "reusable": true,
+                  "clip": true,
+                  "width": 390,
+                  "fill": "$bg-2",
+                  "cornerRadius": [
+                    16,
+                    16,
+                    0,
+                    0
+                  ],
+                  "stroke": "$border-2",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#000000C0",
+                    "offset": {
+                      "x": 0,
+                      "y": -12
+                    },
+                    "blur": 48
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HmuNZ",
+                      "name": "Results",
+                      "clip": true,
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "padding": [
+                        6,
+                        0,
+                        8,
+                        0
+                      ],
+                      "justifyContent": "end",
+                      "children": [
+                        {
+                          "id": "lMQvF",
+                          "type": "ref",
+                          "ref": "ikYkr",
+                          "name": "Section Go to",
+                          "width": "fill_container",
+                          "descendants": {
+                            "CYCl2": {
+                              "content": "Go to"
+                            }
+                          }
+                        },
+                        {
+                          "id": "rkdXg",
+                          "type": "ref",
+                          "ref": "i6jhQ",
+                          "name": "healedcare/healed",
+                          "width": "fill_container",
+                          "descendants": {
+                            "JVDhZ": {
+                              "icon": "book-marked"
+                            },
+                            "bZUUX": {
+                              "content": "healedcare/healed"
+                            },
+                            "tPamw": {
+                              "enabled": false
+                            },
+                            "s255dF": {
+                              "enabled": true,
+                              "content": "41"
+                            },
+                            "wuwm0": {
+                              "enabled": false
+                            },
+                            "o4aWX": {
+                              "enabled": false
+                            },
+                            "W8GPO": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "O9bqc",
+                          "type": "ref",
+                          "ref": "i6jhQ",
+                          "name": "My work",
+                          "width": "fill_container",
+                          "descendants": {
+                            "JVDhZ": {
+                              "icon": "inbox"
+                            },
+                            "bZUUX": {
+                              "content": "My work"
+                            },
+                            "tPamw": {
+                              "enabled": false
+                            },
+                            "s255dF": {
+                              "enabled": true,
+                              "content": "13"
+                            },
+                            "wuwm0": {
+                              "enabled": false
+                            },
+                            "o4aWX": {
+                              "enabled": false
+                            },
+                            "W8GPO": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "wulqq",
+                          "type": "ref",
+                          "ref": "ikYkr",
+                          "name": "Section This pull request · #728",
+                          "width": "fill_container",
+                          "descendants": {
+                            "CYCl2": {
+                              "content": "This pull request · #728"
+                            }
+                          }
+                        },
+                        {
+                          "id": "lYveE",
+                          "type": "ref",
+                          "ref": "i6jhQ",
+                          "name": "Go to a pull request of the stack",
+                          "width": "fill_container",
+                          "descendants": {
+                            "JVDhZ": {
+                              "icon": "layers"
+                            },
+                            "bZUUX": {
+                              "content": "Go to a pull request of the stack"
+                            },
+                            "tPamw": {
+                              "enabled": false
+                            },
+                            "s255dF": {
+                              "enabled": true,
+                              "content": "2 of 6"
+                            },
+                            "wuwm0": {
+                              "enabled": false
+                            },
+                            "o4aWX": {
+                              "enabled": false
+                            },
+                            "W8GPO": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "dZAsP",
+                          "type": "ref",
+                          "ref": "i6jhQ",
+                          "name": "Request review",
+                          "width": "fill_container",
+                          "descendants": {
+                            "JVDhZ": {
+                              "icon": "user-plus"
+                            },
+                            "bZUUX": {
+                              "content": "Request review"
+                            },
+                            "tPamw": {
+                              "enabled": false
+                            },
+                            "s255dF": {
+                              "enabled": false
+                            },
+                            "wuwm0": {
+                              "enabled": true
+                            },
+                            "o4aWX": {
+                              "enabled": false
+                            },
+                            "W8GPO": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "Euzlr",
+                          "type": "ref",
+                          "ref": "i6jhQ",
+                          "name": "Labels",
+                          "width": "fill_container",
+                          "descendants": {
+                            "JVDhZ": {
+                              "icon": "tag"
+                            },
+                            "bZUUX": {
+                              "content": "Labels"
+                            },
+                            "tPamw": {
+                              "enabled": false
+                            },
+                            "s255dF": {
+                              "enabled": false
+                            },
+                            "wuwm0": {
+                              "enabled": true
+                            },
+                            "o4aWX": {
+                              "enabled": false
+                            },
+                            "W8GPO": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "cA4wz",
+                          "type": "ref",
+                          "ref": "i6jhQ",
+                          "name": "Copy branch name",
+                          "width": "fill_container",
+                          "descendants": {
+                            "JVDhZ": {
+                              "icon": "copy"
+                            },
+                            "bZUUX": {
+                              "content": "Copy branch name"
+                            },
+                            "tPamw": {
+                              "enabled": false
+                            },
+                            "s255dF": {
+                              "enabled": false
+                            },
+                            "wuwm0": {
+                              "enabled": false
+                            },
+                            "o4aWX": {
+                              "enabled": false
+                            },
+                            "W8GPO": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "Y6liMr",
+                          "type": "ref",
+                          "ref": "i6jhQ",
+                          "name": "Open on GitHub",
+                          "width": "fill_container",
+                          "descendants": {
+                            "JVDhZ": {
+                              "icon": "github"
+                            },
+                            "bZUUX": {
+                              "content": "Open on GitHub"
+                            },
+                            "tPamw": {
+                              "enabled": false
+                            },
+                            "s255dF": {
+                              "enabled": false
+                            },
+                            "wuwm0": {
+                              "enabled": false
+                            },
+                            "o4aWX": {
+                              "enabled": true
+                            },
+                            "W8GPO": {
+                              "enabled": false
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "U5IiB",
+                      "type": "ref",
+                      "ref": "AJjUA",
+                      "name": "Tabs",
+                      "width": "fill_container"
+                    },
+                    {
+                      "id": "z2R1IA",
+                      "type": "ref",
+                      "ref": "llbOW",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "descendants": {
+                        "G1CkY": {
+                          "content": "#728"
+                        }
+                      }
+                    },
+                    {
+                      "id": "Afo0C",
+                      "type": "ref",
+                      "ref": "n6xuXi",
+                      "name": "Home indicator",
+                      "width": "fill_container"
+                    }
+                  ]
+                },
+                {
+                  "id": "H5x7gq",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "c8I4PP",
+                  "name": "Phone / Command sheet / Pull request in a stack · Stack",
+                  "descendants": {
+                    "HmuNZ": {
+                      "type": "frame",
+                      "id": "CEBFH",
+                      "name": "Results",
+                      "clip": true,
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "padding": [
+                        6,
+                        0,
+                        8,
+                        0
+                      ],
+                      "justifyContent": "end",
+                      "children": [
+                        {
+                          "id": "BBu9B",
+                          "type": "ref",
+                          "ref": "p4aV16",
+                          "name": "#699 Flat log payloads, log lint rules and call-site rewrites",
+                          "width": "fill_container",
+                          "descendants": {
+                            "vqA4n": {
+                              "content": "Flat log payloads, log lint rules and…"
+                            },
+                            "Xa9Sl": {
+                              "enabled": false
+                            },
+                            "QLaf6": {
+                              "enabled": false
+                            },
+                            "rZLx2": {
+                              "content": "1 of 6"
+                            },
+                            "AVL0i": {
+                              "content": "healed#699"
+                            },
+                            "JPlZZ": {
+                              "enabled": true
+                            },
+                            "JPlZZ/muoMv": {
+                              "name": "icon check",
+                              "icon": "check",
+                              "fill": "$green"
+                            },
+                            "JPlZZ/uYfBa": {
+                              "fill": "$green",
+                              "content": "12/12"
+                            },
+                            "FkIW7": {
+                              "enabled": true
+                            },
+                            "FkIW7/uYfBa": {
+                              "content": "Waiting for review"
+                            },
+                            "c8wn2S": {
+                              "content": "2d"
+                            }
+                          }
+                        },
+                        {
+                          "id": "HQU8s",
+                          "type": "ref",
+                          "ref": "p4aV16",
+                          "name": "#728 Telemetry id engine and its docs",
+                          "width": "fill_container",
+                          "descendants": {
+                            "vqA4n": {
+                              "content": "Telemetry id engine and its docs"
+                            },
+                            "Xa9Sl": {
+                              "enabled": true
+                            },
+                            "QLaf6": {
+                              "enabled": false
+                            },
+                            "rZLx2": {
+                              "content": "2 of 6"
+                            },
+                            "AVL0i": {
+                              "content": "healed#728"
+                            },
+                            "JPlZZ": {
+                              "enabled": true
+                            },
+                            "JPlZZ/muoMv": {
+                              "name": "icon loader",
+                              "icon": "loader",
+                              "fill": "$amber"
+                            },
+                            "JPlZZ/uYfBa": {
+                              "fill": "$amber",
+                              "content": "6/12"
+                            },
+                            "FkIW7": {
+                              "enabled": false
+                            },
+                            "c8wn2S": {
+                              "content": "1d"
+                            }
+                          }
+                        },
+                        {
+                          "id": "Q7sbQ",
+                          "type": "ref",
+                          "ref": "p4aV16",
+                          "name": "#729 telemetry_id column and insert helpers",
+                          "width": "fill_container",
+                          "descendants": {
+                            "vqA4n": {
+                              "content": "telemetry_id column and insert helpers"
+                            },
+                            "Xa9Sl": {
+                              "enabled": false
+                            },
+                            "QLaf6": {
+                              "enabled": false
+                            },
+                            "rZLx2": {
+                              "content": "3 of 6"
+                            },
+                            "AVL0i": {
+                              "content": "healed#729"
+                            },
+                            "JPlZZ": {
+                              "enabled": false
+                            },
+                            "FkIW7": {
+                              "enabled": true
+                            },
+                            "FkIW7/uYfBa": {
+                              "content": "Waiting for #728"
+                            },
+                            "c8wn2S": {
+                              "content": "1d"
+                            }
+                          }
+                        },
+                        {
+                          "id": "r346l",
+                          "type": "ref",
+                          "ref": "p4aV16",
+                          "name": "#730 Sentry user identified by telemetry id",
+                          "width": "fill_container",
+                          "descendants": {
+                            "vqA4n": {
+                              "content": "Sentry user identified by telemetry id"
+                            },
+                            "Xa9Sl": {
+                              "enabled": false
+                            },
+                            "QLaf6": {
+                              "enabled": true
+                            },
+                            "rZLx2": {
+                              "content": "4 of 6"
+                            },
+                            "AVL0i": {
+                              "content": "healed#730"
+                            },
+                            "JPlZZ": {
+                              "enabled": false
+                            },
+                            "FkIW7": {
+                              "enabled": true
+                            },
+                            "FkIW7/uYfBa": {
+                              "content": "Waiting for #729"
+                            },
+                            "c8wn2S": {
+                              "content": "20h"
+                            }
+                          }
+                        },
+                        {
+                          "id": "qMCz1",
+                          "type": "ref",
+                          "ref": "p4aV16",
+                          "name": "#731 Key templates and ids inside logged errors",
+                          "width": "fill_container",
+                          "descendants": {
+                            "vqA4n": {
+                              "content": "Key templates and ids inside logged errors"
+                            },
+                            "Xa9Sl": {
+                              "enabled": false
+                            },
+                            "QLaf6": {
+                              "enabled": false
+                            },
+                            "rZLx2": {
+                              "content": "5 of 6"
+                            },
+                            "AVL0i": {
+                              "content": "healed#731"
+                            },
+                            "JPlZZ": {
+                              "enabled": false
+                            },
+                            "FkIW7": {
+                              "enabled": true
+                            },
+                            "FkIW7/uYfBa": {
+                              "content": "Waiting for #730"
+                            },
+                            "c8wn2S": {
+                              "content": "20h"
+                            }
+                          }
+                        },
+                        {
+                          "id": "qXbsS",
+                          "type": "ref",
+                          "ref": "p4aV16",
+                          "name": "#732 Describe secrets as they are stored today, with examples",
+                          "width": "fill_container",
+                          "descendants": {
+                            "vqA4n": {
+                              "content": "Describe secrets as they are stored tod…"
+                            },
+                            "Xa9Sl": {
+                              "enabled": false
+                            },
+                            "QLaf6": {
+                              "enabled": false
+                            },
+                            "rZLx2": {
+                              "content": "6 of 6"
+                            },
+                            "AVL0i": {
+                              "content": "healed#732"
+                            },
+                            "JPlZZ": {
+                              "enabled": false
+                            },
+                            "FkIW7": {
+                              "enabled": true
+                            },
+                            "FkIW7/uYfBa": {
+                              "content": "Waiting for #731"
+                            },
+                            "c8wn2S": {
+                              "content": "6h"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "U5IiB/m8w0g7": {
+                      "id": "Q8wOq",
+                      "type": "ref",
+                      "ref": "Y73wzf",
+                      "name": "Tab All",
+                      "descendants": {
+                        "LGeHv": {
+                          "icon": "search"
+                        }
+                      }
+                    },
+                    "U5IiB/tjkqu": {
+                      "id": "G9JAf",
+                      "type": "ref",
+                      "ref": "d44q10",
+                      "name": "Tab Stack",
+                      "descendants": {
+                        "LGeHv": {
+                          "icon": "layers"
+                        },
+                        "x53ISl": {
+                          "content": "Stack"
+                        }
+                      }
+                    },
+                    "z2R1IA/iwsfr": {
+                      "content": "Find in the stack…"
                     }
                   }
                 }
@@ -543080,6 +543857,356 @@
                                   }
                                 }
                               }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Hkezd",
+                  "name": "Slot · MB278 · Command menu tabs · All",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BLjrO",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "KB4Nt",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "MB278 · Command menu tabs · All",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "F1lJKk",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "The command button on an opened pull request in a stack (healed#728, 2 of 6), no keyboard (MB38): the sheet rises from below with the tabs All · Stack between the list and the field, just above the field, All selected. The same underline and icons as the desktop (CR180, SP94); no key chips and no Tab hint, each tab 44 px tall. All is the top level as before: the pull request's actions nearest the thumb, the places further up. Go to a pull request of the stack switches to the Stack tab. No Files tab: a phone has no review.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vP8Te",
+                      "name": "MB278 · Command menu tabs · All",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "vnW6u",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "UaZoO",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "My work"
+                            },
+                            "LaOVG": {
+                              "content": "",
+                              "enabled": false
+                            },
+                            "f6G1s": {
+                              "enabled": true
+                            },
+                            "f6G1s/LG7b7": {
+                              "icon": "chevron-up"
+                            },
+                            "yCsSA/LG7b7": {
+                              "icon": "chevron-down"
+                            }
+                          }
+                        },
+                        {
+                          "id": "HFfFn",
+                          "type": "ref",
+                          "ref": "GSjJM",
+                          "name": "Pane",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "descendants": {
+                            "UyfYu/iEzCB": {
+                              "content": "healedcare/healed#728"
+                            },
+                            "UyfYu/FdTPX/B8QLEN": {
+                              "content": "Telemetry id engine and its docs"
+                            },
+                            "UyfYu/FdTPX/jlu5N": {
+                              "content": "mlaine · 1d ago"
+                            },
+                            "P5alf/Ub2DE": {
+                              "content": "Stack · 2 of 6"
+                            },
+                            "P5alf/h4TSK": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OgNYo",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "wT6ly",
+                              "type": "ref",
+                              "ref": "D7Os7W",
+                              "name": "Command line",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "dMeZr",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Scrim",
+                          "fill": "#00000099",
+                          "width": 390,
+                          "height": 844
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t7Nl4X",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "OngzA",
+                              "type": "ref",
+                              "ref": "c8I4PP",
+                              "name": "Sheet",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SflrH",
+                  "name": "Slot · MB279 · Command menu tabs · Stack",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mlbrl",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Y8VLn",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "MB279 · Command menu tabs · Stack",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "E7Ov0o",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Stack tapped on MB278 (or Go to a pull request of the stack): the stack's six pull requests as the phone's two-line item rows (MB272), in stack order, the place first on line 2. The open #728 has the check, #730 the amber dot of your draft review. Nothing is highlighted without a keyboard; tapping a row opens it, typing filters the stack and keeps the tab. SP94 on the desktop.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qAgfV",
+                      "name": "MB279 · Command menu tabs · Stack",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "lkwEx",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "Krnyu",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "My work"
+                            },
+                            "LaOVG": {
+                              "content": "",
+                              "enabled": false
+                            },
+                            "f6G1s": {
+                              "enabled": true
+                            },
+                            "f6G1s/LG7b7": {
+                              "icon": "chevron-up"
+                            },
+                            "yCsSA/LG7b7": {
+                              "icon": "chevron-down"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gk71W",
+                          "type": "ref",
+                          "ref": "GSjJM",
+                          "name": "Pane",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "descendants": {
+                            "UyfYu/iEzCB": {
+                              "content": "healedcare/healed#728"
+                            },
+                            "UyfYu/FdTPX/B8QLEN": {
+                              "content": "Telemetry id engine and its docs"
+                            },
+                            "UyfYu/FdTPX/jlu5N": {
+                              "content": "mlaine · 1d ago"
+                            },
+                            "P5alf/Ub2DE": {
+                              "content": "Stack · 2 of 6"
+                            },
+                            "P5alf/h4TSK": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "brc1Y",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "V7K4Ip",
+                              "type": "ref",
+                              "ref": "D7Os7W",
+                              "name": "Command line",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "Y5AjR",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Scrim",
+                          "fill": "#00000099",
+                          "width": 390,
+                          "height": 844
+                        },
+                        {
+                          "type": "frame",
+                          "id": "AX3V2",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "D3eSpD",
+                              "type": "ref",
+                              "ref": "H5x7gq",
+                              "name": "Sheet",
+                              "width": "fill_container"
                             }
                           ]
                         }

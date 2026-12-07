@@ -571,3 +571,65 @@ Nodes:
     chip (CR180)".
   - Group note (`A79HjE`): "Still open: icons in the tabs." → each tab has an icon before its label (All `search`,
     Files `file`, Stack `layers`, CR180).
+
+## Round 10 · agent brief
+
+Asked (`.context/review-header-tabs-brief-10.md`): the command menu's tabs on a phone, for an opened pull request in a
+stack (SP94's case, All · Stack): one screen with All selected, one with Stack, the tab bar between the list and the
+field, the same underline and icons, no key chips, no Tab hint, at least 44 px tall. Changed: three hidden parts in the
+phone item row, five new components (two tabs, a tab bar, a stack row, two sheets as one base and one variant), two
+screens MB278 and MB279 after MB272.
+
+Where it departs from the brief, and why:
+
+- The desktop tabs (12.5 px label, 14 px icon, about 36 px tall with the key chip) are too small for a finger, so the
+  phone has its own variants as instances of them: 44 px tall, a 14 px label and a 16 px icon, no key chip, 24 px
+  between tabs and 16 px sides as the phone's rows.
+- The bar's line is on its top edge, not the bottom: the field under it already has a 1 px top line, which the selected
+  tab's underline meets, as on the desktop the underline meets the bar's own bottom line. Two lines would stack there.
+- Files is hidden in the phone bar: a phone has no review, so the bar is only ever All · Stack.
+- The opened pull request is healed#728, 2 of 6 (the brief's "2 of 6"), on the phone's stacked pull request
+  (`Phone / Item / Pull request · stacked, a strip`) with its head and strip overridden; the strip's four pips are
+  hidden, since no six-pip component exists and the sheet's scrim covers them anyway.
+- No row is highlighted in MB279: with the keyboard down nothing is selected (MB38); MB272's highlight is the best match
+  for typed text.
+- The phone item row had no place, current check or draft dot, so they were added to it hidden; long titles are cut by
+  hand ("…"), as in MB272, so the check and the dot after the title are not clipped.
+- All's results: Go to (the repository, My work), then This pull request · #728 with Go to a pull request of the stack
+  (it switches to the Stack tab, shows "2 of 6", no chevron), Request review, Labels, Copy branch name, Open on GitHub,
+  nearest the thumb. The field's placeholder on Stack is "Find in the stack…": SP94's "Find a pull request in the
+  stack…" doesn't fit beside the chip and the close button at 16 px.
+- `bun pen check` passed, but on the file on disk before the app saved this round; duplicate ids, `/` in ids, refs to
+  missing or non-reusable nodes and undefined fill and stroke variables were checked in the live document: none. The
+  "fill_container outside a layout" warnings on MB278 and MB279 come from `Phone / Item / Pull request · stacked, a
+  strip` (`GSjJM`) itself, whose parents do have a vertical layout; nothing changed there.
+
+Nodes:
+
+- [ ] Components · Mobile (`F3mZHt`), Menus (`GnvbT`), `Command / Item result · phone` (`OyV9N`): `Line 1` (`dsDVo`)
+  gap 0 → 8; new hidden `Current` check (`Xa9Sl`, 14 px, `$fg-2`) and `Draft dot` (`QLaf6`, 7 px, `$amber`) after the
+  title; new hidden `Place` (`rZLx2`, "1 of 6", 11.5 px, `$fg-2`) first in `Line 2` (`IYgsw`). No visible change to
+  existing instances.
+- [ ] Components · Mobile, Menus 2 (`DZZQA`), new, after `Phone / Command sheet / Project · views nearest`:
+  - `Command / Item result · phone, stack` (`p4aV16`), instance of `OyV9N`: no match highlight, the place shown,
+    checks hidden, standing "Waiting for review" (hourglass, `$fg-dim`), no project field, no avatar.
+  - `Command / Tab · underlined · phone` (`Y73wzf`), instance of `Command / Tab · underlined` (`ztLOA`): height 44,
+    padding 0 2, icon shown at 16 px, label 14 px, key chip hidden.
+  - `Command / Tab · underlined, selected · phone` (`d44q10`), instance of `Y73wzf`: stroke `$accent`, icon and label
+    `$fg`, label 500 (as `LN4IB`).
+  - `Command / Tabs · underlined, with icons · phone` (`AJjUA`), instance of `RSmeE`: width 390, gap 24, padding 0 16,
+    line on the top edge instead of the bottom; Tab All → `d44q10` (`search`), Tab Files hidden, Tab Stack → `Y73wzf`
+    (`layers`).
+  - `Phone / Command sheet / Pull request in a stack · All` (`c8I4PP`): the phone sheet's look (as `vTKkt`), fit to
+    content; Results (`HmuNZ`), then Tabs (`U5IiB`, instance of `AJjUA`), Input (`z2R1IA`, chip "#728") and the home
+    indicator.
+  - `Phone / Command sheet / Pull request in a stack · Stack` (`H5x7gq`), instance of `c8I4PP`: Results replaced by
+    six `p4aV16` rows, #699–#732 with "1 of 6"–"6 of 6", #699 `✓ 12/12` waiting for review, #728 checks running
+    `6/12` with the check, #729–#732 waiting for the one below, #730 with the draft dot; the tabs swapped (Stack
+    selected); the placeholder "Find in the stack…".
+- [ ] App · Mobile (`jy6bO`), Row of screens (`VLuIQ`), after MB272:
+  - New `Slot · MB278 · Command menu tabs · All` (`Hkezd`; caption `KB4Nt`, `F1lJKk`; screen `vP8Te`): MB38's
+    layout over `GSjJM` (head healedcare/healed#728 "Telemetry id engine and its docs", strip "Stack · 2 of 6", pips
+    hidden), back to My work, sheet `c8I4PP`.
+  - New `Slot · MB279 · Command menu tabs · Stack` (`SflrH`; caption `Y8VLn`, `E7Ov0o`; screen `qAgfV`): the same, sheet
+    `H5x7gq`.
