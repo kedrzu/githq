@@ -1,12 +1,13 @@
 {
     "name": "@githq/desktop",
     "private": true,
-    "description": "The githq desktop app: the app's desktop build in a native window (Tauri)",
+    "description": "The githq desktop and iPhone apps: the app's desktop and mobile builds in a native window (Tauri)",
     "license": "AGPL-3.0-only",
     "type": "module",
     "scripts": {
         "tauri": "tauri",
-        "dev:desktop": "tauri dev"
+        "dev:desktop": "tauri dev",
+        "dev:ios": "tauri ios dev --config src-tauri/tauri.local.conf.json"
     },
     "devDependencies": {
         "@tauri-apps/cli": "2.12.4"

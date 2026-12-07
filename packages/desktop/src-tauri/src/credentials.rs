@@ -1,4 +1,4 @@
-//! Where the desktop app keeps the user's GitHub token: the OS credential store (Keychain on macOS, Credential
+//! Where the app keeps the user's GitHub token: the OS credential store (Keychain on macOS and iOS, Credential
 //! Manager on Windows, the Secret Service on Linux) and nowhere else. When the store is unavailable — a Linux
 //! desktop without a Secret Service, a locked or refused keychain — the token lives in this process's memory for
 //! the rest of the run and the user signs in again next time. It is never written to a file.
@@ -10,7 +10,12 @@ use serde::Serialize;
 use tauri::State;
 
 /// The service the token is filed under in the credential store: the app's identifier (`tauri.conf.json`).
+#[cfg(desktop)]
 const SERVICE: &str = "dev.githq.desktop";
+
+/// The service the token is filed under in the Keychain: the iPhone app's identifier (`tauri.ios.conf.json`).
+#[cfg(target_os = "ios")]
+const SERVICE: &str = "dev.githq.mobile";
 
 /// The account the token is filed under in the credential store: `github-token` for a release build, with the
 /// environment appended for any other (`github-token-dev`), so a dev build never touches the release app's token.
@@ -38,17 +43,20 @@ pub trait SecretStore: Send + Sync {
 }
 
 /// The OS credential store, through `keyring`.
+#[cfg(desktop)]
 pub struct KeyringStore {
     service: &'static str,
     account: &'static str,
 }
 
+#[cfg(desktop)]
 impl KeyringStore {
     fn entry(&self) -> Result<keyring::Entry, StoreError> {
         keyring::Entry::new(self.service, self.account).map_err(keyring_error)
     }
 }
 
+#[cfg(desktop)]
 impl SecretStore for KeyringStore {
     fn load(&self) -> Result<Option<String>, StoreError> {
         match self.entry()?.get_password() {
@@ -70,7 +78,73 @@ impl SecretStore for KeyringStore {
     }
 }
 
+#[cfg(desktop)]
 fn keyring_error(error: keyring::Error) -> StoreError {
+    StoreError(error.to_string())
+}
+
+/// The iPhone's Keychain: a generic password item of the app's own, readable once the phone has been unlocked after a
+/// restart and never moved to another device in a backup. `keyring` has no store for iOS (its default store is the
+/// desktop's alone), so this talks to the Security framework itself.
+#[cfg(target_os = "ios")]
+pub struct KeychainStore {
+    service: &'static str,
+    account: &'static str,
+}
+
+#[cfg(target_os = "ios")]
+impl KeychainStore {
+    fn options(&self) -> security_framework::passwords::PasswordOptions {
+        security_framework::passwords::PasswordOptions::new_generic_password(
+            self.service,
+            self.account,
+        )
+    }
+}
+
+#[cfg(target_os = "ios")]
+impl SecretStore for KeychainStore {
+    fn load(&self) -> Result<Option<String>, StoreError> {
+        match security_framework::passwords::generic_password(self.options()) {
+            Ok(secret) => String::from_utf8(secret)
+                .map(Some)
+                .map_err(|_| StoreError("the stored token is not text".to_owned())),
+            Err(error) if is_not_found(&error) => Ok(None),
+            Err(error) => Err(keychain_error(error)),
+        }
+    }
+
+    fn save(&self, secret: &str) -> Result<(), StoreError> {
+        use security_framework::access_control::{ProtectionMode, SecAccessControl};
+
+        let access = SecAccessControl::create_with_protection(
+            Some(ProtectionMode::AccessibleAfterFirstUnlockThisDeviceOnly),
+            0,
+        )
+        .map_err(keychain_error)?;
+        let mut options = self.options();
+        options.set_access_control(access);
+        security_framework::passwords::set_generic_password_options(secret.as_bytes(), options)
+            .map_err(keychain_error)
+    }
+
+    fn delete(&self) -> Result<(), StoreError> {
+        match security_framework::passwords::delete_generic_password_options(self.options()) {
+            Ok(()) => Ok(()),
+            Err(error) if is_not_found(&error) => Ok(()),
+            Err(error) => Err(keychain_error(error)),
+        }
+    }
+}
+
+/// Whether the Keychain answered that there is no such item: `errSecItemNotFound`.
+#[cfg(target_os = "ios")]
+fn is_not_found(error: &security_framework::base::Error) -> bool {
+    error.code() == -25300
+}
+
+#[cfg(target_os = "ios")]
+fn keychain_error(error: security_framework::base::Error) -> StoreError {
     StoreError(error.to_string())
 }
 
@@ -95,8 +169,18 @@ pub struct Credentials {
 
 impl Credentials {
     /// The token's keeper backed by the OS credential store.
+    #[cfg(desktop)]
     pub fn os() -> Self {
         Self::new(Box::new(KeyringStore {
+            service: SERVICE,
+            account: ACCOUNT,
+        }))
+    }
+
+    /// The token's keeper backed by the iPhone's Keychain.
+    #[cfg(target_os = "ios")]
+    pub fn os() -> Self {
+        Self::new(Box::new(KeychainStore {
             service: SERVICE,
             account: ACCOUNT,
         }))

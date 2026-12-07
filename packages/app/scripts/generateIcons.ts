@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
 
 import { Resvg } from '@resvg/resvg-js';
 import type { Font } from 'opentype.js';
@@ -21,6 +22,9 @@ import { parse } from 'opentype.js';
 //   inside the safe circle (40 % of the side from the centre).
 // - `packages/desktop/src-tauri/icons`: the desktop app's icons, the files `tauri.conf.json` lists. `icon.icns`
 //   and `icon.ico` hold one image per size, each drawn for its size rather than scaled from one.
+// - `packages/desktop/src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset`: the iPhone app's icons, square — iOS
+//   rounds them itself — and opaque, with no alpha channel, which the App Store refuses on its 1024 px icon. Each
+//   drawn for the size iOS shows it at, in points; the App Store's for 1024 px.
 // - `docs/assets/app-icons`: the reference set, SVG and PNG at every size the guideline lists.
 //
 // It also writes the README's logo, `docs/assets/readme/wordmark.svg`: the wordmark "git/hq" (section "Logo")
@@ -33,6 +37,10 @@ const DOCS_ASSETS = path.join(import.meta.dirname, '../../../docs/assets');
 const README_ASSETS = path.join(DOCS_ASSETS, 'readme');
 const REFERENCE = path.join(DOCS_ASSETS, 'app-icons');
 const DESKTOP_ICONS = path.join(import.meta.dirname, '../../desktop/src-tauri/icons');
+const IOS_ICONS = path.join(
+    import.meta.dirname,
+    '../../desktop/src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset',
+);
 const FONT = path.join(import.meta.dirname, '../node_modules/@fontsource/geist/files/geist-latin-700-normal.woff');
 
 const TILE = '#0e1013';
@@ -88,6 +96,15 @@ const ICNS_ENTRIES: [string, number, number][] = [
 /** `icon.ico`: the sizes Windows picks from. */
 const ICO_SIZES = [16, 24, 32, 48, 64, 256];
 
+/** The iPhone's icons: the size iOS shows each at, in points (notifications, settings, Spotlight, home screen). */
+const IOS_SIZES = [20, 29, 40, 60];
+
+/** The iPhone's screen scales each of `IOS_SIZES` is drawn at. */
+const IOS_SCALES = [2, 3];
+
+/** The App Store's icon, in pixels. */
+const APP_STORE_SIZE = 1024;
+
 async function generateIcons() {
     const font = parse(toArrayBuffer(await readFile(FONT)));
 
@@ -110,6 +127,8 @@ async function generateIcons() {
         packIco(ICO_SIZES.map(size => [size, renderPng(font, size)])),
     );
 
+    await writeIosIcons(font);
+
     await mkdir(REFERENCE, { recursive: true });
     for (const size of REFERENCE_SIZES) {
         await writeFile(path.join(REFERENCE, `app-icon-${size}.svg`), drawIcon(font, size, getTileShape(size)));
@@ -119,8 +138,35 @@ async function generateIcons() {
     await writeFile(path.join(README_ASSETS, 'wordmark.svg'), drawWordmark(font));
 
     console.info(
-        `Icons written to ${PUBLIC}, ${DESKTOP_ICONS} and ${REFERENCE}, the README's wordmark to ${README_ASSETS}.`,
+        `Icons written to ${PUBLIC}, ${DESKTOP_ICONS}, ${IOS_ICONS} and ${REFERENCE}, the README's wordmark to ${README_ASSETS}.`,
     );
+}
+
+/** The iPhone app's icon set, an asset catalog's `AppIcon`: one PNG per size and scale, and its `Contents.json`. */
+async function writeIosIcons(font: Font) {
+    await rm(IOS_ICONS, { recursive: true, force: true });
+    await mkdir(IOS_ICONS, { recursive: true });
+
+    const images = [];
+    for (const size of IOS_SIZES) {
+        for (const scale of IOS_SCALES) {
+            const filename = `AppIcon-${size}x${size}@${scale}x.png`;
+            await writeFile(path.join(IOS_ICONS, filename), renderOpaquePng(font, size, size * scale));
+            images.push({ filename, idiom: 'iphone', scale: `${scale}x`, size: `${size}x${size}` });
+        }
+    }
+
+    const appStore = `AppIcon-${APP_STORE_SIZE}.png`;
+    await writeFile(path.join(IOS_ICONS, appStore), renderOpaquePng(font, APP_STORE_SIZE, APP_STORE_SIZE));
+    images.push({
+        filename: appStore,
+        idiom: 'ios-marketing',
+        scale: '1x',
+        size: `${APP_STORE_SIZE}x${APP_STORE_SIZE}`,
+    });
+
+    const contents = { images, info: { author: 'xcode', version: 1 } };
+    await writeFile(path.join(IOS_ICONS, 'Contents.json'), `${JSON.stringify(contents, null, 4)}\n`);
 }
 
 /**
@@ -147,6 +193,58 @@ function renderPng(font: Font, shownAt: number, pixels = shownAt, options?: Rend
     const tile = getTileShape(shownAt);
     const shape = options?.square ? { ...tile, cornerRadius: 0, stroke: null } : tile;
     return new Resvg(drawIcon(font, pixels, shape)).render().asPng();
+}
+
+/**
+ * The square icon shown at `shownAt` px, rendered at `pixels` px as a PNG with no alpha channel: the square tile
+ * covers every pixel, so dropping it loses nothing.
+ * @__NO_SIDE_EFFECTS__
+ */
+function renderOpaquePng(font: Font, shownAt: number, pixels: number): Buffer {
+    const shape = { ...getTileShape(shownAt), cornerRadius: 0, stroke: null };
+    const image = new Resvg(drawIcon(font, pixels, shape)).render();
+    // Read once: each read of `pixels` copies the whole image.
+    const rgba = image.pixels;
+
+    // Each row: filter type 0 (none), then its pixels as RGB.
+    const rows = Buffer.alloc(image.height * (1 + image.width * 3));
+    let offset = 0;
+    for (let y = 0; y < image.height; y++) {
+        rows[offset++] = 0;
+        for (let x = 0; x < image.width; x++) {
+            const pixel = (y * image.width + x) * 4;
+            rows[offset++] = rgba[pixel]!;
+            rows[offset++] = rgba[pixel + 1]!;
+            rows[offset++] = rgba[pixel + 2]!;
+        }
+    }
+
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(image.width, 0);
+    header.writeUInt32BE(image.height, 4);
+    // 8 bits per channel, colour type 2 (RGB); compression, filter and interlace methods 0.
+    header.writeUInt8(8, 8);
+    header.writeUInt8(2, 9);
+
+    return Buffer.concat([
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        packPngChunk('IHDR', header),
+        packPngChunk('IDAT', deflateSync(rows)),
+        packPngChunk('IEND', Buffer.alloc(0)),
+    ]);
+}
+
+/**
+ * A PNG chunk: its length, type, data and the CRC of the type and data.
+ * @__NO_SIDE_EFFECTS__
+ */
+function packPngChunk(type: string, data: Buffer): Buffer {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([length, body, crc]);
 }
 
 /**

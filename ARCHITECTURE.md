@@ -20,7 +20,7 @@ githq is a fast, keyboard-first client for GitHub Issues, Projects, pull request
 |`@githq/github`|`packages/github`|The GitHub client: `.gql` operations, the committed schema, the generated SDK, the requester, rate limits and OAuth helpers.|
 |`@githq/worker`|`packages/worker`|The Cloudflare Workers: the signed-in/landing choice at `/`, the docs' 404 under `/docs/*`, the OAuth token endpoints (sign-in, refresh, revoke), the pass-through to GitHub's file uploads, the `www` redirect. Stateless.|
 |`@githq/docs`|`packages/docs`|The documentation site (VitePress), served at githq.dev/docs from the web builds.|
-|`@githq/desktop`|`packages/desktop`|The Tauri shell around the app's desktop build, and its native commands.|
+|`@githq/desktop`|`packages/desktop`|The Tauri shell around the app's desktop build and, for the iPhone (`src-tauri/gen/apple`, `docs/ios/README.md`), its mobile build, and their native commands.|
 |`@githq/e2e`|`packages/e2e`|Playwright tests of the built app against a mocked GitHub, and the screen harnesses.|
 |`@githq/secrets`|`packages/secrets`|Every secret's declaration, the Bitwarden store they live in, and the loader that puts them in a script's container.|
 |`@githq/cli`|`packages/cli`|The `githq` CLI, `bun githq …`: the `secrets` commands over `@githq/secrets`, and the `pen` commands.|

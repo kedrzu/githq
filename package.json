@@ -22,6 +22,8 @@
         "dev:desktop": "nx run-many -t dev,dev:desktop -p @githq/worker,@githq/desktop --parallel=100",
         "preview": "bun run build && bun --cwd packages/app build && bun --cwd packages/worker preview --port 8787",
         "deploy": "bun run build && bun --cwd packages/app build && bun --cwd packages/worker deploy",
+        "dev:ios": "nx run-many -t dev,dev:ios -p @githq/worker,@githq/desktop --parallel=100",
+        "build:ios": "bun run build && bun --cwd packages/desktop tauri ios build --config src-tauri/tauri.local.conf.json --target aarch64-sim --debug",
         "build:desktop": "bun run build && bun --cwd packages/desktop tauri build --config src-tauri/tauri.local.conf.json",
         "build:desktop:signed": "bun run build && GITHQ_ENV=prod bun secrets run -- bun --cwd packages/desktop tauri build --config '{\"bundle\":{\"createUpdaterArtifacts\":true}}'",
         "storybook": "bun --cwd packages/app storybook",

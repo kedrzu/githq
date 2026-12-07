@@ -7,22 +7,35 @@ repository = "https://github.com/kedrzu/githq"
 edition = "2021"
 publish = false
 
+# A static library for the iPhone app's Xcode project, a dynamic one for Android's, and the Rust library the desktop
+# binary (`src/main.rs`) and the tests link.
+[lib]
+name = "githq_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [build-dependencies]
 tauri-build = { version = "2.7.4", features = [] }
 
 [dependencies]
-keyring = "4.2.0"
 percent-encoding = "2.3.2"
 reqwest = { version = "0.13.5", features = ["form", "json"] }
-semver = "1.0.28"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tauri = { version = "2.12.5", features = [] }
-tauri-plugin-deep-link = "2.6.3"
 tauri-plugin-opener = "2.7.2"
+tokio = { version = "1.54.1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+
+# The desktop app's alone: the OS credential store, deep links, one instance, the updater.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+keyring = "4.2.0"
+semver = "1.0.28"
+tauri-plugin-deep-link = "2.6.3"
 tauri-plugin-single-instance = { version = "2.5.5", features = ["deep-link"] }
 tauri-plugin-updater = "2.14.1"
-tokio = { version = "1.54.1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+
+# The iPhone app's Keychain (`credentials.rs`).
+[target.'cfg(target_os = "ios")'.dependencies]
+security-framework = "3.7.0"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 dispatch2 = "0.3.1"
