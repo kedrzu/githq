@@ -57,6 +57,7 @@ import type { MyWorkGroup } from '@/store/ItemStoreTypes.js';
 import type { Item } from '@/store/ItemTypes.js';
 import { describeStack } from '@/store/stacks/describeStack.js';
 import type { PullRequestStack } from '@/store/stacks/groupStacks.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 
 import type { MyWork, MyWorkCounts, MyWorkFilter, MyWorkRow, MyWorkStatus } from './buildMyWork.js';
 import { MY_WORK_FILTERS } from './buildMyWork.js';
@@ -391,7 +392,12 @@ function toListRow(row: MyWorkRow): ListRow<Item> {
 }
 
 function describe(stack: PullRequestStack) {
-  return describeStack({ stack, viewerLogin: props.viewerLogin, getItem: props.getItem });
+  return describeStack({
+    stack,
+    viewerLogin: props.viewerLogin,
+    getItem: props.getItem,
+    titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+  });
 }
 
 function toListItem(item: Item, nested: readonly Item[]): ListRow<Item> {

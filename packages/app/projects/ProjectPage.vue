@@ -41,6 +41,7 @@ import { ItemStore } from '@/store/ItemStore.js';
 import type { ProjectField, ProjectIteration } from '@/store/ItemDetailTypes.js';
 import { describeStack } from '@/store/stacks/describeStack.js';
 import { groupStacks } from '@/store/stacks/groupStacks.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { SyncEngine } from '@/sync/SyncEngine.js';
 import type { ProjectAddress } from '@/tracking/trackingRoutes.js';
 import { getProjectPath, GITHUB_ORIGIN } from '@/tracking/trackingRoutes.js';
@@ -410,7 +411,13 @@ function foldGroups(current: Project, matched: readonly ProjectEntry[], by: Proj
     entries: entries.value.filter(entry => !entry.item.isArchived),
     build: shown => buildGroups(current, shown, by),
     stacks: stacks.value,
-    describe: stack => describeStack({ stack, viewerLogin: auth.viewer?.login ?? '', getItem: id => items.get(id) }),
+    describe: stack =>
+      describeStack({
+        stack,
+        viewerLogin: auth.viewer?.login ?? '',
+        getItem: id => items.get(id),
+        titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+      }),
   });
 }
 
