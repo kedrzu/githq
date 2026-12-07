@@ -14,8 +14,8 @@ import { OrganizationApps } from './OrganizationApps.js';
 import OrganizationAppScreen from './OrganizationAppScreen.vue';
 import type { OrganizationAppSession } from './OrganizationAppScreen.vue';
 import {
-  DESKTOP_APP_ORIGIN,
   HOME_PATH,
+  NATIVE_WEB_ORIGIN,
   SIGN_IN_PATH,
   pickSignInReturnQuery,
   readSignInFailure,
@@ -41,7 +41,7 @@ const signedInHere = ref(false);
 
 // A native app's window, the phone's too: its own chrome, the token kept on the device, its sign-in at home.
 const native = __NATIVE__;
-const origin = native ? DESKTOP_APP_ORIGIN : browser.origin;
+const origin = native ? NATIVE_WEB_ORIGIN : browser.origin;
 const otherWaysLink = { path: native ? HOME_PATH : SIGN_IN_PATH, query: returnQuery };
 const appLink = readSignInReturnPath(route.query) ?? HOME_PATH;
 

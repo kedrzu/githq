@@ -23,7 +23,7 @@ import {
 } from '@/tracking/trackingRoutes.js';
 import { WorkflowRoutes } from '@/workflows/workflowRoutes.js';
 
-import routerOptions, { getDesktopSignInRedirect } from './router.options.js';
+import routerOptions, { getNativeSignInRedirect } from './router.options.js';
 
 // The route table resolved as the app's router resolves it: every GitHub address opens the matching screen, and
 // every address githq makes is GitHub's — swap the host and the same thing opens.
@@ -172,7 +172,7 @@ test("GitHub's sign-in address is the web's Sign in page, keeping where to go af
 
 test("the desktop app's sign-in address leads home, its sign-in, keeping where to go and why it last failed", () => {
     const resolve = (address: string) =>
-        router.resolve(getDesktopSignInRedirect(router.resolve(address) satisfies RouteLocation)).fullPath;
+        router.resolve(getNativeSignInRedirect(router.resolve(address) satisfies RouteLocation)).fullPath;
     expect(resolve('/login')).toBe('/');
     expect(resolve('/login?next=/pulls')).toBe('/?next=/pulls');
     expect(resolve('/login?return_to=https%3A%2F%2Fgithub.com%2Facme')).toBe('/?return_to=https://github.com/acme');

@@ -233,7 +233,7 @@ function* getRoutes(): Generator<RouteRecordRaw> {
     if (__NATIVE__) {
         yield {
             path: SIGN_IN_PATH,
-            redirect: getDesktopSignInRedirect,
+            redirect: getNativeSignInRedirect,
         };
     } else {
         yield {
@@ -304,9 +304,9 @@ function getWorkflowRunKey(to: RouteLocation) {
 }
 
 /**
- * The desktop app's `/login`: home, its sign-in, keeping where to go after signing in and why the last sign-in failed.
+ * A native app's `/login`: home, its sign-in, keeping where to go after signing in and why the last sign-in failed.
  */
-export function getDesktopSignInRedirect(to: RouteLocation): RouteLocationRaw {
+export function getNativeSignInRedirect(to: RouteLocation): RouteLocationRaw {
     const query: LocationQueryRaw = {};
     for (const key of ['next', 'return_to', 'failed']) {
         const value = to.query[key];

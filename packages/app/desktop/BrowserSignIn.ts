@@ -8,7 +8,7 @@ import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 import { shallowRef } from 'vue';
 
 import { AuthStore } from '@/auth/AuthStore.js';
-import { AUTH_DESKTOP_PATH, DESKTOP_APP_ORIGIN } from '@/auth/routeAccess.js';
+import { AUTH_DESKTOP_PATH, NATIVE_WEB_ORIGIN } from '@/auth/routeAccess.js';
 import { encodeBase64Url } from '@/auth/utils/encodeBase64Url.js';
 import { readOAuthTokenAnswer } from '@/auth/utils/readOAuthTokenAnswer.js';
 import { withUsageStatisticsChoice } from '@/auth/utils/withUsageStatisticsChoice.js';
@@ -53,7 +53,7 @@ export interface BrowserSignInShape {
 }
 
 /** The page the listener sends the browser on to once GitHub came back, which says the tab may close (G36–G38). */
-const DONE_URL = DESKTOP_APP_ORIGIN + AUTH_DESKTOP_PATH;
+const DONE_URL = NATIVE_WEB_ORIGIN + AUTH_DESKTOP_PATH;
 
 /**
  * The desktop app's sign-in through githq's own OAuth App over a loopback redirect (RFC 8252), one attempt at a time:

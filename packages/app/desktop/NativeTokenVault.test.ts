@@ -15,7 +15,7 @@ import { Clock } from '@/services/Clock.js';
 import { createTestTabs } from '@/testing/createTestTabs.js';
 import { storedToken } from '@/testing/storedToken.js';
 
-import { createDesktopTokenVault } from './DesktopTokenVault.js';
+import { createNativeTokenVault } from './NativeTokenVault.js';
 import type { NativeBridgeShape, StoredToken } from './NativeBridge.js';
 
 const VIEWER = { login: 'octocat', name: null, avatarUrl: 'https://avatars.test/octocat' };
@@ -46,10 +46,10 @@ test('signing in keeps the credentials in the credential store only, read back w
         clientId: null,
     });
     // The next start reads what the credential store kept.
-    const restarted = createDesktopTokenVault({
+    const restarted = createNativeTokenVault({
         bridge: native.bridge,
         stored: { token: native.kept, keychain: true },
-        logger: createTestLogger('DesktopTokenVault').logger,
+        logger: createTestLogger('NativeTokenVault').logger,
     });
     expect(restarted.read()).toEqual(kept);
     expect(storages.values().filter(value => value.includes('gho_new') || value.includes('ghr_new'))).toEqual([]);
@@ -147,7 +147,7 @@ function setup(options: SetupOptions) {
             return () => clearTimeout(timer);
         },
     });
-    const vault = createDesktopTokenVault({
+    const vault = createNativeTokenVault({
         bridge: native.bridge,
         stored: options.stored,
         logger: container.resolve(Logger),

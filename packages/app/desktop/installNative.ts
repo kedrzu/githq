@@ -7,7 +7,7 @@ import { TokenVault } from '@/auth/TokenVault.js';
 import { Browser } from '@/services/Browser.js';
 import { UploadAttachmentCommand } from '@/services/UploadAttachmentCommand.js';
 
-import { createDesktopTokenVault } from './DesktopTokenVault.js';
+import { createNativeTokenVault } from './NativeTokenVault.js';
 import { interceptExternalLinks, withExternalLinks } from './externalLinks.js';
 import type { ExternalLinksOptions } from './externalLinks.js';
 import { NativeBridge } from './NativeBridge.js';
@@ -30,7 +30,7 @@ export async function installNative(container: Container, router: Router) {
 
     // Read before the session starts: it reads its token at once, to open straight into the app.
     const stored = await bridge.loadToken();
-    container.set(TokenVault, createDesktopTokenVault({ bridge, stored, logger }));
+    container.set(TokenVault, createNativeTokenVault({ bridge, stored, logger }));
     // An organization's app signs in from Rust, never through githq.dev's Worker.
     container.set(DeviceFlow, createNativeDeviceFlow(bridge));
     // Uploads attachments from Rust too. Resolved on first use: the repository store it reads is set up after this.

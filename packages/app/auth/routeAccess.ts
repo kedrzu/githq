@@ -62,10 +62,10 @@ export const TOKEN_SIGN_IN_PATH = '/auth/token';
 export const AUTH_DESKTOP_PATH = '/auth/desktop';
 
 /**
- * githq.dev's origin, for what the desktop app points the web at — the organization apps' Homepage URL, githq's icon,
- * the page its browser sign-in ends on — since its window's own origin is not a web address.
+ * githq.dev's origin, for what a native app (desktop or phone) points the web at — the organization apps' Homepage URL,
+ * githq's icon, the page the desktop app's browser sign-in ends on — since its window's own origin is not a web address.
  */
-export const DESKTOP_APP_ORIGIN = 'https://githq.dev';
+export const NATIVE_WEB_ORIGIN = 'https://githq.dev';
 
 /**
  * Which app the guard decides for: a native app's (desktop or phone) signed-out `/` is its sign-in, so its failures
