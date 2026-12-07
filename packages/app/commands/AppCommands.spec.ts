@@ -361,7 +361,9 @@ test('Search repositories: leaving the submenu inside the pause asks nothing, an
     await flushAnswers();
     expect(github.asked).toEqual([]);
 
-    await userEvent.keyboard('search repositories{Enter}');
+    // The top level comes back with the text it was left with: Enter enters the search again.
+    await expect.element(page.getByRole('textbox')).toHaveValue('search repositories');
+    await userEvent.keyboard('{Enter}');
     await expect.element(page.getByText('Type at least two characters')).toBeInTheDocument();
 });
 
