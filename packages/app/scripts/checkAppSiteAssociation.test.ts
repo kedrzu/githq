@@ -5,9 +5,13 @@ import path from 'node:path';
 import { checkAppSiteAssociation } from './checkAppSiteAssociation.js';
 
 const APP_ID = '36227N57ZP.dev.githq.desktop';
+const PHONE_APP_ID = '36227N57ZP.dev.githq.mobile';
 
-function file(components: readonly object[], appId = APP_ID) {
-    return JSON.stringify({ applinks: { details: [{ appIDs: [appId], components }] } });
+function file(components: readonly object[], appId = APP_ID, webCredentialApps = [PHONE_APP_ID]) {
+    return JSON.stringify({
+        applinks: { details: [{ appIDs: [appId], components }] },
+        webcredentials: { apps: webCredentialApps },
+    });
 }
 
 describe('checkAppSiteAssociation', () => {
@@ -39,6 +43,19 @@ describe('checkAppSiteAssociation', () => {
         const problems = checkAppSiteAssociation(file([{ '/': '/*.*', exclude: true }, { '/': '/*' }]), []);
 
         expect(problems).toContain('apple-app-site-association: does not claim /vercel/next.js/pull/7');
+    });
+
+    test('a file that does not name the iPhone app under webcredentials is reported', () => {
+        const message = `apple-app-site-association: does not name ${PHONE_APP_ID} under webcredentials`;
+
+        expect(checkAppSiteAssociation(file([], APP_ID, []), [])).toContain(message);
+        expect(checkAppSiteAssociation(file([], APP_ID, [APP_ID]), [])).toContain(message);
+        expect(
+            checkAppSiteAssociation(
+                JSON.stringify({ applinks: { details: [{ appIDs: [APP_ID], components: [] }] } }),
+                [],
+            ),
+        ).toContain(message);
     });
 
     test('another app, or not JSON, is reported', () => {

@@ -108,12 +108,17 @@ Both need Rust (`rustup`) and, on Linux, Tauri's
 
 ## One-time setup
 
-### The loopback callback URL on both OAuth Apps
+### The native apps' callback URLs on both OAuth Apps
 
-On GitHub → Settings → Developer settings → OAuth Apps, open **githq** and **githq (dev)** and add
-`http://127.0.0.1/auth/callback` as a callback URL beside the web's. The desktop app signs in in the browser and has
-GitHub send it back to a port on `127.0.0.1` (any port); without the URL GitHub refuses the `redirect_uri`. The desktop
-app holds only the public client ID; the Worker trades the code with the secret.
+On GitHub → Settings → Developer settings → OAuth Apps, open **githq** and **githq (dev)** and add two callback URLs
+beside the web's; without them GitHub refuses the `redirect_uri`. Both apps hold only the public client ID; the Worker
+trades the code with the secret.
+
+- `http://127.0.0.1/auth/callback`, for the desktop app. It signs in in the browser and has GitHub send it back to a
+  port on `127.0.0.1` (any port).
+- `https://githq.dev/auth/phone/callback`, for the iPhone app, the same on both Apps (`OAUTH_PHONE_CALLBACK_URL` in
+  `packages/github/src/oauth.ts`). GitHub matches it exactly, with no wildcard. iOS's sign-in sheet catches the address
+  itself and never loads it, so the development App needs it too.
 
 ### Updater key
 

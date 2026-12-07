@@ -1,4 +1,10 @@
-import { getOAuthClientId, OAUTH_CALLBACK_PATH, OAUTH_SCOPES, OAUTH_STATE_PATTERN } from '@githq/github/oauth.js';
+import {
+    getOAuthClientId,
+    OAUTH_CALLBACK_PATH,
+    OAUTH_PHONE_CALLBACK_URL,
+    OAUTH_SCOPES,
+    OAUTH_STATE_PATTERN,
+} from '@githq/github/oauth.js';
 import type { OAuthErrorBody, OAuthTokenExchangeResult } from '@githq/github/oauth.js';
 import { parseJson } from '@githq/github/utils/parseJson.js';
 import { GITHUB_CLIENT_SECRET } from '@githq/secrets/secrets.js';
@@ -28,6 +34,10 @@ import type { WorkerEnv } from './WorkerEnv.js';
  * 3. The webview calls `POST /api/auth/desktop/token` with `{ code, redirectUri, codeVerifier }`
  *    ({@link exchangeDesktopToken}); the Worker adds the client secret, and GitHub checks the verifier against the
  *    challenge. Refresh and revocation then work as for the web app.
+ *
+ * The iPhone app does the same through iOS's sign-in sheet (`ASWebAuthenticationSession`), with one difference: GitHub
+ * returns to {@link OAUTH_PHONE_CALLBACK_URL}, an `https://githq.dev/…` address the sheet catches itself without
+ * loading it, so the endpoint accepts exactly that address beside the loopback ones.
  *
  * A token created, refreshed or revoked is counted (`usage.ts`) unless the body carries `telemetry: false`; a refused
  * or failed request is not.
@@ -183,12 +193,14 @@ export async function exchangeToken(request: Request, env: WorkerEnv, container:
 }
 
 /**
- * `POST /api/auth/desktop/token` with JSON `{ code, redirectUri, codeVerifier }`: trades the code of the desktop app's
- * browser sign-in for an access token at GitHub, forwarding the PKCE verifier. Answers like {@link exchangeToken}.
+ * `POST /api/auth/desktop/token` with JSON `{ code, redirectUri, codeVerifier }`: trades the code of a native app's
+ * browser sign-in (the desktop's or the iPhone's) for an access token at GitHub, forwarding the PKCE verifier. Answers
+ * like {@link exchangeToken}.
  *
- * It answers CORS for any origin, like {@link refreshAccessToken}: the desktop app's webview calls it, and a code
- * caught on its way to the loopback listener is useless without the verifier only the app holds. `redirectUri` must
- * be a loopback callback and `codeVerifier` well-formed, or the request is refused before GitHub is asked.
+ * It answers CORS for any origin, like {@link refreshAccessToken}: the apps' webviews call it, and a code caught on its
+ * way back to the app is useless without the verifier only the app holds. `redirectUri` must be a loopback callback or
+ * exactly {@link OAUTH_PHONE_CALLBACK_URL}, and `codeVerifier` well-formed, or the request is refused before GitHub is
+ * asked.
  */
 export async function exchangeDesktopToken(request: Request, env: WorkerEnv, container: Container): Promise<Response> {
     if (request.method === 'OPTIONS') {
@@ -215,11 +227,11 @@ export async function exchangeDesktopToken(request: Request, env: WorkerEnv, con
     }
 
     const redirectUri = 'redirectUri' in body ? body.redirectUri : undefined;
-    if (typeof redirectUri !== 'string' || !isDesktopRedirectUri(redirectUri)) {
+    if (typeof redirectUri !== 'string' || !isNativeRedirectUri(redirectUri)) {
         return withOpenCors(
             authError(400, {
                 error: 'invalid_redirect_uri',
-                description: `redirectUri must be http://127.0.0.1:<${MIN_DESKTOP_PORT}–${MAX_DESKTOP_PORT}>${OAUTH_CALLBACK_PATH}`,
+                description: `redirectUri must be http://127.0.0.1:<${MIN_DESKTOP_PORT}–${MAX_DESKTOP_PORT}>${OAUTH_CALLBACK_PATH} or ${OAUTH_PHONE_CALLBACK_URL}`,
             }),
         );
     }
@@ -488,7 +500,10 @@ export function readTokenGrant(answer: object): OAuthTokenExchangeResult | undef
     return { accessToken, refreshToken, expiresIn, scopes };
 }
 
-function isDesktopRedirectUri(redirectUri: string): boolean {
+function isNativeRedirectUri(redirectUri: string): boolean {
+    if (redirectUri === OAUTH_PHONE_CALLBACK_URL) {
+        return true;
+    }
     const port = DESKTOP_REDIRECT_URI_PATTERN.exec(redirectUri)?.[1];
     return port != null && Number(port) >= MIN_DESKTOP_PORT && Number(port) <= MAX_DESKTOP_PORT;
 }
