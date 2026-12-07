@@ -49,14 +49,10 @@ Nodes:
   - `Review / Header · outside a stack` (`rh7Uj`), instance: chevron and stack button hidden, #702 "Show the clinic's
     opening hours on the booking page", stepper `3 / 12`.
 - [ ] Components · Command menu (`B7AwZ`):
-  - Parts · Tabs (`l4wmG`): `Command / Tab` (`h5xRa`: radius 14, padding 4 6 4 10, gap 8, label `$font` 12.5
-    `$fg-2`, a `Kbd / icon + key`), `Command / Tab · selected` (`dYwo0`, instance: `$bg-3`, label `$fg` medium) and
-    `Command / Tabs` (`e5n06`: 680 px, padding 8 10, gap 4, 1 px `$border` under it; All selected, Files ⌘P, Stack
-    ⌘J).
-  - Parts · Stack results (`Eodco`): `Command / Result · pull request` (`zmKGq`), an instance of `Command / Result`
-    with the state icon, `Number and title` (`$mono` 12.5 `$fg-dim` number, 13.5 title) replacing Label, a hidden
-    amber `Draft` dot after it, Sub as the place ("3 of 6"); the current one shows `Chosen`.
-    `Command / Result · pull request, selected` (`MKEMu`): `$sel` and the selected row's stroke.
+  - Parts · Tabs (`l4wmG`): the pill tabs `Command / Tab` (`h5xRa`), `Command / Tab · selected` (`dYwo0`) and
+    `Command / Tabs` (`e5n06`). Deleted in round 3 with the frame; the menu's tabs are round 2's underlined ones.
+  - Parts · Stack results (`Eodco`): new frame. Its one-line rows `Command / Result · pull request` (`zmKGq`) and
+    `· selected` (`MKEMu`) were deleted in round 3 for two-line rows (see there).
 - [ ] `Command / Footer` (`Tkzk6`): new hidden `Hint Switch tab` (`N6h4LE`: `Kbd` "Tab", "Switch tab") before
   `Hint Close`. Hidden, so nothing that uses the footer changes.
 - [ ] App · Code review (`CEDLB`): new group "Header and stack tabs" (`aYhkJ`) at its end. Every screen is a copy of
@@ -117,24 +113,17 @@ Nodes:
 
 - [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Header` (`r704w`): Line 1's stack button loses "1 of 6" and ⌘J (layers and the name remain). Line 2 gains
-    `Stack place` (`H6yItd`: gap 10, 6 px left padding) after the title: `Squares` (`XK15P`, gap 6, six stack-bar
-    places: `Stack bar / Place · soft, current` for #699, `· soft` amber for #728, grey for the rest, `· soft, draft`
-    grey for #730), a hidden `Place` text "1 of 6" (`J394sN`, `$font` 12 `$fg-dim`) and `Kbd ⌘J` (`t93AW`). The
-    stepper's `Position` (`ItzlF`) hidden.
+    `Stack place` (`H6yItd`: gap 10, 6 px left padding) after the title, holding `Squares` (`XK15P`, gap 6, six
+    stack-bar places: `Stack bar / Place · soft, current` for #699, `· soft` amber for #728, grey for the rest,
+    `· soft, draft` grey for #730) and `Kbd ⌘J` (`t93AW`); round 3 moved both into the `Review / Stack place`
+    component. The stepper's `Position` (`ItzlF`) hidden.
   - `Review / Header · outside a stack` (`rh7Uj`): `Stack place` hidden, `Position` shown ("3 / 12").
-  - `Review / Header · place as text` (`irZgp`), new instance of `r704w`: `Squares` hidden, `Place` shown.
   - `Review / Header · one line` (`ywNs8`): deleted.
 - [ ] Components · Code review (`crvke`), Chrome parts › Left column parts (`c9jmMT`): `Review / Stack · without its
   name` (`DPNlB`), `Review / Stack strip · without its name` (`BZB0M`), `Review / Stack row` (`e5Bf7w`) and
   `Review / Stack row · current` (`W7jspv`) deleted.
-- [ ] Components · Command menu (`B7AwZ`), three new parts frames after Parts · Tabs:
-  - Parts · Tabs, outlined (`dBsJe`): `Command / Tab · outlined` (`yB8PM`: radius 6, 1 px `$border`, padding 4 5 4 10,
-    gap 8, label `$font` 12.5 `$fg-2`, a `Kbd / icon + key`), `Command / Tab · outlined, selected` (`Z3D3g`,
-    instance: stroke `$fg-3`, fill `$bg-3`, label `$fg` medium), `Command / Tabs · outlined` (`ad4rf`: 680 px, padding
-    8 12, gap 6, 1 px `$border` under it).
-  - Parts · Tabs, segmented (`X0Yoar`): `Command / Tabs · segmented` (`NGobc`: 680 px, padding 8 10, 1 px `$border`
-    under it) holding a `Tabs / group` whose slot has `Tab / segment · current` All and `Tab / segment` Files and
-    Stack, each with a `Kbd / icon + key` in place of the count; the group's fourth tab hidden.
+- [ ] Components · Command menu (`B7AwZ`), a new parts frame (round 2 also drew outlined and segmented tabs; both
+  were deleted with their frames in round 3):
   - Parts · Tabs, underlined (`a545A3`): `Command / Tab · underlined` (`ztLOA`: padding 10 2, gap 8, a 2 px bottom
     stroke transparent, label `$font` 12.5 `$fg-2`, a `Kbd / icon + key`), `Command / Tab · underlined, selected`
     (`LN4IB`, instance: stroke `$accent`, label `$fg` medium), `Command / Tabs · underlined` (`F7Iu6`: 680 px, padding
@@ -149,20 +138,103 @@ Nodes:
   - CR160, CR166, CR167, CR168, CR169: the left column's stack (`DPNlB` instances) removed, the file list takes the
     column; their headers follow `Review / Header`.
   - Group note (`A79HjE`) rewritten for the settled header and the open questions.
-  - Variants · The stack's place in the header (`AmMOk`, amber), new, after `vCIHU`, screens copied from CR160:
-    - CR170 (`DmyWZ`, screen `AtID9`) Variant A, recommended: `Review / Header`, squares and ⌘J after the title.
-    - CR171 (`HAV9I`, screen `fCggk`) Variant B: `Review / Header · place as text`, "1 of 6" and ⌘J.
-    - CR172 (`b8H1c`, screen `j5WGC0`) Variant A at 1280 px: the title overridden to a long one cut with "…".
-  - Variants · Tabs in the command menu (`H37Jj1`, amber), new, at the end; one row per variant, each with copies of
-    CR168 (Stack) and CR167 (Files) whose `Command / Tabs` is replaced:
-    - Row `T8Nx0v`: CR173 (`D9miLd`, screen `bvdAC`) and CR174 (`ovQ9w`, screen `Vi2wB`), Variant A, recommended:
-      `Command / Tabs · outlined`.
-    - Row `r3JRH`: CR175 (`QI7cp`, screen `WJ4YX`) and CR176 (`pJ7TO`, screen `pgWfA`), Variant B:
-      `Command / Tabs · segmented`.
-    - Row `V5Ac24`: CR177 (`EGWvV`, screen `lPtl8`) and CR178 (`u4zCM`, screen `j6NoS`), Variant C:
-      `Command / Tabs · underlined`.
+  - The stack's place in the header, settled in round 3: CR170 (`DmyWZ`, screen `AtID9`), squares and ⌘J after the
+    title, and CR172 (`b8H1c`, screen `j5WGC0`) at 1280 px with a long title (redrawn in round 3). Round 2 drew them
+    with CR171 (Variant B, "1 of 6" after the title) in an amber variants frame; the frame and CR171 are deleted.
+  - The tabs in the command menu, settled in round 3: CR177 (`EGWvV`, screen `lPtl8`, Stack) and CR178 (`u4zCM`,
+    screen `j6NoS`, Files), copies of CR168 and CR167 with `Command / Tabs · underlined`. Round 2 drew them with
+    outlined (CR173, CR174) and segmented tabs (CR175, CR176) in an amber variants frame; the frame and those four
+    screens are deleted.
 - [ ] Layout: `CEDLB` grew 3123 px more; the 25 top-level frames from the menus row down moved down 3123 px.
 
-Not done: SP94 shows an opened pull request, not a review, so it has no review header and stays as it was. The
-round-1 screens CR166–CR169 keep round 1's `Command / Tabs` until the tab question is settled. A tooltip on a square is
-not drawn (the browser's own, as SP83).
+Not done: SP94 shows an opened pull request, not a review, so it has no review header and stays as it was. A tooltip on
+a square is not drawn (the browser's own, as SP83).
+
+## Round 3 · agent brief
+
+Asked (`.context/review-header-tabs-brief-3.md`): the owner picked the squares for the stack's place and the underlined
+tabs. Settle both questions; the squares collapse into one compact "1 of 6 ⌘J" button when they and the whole title
+don't both fit, and only then is the title cut; the Stack tab's rows become two-line found items like
+`Command / Item result`; the underline sits on the separator, bottom-aligned; a new amber question, icons in the tabs.
+Changed: three new header components and one header variant, two new stack-row components, hidden slots in
+`Command / Item result` and `Command / Tab · underlined`, one tabs variant, three new screens (CR179–CR181), the
+stack-tab and tab screens redrawn, eleven components and nine screens deleted, the frames from the menus row down moved
+up.
+
+Where it departs from the brief, and why:
+
+- In a Stack row the place starts line 2 ("2 of 6", `$font` 11.5 `$fg-2`, before the `$mono` reference), so the places
+  line up in one column down the list and line 1 stays a found item's title line. The open one's check and your
+  draft's amber dot follow the title on line 1, where a found item's facts about the title go; the age stays at its end.
+- The Stack rows hide the avatar: one author per stack, six identical faces say nothing.
+- The stack rows' kind-and-state icon is the open pull request's (green), as every found item; round 1's per-row icons
+  (a check, a loader, an hourglass) became line 2's checks and standing: #699 "Checks passed" and "Waiting for
+  review", #728 "Checks running", #729–#732 "Waiting for #728" … "#731" (their base).
+- The underline fix: the tab row's 1 px `$border` bottom edge and the tab's 2 px bottom edge are both inner strokes, and
+  each tab fills the row's height, so the selected tab's `$accent` bar covers the separator under it, bottom-aligned. The
+  tab row is the separator: there is no second line.
+- Icons: Variant A (with icons) is recommended. The `layers` icon ties the Stack tab to the header's stack button and its
+  compact "1 of 6" button that open it, and the file icon to the file rows; a tab is recognised by shape when Tab cycles
+  them. All takes `search`: `command` would repeat the ⌘ of the key chip right after it. Until the owner picks, every
+  tabbed screen shows the icons.
+- CR177 and CR178 now draw exactly what CR168 and CR167 draw; they stay as the tab look's reference screens, as the
+  brief asked.
+- CR179's stack name on line 1 is cut by hand too, where it would run into the controls (the canvas has no ellipsis).
+- `Review / Stack place · compact, hovered` (`$bg-3` fill) is drawn as a component, used on no screen.
+
+Nodes:
+
+- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+  - `Review / Stack place` (`W8CeDn`), new: gap 10, `Squares` (`XK15P`) and `Kbd ⌘J` (`t93AW`) moved here from
+    `Review / Header`.
+  - `Review / Stack place · compact` (`kAjoD`), new: a button, 24 px high, radius 6, 1 px `$border`, padding 0 4 0 8,
+    gap 6: `layers` 13 `$fg-2`, "1 of 6" (`$font` 12 medium `$fg`), `Kbd / icon + key` ⌘J. Opens the menu on Stack.
+  - `Review / Stack place · compact, hovered` (`pXysH`), new instance: fill `$bg-3`.
+  - `Review / Header` (`r704w`): `Stack place` (`H6yItd`) renamed `Stack place slot`; its children are now instances of
+    `Review / Stack place` (`MEQM7`) and `Review / Stack place · compact` (`HuzWs`, hidden). Round 2's hidden `Place`
+    text (`J394sN`) deleted.
+  - `Review / Header · compact place` (`dSA09`), new instance of `r704w`: `MEQM7` hidden, `HuzWs` shown.
+  - `Review / Header · place as text` (`irZgp`): deleted (only CR171 used it).
+- [ ] Components · Command menu (`B7AwZ`):
+  - `Command / Item result` (`F0DiHJ`): new hidden slots, nothing that uses it changes: `Before` (`tn3lK`, `$font` 13.5
+    `$fg`, the title's text before a match in the middle) first in Title, `Current` (`RvO1l`, `check` 13 `$fg-2`) and
+    `Draft` (`mVDl5`, 7 px `$amber` dot) after Title on line 1, `Place` (`ny9m7`, `$font` 11.5 `$fg-2`) first on line 2.
+  - Parts · Stack results (`Eodco`): `Command / Item result · stack` (`T236ad`), new instance of `F0DiHJ`: width fill,
+    `Place` shown, the avatar hidden; `Command / Item result · stack, selected` (`XVmpN`), new instance: `$sel` fill,
+    `#7B87F74D` stroke (E11's selected row). `Command / Result · pull request` (`zmKGq`) and `· selected` (`MKEMu`)
+    deleted.
+  - Parts · Tabs, outlined (`dBsJe`) with `yB8PM`, `Z3D3g`, `ad4rf`; Parts · Tabs, segmented (`X0Yoar`) with `NGobc`;
+    round 1's Parts · Tabs (`l4wmG`) with `h5xRa`, `dYwo0`, `e5n06`: deleted, nothing uses them.
+  - Parts · Tabs, underlined (`a545A3`) renamed `Parts · Tabs`.
+  - `Command / Tab · underlined` (`ztLOA`): bottom stroke inner; new hidden `Icon` (`LGeHv`, lucide 14 `$fg-2`) before
+    the label. `· selected` (`LN4IB`): the icon `$fg`.
+  - `Command / Tabs · underlined` (`F7Iu6`): bottom stroke inner; its tabs' icons set (All `search`, Files `file`,
+    Stack `layers`), still hidden.
+  - `Command / Tabs · underlined, with icons` (`RSmeE`), new instance of `F7Iu6`: the three icons shown.
+- [ ] App · Code review (`CEDLB`):
+  - Variants · The stack's place in the header (`AmMOk`) deleted with CR171 (`HAV9I`). New row
+    `Row of screens · The stack's place` (`Leq0U`) after `vCIHU` holds:
+    - CR170 (`DmyWZ`, screen `AtID9`): "CR170 · Variant A · The stack's squares after the title (recommended)" →
+      "CR170 · The stack's squares after the title", caption rewritten.
+    - CR172 (`b8H1c`, screen `j5WGC0`): "CR172 · Variant A · A long title in a 1280 px window" → "CR172 · A long title
+      in a 1280 px window · the place collapses"; header → `Review / Header · compact place` (`tvUmv`), the whole
+      title "Flat log payloads, log lint rules and call-site rewrites across the API and the workers"; caption
+      rewritten.
+    - CR179 (`jUOsF`, screen `PJFHi`), new, a copy of CR172 at 1024 px: "CR179 · A long title in a 1024 px window ·
+      the title is cut"; the title cut "Flat log payloads, log lint rules and call-site rewr…", the stack name "[DEV-516]
+      Remove patient-linkable identifiers from produc…".
+  - CR168 (`B0Lpg`), CR169 (`XM5up`), CR177 (`lPtl8`): the stack rows are `Command / Item result · stack` instances,
+    #728 the selected one; CR169's matches "Tele"/"tele" in `$accent`, #730's through `Before`. CR168's caption
+    rewritten.
+  - CR166, CR167, CR168, CR169, CR177, CR178: `Command / Tabs` → `Command / Tabs · underlined, with icons`, the
+    selected tab replaced by `Command / Tab · underlined, selected`.
+  - Variants · Tabs in the command menu (`H37Jj1`) deleted with CR173–CR176 and their rows. New row
+    `Row of screens · Underlined tabs` (`R68cHJ`) holds CR177 (`EGWvV`) and CR178 (`u4zCM`): "· Variant C ·" dropped
+    from their names, captions rewritten.
+  - Variants · Icons in the menu's tabs (`g8ns00`, amber), new, after `R68cHJ`, copies of CR177:
+    - CR180 (`pIGXd`) Variant A, recommended: `Command / Tabs · underlined, with icons`.
+    - CR181 (`cnOJp`) Variant B: `Command / Tabs · underlined`, no icons.
+  - Group note (`A79HjE`) rewritten: the settled place and tabs, the collapse, the open icon question.
+- [ ] App · Stacked pull requests (`LIEPU`), SP94 (`g2H9n`): the rows are `Command / Item result · stack` (#36 selected,
+  #41 the check), the tabs `Command / Tabs · underlined, with icons` with Files hidden; caption rewritten.
+- [ ] Layout: `CEDLB` shrank 1100 px; the 25 top-level frames from the menus row down moved up 1100 px.
