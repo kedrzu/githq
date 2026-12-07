@@ -804,6 +804,9 @@ field and Esc step back one level, the field empty. Crumbs show the way. The con
 one of the context's commands and hides inside a place, which it is not about. The other repositories, projects and places
 stay at the top under any chip, without ⌫ first.
 
+**Amended (2026-12-07, owner).** Only → enters a level: Tab and ⇧Tab switch the menu's tabs ([D52](#d52)), and do
+nothing inside a level or in a menu without tabs.
+
 **Scoring by the path.** A nested row's score is its own match times a factor for every level above it.
 
 - A level the text names, words from its start in path order, costs `(1 + m) / 2`, with `m` its match on a 0 to 1 scale: "api
@@ -1173,6 +1176,37 @@ F39–F44, MB274; why and the options:
 Rejected: the Worker for the desktop too (its token would pass through githq.dev); upload on the desktop only;
 committing files to the repository (writes commits, and private repositories' raw URLs don't render); full validation
 in the Worker with a shared type table (owner, 2026-12-01: GitHub refuses a bad type itself).
+
+### D52
+
+**The command menu has tabs under its field, given by the screen through its commands: All · Files · Stack on a code
+review (Stack only in a stack), All · Stack on an opened pull request in a stack (panel or page), none elsewhere.**
+(owner, 2026-12-07; `changelog/review-header-and-menu-tabs.md`, CR166–CR169, CR177, CR178, CR180, SP94, MB278–MB279.)
+Amends [D36](#d36)'s drill-in.
+
+- **A tab is a command** with a level of options and a tab title and icon (`CommandRegistry.tabs`). All is the top as
+  [D42](#d42) has it; Files is what Go to file's level was ([code-review D48](../code-review/DECISIONS.md#d48)); Stack
+  lists the stack's pull requests ([code-review D25](../code-review/DECISIONS.md#d25)).
+- **Keys.** Tab and ⇧Tab cycle the tabs, keeping the typed text. ⌘K opens All; a tab's key (⌘P, ⌘J) opens the menu on
+  it or switches to it, from inside a level too (the text typed there dropped), and closes the menu when it is the tab
+  shown ([commands D15](../commands/DECISIONS.md#d15)). ← or ⌫ in an empty field on a tab goes to All; Esc on a tab
+  closes the menu. All's rows for a tab ("Go to file ⌘P", "Go to a pull request of the stack ⌘J") switch to it, with
+  no chevron.
+- **Look.** Each tab is an icon (All `search`, Files `file`, Stack `layers`), its title and its key chip; the selected
+  one in `$fg` over a 2 px `$accent` bar lying on the row's bottom line. The footer adds "Tab Switch tab". On a phone
+  the bar sits just above the field, a finger's height, with no key chips and no Tab hint.
+
+**Why.** A review's files and its stack were a nested level and one command per pull request: reached by a key, but
+drawn as somewhere deeper. As tabs they are peers of the top, seen at once and switched with one key, the text typed
+carried across.
+
+**Rejected.**
+
+- ← / → switching tabs: → at the end of the text enters a level and ← steps back out of one.
+- Pills, segmented or outlined tabs (the log's rounds 1–3): pills had too little contrast and didn't read as tabs; a
+  segmented group marks the selected one only by a fill at 1.1:1; an outlined tab, boxed with its key chip, reads as a
+  button. The underline reads plainly as tabs.
+- Esc on a tab going back to All: a tab is a peer of All, not a level under it (owner).
 
 ## Open questions
 

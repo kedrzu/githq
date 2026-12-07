@@ -295,6 +295,10 @@ editing keys stay the field's, so ⌘Z in a comment undoes the typing rather tha
 that brought the menu where it is again undoes it, so a press made on second thoughts is two taps of the same key; ⌘K
 from a level was the exception, closing the whole menu when the user had gone to the top to look for something else.
 
+**Amended (2026-12-07, owner).** A tab of the command menu ([githq D52](../githq/DECISIONS.md#d52)) follows the same
+rule as a level of its own: its key (⌘P, ⌘J) switches the open menu to it, from inside a level too, and closes the
+menu when it is the tab shown; ⌘K from a tab goes to All, the top.
+
 **Rejected.**
 
 - Keeping `Mod` keys dead in text areas and rich text — Go to file and the review's panels would be unreachable while

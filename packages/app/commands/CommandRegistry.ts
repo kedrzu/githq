@@ -57,6 +57,27 @@ export const CommandRegistry = defineService({
 
         const commands = computed(() => sourcesRef.value.flatMap(source => source.commands));
         const byPrecedence = computed(() => orderByKeyPrecedence(commands.value));
+        const tabs = computed(() => {
+            const definitions = new Set<AnyAppCommand>();
+            const winners: BoundCommand[] = [];
+            for (const command of byPrecedence.value) {
+                if (
+                    command.tab &&
+                    command.options &&
+                    command.unavailable === undefined &&
+                    isEnabled(command) &&
+                    !definitions.has(command.definition)
+                ) {
+                    definitions.add(command.definition);
+                    winners.push(command);
+                }
+            }
+
+            const registered = commands.value;
+            return winners.toSorted(
+                (a, b) => (b.priority ?? 0) - (a.priority ?? 0) || registered.indexOf(a) - registered.indexOf(b),
+            );
+        });
         const subject = computed(() => {
             const subjects = sourcesRef.value.flatMap(source => (source.subject ? [source.subject] : []));
             return subjects.find(candidate => candidate.kind === 'selection') ?? subjects[0] ?? null;
@@ -66,6 +87,13 @@ export const CommandRegistry = defineService({
             /** Every action registered now; reactive. */
             get commands(): readonly BoundCommand[] {
                 return commands.value;
+            },
+            /**
+             * The command menu's tabs after "All": the actions that can run now with a `tab`, one per definition — the one
+             * whose key wins (a panel's over the review's beside it) —, by priority, then as registered; reactive.
+             */
+            get tabs(): readonly BoundCommand[] {
+                return tabs.value;
             },
             /** What the actions act on: the selection, else the opened item; reactive. */
             get subject(): CommandSubject | null {
@@ -100,6 +128,7 @@ export const CommandRegistry = defineService({
             findByDefinition,
             run,
             openMenu,
+            openTab,
             openParts,
             closeMenu,
             setRemoved,
@@ -160,6 +189,19 @@ export const CommandRegistry = defineService({
         function openMenu(commandId: string | null = null) {
             helpRef.value = false;
             menuRef.value = { commandId, parts: null };
+        }
+
+        /**
+         * Opens the menu on the tab of `definition` (a button of the screen), or switches the open menu to it — and closes
+         * it when that tab is shown, as the tab's key does (`CommandMenu`). Nothing while no tab of it can run.
+         */
+        function openTab(definition: AnyAppCommand) {
+            const tab = tabs.value.find(candidate => candidate.definition === definition);
+            if (tab) {
+                // A button acts on the screen, whatever the last menu took out.
+                removedRef.value = new Set();
+                openMenu(tab.id);
+            }
         }
 
         /** Opens the menu at the top with the place's parts first (mobile D17). */

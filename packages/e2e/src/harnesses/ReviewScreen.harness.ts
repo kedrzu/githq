@@ -72,39 +72,59 @@ export class ReviewScreenHarness {
         return this.page.getByRole('button', { name: 'Next pull request' });
     }
 
-    /** The stack's and the files' column, which scrolls as one. */
+    /** The files' column. */
     get leftColumn(): Locator {
         return this.fileList.locator('..');
     }
 
-    /** The stack's rows at the top of the left column, first to last. */
-    get stackRows(): Locator {
-        return this.page.getByRole('list', { name: 'Pull requests of the stack' }).getByRole('link');
+    /** The review's header (`ReviewHeader.vue`): back, the repository and the stack's name, the title line, the controls. */
+    get header(): Locator {
+        return this.page.locator('header').filter({ has: this.backButton });
     }
 
-    /** The stack's row of the pull request titled `title`. */
-    stackRow(title: string): Locator {
-        return this.stackRows.filter({ hasText: title });
+    /** The header's second line: the state, the number, the title and, in a stack, its place. */
+    get titleLine(): Locator {
+        return this.title.locator('..');
     }
 
-    /** The stack's row of the pull request under review. */
-    get currentStackRow(): Locator {
-        return this.page.getByRole('list', { name: 'Pull requests of the stack' }).locator('[aria-current="true"]');
+    /** The button on the header's first line naming the stack, `name`: it opens the command menu's Stack tab. */
+    stackNameButton(name: string): Locator {
+        return this.header.getByRole('button', { name, exact: true });
     }
 
-    /** "2 of 4" in the stack's head. */
+    /** The stack's icon before the place's squares, opening the Stack tab (⌘J). */
+    get stackPlaceButton(): Locator {
+        return this.header.getByRole('button', { name: 'Go to a pull request of the stack' });
+    }
+
+    /** The place's squares, those shown: one link each, "2: #202 title". Not the copies measured out of sight. */
+    get stackPlaces(): Locator {
+        return this.header.getByRole('list', { name: 'Places in the stack' });
+    }
+
+    /** The stack's place on the title line: the icon, the squares with a chevron at each edge cut off, and ⌘J. */
     get stackPlace(): Locator {
-        return this.page.getByRole('region', { name: 'The stack' }).getByText(/^\d+\s+of\s+\d+$/);
+        return this.stackPlaces.locator('xpath=../..');
     }
 
-    /** The bar pinned once the left column scrolls: its squares. */
-    get stackStrip(): Locator {
-        return this.page.getByRole('list', { name: 'Places in the stack' });
+    /** The squares shown, first to last. */
+    get stackSquares(): Locator {
+        return this.stackPlaces.getByRole('link');
     }
 
-    /** The bar's square of the pull request titled `title`. */
+    /** The square of the pull request titled `title` (its own part in a stack named by the convention). */
     stackSquare(title: string): Locator {
-        return this.stackStrip.getByRole('link', { name: title });
+        return this.stackPlaces.getByRole('link', { name: title });
+    }
+
+    /** The square of the pull request under review. */
+    get currentStackSquare(): Locator {
+        return this.stackPlaces.locator('[aria-current="true"]');
+    }
+
+    /** The chevron at an edge of the squares where some places are hidden; mouse-only, opening the Stack tab. */
+    stackChevron(side: 'before' | 'after'): Locator {
+        return this.stackPlaces.locator('..').getByTestId(`review-stack-${side}`);
     }
 
     /** The toolbar at the foot of the diff while the viewer has a draft review (D28). */

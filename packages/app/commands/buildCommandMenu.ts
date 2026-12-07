@@ -190,6 +190,7 @@ const OUTSIDE_CONTEXT_FACTOR = 0.9;
  * actions but those it offers now (`proposed`, githq D36): "Go to" ends with "Repositories" and "Projects", whose levels list them, and typing finds them all.
  * Before "Go to" it lists under "Recent" the projects, repositories and items opened lately (`navigation.recent`), newest
  * first, at most five, those no longer tracked or in the local copy left out; typing finds them where it always does.
+ * A tab's action (`Command.tab`) is found as a row, its options only on its tab.
  * Given the place's parts (the phone's command line, mobile D17), the top with nothing typed
  * lists them first under their own heading, each in its order and out of the group it would have been in; typing
  * finds them where it always does.
@@ -531,8 +532,12 @@ function getOfferedChildren(children: readonly Command[]) {
 }
 
 function toCommandParent(command: Command, trail: MenuTrail): MenuParent | null {
-    // A search has no options to look through, so only children make it a parent; one that can't run is none.
-    if (command.unavailable !== undefined || (!command.children && (!command.options || command.search))) {
+    // A search has no options to look through, so only children make it a parent; one that can't run is none. A tab's
+    // options are found on its tab, whose typed text the top's carries over.
+    if (
+        command.unavailable !== undefined ||
+        (!command.children && (!command.options || command.search !== undefined || command.tab !== undefined))
+    ) {
         return null;
     }
 

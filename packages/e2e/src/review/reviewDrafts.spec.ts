@@ -5,6 +5,7 @@ import type { GitHubMock } from '../github/GitHubMock.js';
 import { GitHubWorld } from '../github/GitHubWorld.js';
 import { SAMPLE_VIEWER } from '../github/sampleViewer.js';
 import { AppShellHarness } from '../harnesses/AppShell.harness.js';
+import { CommandMenuHarness } from '../harnesses/CommandMenu.harness.js';
 import { ReviewScreenHarness } from '../harnesses/ReviewScreen.harness.js';
 import { openMyWork } from '../myWork/openMyWork.js';
 import { openTrackedWork } from '../tracking/openTrackedWork.js';
@@ -250,11 +251,11 @@ test('a pull request outside the local copy: a draft begun on GitHub shows on co
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
 
     await expect(review.pendingToolbar).toContainText('2 pending comments');
-    // Outside a stack, no stack section.
-    await expect(review.stackRows).toHaveCount(0);
+    // Outside a stack, no stack's place.
+    await expect(review.stackPlaces).toHaveCount(0);
 });
 
-test('in a stack, the row of the pull request with the draft and its square carry the mark, the others not', async ({
+test('in a stack, the square of the pull request with the draft and its line in the Stack tab carry the mark, the others not', async ({
     page,
     github,
 }) => {
@@ -282,10 +283,12 @@ test('in a stack, the row of the pull request with the draft and its square carr
     await page.goto('/acme/api/pull/202/files');
     const review = new ReviewScreenHarness(page);
 
-    await expect(review.stackRow(FIRST)).toContainText('Your draft review');
-    await expect(review.stackRow(SECOND)).not.toContainText('Your draft review');
+    await expect(review.stackSquare(FIRST)).toHaveAccessibleName(`1: #201 ${FIRST}, your draft review`);
+    await expect(review.stackSquare(SECOND)).toHaveAccessibleName(`2: #202 ${SECOND}`);
     await expect(review.pendingToolbar).toBeHidden();
 
-    await review.leftColumn.evaluate(column => column.scrollTo(0, 400));
-    await expect(review.stackStrip.getByRole('link', { name: 'your draft review' })).toHaveCount(1);
+    await page.keyboard.press('ControlOrMeta+j');
+    const menu = new CommandMenuHarness(page);
+    await expect(menu.option(FIRST)).toContainText('Your draft review');
+    await expect(menu.option(SECOND)).not.toContainText('Your draft review');
 });
