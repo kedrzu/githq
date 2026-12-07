@@ -1,6 +1,8 @@
 import type { LucideIcon } from 'lucide-vue-next';
 import type { VNodeChild } from 'vue';
 
+import type { Item } from '@/store/ItemTypes.js';
+
 import type { AnyAppCommand } from './defineAppCommand.js';
 import type { NavigationPlace } from './searchNavigation.js';
 
@@ -420,6 +422,13 @@ export interface CommandOption {
      * does not filter or mark itself (Go to file's paths).
      */
     readonly match?: CommandOptionMatch;
+    /**
+     * An issue or pull request the option is: drawn as the menu's found items are (`CommandMenuItem`), its label the title
+     * shown, its {@link detail} the reference, `chosen` a check after the title. A stack's pull requests (the Stack tab).
+     */
+    readonly item?: Item;
+    /** With {@link item}, its place in a stack ("2 of 6"): the row then reads as the stack's own (no avatar, the draft dot). */
+    readonly place?: string;
     pick(): void;
 }
 

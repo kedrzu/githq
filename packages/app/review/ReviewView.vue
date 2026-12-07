@@ -69,6 +69,7 @@ import {
 import type { ItemReference } from '@/item/itemRoutes.js';
 import { ItemNavigation } from '@/item/ItemNavigation.js';
 import { useItemStack } from '@/item/useItemStack.js';
+import { useStackTabCommand } from '@/item/useStackTabCommand.js';
 import { getStackMembers } from '@/store/stacks/getStackMembers.js';
 import { useItemWalk } from '@/item/useItemWalk.js';
 import { useOpenedItem } from '@/item/useOpenedItem.js';
@@ -611,12 +612,6 @@ const walkedThreads = computed(() => listWalkedThreads(rows.value));
 const lostViewedPaths = computed(() =>
   files.value?.lostViewedNotice ? allPaths.value.filter(path => lostViewed.value.has(path)) : [],
 );
-/** The stack's pull requests by their place in it, the one reviewed and those not read `null`: "Go to" the others. */
-const stackPullRequests = computed(() =>
-  (stack.value?.pips ?? []).map(pip =>
-    pip.kind !== 'missing' && pip.pullRequest.id !== opened.id ? pip.pullRequest : null,
-  ),
-);
 
 const nextNumber = computed(() => {
   const id = nextPullRequest.value;
@@ -962,13 +957,20 @@ onWindowEvent('focus', () => {
   }
 });
 
-useReviewKeySheet();
+useReviewKeySheet({ inStack: () => stack.value !== null });
 const goToFileCommand = useGoToFileCommand({
   files: allListed,
   currentPath,
   listComplete: () => files.value?.listComplete ?? false,
   total: () => files.value?.changedFiles ?? null,
   reveal: path => void goToFile(path),
+});
+// ⌘J, the menu's Stack tab: picking a pull request opens its review in this one's place, as a row of the stack does.
+const stackTabCommand = useStackTabCommand({
+  place: 'review',
+  stack,
+  currentId: () => opened.id,
+  open: goToPullRequest,
 });
 
 /**
@@ -997,6 +999,7 @@ useCommands(
 
 useCommands(() => [
   goToFileCommand(),
+  stackTabCommand(),
   bindCommand(
     definitions.next,
     {
@@ -1020,19 +1023,6 @@ useCommands(() => [
       when: () => previousPullRequest.value !== null,
       run: () => stepPullRequest(previousPullRequest.value, keyOf(definitions.next)),
     },
-    t,
-  ),
-  ...bindCommand(
-    definitions.goToStackPullRequest,
-    stackPullRequests.value.map(pullRequest =>
-      pullRequest
-        ? {
-            ...REVIEW_PLACE,
-            title: t(l.goToPullRequest, { number: pullRequest.number, title: pullRequest.title }),
-            run: () => goToPullRequest(pullRequest),
-          }
-        : null,
-    ),
     t,
   ),
   bindCommand(

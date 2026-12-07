@@ -8,7 +8,7 @@ import {
     Equal,
     Eye,
     FileSearch,
-    GitPullRequest,
+    Layers,
     ListFilter,
     MessageSquare,
     MessageSquarePlus,
@@ -21,15 +21,15 @@ import { defineAppCommand } from '../defineAppCommand.js';
 import * as l from './review.loc.js';
 
 /**
- * Goes to a pull request of the stack the reviewed one is in, by its place in the stack, the binding naming it. In the
- * command menu only: no number has a key (the family's last is below its first), as a stack's place is no key to learn.
+ * Goes to a pull request of the stack the reviewed or opened one is in: its key opens the command menu on its Stack tab,
+ * the stack's pull requests in their order.
  */
 export const goToStackPullRequest = defineAppCommand({
     id: 'goToStackPullRequest',
     title: l.goToStackPullRequest,
-    icon: GitPullRequest,
-    numbers: { first: 1, last: 0 },
-    places: ['review'],
+    icon: Layers,
+    key: 'Mod+J',
+    places: ['review', 'item'],
 });
 
 /**

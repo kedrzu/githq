@@ -34,6 +34,7 @@ const {
     PhoneTyping,
     Tabs,
     TabsOnStack,
+    TabsOnStackLast,
     PhoneTabs,
 } = composeStories(stories);
 
@@ -1042,7 +1043,7 @@ test("a tab's key switches to it, from inside a level too, and closes the menu o
     await expect.element(stack).toHaveAttribute('aria-selected', 'true');
     // The tab names its level: no crumb of it beside the chip.
     await expect
-        .element(dialog.getByText('Go to a pull request in the stack', { exact: true }))
+        .element(dialog.getByText('Go to a pull request of the stack', { exact: true }))
         .not.toBeInTheDocument();
     await userEvent.keyboard('{ControlOrMeta>}j{/ControlOrMeta}');
     await expect.element(dialog).not.toBeInTheDocument();
@@ -1060,7 +1061,7 @@ test('a tab starts on its highlighted option; ← in its empty field goes to All
     const dialog = page.getByRole('dialog', { name: 'Command menu' });
 
     await expect
-        .element(page.getByRole('option', { name: /Telemetry id engine and its docs/u }))
+        .element(page.getByRole('option', { name: /telemetry_id column and insert helpers/u }))
         .toHaveAttribute('data-highlighted');
     await userEvent.keyboard('{ArrowLeft}');
     await expect.element(page.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
@@ -1075,15 +1076,15 @@ test("picking a tab's line at the top switches to it with the field empty; ← b
     await Tabs.run();
     const field = page.getByRole('dialog', { name: 'Command menu' }).getByRole('textbox');
 
-    await userEvent.keyboard('in the stack');
-    await userEvent.click(page.getByRole('option', { name: /Go to a pull request in the stack/u }));
+    await userEvent.keyboard('of the stack');
+    await userEvent.click(page.getByRole('option', { name: /Go to a pull request of the stack/u }));
     await expect.element(page.getByRole('tab', { name: 'Stack' })).toHaveAttribute('aria-selected', 'true');
     await expect.element(field).toHaveValue('');
     await expect.element(field).toHaveFocus();
 
     await userEvent.keyboard('{ArrowLeft}');
     await expect.element(page.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
-    await expect.element(field).toHaveValue('in the stack');
+    await expect.element(field).toHaveValue('of the stack');
 });
 
 test('on a phone the tabs sit right over the field, under the rows', async () => {
@@ -1094,4 +1095,52 @@ test('on a phone the tabs sit right over the field, under the rows', async () =>
     const rows = page.getByRole('listbox', { name: 'Command menu' }).element().getBoundingClientRect();
     expect(tabs.top).toBeGreaterThanOrEqual(rows.bottom);
     expect(field.top).toBeGreaterThanOrEqual(tabs.bottom);
+});
+
+test('SP94: the Stack tab lists the stack in order, its place first on line 2, the one opened checked', async () => {
+    await runWithPointerAway(TabsOnStack);
+
+    const options = page.getByRole('option');
+    // Line 2 starts with the place, the reference right after it.
+    expect(
+        options
+            .elements()
+            .map(option => /\d\sof\s6healed#\d+/u.exec(option.textContent ?? '')?.[0]?.replaceAll(/\s/gu, ' ')),
+    ).toEqual([
+        '1 of 6healed#699',
+        '2 of 6healed#728',
+        '3 of 6healed#729',
+        '4 of 6healed#730',
+        '5 of 6healed#731',
+        '6 of 6healed#732',
+    ]);
+    await expect
+        .element(page.getByRole('option', { name: /Telemetry id engine and its docs current/u }))
+        .toBeInTheDocument();
+    await expect.element(page.getByRole('textbox', { name: 'Find a pull request in the stack…' })).toBeInTheDocument();
+
+    // Typed digits find a pull request by its reference, marked there.
+    await userEvent.keyboard('730');
+    expect(options.elements()).toHaveLength(1);
+    expect(getMarks(options.first())).toEqual(['730']);
+});
+
+test('picking another pull request of the stack opens it; picking the one opened only closes the menu', async () => {
+    await runWithPointerAway(TabsOnStack);
+
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByTestId('asked')).toHaveTextContent('Opened healed#729');
+
+    await runWithPointerAway(TabsOnStack);
+    await userEvent.click(page.getByRole('option', { name: /Telemetry id engine and its docs/u }));
+    await expect.element(page.getByRole('dialog', { name: 'Command menu' })).not.toBeInTheDocument();
+    await expect.element(page.getByTestId('asked')).toHaveTextContent('Nothing asked');
+});
+
+test("on the stack's last pull request the Stack tab starts on the one before it", async () => {
+    await runWithPointerAway(TabsOnStackLast);
+
+    await expect
+        .element(page.getByRole('option', { name: /Key templates and ids inside logged errors/u }))
+        .toHaveAttribute('data-highlighted');
 });

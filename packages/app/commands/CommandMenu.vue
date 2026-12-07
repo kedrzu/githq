@@ -126,6 +126,8 @@ interface Row extends FilterListRow {
   readonly aside?: string;
   /** An issue or pull request found: drawn in two lines of its own (`CommandMenuItem`), in place of the rest. */
   readonly item?: Item;
+  /** With {@link item}, its place in a stack ("2 of 6"): drawn as the stack's row (`CommandMenuItem`). */
+  readonly place?: string;
   /** Quiet text at the footer's end while it is highlighted. */
   readonly hint?: string;
   readonly color?: string;
@@ -326,8 +328,9 @@ const hints = computed((): FilterListHint[] => {
     { keys: 'Escape', label: t(l.close) },
   ];
   if (submenu.value) {
+    // An item picked is opened (the Stack tab's pull requests), any other option set.
     if (!submenu.value.search) {
-      return [{ keys: 'Enter', label: t(l.set) }, ...leaving];
+      return [{ keys: 'Enter', label: highlightedRow.value?.item ? t(l.open) : t(l.set) }, ...leaving];
     }
 
     // What a search found is gone to, and until it answers there is nothing to pick.
@@ -587,6 +590,8 @@ function groupOptions(
       color: option.color,
       avatarUrl: option.avatarUrl,
       chosen: option.chosen,
+      item: option.item,
+      place: option.place,
       match: toOptionMatch(foundOption),
       activate: () => pick(option),
     };
@@ -611,7 +616,8 @@ function toOptionMatch({ option, field, ranges }: FoundOption<CommandOption>): C
       return { field: 'title', text: option.label, ranges };
     case 'detail':
       assert(option.detail);
-      return { field: 'detail', text: option.detail, ranges };
+      // An item's detail is its reference, where its row marks a match.
+      return { field: option.item ? 'reference' : 'detail', text: option.detail, ranges };
     case null:
       return null;
     default:
@@ -709,7 +715,8 @@ function cycleTab(by: 1 | -1) {
 
 /** The option a picker just entered starts on (`CommandOptions.highlighted`, the place shown), read once it is entered. */
 function readStartView(): FilterListView | null {
-  const value = submenuOptions.value?.highlighted;
+  // On a phone the sheet keeps its own rule, the row nearest the field: a start in the middle would be off its thumb.
+  const value = phoneLayout.active ? undefined : submenuOptions.value?.highlighted;
   return value === undefined ? null : { highlighted: `option:${value}`, scrollTop: null };
 }
 
@@ -915,6 +922,9 @@ function onEscape(event: KeyboardEvent) {
         <CommandMenuItem
           v-if="row.item"
           :item="row.item"
+          :title="row.title"
+          :place="row.place"
+          :current="row.chosen"
           :match="row.match ?? null"
         />
         <template v-else>

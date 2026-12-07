@@ -18,3 +18,5 @@ reading:
   en: Reading the files… {count} of {total}
 readingSoFar:
   en: Reading the files… {count}
+tab:
+  en: Files
