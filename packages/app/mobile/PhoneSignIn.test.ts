@@ -9,6 +9,7 @@ import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 import type { PromiseWrapper } from '@nzyme/utils/createPromise.js';
 
 import { AuthStore } from '@/auth/AuthStore.js';
+import type { SignInBannerFailure } from '@/auth/SignInBannerFailure.js';
 import { TokenVault } from '@/auth/TokenVault.js';
 import { NativeBridge } from '@/desktop/NativeBridge.js';
 import type { AuthSessionAnswer, NativeBridgeShape } from '@/desktop/NativeBridge.js';
@@ -16,7 +17,7 @@ import type { TestRestAnswer } from '@/testing/createTestSession.js';
 import { createTestSession, TEST_START } from '@/testing/createTestSession.js';
 import { fakeNativeBridge } from '@/testing/fakeNativeBridge.js';
 
-import type { PhoneSignInFailure, PhoneSignInState } from './PhoneSignIn.js';
+import type { PhoneSignInState } from './PhoneSignIn.js';
 import { PhoneSignIn } from './PhoneSignIn.js';
 
 const GRANT: OAuthTokenExchangeResult = {
@@ -106,7 +107,7 @@ test('a token GitHub granted with fewer scopes than githq asks for is refused an
 });
 
 test('an address that is not what this attempt asked for signs nothing in and trades nothing', async () => {
-    const cases: readonly [(state: string) => AuthSessionAnswer, PhoneSignInFailure][] = [
+    const cases: readonly [(state: string) => AuthSessionAnswer, SignInBannerFailure][] = [
         // Another attempt's state, or none.
         [() => callback({ code: 'abc123', state: 'x'.repeat(43) }), 'failed'],
         [() => callback({ code: 'abc123' }), 'failed'],
@@ -116,7 +117,7 @@ test('an address that is not what this attempt asked for signs nothing in and tr
         // Not the phone's callback.
         [state => ({ url: `https://evil.example/auth/phone/callback?code=abc123&state=${state}` }), 'failed'],
         // Declined on GitHub's page, or refused by GitHub.
-        [state => callback({ error: 'access_denied', state }), 'denied'],
+        [state => callback({ error: 'access_denied', state }), 'cancelled'],
         [state => callback({ error: 'redirect_uri_mismatch', state }), 'failed'],
     ];
     for (const [address, failure] of cases) {
@@ -153,7 +154,7 @@ test("the user's own Cancel goes back to idle with nothing to explain; a sheet t
 });
 
 test("the Worker's answers to the exchange: unreachable or GitHub unreachable is offline, any other refusal failed", async () => {
-    const cases: readonly [TestRestAnswer | undefined, PhoneSignInFailure][] = [
+    const cases: readonly [TestRestAnswer | undefined, SignInBannerFailure][] = [
         [undefined, 'offline'],
         [{ status: 502, body: { error: 'github_unreachable' } }, 'offline'],
         [{ status: 400, body: { error: 'bad_verification_code' } }, 'failed'],

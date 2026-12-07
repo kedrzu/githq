@@ -5,6 +5,7 @@ import { Logger } from '@nzyme/logging/Logger.js';
 import { assert } from '@nzyme/utils/assert.js';
 import { shallowRef } from 'vue';
 
+import type { SignInBannerFailure } from '@/auth/SignInBannerFailure.js';
 import { createGitHubAuthorizeUrl } from '@/auth/utils/createGitHubAuthorizeUrl.js';
 import { createOAuthSecrets } from '@/auth/utils/createOAuthSecrets.js';
 import { NativeBridge, readAuthSessionError } from '@/desktop/NativeBridge.js';
@@ -12,23 +13,18 @@ import { NativeSignInExchangeCommand } from '@/desktop/NativeSignInExchangeComma
 import { Browser } from '@/services/Browser.js';
 
 /**
- * Why the phone's sign-in did not end signed in: `denied` — the user declined on GitHub's page (IP5); `offline` —
- * githq's token service or GitHub could not be reached; `missingScopes` — GitHub granted less than githq asks for, so
- * the token was refused; `failed` — anything else (IP6).
- */
-export type PhoneSignInFailure = 'denied' | 'offline' | 'missingScopes' | 'failed';
-
-/**
  * Where the phone's sign-in is: `idle` — nothing under way (IP1), also after the user cancelled iOS's alert or sheet;
  * `authorizing` — iOS's alert or sheet is open over the app (IP2, IP3); `exchanging` — the sheet came back and githq
- * trades GitHub's code for a token, then asks GitHub whose it is (IP4); `failed` — the attempt ended without signing in
- * (IP5, IP6). Signed in, the session moves the app on from the sign-in.
+ * trades GitHub's code for a token, then asks GitHub whose it is (IP4); `failed` — the attempt ended without signing in,
+ * why in the banner's words: `cancelled` — the user declined on GitHub's page (IP5); `offline` — githq's token service
+ * or GitHub could not be reached; `missingScopes` — GitHub granted less than githq asks for; `failed` — anything else
+ * (IP6). Signed in, the session moves the app on from the sign-in.
  */
 export type PhoneSignInState =
     | { readonly kind: 'idle' }
     | { readonly kind: 'authorizing' }
     | { readonly kind: 'exchanging' }
-    | { readonly kind: 'failed'; readonly failure: PhoneSignInFailure };
+    | { readonly kind: 'failed'; readonly failure: SignInBannerFailure };
 
 /** The phone app's sign-in with githq's own OAuth App in iOS's sign-in sheet. */
 export interface PhoneSignInShape {
@@ -150,7 +146,7 @@ export const PhoneSignIn = defineService({
             const error = url.searchParams.get('error');
             if (error !== null) {
                 if (error === 'access_denied') {
-                    return { ok: false, failure: 'denied' };
+                    return { ok: false, failure: 'cancelled' };
                 }
 
                 logger.warn('GitHub refused the phone sign-in', { error });
@@ -171,4 +167,4 @@ export const PhoneSignIn = defineService({
 /** What the sheet's address gave: GitHub's code, or why there is none. */
 type PhoneCallback =
     | { readonly ok: true; readonly code: string }
-    | { readonly ok: false; readonly failure: PhoneSignInFailure };
+    | { readonly ok: false; readonly failure: SignInBannerFailure };
