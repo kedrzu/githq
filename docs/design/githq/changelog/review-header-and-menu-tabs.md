@@ -38,7 +38,7 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+- [x] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Header` (`r704w`), new: 58 px, two lines in `$font`. Line 1 (12, `$fg-2`): Repository, a chevron, and
     `Stack button` (`jlGsA`: layers and the stack's name; radius 5, padding 2 6). Line 2 (14, medium): State icon,
     Number in `$fg-dim`, Title in `$fg`, then the stack's place (round 2). Then a spacer and copies of
@@ -48,14 +48,14 @@ Nodes:
     on a screen yet.
   - `Review / Header · outside a stack` (`rh7Uj`), instance: chevron and stack button hidden, #702 "Show the clinic's
     opening hours on the booking page", stepper `3 / 12`.
-- [ ] Components · Command menu (`B7AwZ`):
+- [x] Components · Command menu (`B7AwZ`):
   - Parts · Tabs (`l4wmG`): the pill tabs `Command / Tab` (`h5xRa`), `Command / Tab · selected` (`dYwo0`) and
     `Command / Tabs` (`e5n06`). Deleted in round 3 with the frame; the menu's tabs are round 2's underlined ones.
   - Parts · Stack results (`Eodco`): new frame. Its one-line rows `Command / Result · pull request` (`zmKGq`) and
     `· selected` (`MKEMu`) were deleted in round 3 for two-line rows (see there).
-- [ ] `Command / Footer` (`Tkzk6`): new hidden `Hint Switch tab` (`N6h4LE`: `Kbd` "Tab", "Switch tab") before
+- [x] `Command / Footer` (`Tkzk6`): new hidden `Hint Switch tab` (`N6h4LE`: `Kbd` "Tab", "Switch tab") before
   `Hint Close`. Hidden, so nothing that uses the footer changes.
-- [ ] App · Code review (`CEDLB`): new group "Header and stack tabs" (`aYhkJ`) at its end. Every screen is a copy of
+- [x] App · Code review (`CEDLB`): new group "Header and stack tabs" (`aYhkJ`) at its end. Every screen is a copy of
   CR47 (`TOHX8`) with its toolbar and stack replaced; the diff, the file list and the conversation are CR47's.
   - Row `vCIHU` (round 2; was the amber frames `DvQM3` and `UTeri`):
     - CR160 (`AfiCV`, screen `pJE1o`): `Review / Header`, no stack section in the left column.
@@ -70,10 +70,10 @@ Nodes:
     - CR168 (`ecYaO`, screen `B0Lpg`) ⌘J, Stack: the six pull requests, #699 checked, #728 selected, #730's dot;
       footer Move, Open, Switch tab, Close. The menu fits its rows.
   - Row `KvpW2`: CR169 (`qQE07`, screen `XM5up`) ⌘J with "tele": #728, #729, #730, matches in `$accent`.
-- [ ] App · Stacked pull requests (`LIEPU`): new group "The stack in the command menu" (`NKBIO`) and row `k1ljL` with
+- [x] App · Stacked pull requests (`LIEPU`): new group "The stack in the command menu" (`NKBIO`) and row `k1ljL` with
   SP94 (`hyo2j`, screen `g2H9n`): SP35's full page of tasklet#41 with the menu on Stack, tabs All · Stack (Files
   hidden), #36 selected, #41 checked.
-- [ ] Layout: `CEDLB` grew 4928 px; the 25 top-level frames from the menus row down moved down 4928 px.
+- [x] Layout: `CEDLB` grew 4928 px; the 25 top-level frames from the menus row down moved down 4928 px.
 
 Not done: CR29's key sheet (`GOlGu`) doesn't list ⌘J, and code review's D16 and D25 and githq's D36/D42 aren't amended:
 both wait for the owner's picks. The new header leaves `Review / Toolbar` (`Tt0Pa`) and `Review / Stack` (`d1GzBA`)
@@ -111,7 +111,7 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+- [x] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Header` (`r704w`): Line 1's stack button loses "1 of 6" and ⌘J (layers and the name remain). Line 2 gains
     `Stack place` (`H6yItd`: gap 10, 6 px left padding) after the title, holding `Squares` (`XK15P`, gap 6, six
     stack-bar places: `Stack bar / Place · soft, current` for #699, `· soft` amber for #728, grey for the rest,
@@ -119,16 +119,16 @@ Nodes:
     component. The stepper's `Position` (`ItzlF`) hidden.
   - `Review / Header · outside a stack` (`rh7Uj`): `Stack place` hidden, `Position` shown ("3 / 12").
   - `Review / Header · one line` (`ywNs8`): deleted.
-- [ ] Components · Code review (`crvke`), Chrome parts › Left column parts (`c9jmMT`): `Review / Stack · without its
+- [x] Components · Code review (`crvke`), Chrome parts › Left column parts (`c9jmMT`): `Review / Stack · without its
   name` (`DPNlB`), `Review / Stack strip · without its name` (`BZB0M`), `Review / Stack row` (`e5Bf7w`) and
   `Review / Stack row · current` (`W7jspv`) deleted.
-- [ ] Components · Command menu (`B7AwZ`), a new parts frame (round 2 also drew outlined and segmented tabs; both
+- [x] Components · Command menu (`B7AwZ`), a new parts frame (round 2 also drew outlined and segmented tabs; both
   were deleted with their frames in round 3):
   - Parts · Tabs, underlined (`a545A3`): `Command / Tab · underlined` (`ztLOA`: padding 10 2, gap 8, a 2 px bottom
     stroke transparent, label `$font` 12.5 `$fg-2`, a `Kbd / icon + key`), `Command / Tab · underlined, selected`
     (`LN4IB`, instance: stroke `$accent`, label `$fg` medium), `Command / Tabs · underlined` (`F7Iu6`: 680 px, padding
     0 14, gap 20, 1 px `$border` under it).
-- [ ] App · Code review (`CEDLB`):
+- [x] App · Code review (`CEDLB`):
   - Variants · The review's header (`DvQM3`) deleted; CR161 (`cfw3E`) deleted; CR160 and CR162 moved to the new row
     `vCIHU` and renamed: "CR160 · Variant A · Two-line header (recommended)" → "CR160 · Two-line header", "CR162 ·
     Variant A · Outside a stack" → "CR162 · Outside a stack", captions rewritten.
@@ -145,7 +145,7 @@ Nodes:
     screen `j6NoS`, Files), copies of CR168 and CR167 with `Command / Tabs · underlined`. Round 2 drew them with
     outlined (CR173, CR174) and segmented tabs (CR175, CR176) in an amber variants frame; the frame and those four
     screens are deleted.
-- [ ] Layout: `CEDLB` grew 3123 px more; the 25 top-level frames from the menus row down moved down 3123 px.
+- [x] Layout: `CEDLB` grew 3123 px more; the 25 top-level frames from the menus row down moved down 3123 px.
 
 Not done: SP94 shows an opened pull request, not a review, so it has no review header and stays as it was. A tooltip on
 a square is not drawn (the browser's own, as SP83).
@@ -184,7 +184,7 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+- [x] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Stack place` (`W8CeDn`), new: gap 10, `Squares` (`XK15P`) and `Kbd ⌘J` (`t93AW`) moved here from
     `Review / Header`. Round 4 made it a bordered segmented group and deleted `Squares`.
   - `Review / Stack place · compact` (`kAjoD`), new: a button, 24 px high, radius 6, 1 px `$border`, padding 0 4 0 8,
@@ -197,7 +197,7 @@ Nodes:
   - `Review / Header · compact place` (`dSA09`), new instance of `r704w`: `MEQM7` hidden, `HuzWs` shown. Deleted in
     round 6.
   - `Review / Header · place as text` (`irZgp`): deleted (only CR171 used it).
-- [ ] Components · Command menu (`B7AwZ`):
+- [x] Components · Command menu (`B7AwZ`):
   - `Command / Item result` (`F0DiHJ`): new hidden slots, nothing that uses it changes: `Before` (`tn3lK`, `$font` 13.5
     `$fg`, the title's text before a match in the middle) first in Title, `Current` (`RvO1l`, `check` 13 `$fg-2`) and
     `Draft` (`mVDl5`, 7 px `$amber` dot) after Title on line 1, `Place` (`ny9m7`, `$font` 11.5 `$fg-2`) first on line 2.
@@ -213,7 +213,7 @@ Nodes:
   - `Command / Tabs · underlined` (`F7Iu6`): bottom stroke inner; its tabs' icons set (All `search`, Files `file`,
     Stack `layers`), still hidden.
   - `Command / Tabs · underlined, with icons` (`RSmeE`), new instance of `F7Iu6`: the three icons shown.
-- [ ] App · Code review (`CEDLB`):
+- [x] App · Code review (`CEDLB`):
   - Variants · The stack's place in the header (`AmMOk`) deleted with CR171 (`HAV9I`). New row
     `Row of screens · The stack's place` (`Leq0U`) after `vCIHU` holds:
     - CR170 (`DmyWZ`, screen `AtID9`): "CR170 · Variant A · The stack's squares after the title (recommended)" →
@@ -236,9 +236,9 @@ Nodes:
     - CR180 (`pIGXd`) Variant A, recommended: `Command / Tabs · underlined, with icons`.
     - CR181 (`cnOJp`) Variant B: `Command / Tabs · underlined`, no icons.
   - Group note (`A79HjE`) rewritten: the settled place and tabs, the collapse, the open icon question.
-- [ ] App · Stacked pull requests (`LIEPU`), SP94 (`g2H9n`): the rows are `Command / Item result · stack` (#36 selected,
+- [x] App · Stacked pull requests (`LIEPU`), SP94 (`g2H9n`): the rows are `Command / Item result · stack` (#36 selected,
   #41 the check), the tabs `Command / Tabs · underlined, with icons` with Files hidden; caption rewritten.
-- [ ] Layout: `CEDLB` shrank 1100 px; the 25 top-level frames from the menus row down moved up 1100 px.
+- [x] Layout: `CEDLB` shrank 1100 px; the 25 top-level frames from the menus row down moved up 1100 px.
 
 ## Round 4 · agent brief
 
@@ -262,7 +262,7 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+- [x] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Stack place` (`W8CeDn`): was `Squares` (`XK15P`, six `Stack bar / Place · soft…` instances, deleted)
     and `Kbd ⌘J` (`t93AW`) with gap 10 → one bordered control as `Review / Stack place · compact`: height 24, radius 6,
     1 px `$border`, padding 0 4 0 8, gap 6; `Icon` (`p2KP7`, lucide `layers` 13 `$fg-2`), `Segments` (`bt11Y`, gap 2:
@@ -273,7 +273,7 @@ Nodes:
       6, 17); `Marker` deleted in round 7.
     - `Review / Stack segment · current` (`pGU1s`), instance: fill `$bg-3`, `Number` `$fg` 600, `Marker` shown (round 7: no marker, a 1.5 px `$fg-2` border; round 8: no fill, a 1 px `$fg-2` border).
     - `Review / Stack segment · draft` (`eiUF7`), instance: `Draft` shown.
-- [ ] App · Code review (`CEDLB`):
+- [x] App · Code review (`CEDLB`):
   - CR170 renamed "CR170 · The stack's squares after the title" → "CR170 · The stack's place after the title" (slot
     `DmyWZ`, screen `AtID9`, caption `w1j8s`); caption `C4pSio` rewritten for the segmented place.
   - Captions `eIn9l` (CR160), `iDaLF` (CR172), `l46ZY` (CR168) and the group note `A79HjE`: "squares" → the stack's
@@ -318,7 +318,7 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+- [x] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - New row `Stack segments · with state` (`havKo`):
     - Deleted in round 7 with CR189 (Variant B not chosen), with all six instances below and the row `havKo`.
     - `Review / Stack segment · with icon` (`Sb0mC`): vertical, 20 px high, padding 2 5 0 5, gap 1, radius 4;
@@ -332,10 +332,10 @@ Nodes:
     merged, 2 current, 3 running, 4 draft with the dot, 5 failing, 6 the base (waiting). Deleted in round 7 with CR189.
   - `Review / Stack place · state numbers` (`v0cpwq`, renamed `· state colours` in round 6, `· six, on the second` in round 7), new instance of `W8CeDn` with `Segments` replaced (`cwHmM`):
     round 4's segments, numbers `$purple`, `$green` (current), `$amber`, `$fg-2` (draft, dot), `$red`, `$fg-2`.
-- [ ] App · Code review (`CEDLB`): new `Variants · State in the stack segments` (`J1o3aG`, amber) with CR182–CR187 —
+- [x] App · Code review (`CEDLB`): new `Variants · State in the stack segments` (`J1o3aG`, amber) with CR182–CR187 —
   deleted in round 6 with its screens, superseded by `Variants · Bordered stack segments`. Group note (`A79HjE`)
   rewritten in round 6.
-- [ ] Layout: `CEDLB` grew 837 px; the 25 top-level frames from the menus row down moved down 1126 px, which also
+- [x] Layout: `CEDLB` grew 837 px; the 25 top-level frames from the menus row down moved down 1126 px, which also
   restores the 1200 px between the rows (it had shrunk to 911).
 
 ## Round 6 · agent brief
@@ -376,7 +376,7 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+- [x] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Stack segment` (`EcPxn`): 22 × 20 borderless → 20 × 20 with a 1 px `$border` stroke (round 8: `#9198A154`, number `#9198A1E6`); `Draft` (`s9uDaz`)
     6 px at 15, 2 → 5 px at 13, 3; `Marker` (`T0Y00X`) at 6, 17 → 5, 18 (over the bottom edge); `Marker` deleted in round 7.
   - `Review / Stack place` (`W8CeDn`): `Segments` (`bt11Y`) gap 2 → 4.
@@ -400,7 +400,7 @@ Nodes:
   - Deleted: `Review / Stack place · compact` (`kAjoD`), `· compact, hovered` (`pXysH`), `· compact, failing`
     (`hTyxV`), `· compact, failing as text` (`U7AhVQ`), `Review / Header · compact place` (`dSA09`), and the hidden
     `Stack place · compact` (`HuzWs`) in `Review / Header`'s `Stack place slot`.
-- [ ] App · Code review (`CEDLB`):
+- [x] App · Code review (`CEDLB`):
   - `Variants · State in the stack segments` (`J1o3aG`) deleted with CR182–CR187.
   - Settled in round 7 (Variant A): `ngoTe`, its rows and CR189 deleted, CR188 moved to `C6LQMQ` and renamed.
   - New `Variants · Bordered stack segments` (`ngoTe`, amber) after `Leq0U`, rows `Variant A` (`JolvV`) and
@@ -424,7 +424,7 @@ Nodes:
     payloads, log lint rules and call-site…"; caption `NdvYw` rewritten.
   - CR170 caption (`C4pSio`) and the group note (`A79HjE`): bordered squares, the window, the open question on
     CR188–CR189.
-- [ ] Layout: `CEDLB` grew 786 px; the 25 top-level frames from the menus row down moved down 786 px (1200 px between
+- [x] Layout: `CEDLB` grew 786 px; the 25 top-level frames from the menus row down moved down 786 px (1200 px between
   the rows again).
 
 ## Round 7 · agent brief
@@ -463,7 +463,7 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+- [x] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Stack segment` (`EcPxn`): `Marker` (`T0Y00X`) deleted.
   - `Review / Stack segment · current` (`pGU1s`): stroke `$border` 1 px → `$fg-2` 1.5 px (round 8: 1 px, no `$bg-3` fill); the `Marker` override gone.
   - `Review / Stack segment · current, passed` (`JiBGe`): stroke `#3FB95059` → `$fg-2` (round 8: → `$green`).
@@ -486,7 +486,7 @@ Nodes:
   - New `Review / Stack place · six, on the second, window of 1` (`k09ZD`, after `LuNQw`): grey ‹, 2 current, red ›.
   - Deleted: row `Stack segments · with state` (`havKo`) with `Sb0mC`, `Pu1hh`, `CdHnK`, `H8Guu`, `k3sLg`, `AhM9B`,
     `AjHNA`; `Review / Stack place · state icons` (`IAYlg`).
-- [ ] App · Code review (`CEDLB`):
+- [x] App · Code review (`CEDLB`):
   - `Variants · Bordered stack segments` (`ngoTe`) deleted with rows `JolvV`, `eyUhj` and CR189 (`qJPNc`).
   - CR188 (`rtd9V`) moved first into `Row of screens · A window over a stack of six` (`C6LQMQ`), renamed "CR188 · Variant
     A · Coloured numbers, tinted borders (recommended)" → "CR188 · Coloured numbers, tinted borders" (slot, screen
@@ -506,7 +506,7 @@ Nodes:
     caption `XXe1j` rewritten.
   - CR170 caption (`C4pSio`) and the group note (`A79HjE`): colour squares, the current ring, chevrons; the squares'
     question closed.
-- [ ] Layout: `CEDLB` shrank 833 px; the 25 top-level frames from the menus row down moved up 833 px (1200 px between
+- [x] Layout: `CEDLB` shrank 833 px; the 25 top-level frames from the menus row down moved up 833 px (1200 px between
   the rows).
 
 ## Round 8 · agent brief
@@ -533,7 +533,7 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`), row `Stack segments · state colours`
+- [x] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`), row `Stack segments · state colours`
   (`I0SqA`):
   - `Review / Stack segment` (`EcPxn`): stroke `$border` → `#9198A154`; `Number` (`eb6Uu`) `$fg-2` → `#9198A1E6`.
   - `· merged` (`Ec3YC`): stroke `#AB7DF84D` → `#AB7DF854`, number `$purple` → `#AB7DF8E6`.
@@ -544,7 +544,7 @@ Nodes:
   - `· current, passed` (`JiBGe`): stroke `$fg-2` → `$green`.
   - `· current, failing` (`LyzP0`): stroke `$fg-2` (inherited) → `$red`.
   - New `Review / Stack segment · current, running` (`Yt9Wi`), instance of `pGU1s`: stroke `$amber`, number `$amber`.
-- [ ] App · Code review (`CEDLB`):
+- [x] App · Code review (`CEDLB`):
   - New CR195 (`OCoQR`, screen `b79VF`, caption `ma5PM`) · The current square in each state, first in `C6LQMQ`: four
     places of five, current passing, failing (next to a failing #4), draft, running.
   - CR188 caption (`lniCs`) and CR170 caption (`C4pSio`): the 1 px colour-only current square, CR195 named.
@@ -561,7 +561,7 @@ frame gone. No amber frame from this feature remains (`Variants ·` and `Questio
 
 Nodes:
 
-- [ ] App · Code review (`CEDLB`):
+- [x] App · Code review (`CEDLB`):
   - CR181 (`cnOJp`, screen `VGgtk`) deleted: the tabs without icons.
   - CR180 (`pIGXd`) moved out of the amber frame into `Row of screens · Underlined tabs` (`R68cHJ`), after CR178.
     Slot, screen (`i68r2a`) and caption title (`uEB2p`): `CR180 · Variant A · Tabs with icons (recommended)` →
@@ -606,11 +606,11 @@ Where it departs from the brief, and why:
 
 Nodes:
 
-- [ ] Components · Mobile (`F3mZHt`), Menus (`GnvbT`), `Command / Item result · phone` (`OyV9N`): `Line 1` (`dsDVo`)
+- [x] Components · Mobile (`F3mZHt`), Menus (`GnvbT`), `Command / Item result · phone` (`OyV9N`): `Line 1` (`dsDVo`)
   gap 0 → 8; new hidden `Current` check (`Xa9Sl`, 14 px, `$fg-2`) and `Draft dot` (`QLaf6`, 7 px, `$amber`) after the
   title; new hidden `Place` (`rZLx2`, "1 of 6", 11.5 px, `$fg-2`) first in `Line 2` (`IYgsw`). No visible change to
   existing instances.
-- [ ] Components · Mobile, Menus 2 (`DZZQA`), new, after `Phone / Command sheet / Project · views nearest`:
+- [x] Components · Mobile, Menus 2 (`DZZQA`), new, after `Phone / Command sheet / Project · views nearest`:
   - `Command / Item result · phone, stack` (`p4aV16`), instance of `OyV9N`: no match highlight, the place shown,
     checks hidden, standing "Waiting for review" (hourglass, `$fg-dim`), no project field, no avatar.
   - `Command / Tab · underlined · phone` (`Y73wzf`), instance of `Command / Tab · underlined` (`ztLOA`): height 44,
@@ -627,7 +627,7 @@ Nodes:
     six `p4aV16` rows, #699–#732 with "1 of 6"–"6 of 6", #699 `✓ 12/12` waiting for review, #728 checks running
     `6/12` with the check, #729–#732 waiting for the one below, #730 with the draft dot; the tabs swapped (Stack
     selected); the placeholder "Find in the stack…".
-- [ ] App · Mobile (`jy6bO`), Row of screens (`VLuIQ`), after MB272:
+- [x] App · Mobile (`jy6bO`), Row of screens (`VLuIQ`), after MB272:
   - New `Slot · MB278 · Command menu tabs · All` (`Hkezd`; caption `KB4Nt`, `F1lJKk`; screen `vP8Te`): MB38's
     layout over `GSjJM` (head healedcare/healed#728 "Telemetry id engine and its docs", strip "Stack · 2 of 6", pips
     hidden), back to My work, sheet `c8I4PP`.

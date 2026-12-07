@@ -195,7 +195,7 @@ async function openReview(page: Page, github: GitHubMock) {
 
 /** The field of the menu's Go to file level. */
 function goToFileField(menu: CommandMenuHarness) {
-    return menu.root.getByRole('textbox', { name: 'Go to file…' });
+    return menu.root.getByRole('textbox', { name: 'Find a file…' });
 }
 
 /** Watches the next ⌘P (Ctrl+P): resolves whether the page took it from the browser, once every listener has had it. */

@@ -466,7 +466,7 @@ test('CR145: typed letters rank names first and are marked where the search foun
     await expect.element(first).toHaveTextContent(/^MModifiedReviewFileList\.vue/u);
     expect(getMarks(first)).toEqual(['R', 'v', 'wF', 'l']);
 
-    await userEvent.clear(page.getByRole('textbox', { name: 'Go to file…' }));
+    await userEvent.clear(page.getByRole('textbox', { name: 'Find a file…' }));
     await userEvent.keyboard('sync');
     await expect.element(page.getByText('4 files', { exact: true })).toBeInTheDocument();
     // In its folder alone: the name has none of it.

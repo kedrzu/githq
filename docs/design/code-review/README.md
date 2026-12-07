@@ -107,12 +107,13 @@ your filters and expanded context. Leave a pull request halfway and come back, a
 ## Moving through a stack
 
 In a review `J` and `K` walk the pull requests of the stack, then on along the list you came from: the next stack, as one
-step. Files are `[` and `]`. The stack's map sits at the top of the review, one click per pull
-request, and the command palette goes to any of them. [The keys](DECISIONS.md#d16).
+step. Files are `[` and `]`. The header's second line shows the stack's place after the title, a square per pull
+request coloured by its state, one click each; short of room it narrows to a window around the open one. ⌘J opens the
+command menu on its Stack tab, which goes to any of them. [The keys](DECISIONS.md#d16), [the header](DECISIONS.md#d25).
 
 ## Going to a file
 
-A file known by name is a ⌘P away, as in an editor: the command menu opens at "Go to file", a few scattered letters of
+A file known by name is a ⌘P away, as in an editor: the command menu opens on its Files tab, a few scattered letters of
 the path find it, the name before its folders, and Enter goes there as a click in the file list does, showing it even
 when the path filter or hidden viewed files held it back. [Go to file](DECISIONS.md#d48).
 
