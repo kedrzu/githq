@@ -1,4 +1,4 @@
-<!-- `/owner/name/settings` (T16): a tracked repository's settings, at GitHub's own address of them, inside Settings with Repositories chosen — another section of the column, or its key, goes to that section. The arrow, "Repositories" and Esc go back where the user came from, else to Repositories. Untrack is the same as on its row in Repositories (`PendingUntracks`, the toast with Undo is the shell's), then back to Repositories; one not tracked, or on its way out, settles on Repositories too — decided only once the kept settings are read, nothing shown until then. The default commit email for its owner and for it (T24, T25) is saved as it is picked (`TrackingStore.setOwnerCommitEmail`, `setRepositoryCommitEmail`), offered from the addresses GitHub offers for it (`RepositoryStore.ensure`, read when the page opens; nothing to pick until then). Workflow alerts are saved as they are changed, with the rest of the settings (`TrackingStore.setWorkflowSettings`, actions D14), and read the repository's runs on any ref while shown (`useAnyRefRead`): what a pattern would match is told from them. An address naming a place on the page (`#workflow-alerts`, `#workflow-alerts-add`, `REPOSITORY_SETTINGS_SECTIONS`) brings it into view and focuses it; Esc on the add field reached so, nothing typed, goes back too. On a phone (`PhoneLayout.active`, mobile D35, MB152) a screen of its own with no column of the sections: back "‹ Repositories" goes back where the user came from, else to Repositories at its own address (`?tab=repositories`), where Stop tracking and one not tracked settle too. -->
+<!-- `/owner/name/settings` (T16): a tracked repository's settings, at GitHub's own address of them, inside Settings with Repositories chosen — another section of the column, or its key, goes to that section. The arrow, "Repositories" and Esc go back where the user came from, else to Repositories. Untrack is the same as on its row in Repositories (`PendingUntracks`, the toast with Undo is the shell's), then back to Repositories; one not tracked, or on its way out, settles on Repositories too — decided only once the kept settings are read, nothing shown until then. The default commit email for its owner and for it (T24, T25) is saved as it is picked (`TrackingStore.setOwnerCommitEmail`, `setRepositoryCommitEmail`), offered from the addresses GitHub offers for it (`RepositoryStore.ensure`, read when the page opens; nothing to pick until then). Its stack title convention, Settings' or its own (T37, T38), is saved as it changes (`TrackingStore.setRepositoryStackTitles`). Workflow alerts are saved as they are changed, with the rest of the settings (`TrackingStore.setWorkflowSettings`, actions D14), and read the repository's runs on any ref while shown (`useAnyRefRead`): what a pattern would match is told from them. An address naming a place on the page (`#workflow-alerts`, `#workflow-alerts-add`, `REPOSITORY_SETTINGS_SECTIONS`) brings it into view and focuses it; Esc on the add field reached so, nothing typed, goes back too. On a phone (`PhoneLayout.active`, mobile D35, MB152) a screen of its own with no column of the sections: back "‹ Repositories" goes back where the user came from, else to Repositories at its own address (`?tab=repositories`), where Stop tracking and one not tracked settle too. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
@@ -131,6 +131,8 @@ const isPrivate = computed(() => {
       :workflow-settings="workflows.getRefSettings(repository.nameWithOwner)"
       :commit-email="tracking.commitEmailChoices(repository.nameWithOwner)"
       :commit-email-settings="repositories.get(repository.nameWithOwner) ?? null"
+      :stack-titles="tracking.repositoryStackTitles(repository.nameWithOwner)"
+      :global-stack-titles="tracking.globalStackTitles"
       :opened-on-add-field="route.hash === `#${REPOSITORY_SETTINGS_SECTIONS.workflowAlertsAdd}`"
       :phone="phone.active"
       @back="goBack(router, repositoriesPath)"
@@ -138,6 +140,7 @@ const isPrivate = computed(() => {
       @workflow-settings="tracking.setWorkflowSettings(repository.nameWithOwner, $event)"
       @owner-commit-email="tracking.setOwnerCommitEmail"
       @repository-commit-email="tracking.setRepositoryCommitEmail(repository.nameWithOwner, $event)"
+      @repository-stack-titles="tracking.setRepositoryStackTitles(repository.nameWithOwner, $event)"
     />
   </SettingsFrame>
 </template>

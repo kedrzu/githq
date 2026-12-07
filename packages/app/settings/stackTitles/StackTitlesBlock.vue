@@ -1,4 +1,4 @@
-<!-- How pull request titles name their stack (`Stack titles / Settings`, T32–T36; stacked PRs D4), bound to a `StackTitleConvention`: "Stacked pull requests" and what a stack's name is, the switch "Use title prefixes as stack names" (`SettingsToggleCard`), the separators (`StackSeparators`) and the preview (`StackTitlePreview`), which runs the convention being edited. Off, only the separators are dimmed and inert, kept in place for when it is turned back on; the preview stays live. Presentational: Settings' Pull requests section and a tracked repository's settings bind it. On a phone (`phone`, MB278) one column: the switch as a switch row, the preview right under it, the separators below. -->
+<!-- How pull request titles name their stack (`Stack titles / Settings`, T32–T36; stacked PRs D4), bound to a `StackTitleConvention`: "Stacked pull requests" and what a stack's name is, the switch "Use title prefixes as stack names" (`SettingsToggleCard`), the separators (`StackSeparators`) and the preview (`StackTitlePreview`), which runs the convention being edited. Off, only the separators are dimmed and inert, kept in place for when it is turned back on; the preview stays live. Presentational: Settings' Pull requests section and a tracked repository's settings bind it, the latter `untitled` (its section already names it). On a phone (`phone`, MB278) one column: the switch as a switch row, the preview right under it, the separators below. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { computed, useId } from 'vue';
@@ -15,6 +15,8 @@ import StackTitlePreview from './StackTitlePreview.vue';
 defineProps<{
   /** In a phone's Settings: one column of rows. */
   phone?: boolean;
+  /** Without its name and intro: inside a section that already names it (a repository's own, T38). */
+  untitled?: boolean;
 }>();
 
 const convention = defineModel<StackTitleConvention>({ required: true });
@@ -38,8 +40,8 @@ const separators = computed({
     :class="css.stackTitlesBlock_phone"
   >
     <PhoneSettingsGroup
-      :title="t(l.title)"
-      :description="t(l.intro)"
+      :title="untitled ? undefined : t(l.title)"
+      :description="untitled ? undefined : t(l.intro)"
     >
       <PhoneSettingsSwitchRow
         v-model="enabled"
@@ -61,9 +63,12 @@ const separators = computed({
   <section
     v-else
     :class="css.stackTitlesBlock"
-    :aria-labelledby="`${id}-title`"
+    :aria-labelledby="untitled ? undefined : `${id}-title`"
   >
-    <div :class="css.stackTitlesBlock_about">
+    <div
+      v-if="!untitled"
+      :class="css.stackTitlesBlock_about"
+    >
       <h3
         :id="`${id}-title`"
         :class="css.stackTitlesBlock_title"
