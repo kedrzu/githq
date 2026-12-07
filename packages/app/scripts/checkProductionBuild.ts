@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import type { BuildMarker } from './BuildMarker.js';
 import { checkAppSiteAssociation } from './checkAppSiteAssociation.js';
 import { appFiles, checkDocsPresent } from './checkDocs.js';
 import { checkPrerenderedPages, hasBeaconLoader } from './checkPrerenderedPages.js';
@@ -24,7 +25,7 @@ const OUTPUT = path.join(import.meta.dirname, '../.output/public');
  * build may write as escapes). The production build must have none, the local one
  * all (`checkLocalBuild.ts`) — which also proves they are found when there.
  */
-export const DEV_SIGN_IN_MARKERS: readonly { text: string; what: string }[] = [
+export const DEV_SIGN_IN_MARKERS: readonly BuildMarker[] = [
     { text: 'DevTokenForm', what: 'the development sign-in form' },
     { text: '(dev only)', what: 'the development sign-in title' },
     { text: 'read:org scopes, e.g.', what: 'the development sign-in hint' },
@@ -36,7 +37,7 @@ export const DEV_SIGN_IN_MARKERS: readonly { text: string; what: string }[] = [
  * app's device sign-in started, a job's log read and an attachment uploaded with. The production build must have none;
  * the desktop and mobile builds must have all (`checkDesktopBuild.ts`, `checkMobileBuild.ts`).
  */
-export const NATIVE_MARKERS: readonly { text: string; what: string }[] = [
+export const NATIVE_MARKERS: readonly BuildMarker[] = [
     { text: '__TAURI_INTERNALS__', what: "Tauri's native side" },
     { text: 'token_load', what: "the native apps' token vault" },
     { text: 'open_external', what: "the native apps' links opened in the browser" },
@@ -48,10 +49,11 @@ export const NATIVE_MARKERS: readonly { text: string; what: string }[] = [
 /**
  * Text only the desktop app's own code (`desktop/installDesktop.ts` and what is behind `__DESKTOP__`) puts into a build:
  * the command its sign-in in the browser starts with, the update notice with the command it restarts with, the opened
- * links, the toasts of an update ready, after an update and of ⌘W's hint, and Settings' Updates and Changelog sections.
- * The production and mobile builds must have none; the desktop build must have all (`checkDesktopBuild.ts`).
+ * links, the toasts of an update ready, after an update and of ⌘W's hint, Settings' Updates and Changelog sections, and
+ * the window controls' full-screen query. The production and mobile builds must have none; the desktop build must have
+ * all (`checkDesktopBuild.ts`).
  */
-export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
+export const DESKTOP_MARKERS: readonly BuildMarker[] = [
     { text: 'loopback_start', what: "the desktop app's sign-in in the browser" },
     { text: 'update_restart', what: "the desktop app's updater" },
     { text: 'link_take', what: "the desktop app's opened links" },
@@ -63,6 +65,7 @@ export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
     { text: 'QuitHintToast', what: "the toast of ⌘W's hint to quit" },
     { text: 'ChangelogSection', what: "Settings' Changelog section" },
     { text: 'changelog shows', what: "the text of Settings' Changelog section" },
+    { text: 'is_fullscreen', what: "the desktop app's window controls" },
 ];
 
 /**
@@ -71,7 +74,7 @@ export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
  * without one- or two-letter words, which the translation compiler glues with no-break spaces. The production and
  * desktop builds must have none; the mobile build must have all (`checkMobileBuild.ts`).
  */
-export const MOBILE_MARKERS: readonly { text: string; what: string }[] = [
+export const MOBILE_MARKERS: readonly BuildMarker[] = [
     { text: 'MobileSignInPage', what: "the phone app's sign-in" },
     { text: 'TokenSignInPage', what: "the phone app's sign-in with a token" },
     { text: 'project and read:org scopes.', what: "the text of the phone app's sign-in with a token" },
@@ -84,7 +87,7 @@ export const MOBILE_MARKERS: readonly { text: string; what: string }[] = [
  * definition (commands D2); its binding has no text of its own. The production build must have all; the desktop and
  * mobile builds must have none (`checkDesktopBuild.ts`, `checkMobileBuild.ts`).
  */
-export const WEB_MARKERS: readonly { text: string; what: string }[] = [
+export const WEB_MARKERS: readonly BuildMarker[] = [
     { text: 'NewVersionToast', what: "the web's toast of a newer deploy" },
     { text: 'DesktopHandOff', what: 'the hand-off of a link to the desktop app' },
     { text: 'githq.stayHere', what: "the hand-off's mark that a tab stays on the web" },

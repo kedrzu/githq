@@ -1,5 +1,6 @@
 import { CLOUDFLARE_WEB_ANALYTICS_TOKEN, getBeaconLoaderScript } from '@githq/github/usageStatistics.js';
 
+import type { BuildMarker } from './BuildMarker.js';
 import type { BuiltFile } from './readBuiltFiles.js';
 
 /** The landing page's heading, as the server renders it (`landing/LandingScreen.loc.yaml`). */
@@ -13,7 +14,7 @@ const STYLESHEET = '<link rel="stylesheet" href="/_nuxt/entry.';
  * critical CSS inlined with the stylesheets loading after the first paint (`nuxt.config.ts`), and its screenshots
  * in the sizes a screen needs (Nuxt Image).
  */
-const LANDING_MARKERS: readonly { text: string; what: string }[] = [
+const LANDING_MARKERS: readonly BuildMarker[] = [
     { text: 'data-ssr="true"', what: 'the server-rendered payload' },
     { text: STYLESHEET, what: "the app's styles" },
     { text: '<style>', what: 'the inlined critical CSS' },

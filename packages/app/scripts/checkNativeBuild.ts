@@ -1,13 +1,8 @@
+import type { BuildMarker } from './BuildMarker.js';
 import { checkDocsAbsent } from './checkDocs.js';
 import { checkAppShell, hasBeaconLoader } from './checkPrerenderedPages.js';
 import { APP_MARKER } from './checkProductionBuild.js';
 import { readBuiltFiles, readBuiltPaths } from './readBuiltFiles.js';
-
-/** A text a build must carry, or must not, and what it stands for. */
-export interface BuildMarker {
-    readonly text: string;
-    readonly what: string;
-}
 
 /** What a native build is checked for. */
 export interface CheckNativeBuildParams {
