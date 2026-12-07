@@ -548,3 +548,26 @@ Nodes:
   - New CR195 (`OCoQR`, screen `b79VF`, caption `ma5PM`) · The current square in each state, first in `C6LQMQ`: four
     places of five, current passing, failing (next to a failing #4), draft, running.
   - CR188 caption (`lniCs`) and CR170 caption (`C4pSio`): the 1 px colour-only current square, CR195 named.
+
+## Round 9 · owner's picks
+
+Asked: the owner accepted the design and the tabs with icons (CR180). Changed: the icon question settled, its amber
+frame gone. No amber frame from this feature remains (`Variants ·` and `Question ·` searched).
+
+- `Command / Tabs · underlined` (`F7Iu6`) stays: no screen uses it directly any more, but it is the base that
+  `Command / Tabs · underlined, with icons` (`RSmeE`) is an instance of, so deleting it would break every tabbed
+  menu. Every tabbed menu screen (CR166–CR169, CR177, CR178, CR180, SP94) uses `RSmeE`.
+- CR177 and CR178 repeat CR168 and CR167; both kept.
+
+Nodes:
+
+- [ ] App · Code review (`CEDLB`):
+  - CR181 (`cnOJp`, screen `VGgtk`) deleted: the tabs without icons.
+  - CR180 (`pIGXd`) moved out of the amber frame into `Row of screens · Underlined tabs` (`R68cHJ`), after CR178.
+    Slot, screen (`i68r2a`) and caption title (`uEB2p`): `CR180 · Variant A · Tabs with icons (recommended)` →
+    `CR180 · Tabs with icons`; caption note (`d3qvGO`) loses its leading "Recommended.".
+  - `Variants · Icons in the menu's tabs` (`g8ns00`) deleted.
+  - CR177's caption note (`POxD1`): "its key chip and, until the owner picks (…), its icon" → "its icon and its key
+    chip (CR180)".
+  - Group note (`A79HjE`): "Still open: icons in the tabs." → each tab has an icon before its label (All `search`,
+    Files `file`, Stack `layers`, CR180).
