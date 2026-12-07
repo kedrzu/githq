@@ -63,3 +63,4 @@ Append-only. One line per decision, rejection or answer from the owner.
   (no forwarding page, no `githq://`), PKCE exchange at `POST /api/auth/desktop/token` extended to the phone's
   address, iOS 17.4 minimum, an organization's own app via Device Flow (D8). D3 retired to history (its mechanism
   replaced). README: drawing step before building, the OAuth App callback as an owner action. Folded up to here.
+- 2026-12-07 — Owner closed the design. Next: the drawings in `githq.pen`, then building (`/dev:deliver`).
