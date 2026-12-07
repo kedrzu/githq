@@ -42,6 +42,8 @@ const NEW_REFRESH_TOKEN = 'ghr_TheNewRefreshToken0123456789';
 const CLIENT_SECRET = 'the-client-secret-value';
 /** The desktop app's loopback callback and the PKCE verifier of its browser sign-in. */
 const DESKTOP_CALLBACK = 'http://127.0.0.1:53682/auth/callback';
+/** Spelled out rather than imported: the iPhone app and both OAuth Apps rely on this exact address. */
+const PHONE_CALLBACK = 'https://githq.dev/auth/phone/callback';
 const CODE_VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk.~';
 /** An organisation's own OAuth App, which the user names in the Device Flow. */
 const ORG_CLIENT_ID = 'Ov23liOrgApp0123456A';
@@ -347,6 +349,16 @@ describe('POST /api/auth/desktop/token', () => {
         expect(github).toHaveBeenCalledTimes(2);
     });
 
+    test('trades the iPhone app’s code returned to its fixed address, forwarding that address to GitHub', async () => {
+        githubAnswers(JSON.stringify({ access_token: TOKEN, scope: 'repo' }));
+
+        const response = await call(desktopTokenRequest({ ...exchange, redirectUri: PHONE_CALLBACK }));
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get('access-control-allow-origin')).toBe('*');
+        expect(sentToGitHub()).toMatchObject({ form: { redirect_uri: PHONE_CALLBACK, code_verifier: CODE_VERIFIER } });
+    });
+
     test('turns GitHub’s refusal of the code or verifier into a 400 with CORS, never a token', async () => {
         githubAnswers(
             JSON.stringify({
@@ -365,7 +377,7 @@ describe('POST /api/auth/desktop/token', () => {
         } satisfies OAuthErrorBody);
     });
 
-    test('exchanges a code only for a loopback callback on an unprivileged port', async () => {
+    test('exchanges a code only for a loopback callback on an unprivileged port or exactly the phone’s address', async () => {
         for (const redirectUri of [
             undefined,
             42,
@@ -385,6 +397,17 @@ describe('POST /api/auth/desktop/token', () => {
             `${DESKTOP_CALLBACK}?next=https://evil.test`,
             `${DESKTOP_CALLBACK}#fragment`,
             'http://127.0.0.1:53682@evil.test/auth/callback',
+            'http://githq.dev/auth/phone/callback',
+            'https://evil.test/auth/phone/callback',
+            'https://dev.githq.dev/auth/phone/callback',
+            'https://githq.dev:443/auth/phone/callback',
+            'https://GITHQ.dev/auth/phone/callback',
+            'https://githq.dev/auth/callback',
+            'https://githq.dev/auth/phone/other',
+            `${PHONE_CALLBACK}/`,
+            `${PHONE_CALLBACK}?next=https://evil.test`,
+            `${PHONE_CALLBACK}#fragment`,
+            'https://githq.dev@evil.test/auth/phone/callback',
         ]) {
             const response = await call(desktopTokenRequest({ ...exchange, redirectUri }));
 
