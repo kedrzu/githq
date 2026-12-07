@@ -1,3 +1,4 @@
+import { GitHubHttpError } from '../github/GitHubMock.js';
 import type { GitHubMock } from '../github/GitHubMock.js';
 import { SAMPLE_VIEWER } from '../github/sampleViewer.js';
 import { CommandMenuHarness } from '../harnesses/CommandMenu.harness.js';
@@ -394,7 +395,7 @@ test('a refused read answers with the failure and the releases on GitHub, and op
     github,
     native,
 }) => {
-    github.graphql('RepositoryReleases', { status: 403, message: 'API rate limit exceeded' });
+    github.graphql('RepositoryReleases', new GitHubHttpError(403, 'API rate limit exceeded'));
     await signInOnDesktop({ page, github, native });
 
     const menu = new CommandMenuHarness(page);

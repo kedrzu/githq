@@ -2,10 +2,11 @@ import path from 'node:path';
 
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import type { Page } from '@playwright/test';
-import { playwright } from '@vitest/browser-playwright';
-import type { PlaywrightBrowserProvider } from '@vitest/browser-playwright';
+import { PlaywrightBrowserProvider, playwright } from '@vitest/browser-playwright';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+import { assert } from '@nzyme/utils/assert.js';
 
 const dirname = import.meta.dirname;
 
@@ -36,7 +37,11 @@ function playwrightWithLiveFrame() {
     return {
         ...provider,
         providerFactory: (project: Parameters<typeof provider.providerFactory>[0]) => {
-            const instance = provider.providerFactory(project) as PlaywrightBrowserProvider;
+            const instance = provider.providerFactory(project);
+            assert(
+                instance instanceof PlaywrightBrowserProvider,
+                'the Playwright provider factory made another provider',
+            );
             const getCommandsContext = instance.getCommandsContext.bind(instance);
             instance.getCommandsContext = sessionId => {
                 const context = getCommandsContext(sessionId);
