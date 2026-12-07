@@ -279,13 +279,16 @@ test('every "Sign in" on the landing page opens the Sign in page keeping where t
     await page.goto('/pulls');
     await expect(page).toHaveURL('/?next=/pulls');
 
+    // The address changes before the landing page has rendered (its chunks load after the redirect): wait for both
+    // "Sign in with GitHub" before listing them.
     const landing = new LandingHarness(page);
+    const signInsWithGitHub = landing.root.getByRole('link', { name: 'Sign in with GitHub' });
+    await expect(signInsWithGitHub).toHaveCount(2);
     const signIns = [
         landing.navSignInLink,
-        ...(await landing.root.getByRole('link', { name: 'Sign in with GitHub' }).all()),
+        ...(await signInsWithGitHub.all()),
         page.getByRole('contentinfo').getByRole('link', { name: 'Sign in', exact: true }),
     ];
-    expect(signIns).toHaveLength(4);
     for (const link of signIns) {
         await expect(link).toHaveAttribute('href', '/login?next=/pulls');
     }
