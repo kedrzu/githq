@@ -1,4 +1,4 @@
-<!-- A keyboard-first list to pick from, inline (reka-ui's `Listbox`): an optional filter field on top — type to narrow, ↑/↓ to move (wrapping at the ends), Enter to pick — rows in groups under their headings, a quiet line under them, and a footer of keyboard hints. Only a mouse or pen highlights the row it hovers: a finger scrolling the list moves neither the highlight nor, as it lifts, the scroll. The rows are the caller's (its slot draws each); with a filter the best match is highlighted as the rows change, the highlight staying as the pointer leaves the list, and Enter typed before the highlight caught up picks it. `Picker` puts it in a popover, or on a phone in a menu at the bottom (`touch`: rows a finger's height, and the list, not the filter, takes the focus, so no on-screen keyboard comes until the filter is tapped); the command menu and the new issue's choosers show it in place. Or rising from below (`fromBelow`, a phone's command menu, mobile D16): the filter under the rows, nothing focusing it until it is tapped — the list holds the focus, the highlighted row its active descendant — the row nearest the filter highlighted as the rows change; ↑/↓ follow the screen, and a key typed while the list holds the focus goes into the filter, focusing it. -->
+<!-- A keyboard-first list to pick from, inline (reka-ui's `Listbox`): an optional filter field on top — type to narrow, ↑/↓ to move (wrapping at the ends), Enter to pick — rows in groups under their headings, a quiet line under them, and a footer of keyboard hints. Only a mouse or pen highlights the row it hovers: a finger scrolling the list moves neither the highlight nor, as it lifts, the scroll. The rows are the caller's (its slot draws each); with a filter the best match is highlighted as the rows change, the highlight staying as the pointer leaves the list, and Enter typed before the highlight caught up picks it; coming back to a list, the caller can have it shown as it was left (`readView`, `pendingView`): the same row highlighted, the same scroll. `Picker` puts it in a popover, or on a phone in a menu at the bottom (`touch`: rows a finger's height, and the list, not the filter, takes the focus, so no on-screen keyboard comes until the filter is tapped); the command menu and the new issue's choosers show it in place. Or rising from below (`fromBelow`, a phone's command menu, mobile D16): the filter under the rows, nothing focusing it until it is tapped — the list holds the focus, the highlighted row its active descendant — the row nearest the filter highlighted as the rows change; ↑/↓ follow the screen, and a key typed while the list holds the focus goes into the filter, focusing it. -->
 <script lang="ts" setup generic="TRow extends FilterListRow">
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { ListboxContent, ListboxFilter, ListboxGroup, ListboxGroupLabel, ListboxItem, ListboxRoot } from 'reka-ui';
@@ -30,6 +30,18 @@ export interface FilterListHint {
   /** In the app's notation (`Enter`). */
   readonly keys: string;
   readonly label: string;
+}
+
+/** Where the list was left: the highlighted row and the scroll, for coming back to it as it was. */
+export interface FilterListView {
+  readonly highlighted: string | null;
+  readonly scrollTop: number;
+}
+
+/** What a caller reaches through a template ref. */
+export interface FilterListHandle {
+  /** Where the list is now, for `pendingView` to bring it back to. */
+  readView(): FilterListView;
 }
 
 /** What the list calls on reka-ui's `ListboxRoot`. */
@@ -109,6 +121,12 @@ const model = defineModel<AcceptableValue | AcceptableValue[]>({ default: null }
 const query = defineModel<string>('query', { default: '' });
 /** The highlighted row's value. */
 const highlighted = defineModel<string | null>('highlighted', { default: null });
+/**
+ * A view ({@link readView}) to show the next time the rows change, or as the list mounts, in place of the best match —
+ * coming back to a list as it was left. Cleared as it is taken; its row missing from the rows, the best match is
+ * highlighted instead. Only with a filter.
+ */
+const pendingView = defineModel<FilterListView | null>('pendingView', { default: null });
 
 const t = useTranslate();
 const listId = useId();
@@ -122,6 +140,8 @@ const overlayScrollbar = ref(false);
 /** On a phone (`fromBelow`, `touch`) the rows keep the full width: its scrollbar shows only while a finger scrolls. */
 const reservesScrollbar = computed(() => !props.fromBelow && props.size !== 'touch');
 let scrollbarObserver: ResizeObserver | undefined;
+/** A view being shown: a frame on, after reka-ui's own highlight of the first row. */
+let viewFrame: number | undefined;
 
 const rows = computed(() => props.groups.flatMap(group => group.rows));
 /** The list, not the filter, takes the focus as it shows, so that no on-screen keyboard comes before a tap. */
@@ -129,14 +149,31 @@ const listHoldsFocus = computed(() => props.fromBelow || props.size === 'touch')
 /** Read out as the highlighted row while the list, not the filter, holds the focus. */
 const activeDescendant = computed(() => (listHoldsFocus.value ? rootRef.value?.highlightedElement?.id : undefined));
 
-// The best match is the one Enter picks: the first row, or from below the last, nearest the filter.
+// The best match is the one Enter picks: the first row, or from below the last, nearest the filter. A view to come back
+// to takes its place.
 watch(
-  () => (props.filterable ? rows.value.map(row => row.value).join('\n') : null),
-  values => {
-    highlightCurrent = false;
-    if (values !== null) {
-      void nextTick(highlightBest);
+  [() => (props.filterable ? rows.value.map(row => row.value).join('\n') : null), pendingView],
+  ([values, view], previous) => {
+    if (values === null) {
+      return;
     }
+
+    if (view) {
+      pendingView.value = null;
+      cancelView();
+      highlightCurrent = false;
+      viewFrame = requestAnimationFrame(() => showView(view));
+      return;
+    }
+
+    // Only the view taken being cleared.
+    if (previous?.[0] === values) {
+      return;
+    }
+
+    cancelView();
+    highlightCurrent = false;
+    void nextTick(highlightBest);
   },
   { immediate: true },
 );
@@ -148,23 +185,64 @@ onMounted(() => {
   // Without a filter the list takes the keys at once: ↓ highlights the first row. From below or on a phone it holds the
   // focus too, so that no on-screen keyboard comes up before the filter is tapped.
   if (!props.filterable || listHoldsFocus.value) {
-    void nextTick(() => listRef.value?.querySelector<HTMLElement>('[role="listbox"]')?.focus());
+    void nextTick(() => getListbox()?.focus());
   }
 
-  // reka-ui highlights the first row once its list has mounted, a few ticks on; from below, the last one after it.
-  if (props.fromBelow) {
+  // reka-ui highlights the first row once its list has mounted, a few ticks on; from below, the last one after it,
+  // unless a view is being shown.
+  if (props.fromBelow && viewFrame === undefined) {
     setTimeout(highlightLast);
   }
 
   // The list resizing (the dialog, the window, its cap reached) can make it start or stop scrolling.
-  const list = listRef.value?.querySelector<HTMLElement>('[role="listbox"]');
+  const list = getListbox();
   if (list && reservesScrollbar.value) {
     scrollbarObserver = new ResizeObserver(measureScrollbar);
     scrollbarObserver.observe(list);
   }
 });
 
-onBeforeUnmount(() => scrollbarObserver?.disconnect());
+onBeforeUnmount(() => {
+  scrollbarObserver?.disconnect();
+  cancelView();
+});
+
+defineExpose<FilterListHandle>({ readView });
+
+/** Where the list is now, for {@link pendingView} to bring it back to. */
+function readView(): FilterListView {
+  return { highlighted: highlighted.value, scrollTop: getListbox()?.scrollTop ?? 0 };
+}
+
+/**
+ * Highlights the view's row, then scrolls as it was (highlighting scrolls the row into view). Run a frame after the rows
+ * changed or the list mounted: after reka-ui's own highlight of the first row, before the list is painted.
+ */
+function showView(view: FilterListView) {
+  viewFrame = undefined;
+  const row = rows.value.find(candidate => candidate.value === view.highlighted && !candidate.disabled);
+  if (!row) {
+    highlightBest();
+    return;
+  }
+
+  rootRef.value?.highlightItem(row.value);
+  const list = getListbox();
+  if (list) {
+    list.scrollTop = view.scrollTop;
+  }
+}
+
+function cancelView() {
+  if (viewFrame !== undefined) {
+    cancelAnimationFrame(viewFrame);
+    viewFrame = undefined;
+  }
+}
+
+function getListbox() {
+  return listRef.value?.querySelector<HTMLElement>('[role="listbox"]');
+}
 
 /**
  * A classic scrollbar takes its own width beside the rows; an overlay one takes none and is drawn over their ends, the
@@ -172,7 +250,7 @@ onBeforeUnmount(() => scrollbarObserver?.disconnect());
  * scroll keeps its rows the full width, its insets equal.
  */
 function measureScrollbar() {
-  const list = listRef.value?.querySelector<HTMLElement>('[role="listbox"]');
+  const list = getListbox();
   if (!list || !reservesScrollbar.value) {
     return;
   }
