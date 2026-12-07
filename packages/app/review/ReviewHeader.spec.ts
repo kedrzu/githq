@@ -24,8 +24,9 @@ test('as it narrows, the place shows a window of the stack one place fewer at a 
     await TenWide.run();
     const frame = assertValue(document.querySelector<HTMLElement>('[tid="header-frame"]'));
 
+    // In 2 px steps: hiding a place for a chevron saves only a square less the chevron, under 10 px with some fonts.
     const fits: LineFit[] = [];
-    for (let width = 1440; width >= 700; width -= 10) {
+    for (let width = 1440; width >= 700; width -= 2) {
         fits.push(await fitAt(frame, width));
     }
 
