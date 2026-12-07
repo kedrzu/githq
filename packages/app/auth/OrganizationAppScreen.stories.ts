@@ -120,3 +120,35 @@ export const PhoneOffline: Story = {
     args: { app: 'phone', otherWaysLink: '/', state: { kind: 'failed', failure: 'offline' }, clientId: CLIENT_ID },
     decorators: phoneDecorators,
 };
+
+/** G28 in the phone app: the app gives expiring tokens: step 1 unfolds with the notice and the setting to change. */
+export const PhoneExpiringToken: Story = {
+    args: {
+        app: 'phone',
+        otherWaysLink: '/',
+        state: { kind: 'failed', failure: 'expiringToken' },
+        clientId: CLIENT_ID,
+        organization: 'acme-health',
+    },
+    decorators: phoneDecorators,
+};
+
+/** G31 in the phone app: opened while signed in through an organization's app. */
+export const PhoneSignedIn: Story = {
+    args: {
+        app: 'phone',
+        otherWaysLink: '/',
+        session: { login: SAMPLE_VIEWER.login, avatarUrl: SAMPLE_VIEWER.avatarUrl, clientId: CLIENT_ID },
+    },
+    decorators: phoneDecorators,
+};
+
+/** In the phone app, opened while signed in through githq's own app. */
+export const PhoneSignedInThroughGithqApp: Story = {
+    args: {
+        app: 'phone',
+        otherWaysLink: '/',
+        session: { login: SAMPLE_VIEWER.login, avatarUrl: SAMPLE_VIEWER.avatarUrl, clientId: null },
+    },
+    decorators: phoneDecorators,
+};
