@@ -13,6 +13,7 @@ import type { BrowserShape, BrowserStorage } from '@/services/Browser.js';
 import { Browser } from '@/services/Browser.js';
 import { Clock } from '@/services/Clock.js';
 import { createTestTabs } from '@/testing/createTestTabs.js';
+import { fakeNativeBridge } from '@/testing/fakeNativeBridge.js';
 import { storedToken } from '@/testing/storedToken.js';
 
 import { createNativeTokenVault } from './NativeTokenVault.js';
@@ -189,7 +190,7 @@ interface FakeNative {
 
 function createFakeNative(): FakeNative {
     const native: FakeNative = {
-        bridge: {
+        bridge: fakeNativeBridge({
             loadToken: () => Promise.resolve({ token: native.kept, keychain: true }),
             saveToken: async token => {
                 await native.saveAfter;
@@ -205,28 +206,7 @@ function createFakeNative(): FakeNative {
                 native.calls.push('token_delete');
                 return Promise.resolve();
             },
-            openExternal: () => Promise.reject(new Error('Not expected')),
-            startDeviceSignIn: () => Promise.reject(new Error('Not expected')),
-            finishDeviceSignIn: () => Promise.reject(new Error('Not expected')),
-            onUpdateState: () => Promise.reject(new Error('Not expected')),
-            checkForUpdate: () => Promise.reject(new Error('Not expected')),
-            setUpdateStream: () => Promise.reject(new Error('Not expected')),
-            updateStatus: () => Promise.reject(new Error('Not expected')),
-            restartToUpdate: () => Promise.reject(new Error('Not expected')),
-            readJobLog: () => Promise.reject(new Error('Not expected')),
-            uploadAttachment: () => Promise.reject(new Error('Not expected')),
-            cancelAttachment: () => Promise.reject(new Error('Not expected')),
-            startLoopbackSignIn: () => Promise.reject(new Error('Not expected')),
-            finishLoopbackSignIn: () => Promise.reject(new Error('Not expected')),
-            cancelLoopbackSignIn: () => Promise.reject(new Error('Not expected')),
-            onWindowResized: () => Promise.reject(new Error('Not expected')),
-            isFullscreen: () => Promise.reject(new Error('Not expected')),
-            onScrollPhase: () => Promise.reject(new Error('Not expected')),
-            takeOpenedLink: () => Promise.reject(new Error('Not expected')),
-            onLinkOpened: () => Promise.reject(new Error('Not expected')),
-            onCloseWindowPressed: () => Promise.reject(new Error('Not expected')),
-            startAuthSession: () => Promise.reject(new Error('Not expected')),
-        },
+        }),
         kept: null,
         calls: [],
         saveAfter: null,

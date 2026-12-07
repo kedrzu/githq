@@ -15,10 +15,11 @@ import type { TokenVaultShape } from '@/auth/TokenVault.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { Browser } from '@/services/Browser.js';
 import type { BrowserShape } from '@/services/Browser.js';
+import { fakeNativeBridge } from '@/testing/fakeNativeBridge.js';
 
 import DesktopSignInPage from './DesktopSignInPage.vue';
 import { NativeBridge } from './NativeBridge.js';
-import type { LoopbackCode, NativeBridgeShape } from './NativeBridge.js';
+import type { LoopbackCode } from './NativeBridge.js';
 
 const VIEWER = { login: 'octocat', name: null, avatarUrl: 'https://avatars.test/octocat' };
 
@@ -133,8 +134,7 @@ function createFakeNative() {
     const invoked: string[] = [];
     const opened: string[] = [];
     const finishes: PromiseWrapper<LoopbackCode>[] = [];
-    const notExpected = () => Promise.reject(new Error('Not expected'));
-    const bridge: NativeBridgeShape = {
+    const bridge = fakeNativeBridge({
         startLoopbackSignIn: () => {
             invoked.push('loopback_start');
             return Promise.resolve({ port: 51_234 });
@@ -153,27 +153,7 @@ function createFakeNative() {
             opened.push(url);
             return Promise.resolve();
         },
-        loadToken: notExpected,
-        saveToken: notExpected,
-        deleteToken: notExpected,
-        startDeviceSignIn: notExpected,
-        finishDeviceSignIn: notExpected,
-        onUpdateState: notExpected,
-        checkForUpdate: notExpected,
-        setUpdateStream: notExpected,
-        updateStatus: notExpected,
-        restartToUpdate: notExpected,
-        readJobLog: notExpected,
-        uploadAttachment: notExpected,
-        cancelAttachment: notExpected,
-        onWindowResized: notExpected,
-        isFullscreen: notExpected,
-        onScrollPhase: notExpected,
-        takeOpenedLink: notExpected,
-        onLinkOpened: notExpected,
-        onCloseWindowPressed: notExpected,
-        startAuthSession: notExpected,
-    };
+    });
 
     return { bridge, invoked, opened, finishes };
 }

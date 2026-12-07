@@ -14,6 +14,7 @@ import { NativeBridge } from '@/desktop/NativeBridge.js';
 import type { AuthSessionAnswer, NativeBridgeShape } from '@/desktop/NativeBridge.js';
 import type { TestRestAnswer } from '@/testing/createTestSession.js';
 import { createTestSession, TEST_START } from '@/testing/createTestSession.js';
+import { fakeNativeBridge } from '@/testing/fakeNativeBridge.js';
 
 import type { PhoneSignInFailure, PhoneSignInState } from './PhoneSignIn.js';
 import { PhoneSignIn } from './PhoneSignIn.js';
@@ -242,10 +243,9 @@ interface FakeSheet {
 }
 
 function createFakeSheet(): FakeSheet {
-    const notExpected = () => Promise.reject(new Error('Not expected'));
     const opened = createPromise();
     const fake: FakeSheet = {
-        bridge: {
+        bridge: fakeNativeBridge({
             startAuthSession: url => {
                 fake.urls.push(url);
                 const answer = createPromise<AuthSessionAnswer>();
@@ -253,30 +253,7 @@ function createFakeSheet(): FakeSheet {
                 opened.resolve();
                 return answer.promise;
             },
-            loadToken: notExpected,
-            saveToken: notExpected,
-            deleteToken: notExpected,
-            openExternal: notExpected,
-            startDeviceSignIn: notExpected,
-            finishDeviceSignIn: notExpected,
-            readJobLog: notExpected,
-            uploadAttachment: notExpected,
-            cancelAttachment: notExpected,
-            startLoopbackSignIn: notExpected,
-            finishLoopbackSignIn: notExpected,
-            cancelLoopbackSignIn: notExpected,
-            onUpdateState: notExpected,
-            checkForUpdate: notExpected,
-            setUpdateStream: notExpected,
-            updateStatus: notExpected,
-            restartToUpdate: notExpected,
-            onWindowResized: notExpected,
-            isFullscreen: notExpected,
-            onScrollPhase: notExpected,
-            takeOpenedLink: notExpected,
-            onLinkOpened: notExpected,
-            onCloseWindowPressed: notExpected,
-        },
+        }),
         urls: [],
         answers: [],
         opened: opened.promise,
