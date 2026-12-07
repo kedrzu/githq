@@ -52,9 +52,10 @@ desktop app's code that you copy to github.com ([why not the desktop's way](DECI
 already sees every token when it renews it every eight hours, so keeping it out of the first sign-in would protect
 nothing.
 
-For the same reason the desktop app gives up its code-copying sign-in and does the same: the browser opens on
-GitHub's consent page, you tap Authorize, and the browser hands you back to githq. One way to sign in, in every app
-([why the desktop follows](DECISIONS.md#d4)).
+The desktop app reached the same conclusion on its own: it now opens GitHub's consent page in the browser and takes
+the answer back on a port of its own computer, and the code you copy to github.com is left only for an
+organization's own OAuth App ([how the desktop signs in](../githq/DECISIONS.md#d23)). The phone keeps that second way
+too: someone whose organization runs its own app for githq signs in with it on the phone as everywhere else.
 
 One more door exists only in the phone app: a small "Sign in with a token" link. It is for Apple's reviewers, who
 cannot get past GitHub's own sign-in page with a shared account — GitHub asks a new device for a code sent by email,
@@ -77,12 +78,10 @@ The versions are the desktop's: an iPhone only accepts three numbers as a versio
 
 Each step is something the owner can try:
 
-1. **One sign-in for the desktop.** The desktop app signs in through the browser and comes back to the app; the
-   code-copying sign-in is gone. This needs nothing from the phone and lands on its own.
-2. **githq on the owner's iPhone.** The phone build, the iOS project, the sign-in sheet, the token in the Keychain
+1. **githq on the owner's iPhone.** The phone build, the iOS project, the sign-in sheet, the token in the Keychain
    and the reviewer's token link, installed from Xcode.
-3. **Every merge on the iPhone.** CI sends each Development build to TestFlight.
-4. **In the App Store.** The demo account, the first submission, and Stable releases going to the App Store.
+2. **Every merge on the iPhone.** CI sends each Development build to TestFlight.
+3. **In the App Store.** The demo account, the first submission, and Stable releases going to the App Store.
 
 ## Left for later
 

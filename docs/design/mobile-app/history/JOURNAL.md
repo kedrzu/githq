@@ -51,3 +51,11 @@ Append-only. One line per decision, rejection or answer from the owner.
   Settled: the token exchange runs on the native side (recorded under D3). Put to the owner: the system browser
   instead of iOS's sign-in sheet (no Swift plugin), and a 2FA account with its TOTP secret in the review notes
   instead of the token link.
+- 2026-12-07 — Main moved on (72 commits). #399 built the desktop's sign-in as a loopback redirect to `127.0.0.1` with
+  PKCE and `POST /api/auth/desktop/token` (open CORS, loopback `redirectUri` only), kept the Device Flow for an
+  organization's own app (#397, githq D50), and rejected a deep link back through githq.dev ("Open githq?",
+  unreliable on Linux, another app can register `githq://`). Retired D4 to history; removed this design's
+  supersession note from githq D23; dropped build step 1 (done). D7's shared list now names the PKCE exchange and
+  D50's Device Flow. #337 moved the changelog into Settings · Updates (desktop only), so "what changed" is no longer
+  a shared piece. `apple-app-site-association` already exists on githq.dev for the desktop's links (#223). Put to the
+  owner: the phone's sign-in mechanism given that the desktop is loopback.

@@ -106,28 +106,6 @@ expire after 8 hours and every refresh goes through the Worker ([githq D1](../gi
 - The Device Flow, as on the desktop — no client secret and the token never touches the Worker, but copying and
   pasting a code on a phone is too clumsy for a first sign-in (owner).
 
-## D4
-
-**The desktop app signs in the same way as the phone app: GitHub's web flow through the Worker, with PKCE, landing
-back in the app through the `githq://` address; the Device Flow goes from githq entirely.** (2026-11-15, owner)
-
-On the desktop the consent screen opens in the system browser, and the Worker's bounce to `githq://` reaches the
-app through the deep link it already registers ([desktop deep links](../../decisions/desktop-deep-links-and-web-hand-off.md)).
-The Worker's callback path, its bounce and the PKCE exchange are one mechanism for both apps; only what opens the
-consent screen differs (iOS's sign-in sheet, the desktop's browser).
-
-**Why.** The desktop's reason for the Device Flow — the token never passes through our server — stopped holding once
-every 8-hour refresh went through the Worker ([D3](#d3)). One way to sign in in the native apps is one thing to
-build, test and explain.
-
-**Rejected.**
-
-- Keeping the Device Flow on the desktop next to the web flow on the phone — it works and costs nothing to keep, but
-  two sign-ins to maintain for no remaining reason (owner; the design agent had recommended keeping it).
-- A loopback redirect on the desktop (a local port catching the callback) — rejected for the desktop originally
-  because it needed the client secret in the app; with the Worker doing the exchange that is gone, but it would
-  still be a second mechanism beside the phone's.
-
 ## D5
 
 **The iPhone app follows the desktop's two streams: every Development build also goes to TestFlight, and every
@@ -203,9 +181,11 @@ code shared with the desktop goes into both native targets, and what belongs to 
 time. One `mobile` target serves iOS and Android; Tauri settles what differs between them.** (2026-11-16, design
 agent's proposal, accepted by the owner)
 
-Shared by both native targets: the bridge to Tauri, the sign-in through `githq://` ([D4](#d4)), the token store, opening
-links, the "what changed" list after an update. Desktop only: the updater and its status bar segment, the stream choice
-in Settings, the macOS window controls. Phone only: the token link ([D6](#d6)). iOS runs its own build through a
+Shared by both native targets: the bridge to Tauri, the PKCE exchange at the Worker, an organization's own app's
+Device Flow ([githq D50](../githq/DECISIONS.md#d50)), the token store, opening links. What opens GitHub's consent
+screen differs: the desktop's loopback listener ([githq D23](../githq/DECISIONS.md#d23)), the phone's sign-in sheet
+([D3](#d3)). Desktop only: the updater and its status bar segment, the stream choice
+in Settings · Updates, the macOS window controls. Phone only: the token link ([D6](#d6)). iOS runs its own build through a
 platform config file of Tauri's, so `tauri ios build` builds the `mobile` target.
 
 **Why.** It is how the desktop's code is kept out of the web today — a build target, with a script after the build that
