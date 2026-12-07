@@ -4,13 +4,13 @@ import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { KeyRound } from 'lucide-vue-next';
 import { computed } from 'vue';
 import type { LocationQueryRaw } from 'vue-router';
-import { RouterLink } from 'vue-router';
 
 import type { OrganizationApp } from '@/auth/OrganizationApps.js';
 import { TOKEN_SIGN_IN_PATH } from '@/auth/routeAccess.js';
 import type { SignInBannerFailure } from '@/auth/SignInBannerFailure.js';
 import SignInBanner from '@/auth/SignInBanner.vue';
 import SignInColumn from '@/auth/SignInColumn.vue';
+import Button from '@/components/Button.vue';
 
 import * as l from './MobileSignIn.loc.js';
 
@@ -56,24 +56,15 @@ const tokenLink = computed(() => ({ path: TOKEN_SIGN_IN_PATH, query: props.retur
         @forget="emit('forget', $event)"
       />
       <!-- Disabled while signing in (IP4): dimmed, and a tap goes nowhere. -->
-      <RouterLink
-        v-slot="{ href, navigate }"
-        :to="tokenLink"
-        custom
+      <Button
+        :class="css.mobileSignIn_token"
+        variant="link"
+        :icon="KeyRound"
+        :link="tokenLink"
+        :disabled="busy"
       >
-        <a
-          :class="[css.mobileSignIn_token, busy && css.mobileSignIn_token_disabled]"
-          :href="href"
-          :aria-disabled="busy || undefined"
-          @click="event => (busy ? event.preventDefault() : navigate(event))"
-        >
-          <KeyRound
-            :class="css.mobileSignIn_tokenIcon"
-            aria-hidden="true"
-          />
-          {{ t(l.tokenSignIn) }}
-        </a>
-      </RouterLink>
+        {{ t(l.tokenSignIn) }}
+      </Button>
     </main>
   </div>
 </template>
@@ -97,28 +88,16 @@ const tokenLink = computed(() => ({ path: TOKEN_SIGN_IN_PATH, query: props.retur
 }
 
 .mobileSignIn_token {
-  @include focus-ring;
+  --button-size-radius: #{$radius-md};
+  --button-icon-size: 13px;
 
-  display: flex;
-  gap: $spacing-6;
-  align-items: center;
-  justify-content: center;
   align-self: stretch;
   min-height: $touch-target-size;
   font-size: $font-size-md;
   color: $color-fg-dim;
-  text-decoration: none;
-  border-radius: $radius-md;
-}
 
-.mobileSignIn_token_disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.mobileSignIn_tokenIcon {
-  flex: none;
-  width: 13px;
-  height: 13px;
+  &[aria-disabled='true'] {
+    opacity: 0.5;
+  }
 }
 </style>
