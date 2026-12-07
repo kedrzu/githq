@@ -1,12 +1,13 @@
 import { composeStories } from '@storybook/vue3';
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import type { Locator } from 'vitest/browser';
 
 import { assert } from '@nzyme/utils/assert.js';
 
 import * as stories from './FilterList.stories.jsx';
 
-const { Filtered } = composeStories(stories);
+const { Filtered, Levels } = composeStories(stories);
 
 test('typed text narrows the rows and Enter picks the best match at once', async () => {
     await Filtered.run();
@@ -82,3 +83,69 @@ test('a finger lifting off a scrolled list leaves the highlight and the scroll a
     await expect.element(apple).toHaveAttribute('data-highlighted');
     expect(list.scrollTop).toBe(scrolled);
 });
+
+test.each([
+    { name: 'stays on the page', remount: false, fromBelow: false },
+    { name: 'mounts again', remount: true, fromBelow: false },
+    { name: 'stays on the page, from below', remount: false, fromBelow: true },
+    { name: 'mounts again, from below', remount: true, fromBelow: true },
+])('a list coming back as it $name shows the row and the scroll it was left at', async ({ remount, fromBelow }) => {
+    await Levels.run({ args: { ...Levels.args, remount, fromBelow } });
+    const fruit27 = page.getByRole('option', { name: 'Fruit 27' });
+
+    // Fruit 27 highlighted with the list scrolled to its end, past where highlighting the row from the top scrolls it.
+    if (fromBelow) {
+        await expect.element(page.getByRole('option', { name: 'Fruit 30' })).toHaveAttribute('data-highlighted');
+    } else {
+        await userEvent.keyboard('{ArrowUp}');
+    }
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
+    await expect.element(fruit27).toHaveAttribute('data-highlighted');
+    const listbox = page.getByRole('listbox', { name: 'Fruit' });
+    getElement(listbox).scrollTop = getElement(listbox).scrollHeight;
+    const left = getElement(listbox).scrollTop;
+    getElement(listbox).scrollTop = 0;
+    fruit27.element().scrollIntoView({ block: 'nearest' });
+    expect(getElement(listbox).scrollTop).toBeLessThan(left);
+    getElement(listbox).scrollTop = left;
+
+    await userEvent.keyboard('{Tab}');
+    await expect.element(page.getByRole('listbox', { name: 'Fruit' })).not.toBeInTheDocument();
+    if (remount) {
+        await userEvent.click(page.getByRole('button', { name: 'Back' }));
+    } else {
+        await expect.element(page.getByRole('option', { name: 'Carrot' })).toBeVisible();
+        await userEvent.keyboard('{Backspace}');
+    }
+
+    // Past reka-ui's own highlight of the first row, and from below of the last.
+    await expect.element(fruit27).toHaveAttribute('data-highlighted');
+    await settle();
+    await expect.element(fruit27).toHaveAttribute('data-highlighted');
+    expect(getElement(page.getByRole('listbox', { name: 'Fruit' })).scrollTop).toBe(left);
+
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByTestId('picked')).toHaveTextContent('Picked: fruit-27');
+
+    // Typing goes back to the best match.
+    await userEvent.keyboard('2');
+    const best = fromBelow ? page.getByRole('option').last() : page.getByRole('option').first();
+    await expect.element(best).toHaveAttribute('data-highlighted');
+    await settle();
+    await expect.element(best).toHaveAttribute('data-highlighted');
+    await expect.element(fruit27).not.toHaveAttribute('data-highlighted');
+});
+
+function getElement(locator: Locator) {
+    const element = locator.element();
+    assert(element instanceof HTMLElement);
+    return element;
+}
+
+/** Lets every highlight the list or reka-ui schedules (ticks, timeouts, a frame) run. */
+async function settle() {
+    await new Promise(requestAnimationFrame);
+    await new Promise(resolve => {
+        setTimeout(resolve, 50);
+    });
+}
