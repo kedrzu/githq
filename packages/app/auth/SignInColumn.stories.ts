@@ -35,6 +35,9 @@ export const Desktop: Story = { args: { app: 'desktop' } };
 /** S9: the desktop app's, with two remembered apps. */
 export const DesktopRememberedApps: Story = { args: { app: 'desktop', apps: [ACME, TYPED_ID] } };
 
+/** The desktop app opening GitHub in the browser: Sign in with GitHub busy, the remembered apps and the other way in disabled. */
+export const DesktopSigningIn: Story = { args: { app: 'desktop', apps: [ACME, TYPED_ID], busy: true } };
+
 /** MB275: the web's Sign in page on a phone, its column at the phone's width. */
 export const Phone: Story = {
     decorators: [() => ({ template: '<div style="width: 350px"><story /></div>' }), withPhoneLayout(true)],

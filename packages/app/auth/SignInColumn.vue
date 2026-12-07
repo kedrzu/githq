@@ -6,7 +6,7 @@ import { provideContext } from '@nzyme/vue-utils/context.js';
 import { BookLock, Building2, Github, HardDrive, Plus, SquareKanban, X } from 'lucide-vue-next';
 import { computed, ref, useId, watch } from 'vue';
 import type { LocationQueryRaw } from 'vue-router';
-import { RouterLink, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 import { bindCommand } from '@/commands/bindCommand.js';
 import { next, previous, signIn } from '@/commands/definitions/index.js';
@@ -162,31 +162,39 @@ function moveHighlight(step: number) {
               :class="[css.signInColumn_app, app === highlightedApp && css.signInColumn_app__highlighted]"
               tid="sign-in-remembered-app"
             >
-              <RouterLink
-                :class="css.signInColumn_appLink"
-                :to="getAppLink(app)"
-                :aria-keyshortcuts="app === highlightedApp ? keyOf(signIn) : undefined"
-              >
-                <span :class="css.signInColumn_appTile">
-                  <Building2
-                    :class="css.signInColumn_appIcon"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span :class="css.signInColumn_appText">
-                  <span
-                    v-if="app.organization"
-                    :class="css.signInColumn_appOrganization"
-                    >{{ app.organization }}</span
-                  >
-                  <span :class="css.signInColumn_appClientId">{{ app.clientId }}</span>
-                </span>
-                <Kbd
-                  v-if="app === highlightedApp"
-                  :keys="keyOf(signIn)"
-                  tone="onLight"
-                />
-              </RouterLink>
+              <!-- Disabled while signing in, as the other ways in: dimmed, and a tap goes nowhere. -->
+              <div :class="css.signInColumn_appCell">
+                <Button
+                  :class="css.signInColumn_appLink"
+                  variant="link"
+                  block
+                  :link="getAppLink(app)"
+                  :disabled="busy"
+                  :keyshortcuts="app === highlightedApp ? keyOf(signIn) : undefined"
+                >
+                  <span :class="css.signInColumn_appRow">
+                    <span :class="css.signInColumn_appTile">
+                      <Building2
+                        :class="css.signInColumn_appIcon"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span :class="css.signInColumn_appText">
+                      <span
+                        v-if="app.organization"
+                        :class="css.signInColumn_appOrganization"
+                        >{{ app.organization }}</span
+                      >
+                      <span :class="css.signInColumn_appClientId">{{ app.clientId }}</span>
+                    </span>
+                    <Kbd
+                      v-if="app === highlightedApp"
+                      :keys="keyOf(signIn)"
+                      tone="onLight"
+                    />
+                  </span>
+                </Button>
+              </div>
               <IconButton
                 :class="css.signInColumn_forget"
                 :icon="X"
@@ -411,9 +419,22 @@ function moveHighlight(step: number) {
   border-color: transparent;
 }
 
-.signInColumn_appLink {
-  @include focus-ring;
+// The row's link takes the rest of the row beside its ×.
+.signInColumn_appCell {
+  flex: 1;
+  min-width: 0;
+}
 
+// A `link` button drawing nothing of its own: the row inside draws it. Dimmed while signing in.
+.signInColumn_appLink {
+  --button-radius: 7px;
+
+  &[aria-disabled='true'] {
+    opacity: 0.4;
+  }
+}
+
+.signInColumn_appRow {
   display: flex;
   flex: 1;
   gap: $spacing-12;
@@ -422,8 +443,7 @@ function moveHighlight(step: number) {
   min-height: 52px;
   padding: $spacing-8 $spacing-8 $spacing-8 $spacing-12;
   color: var(--sign-in-app-fg);
-  text-decoration: none;
-  border-radius: 7px;
+  white-space: normal;
 }
 
 .signInColumn_appTile {

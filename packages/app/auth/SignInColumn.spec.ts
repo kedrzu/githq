@@ -4,7 +4,8 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './SignInColumn.stories.js';
 
-const { OneRememberedApp, Phone, PhoneRememberedApp, TwoRememberedApps, Web } = composeStories(stories);
+const { DesktopSigningIn, OneRememberedApp, Phone, PhoneRememberedApp, TwoRememberedApps, Web } =
+    composeStories(stories);
 
 test('with no app remembered, Enter signs in with GitHub, and the organization app is one link away', async () => {
     const { onSignIn } = Web.args;
@@ -29,12 +30,26 @@ test("a remembered app's row starts its sign-in, keeping where to go; GitHub's o
         .element(page.getByRole('link', { name: 'acme-health Ov23liA7fQk2mZ9xWb4e' }))
         .toHaveAttribute('href', '/auth/organization-app?next=/pulls&client_id=Ov23liA7fQk2mZ9xWb4e');
     await expect
+        .element(page.getByRole('link', { name: 'acme-health Ov23liA7fQk2mZ9xWb4e' }))
+        .not.toHaveAttribute('aria-disabled');
+    await expect
         .element(page.getByRole('link', { name: 'Use another app' }))
         .toHaveAttribute('href', '/auth/organization-app?next=/pulls');
     await expect.element(page.getByText('Prefer not to approve a third-party app?')).not.toBeInTheDocument();
 
     await userEvent.click(page.getByRole('button', { name: 'Sign in with GitHub' }));
     expect(onSignIn).toHaveBeenCalledTimes(1);
+});
+
+test('while signing in, the remembered apps are disabled with the other way in', async () => {
+    await DesktopSigningIn.run();
+
+    for (const name of ['acme-health Ov23liA7fQk2mZ9xWb4e', 'Ov23liKd3sP8vYt1nQ6r', 'Use another app']) {
+        await expect.element(page.getByRole('link', { name })).toHaveAttribute('aria-disabled', 'true');
+    }
+    await expect
+        .element(page.getByRole('button', { name: 'Sign in with GitHub', exact: false }))
+        .toHaveAttribute('aria-busy', 'true');
 });
 
 test('↑↓ move between the remembered apps and Enter opens the highlighted one, not GitHub', async () => {
