@@ -23,6 +23,7 @@ export class SettingsScreenHarness {
             | 'Display'
             | 'Privacy'
             | 'Projects'
+            | 'Pull requests'
             | 'Repositories'
             | 'Sync settings'
             | 'Updates',

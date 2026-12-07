@@ -1,0 +1,18 @@
+label:
+  en: New separator
+add:
+  en: Add
+cancel:
+  en: Cancel
+hint:
+  en: A · stands for a space, and spaces count.
+empty:
+  en: Only spaces. A separator needs a character besides spaces.
+tooLong:
+  en: Too long. A separator has at most {max} characters.
+lineBreak:
+  en: A line break. Titles have none, so it would never split one.
+duplicate:
+  en: This one is already in the list.
+tooMany:
+  en: The list is full. Remove a separator to add another; it holds up to {max}.

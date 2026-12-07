@@ -52,13 +52,13 @@ test('`1` to `7` and the tabs switch the sections, kept in the address', async (
     await expect(settings.reviewComment('Send it at once')).toBeChecked();
     await expect(shell.statusBar).toContainText('Up to date · saving is off');
 
-    await page.keyboard.press('5');
+    await page.keyboard.press('6');
     await expect(page).toHaveURL('/settings?tab=privacy');
     await expect(settings.section('Privacy')).toHaveAttribute('aria-pressed', 'true');
     await expect(settings.usageStatisticsSwitch).toBeChecked();
     await expect(shell.statusBar).toContainText('Up to date · saving is off');
 
-    await page.keyboard.press('6');
+    await page.keyboard.press('7');
     await expect(page).toHaveURL('/settings?tab=sync');
     await expect(shell.statusBar).not.toContainText('saving is off');
     await expect(settings.section('Sync settings')).toHaveAttribute('aria-pressed', 'true');
@@ -66,7 +66,7 @@ test('`1` to `7` and the tabs switch the sections, kept in the address', async (
     await expect(tracking.openButton).toHaveCount(0);
     await expect(account.signOutButton).toHaveCount(0);
 
-    await page.keyboard.press('7');
+    await page.keyboard.press('8');
     await expect(page).toHaveURL('/settings?tab=account');
     await expect(account.signOutButton).toBeVisible();
     await expect(tracking.openButton).toHaveCount(0);

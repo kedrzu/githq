@@ -78,6 +78,8 @@ const props = withDefaults(
     inStack?: StackName | null;
     /** Says how long its draft review has waited, rather than when it last changed (the draft reviews, CR34). */
     draftAge?: boolean;
+    /** A sample of a row, not a pull request to act on (Settings' preview of stack titles): no Merge or Open on GitHub. */
+    sample?: boolean;
   }>(),
   {
     people: 'author',
@@ -388,7 +390,7 @@ const nestedFact = computed(() => (shown.value.has('status') ? facts.checksCount
         />
         <!-- Neither merging it nor opening it is opening the row. -->
         <Button
-          v-if="facts.status?.backToMerge && shown.has('status') && mergeable"
+          v-if="facts.status?.backToMerge && shown.has('status') && mergeable && !sample"
           variant="link"
           size="sm"
           :icon="GitMerge"
@@ -399,7 +401,7 @@ const nestedFact = computed(() => (shown.value.has('status') ? facts.checksCount
           {{ t(l.backToMerge) }}
         </Button>
         <Button
-          v-else-if="facts.status?.readyToMerge && shown.has('status') && mergeable"
+          v-else-if="facts.status?.readyToMerge && shown.has('status') && mergeable && !sample"
           variant="link"
           size="sm"
           :icon="onQueueBranch ? ListPlus : GitMerge"
@@ -410,7 +412,7 @@ const nestedFact = computed(() => (shown.value.has('status') ? facts.checksCount
           {{ onQueueBranch ? t(l.addToQueue) : t(l.merge) }}
         </Button>
         <Button
-          v-else-if="facts.status?.readyToMerge && shown.has('status')"
+          v-else-if="facts.status?.readyToMerge && shown.has('status') && !sample"
           variant="link"
           size="sm"
           :link="item.url"

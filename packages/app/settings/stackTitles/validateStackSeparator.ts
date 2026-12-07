@@ -9,8 +9,11 @@
  */
 export type StackSeparatorError = 'empty' | 'tooLong' | 'lineBreak' | 'duplicate' | 'tooMany';
 
-const MAX_LENGTH = 10;
-const MAX_SEPARATORS = 8;
+/** The most characters a separator holds. */
+export const STACK_SEPARATOR_MAX_LENGTH = 10;
+
+/** The most separators a convention holds. */
+export const STACK_SEPARATORS_MAX = 8;
 
 /**
  * Why `value` cannot join the separators `existing`, `null` when it can. Spaces around it are part of it and kept:
@@ -27,7 +30,7 @@ export function validateStackSeparator(value: string, existing: readonly string[
         return 'lineBreak';
     }
 
-    if (value.length > MAX_LENGTH) {
+    if (value.length > STACK_SEPARATOR_MAX_LENGTH) {
         return 'tooLong';
     }
 
@@ -35,5 +38,5 @@ export function validateStackSeparator(value: string, existing: readonly string[
         return 'duplicate';
     }
 
-    return existing.length >= MAX_SEPARATORS ? 'tooMany' : null;
+    return existing.length >= STACK_SEPARATORS_MAX ? 'tooMany' : null;
 }
