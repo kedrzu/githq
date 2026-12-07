@@ -192,22 +192,26 @@ test("D15: ⌘K opens the menu; a key that could be typing is text there, any ot
     await expect.element(field).not.toBeInTheDocument();
 });
 
-test("D15: an action's key with a level moves the open menu to it; pressed there it keeps the text", async () => {
+test("D15: an action's key with a level moves the open menu to it; pressed there it closes the menu", async () => {
     await runWithPointerAway(Levels);
+    const dialog = page.getByRole('dialog', { name: 'Command menu' });
     const level = page.getByRole('listbox', { name: 'Follow people…' });
 
     await userEvent.keyboard('gr{ControlOrMeta>}p{/ControlOrMeta}');
     await expect.element(level).toBeInTheDocument();
-    const field = page.getByRole('dialog', { name: 'Command menu' }).getByRole('textbox');
-    await expect.element(field).toHaveValue('');
-
-    await userEvent.keyboard('gr{ControlOrMeta>}p{/ControlOrMeta}');
-    await expect.element(field).toHaveValue('gr');
+    await expect.element(dialog.getByRole('textbox')).toHaveValue('');
 
     // Back at the top, the same key enters it again.
-    await userEvent.keyboard('{Backspace}{Backspace}{Backspace}');
+    await userEvent.keyboard('{Backspace}');
     await expect.element(level).not.toBeInTheDocument();
     await userEvent.keyboard('{ControlOrMeta>}p{/ControlOrMeta}');
+    await expect.element(level).toBeInTheDocument();
+
+    await userEvent.keyboard('gr{ControlOrMeta>}p{/ControlOrMeta}');
+    await expect.element(dialog).not.toBeInTheDocument();
+
+    // Held down, it opens the level once and leaves it open.
+    await userEvent.keyboard('{ControlOrMeta>}{p>3/}{/ControlOrMeta}');
     await expect.element(level).toBeInTheDocument();
 });
 
@@ -226,13 +230,20 @@ test('⌘K closes the open menu and opens it again; held down it does either onc
     await expect.element(field).not.toBeInTheDocument();
 });
 
-test('⌘K in a submenu closes the whole menu, where Escape only steps back', async () => {
+test('⌘K in a submenu starts the menu over at the top, where the next ⌘K closes it', async () => {
     await OnOpenItem.run();
+    const dialog = page.getByRole('dialog', { name: 'Command menu' });
+    const field = dialog.getByRole('textbox');
 
-    await userEvent.keyboard('label{ArrowRight}');
+    await userEvent.keyboard('label{ArrowRight}gr');
     await expect.element(page.getByRole('listbox', { name: 'Add or remove labels' })).toBeInTheDocument();
     await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
-    await expect.element(page.getByRole('dialog', { name: 'Command menu' })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
+    await expect.element(field).toHaveValue('');
+    await expect.element(field).toHaveFocus();
+
+    await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
+    await expect.element(dialog).not.toBeInTheDocument();
 });
 
 test('E3: places and items from the local copy by name and number; an untracked owner/name opens its repository', async () => {
@@ -626,6 +637,9 @@ test("reopened straight into an action's level, the menu steps back to a fresh t
     await expect.element(page.getByRole('option', { name: /^Repositories/u })).toHaveAttribute('data-highlighted');
     await userEvent.keyboard('{ArrowRight}');
     await expect.element(page.getByRole('listbox', { name: 'Repositories' })).toBeInTheDocument();
+    // ⌘K takes a level back to the top, then closes the menu.
+    await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
+    await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
     await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
     await expect.element(page.getByRole('dialog', { name: 'Command menu' })).not.toBeInTheDocument();
 

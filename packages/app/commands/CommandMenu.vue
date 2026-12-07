@@ -1,4 +1,4 @@
-<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and Tab or → enter what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), to it as it was left — the text, the row, the scroll; at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, unless it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
+<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and Tab or → enter what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), to it as it was left — the text, the row, the scroll; at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. ⌘K closes it at the top and starts it over from a level. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, or closes it when it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
 <script lang="ts">
 /** The most options a submenu draws: one may offer every item of the local copy; typing finds the rest. */
 export const SUBMENU_LIMIT = 100;
@@ -78,7 +78,7 @@ const props = withDefaults(
     /**
      * How it was asked to open: in an action's submenu (its key was pressed, and it has no other way to run), or with
      * the place's parts first under their own heading (the phone's command line, mobile D17). A new request while
-     * open moves it to that action's level (commands D15).
+     * open moves it to that action's level, the top for none, or closes it when that level is shown (commands D15).
      */
     request?: CommandMenuRequest | null;
   }>(),
@@ -324,26 +324,27 @@ watch(
   open,
   isOpen => {
     if (isOpen) {
-      query.value = '';
-      subjectRemoved.value = false;
-      repositoryRemoved.value = false;
-      formValues.value = {};
-      leftLevels.value = [];
-      pendingView.value = null;
-      // Straight into an action's level: the top was never shown, so there is nothing of it to come back to.
-      const start = props.request?.commandId;
-      path.value = start ? [start] : [];
+      startAt(props.request?.commandId ?? null);
     }
   },
   { immediate: true },
 );
 
-// An action's key pressed while open (commands D15): its level, unless that is the one shown, whose text stays.
+// ⌘K or an action's key pressed while open (commands D15): the key of the level shown closes the menu, the way it
+// opened it; ⌘K below the top starts the menu over, and an action's key enters its level.
 watch(
   () => props.request,
   (request, before) => {
-    const start = request?.commandId;
-    if (open.value && before && start && !(path.value.length === 1 && path.value[0] === start)) {
+    if (!open.value || !before || !request) {
+      return;
+    }
+
+    const start = request.commandId;
+    if (start === null ? path.value.length === 0 : path.value.length === 1 && path.value[0] === start) {
+      open.value = false;
+    } else if (start === null) {
+      startAt(null);
+    } else {
       enterLevel([start]);
     }
   },
@@ -601,6 +602,18 @@ function submitForm(values: CommandFormValues) {
   const shown = form.value;
   open.value = false;
   shown?.submit(values);
+}
+
+/** The menu as just opened: nothing typed or taken out, at the top or in the action's level, no level to step back to. */
+function startAt(commandId: string | null) {
+  query.value = '';
+  subjectRemoved.value = false;
+  repositoryRemoved.value = false;
+  formValues.value = {};
+  leftLevels.value = [];
+  pendingView.value = null;
+  // Straight into an action's level: the top was never shown, so there is nothing of it to come back to.
+  path.value = commandId ? [commandId] : [];
 }
 
 function enterLevel(target: readonly string[]) {
