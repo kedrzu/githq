@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { OrganizationApps } from '@/auth/OrganizationApps.js';
@@ -31,6 +31,12 @@ const failure = computed<SignInBannerFailure | null>(() => {
   }
 
   return readSignInFailure(route.query.failed) ?? (vault.persistent || keychainDismissed.value ? null : 'noKeychain');
+});
+
+// The sheet's failure is the app's, but it explains only the attempt made here: a sign-in another way, and the sign-in
+// page shown again after a sign-out, must not bring it back.
+onUnmounted(() => {
+  phoneSignIn.dismiss();
 });
 
 function signIn() {
