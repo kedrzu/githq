@@ -34,7 +34,7 @@ import AppCommands from './AppCommands.vue';
 // The desktop app's sections too: the update commands hang under Updates. On the web they are not, whatever the state.
 vi.mock('@/settings/settingsRoutes.js', async importOriginal => ({
     ...(await importOriginal<typeof settingsRoutes>()),
-    SETTINGS_SECTIONS: ['repositories', 'projects', 'display', 'review', 'sync', 'account', 'updates'],
+    SETTINGS_SECTIONS: ['repositories', 'projects', 'display', 'review', 'pullRequests', 'sync', 'account', 'updates'],
 }));
 
 test('`,` opens Settings; with nothing typed the menu offers it once, with its key, and nothing that hangs under it', async () => {
@@ -55,6 +55,7 @@ test('`,` opens Settings; with nothing typed the menu offers it once, with its k
         'Projects',
         'Display',
         'Code review',
+        'Pull requests',
         'Sync settings',
         'Account',
         'Updates',
@@ -572,7 +573,9 @@ test('"api pull" finds the repository\'s Pull requests; "pull" alone no row of a
     const menu = page.getByRole('listbox', { name: 'Command menu' });
     await userEvent.keyboard('pull');
     await expect.element(menu.getByRole('option', { name: /^My pull requests/ })).toBeInTheDocument();
-    await expect.element(menu.getByRole('option', { name: /→ Pull requests/ })).not.toBeInTheDocument();
+    // Settings' own section is found by it; no repository's level row is.
+    await expect.element(menu.getByRole('option', { name: /^Settings\s*→\s*Pull requests$/u })).toBeInTheDocument();
+    await expect.element(menu.getByRole('option', { name: /^acme\/api\s*→\s*Pull requests/u })).not.toBeInTheDocument();
 
     await userEvent.keyboard('{Escape}');
     await openMenu();

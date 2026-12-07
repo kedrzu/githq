@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { fn } from 'storybook/test';
 
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { SAMPLE_WORKFLOWS_NOW, sampleStoredWorkflows } from '@/testing/sampleWorkflows.js';
 
 import RepositorySettingsView from './RepositorySettingsView.vue';
@@ -55,11 +56,14 @@ const meta = {
             viewerDefaultCommitEmail: 'michal@kedrzu.dev',
             viewerPossibleCommitEmails: ['michal@kedrzu.dev', 'michal@fitloop.dev'],
         },
+        stackTitles: undefined,
+        globalStackTitles: DEFAULT_STACK_TITLE_CONVENTION,
         onBack: fn(),
         onUntrack: fn(),
         onWorkflowSettings: fn(),
         onOwnerCommitEmail: fn(),
         onRepositoryCommitEmail: fn(),
+        onRepositoryStackTitles: fn(),
     },
     // As tall as Settings' section, like in the app.
     render: args => ({
@@ -78,6 +82,9 @@ type Story = StoryObj<typeof meta>;
  * default branch alone.
  */
 export const Synced: Story = {};
+
+/** T38: stacks named by its own convention, the colon beside the defaults. */
+export const OwnStackTitles: Story = { args: { stackTitles: { enabled: true, separators: [':', '—', '–'] } } };
 
 /** W7: main plus `v*`, which catches the branch v2-experiment beside the release candidates. */
 export const WithPattern: Story = { args: { workflowSettings: { defaultBranch: true, refs: ['v*'] } } };
@@ -116,8 +123,8 @@ export const Refused: Story = { args: { status: { kind: 'refused' } } };
 export const Hidden: Story = { args: { status: { kind: 'hidden' } } };
 
 /**
- * MB152: on a phone, one column in the screen's scroll: its head, Tracking with Stop tracking, Commit email, then
- * Workflow alerts.
+ * MB152, MB279: on a phone, one column in the screen's scroll: its head, Tracking with Stop tracking, Commit email,
+ * Stacked pull requests, then Workflow alerts.
  */
 export const Phone: Story = {
     args: { phone: true, workflowSettings: { defaultBranch: true, refs: ['v*'] } },

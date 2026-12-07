@@ -82,13 +82,20 @@ requests in my work.
 **A stack's name is the part its pull requests' titles share before a dash ("Offline queue — Store edits locally"), otherwise
 the title of the issue it closes, otherwise the title of its first pull request, with the count. Inside the stack each pull
 request shows its own part of the title.** (2026-11-01, owner, on the design agent's proposal; amended 2026-12-04, owner: the
-title convention first)
+title convention first; amended 2026-12-07, owner: the convention is configurable)
 
 **The convention (2026-12-04).** A title splits at its first em dash `—` or en dash `–`, spaces around it optional, both parts
 trimmed; with no such dash, or an empty part, it does not split, and a plain hyphen never does. `A — B — C` is stack `A`, own
 part `B — C`. The stack part most pull requests of the copy share (exact, case-sensitive) names the stack; a tie goes to the
 earliest member's. Fallback is per pull request: one with no dash or another stack part shows its full title and changes
 nothing for the others. With no conforming title, the rules below apply as before.
+
+**Configurable (2026-12-07, owner).** The convention is a setting: Settings › Pull requests switches it and edits its
+separators, and a tracked repository's settings either follow that ("Same as in Settings") or set its own. Defaults: on,
+separators `—` and `–`. A title splits at the earliest occurrence of any separator, the longest one when two start at
+the same place; a separator is matched literally, spaces included (a hyphen between spaces splits "Billing - Retry" but
+leaves "Pre-commit" whole); both parts are trimmed, and an empty part does not split. Off, a stack is named by the rules below, as without
+a conforming title. Every surface names a stack by the convention of the stack's repository.
 
 **Why.** GitHub has no title for a stack, and "Stack #42" says nothing. The first pull request's title, by position, stays
 the same after a partial merge. If it closes several issues or the issue is not in the copy, it falls to the next rule: the

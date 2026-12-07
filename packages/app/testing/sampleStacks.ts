@@ -5,6 +5,7 @@ import { describeStack } from '@/store/stacks/describeStack.js';
 import type { StackDescription } from '@/store/stacks/describeStack.js';
 import { getStackPullRequestToOpen } from '@/store/stacks/getStackPullRequestToOpen.js';
 import { groupStacks } from '@/store/stacks/groupStacks.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { parseRepositoryName } from '@/utils/parseRepositoryName.js';
 
 import { sampleIssue, samplePullRequest } from './sampleItems.js';
@@ -91,7 +92,12 @@ export function sampleListStack(members: readonly PullRequestItem[]): ListStack 
 
     return {
         id: stack.id,
-        description: describeStack({ stack, viewerLogin: SAMPLE_VIEWER.login, getItem: () => undefined }),
+        description: describeStack({
+            stack,
+            viewerLogin: SAMPLE_VIEWER.login,
+            getItem: () => undefined,
+            titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+        }),
         open: toOpen.id,
         pullRequests: stack.members,
     };
@@ -109,7 +115,12 @@ export function sampleStackDescription(members: readonly PullRequestItem[]): Sta
         throw new Error('A sample stack needs pull requests.');
     }
 
-    return describeStack({ stack, viewerLogin: SAMPLE_VIEWER.login, getItem: () => undefined });
+    return describeStack({
+        stack,
+        viewerLogin: SAMPLE_VIEWER.login,
+        getItem: () => undefined,
+        titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+    });
 }
 
 /** SP30, SP33, SP35: a stack of two — the first ready, the second waiting for review. */

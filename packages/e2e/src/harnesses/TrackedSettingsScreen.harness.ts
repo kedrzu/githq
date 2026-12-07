@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { StackSeparatorsHarness } from './StackSeparators.harness.js';
+
 /**
  * Playwright harness for a tracked repository's or project's settings (`RepositorySettingsView.vue`,
  * `ProjectSettingsView.vue`, T16, T17), under Settings' header.
@@ -69,5 +71,21 @@ export class TrackedSettingsScreenHarness {
         await this.page
             .getByRole('menuitemradio', { name: new RegExp(`^${option.replaceAll(' ', '\\s')}`, 'u') })
             .click();
+    }
+
+    /** A repository's Stacked pull requests section (`RepositoryStackTitlesBlock.vue`, T37, T38). */
+    get stackTitles(): Locator {
+        return this.root.getByRole('region', { name: 'Stacked pull requests', exact: true });
+    }
+
+    /** Picks the repository's stack title convention: the one in Settings, or its own (which shows its separators). */
+    async chooseStackTitles(option: 'Same as in Settings' | "This repository's own"): Promise<void> {
+        await this.stackTitles.getByRole('button', { name: /^For\s+this\s+repository/u }).click();
+        await this.page.getByRole('menuitemradio', { name: option, exact: true }).click();
+    }
+
+    /** The separators of the repository's own convention, shown while it has one. */
+    get stackSeparators(): StackSeparatorsHarness {
+        return new StackSeparatorsHarness(this.stackTitles);
     }
 }

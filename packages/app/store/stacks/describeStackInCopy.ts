@@ -3,6 +3,7 @@ import type { Item, PullRequestItem } from '@/store/ItemTypes.js';
 import { describeStack } from './describeStack.js';
 import type { StackDescription } from './describeStack.js';
 import { groupStacks } from './groupStacks.js';
+import type { StackTitleConvention } from './StackTitleConvention.js';
 
 /** The stack {@link describeStackInCopy} reads. */
 export interface DescribeStackInCopyParams {
@@ -16,6 +17,8 @@ export interface DescribeStackInCopyParams {
     readonly viewerLogin: string;
     /** An item of the local copy by id — the issues a stack closes, for its name. */
     readonly getItem: (id: string) => Item | undefined;
+    /** How titles name the stack, the user's setting for its repository. */
+    readonly titleConvention: StackTitleConvention;
     /** As it was before a merge was sent: while it is sent the merge panel stays as it was (merging PM32a). */
     readonly withoutMerging?: boolean;
 }
@@ -28,7 +31,7 @@ export interface DescribeStackInCopyParams {
  * @__NO_SIDE_EFFECTS__
  */
 export function describeStackInCopy(params: DescribeStackInCopyParams): StackDescription | null {
-    const { stackId, item, items, viewerLogin, getItem, withoutMerging } = params;
+    const { stackId, item, items, viewerLogin, getItem, titleConvention, withoutMerging } = params;
     const others = items.filter(
         (other): other is PullRequestItem =>
             other.kind === 'pullRequest' && other.stack?.id === stackId && other.id !== item.id,
@@ -37,5 +40,5 @@ export function describeStackInCopy(params: DescribeStackInCopyParams): StackDes
     const found = groupStacks(withoutMerging ? members.map(pr => ({ ...pr, merging: undefined })) : members).get(
         stackId,
     );
-    return found ? describeStack({ stack: found, viewerLogin, getItem }) : null;
+    return found ? describeStack({ stack: found, viewerLogin, getItem, titleConvention }) : null;
 }
