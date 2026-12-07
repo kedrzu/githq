@@ -36,3 +36,35 @@ kept separators stay visible. "Restore — and –" shows only while the list di
   `e4KiA`); T37 and T38 are T24 with the block after Commit email.
 - [ ] App · Mobile (`jy6bO`): MB278 · Settings · Pull requests (`op7t8`) after MB159 in row `H87JO`; MB279 · A
   repository's settings · Stacked pull requests (`I8NY5`) after MB152 in row `RFmyG` (two choice rows; following drawn).
+
+## Round 2 · owner feedback, agent brief
+
+Asked (`.context/stack-title-convention-brief-2.md`), after the owner found round 1 cryptic: plain copy; the example
+looked like nothing could be typed into it and formatted each fragment differently; it was not clear it was a demo.
+Follow Display › Typography (T28): controls, a divider, then a sample exactly as the app renders it.
+
+Changed: one Preview card replaces the Example and "Try a title" — two plain title fields, a divider, then the stack as
+a list shows it (`Stack row / collapsed` and two `List row / PR · checks, size`, as in SP2). The intro explains a stack
+with two titles; the switch reads "Use title prefixes as stack names", its description the same in both states. Off
+keeps the preview live (full titles, the stack named by the first pull request) and dims only the separators. On the
+phone the preview's stack is built from `Phone / Row` and `Phone / Row / Nested PR` (no phone stack component yet) and
+sits right under the switch.
+
+- [ ] Stack titles / Title field (`b5LAZE`): new, label and a plain input value, hidden caret.
+- [ ] Stack titles / Preview (`mQQBn`), `· custom separators` (`o3IuFg`), `· no split` (`AzJzw`), `· off` (`B0bDxD`),
+  `· phone` (`ByFjq`): new, each in its `State · …` frame.
+- [ ] Stack titles / Example (`QxzUM`), Stack titles / Try a title (`E7u53c`), `· no split` (`qtJGc`): deleted, with
+  their state frames.
+- [ ] Stack titles / Settings (`AQZaW`): gap 20 → 24; Example and Try a title → a Preview instance (`T2x42o`);
+  `Separators block` (`X0augm`) holds the separators alone; switch card (`ak2r4`) new label and description.
+- [ ] Stack titles / Settings · off (`DnXgA`): the off preview; description as in on.
+- [ ] Stack titles / Separators (`SgBJH`): note (`mFy2h`) says what a separator is and how spaces count; "the longest
+  wins" dropped.
+- [ ] Stack titles / Separator (`DaGnY`): the character 13 → 16 px; its name 12 px, `$fg-dim` → `$fg-3`; gap 8 → 10.
+- [ ] Stack titles / Add field (`EuCwA`): note (`eBA7h`).
+- [ ] Components · Settings (`q9BSr`): width 8255 → 8417.
+- [ ] T32–T36: intros rewritten; T33 (`xgOqQ`) custom-separators preview (Billing: …); T34 (`Q2GtP9`) no-split
+  preview; captions updated.
+- [ ] T37, T38: the block's text (`nWg89`); T38 (`g6OnSl`) custom-separators preview; captions updated.
+- [ ] MB278 (`op7t8`): intro, switch, Preview header (`E5Fpo`) and instance (`KwRVC`) under the switch, separators
+  note (`XFfy6`) below; MB279 (`I8NY5`): "Same as in Settings" description; captions updated.

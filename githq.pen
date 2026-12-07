@@ -266333,7 +266333,7 @@
           "type": "frame",
           "id": "q9BSr",
           "name": "Components · Settings",
-          "width": 8255,
+          "width": 8417,
           "gap": 48,
           "children": [
             {
@@ -269783,12 +269783,12 @@
                       "cornerRadius": 6,
                       "stroke": "$border-2",
                       "strokeWidth": 1,
-                      "gap": 8,
+                      "gap": 10,
                       "padding": [
+                        2,
                         3,
-                        3,
-                        3,
-                        9
+                        2,
+                        10
                       ],
                       "alignItems": "center",
                       "children": [
@@ -269808,7 +269808,7 @@
                               "fill": "$fg-3",
                               "content": "·",
                               "fontFamily": "$mono",
-                              "fontSize": 13,
+                              "fontSize": 16,
                               "fontWeight": "normal"
                             },
                             {
@@ -269818,7 +269818,7 @@
                               "fill": "$fg",
                               "content": "—",
                               "fontFamily": "$mono",
-                              "fontSize": 13,
+                              "fontSize": 16,
                               "fontWeight": "normal"
                             },
                             {
@@ -269831,7 +269831,7 @@
                               "fill": "$fg-3",
                               "content": "·",
                               "fontFamily": "$mono",
-                              "fontSize": 13,
+                              "fontSize": 16,
                               "fontWeight": "normal"
                             }
                           ]
@@ -269840,7 +269840,7 @@
                           "type": "text",
                           "id": "sDLXA",
                           "name": "Name",
-                          "fill": "$fg-dim",
+                          "fill": "$fg-3",
                           "content": "em dash",
                           "fontFamily": "$font",
                           "fontSize": 12,
@@ -270066,7 +270066,7 @@
                           "id": "eBA7h",
                           "name": "Note",
                           "fill": "$fg-dim",
-                          "content": "A · marks a space: ·-· splits Pre-commit - fix lint, not Pre-commit.",
+                          "content": "A · stands for a space, and spaces count.",
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "normal"
@@ -270161,469 +270161,6 @@
                 },
                 {
                   "type": "frame",
-                  "id": "rKDKd",
-                  "name": "State · Example",
-                  "gap": 24,
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "XI9rF",
-                      "name": "Caption",
-                      "fill": "$fg-2",
-                      "textGrowth": "fixed-width",
-                      "width": 130,
-                      "content": "Example",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "500"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "QxzUM",
-                      "name": "Stack titles / Example",
-                      "reusable": true,
-                      "width": 560,
-                      "cornerRadius": 8,
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "layout": "vertical",
-                      "gap": 12,
-                      "padding": [
-                        14,
-                        16
-                      ],
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "q2l0Ww",
-                          "name": "Title",
-                          "width": "fill_container",
-                          "gap": 12,
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "i4pn0a",
-                              "name": "Label",
-                              "fill": "$fg-dim",
-                              "textGrowth": "fixed-width",
-                              "width": 64,
-                              "content": "Title",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "c86Qm",
-                              "name": "Parts",
-                              "gap": 6,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "UXY3v",
-                                  "name": "Stack part",
-                                  "fill": "$accent",
-                                  "content": "Offline queue",
-                                  "fontFamily": "$font",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "pEIND",
-                                  "name": "Separator mark",
-                                  "fill": "$bg-3",
-                                  "cornerRadius": 3,
-                                  "padding": [
-                                    0,
-                                    4
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "qQrVQ",
-                                      "name": "Separator",
-                                      "fill": "$fg-2",
-                                      "content": "—",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "dCHSj",
-                                  "name": "Rest",
-                                  "fill": "$fg",
-                                  "content": "Store edits locally",
-                                  "fontFamily": "$font",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "H5VCBr",
-                          "name": "In githq",
-                          "width": "fill_container",
-                          "gap": 12,
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "BGLnA",
-                              "name": "Label",
-                              "fill": "$fg-dim",
-                              "textGrowth": "fixed-width",
-                              "width": 64,
-                              "content": "In githq",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "vWb5F",
-                              "name": "Stack",
-                              "width": "fill_container",
-                              "fill": "$bg-2",
-                              "cornerRadius": 6,
-                              "layout": "vertical",
-                              "gap": 7,
-                              "padding": [
-                                9,
-                                12
-                              ],
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "nSqIv",
-                                  "name": "Stack line",
-                                  "gap": 8,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "kHbCT",
-                                      "name": "icon layers",
-                                      "width": 13,
-                                      "height": 13,
-                                      "icon": "layers",
-                                      "library": "lucide",
-                                      "fill": "$fg-3"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "ODEeG",
-                                      "name": "Name",
-                                      "fill": "$accent",
-                                      "content": "Offline queue",
-                                      "fontFamily": "$font",
-                                      "fontSize": 13,
-                                      "fontWeight": "500"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "vhDdX",
-                                      "name": "Count",
-                                      "fill": "$fg-dim",
-                                      "content": "2",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 11.5,
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "I3EeW",
-                                  "name": "Row #1206",
-                                  "gap": 8,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "MNGL0",
-                                      "name": "icon corner-down-right",
-                                      "width": 13,
-                                      "height": 13,
-                                      "icon": "corner-down-right",
-                                      "library": "lucide",
-                                      "fill": "$fg-3"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "eQEk7",
-                                      "name": "Ref",
-                                      "fill": "$fg-dim",
-                                      "content": "#1206",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 11.5,
-                                      "fontWeight": "normal"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "k2Nzxy",
-                                      "name": "Title",
-                                      "fill": "$fg",
-                                      "content": "Store edits locally",
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "f5LHV7",
-                                  "name": "Row #1207",
-                                  "gap": 8,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "ypEK9",
-                                      "name": "icon corner-down-right",
-                                      "width": 13,
-                                      "height": 13,
-                                      "icon": "corner-down-right",
-                                      "library": "lucide",
-                                      "fill": "$fg-3"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "XTZJJ",
-                                      "name": "Ref",
-                                      "fill": "$fg-dim",
-                                      "content": "#1207",
-                                      "fontFamily": "$mono",
-                                      "fontSize": 11.5,
-                                      "fontWeight": "normal"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "W6TAHe",
-                                      "name": "Title",
-                                      "fill": "$fg-2",
-                                      "content": "Replay on reconnect",
-                                      "fontFamily": "$font",
-                                      "fontSize": 12.5,
-                                      "fontWeight": "normal"
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "L6ZQh",
-                  "name": "State · Try a title · splits",
-                  "gap": 24,
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "sFFbO",
-                      "name": "Caption",
-                      "fill": "$fg-2",
-                      "textGrowth": "fixed-width",
-                      "width": 130,
-                      "content": "Try a title · splits",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "500"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "E7u53c",
-                      "name": "Stack titles / Try a title",
-                      "reusable": true,
-                      "width": 560,
-                      "layout": "vertical",
-                      "gap": 8,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "WqiwZ",
-                          "name": "Label",
-                          "fill": "$fg",
-                          "content": "Try a title",
-                          "fontFamily": "$font",
-                          "fontSize": 12.5,
-                          "fontWeight": "500"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "S3pCt7",
-                          "name": "Input",
-                          "width": "fill_container",
-                          "fill": "$bg-2",
-                          "cornerRadius": 6,
-                          "stroke": "$border-2",
-                          "strokeWidth": 1,
-                          "padding": [
-                            7,
-                            10
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "divEM",
-                              "name": "Text",
-                              "fill": "$fg",
-                              "content": "Offline queue — Store edits locally",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "wraSa",
-                          "name": "Result",
-                          "gap": 6,
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "P1IKJz",
-                              "name": "Stack label",
-                              "fill": "$fg-dim",
-                              "content": "Stack",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "text",
-                              "id": "fApDe",
-                              "name": "Stack",
-                              "fill": "$accent",
-                              "content": "Offline queue",
-                              "fontFamily": "$font",
-                              "fontSize": 12.5,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "text",
-                              "id": "wdyiR",
-                              "name": "Dot",
-                              "fill": "$fg-3",
-                              "content": "·",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "text",
-                              "id": "LeRop",
-                              "name": "Shows label",
-                              "fill": "$fg-dim",
-                              "content": "Shows",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "text",
-                              "id": "UbO1i",
-                              "name": "Shows",
-                              "fill": "$fg",
-                              "content": "Store edits locally",
-                              "fontFamily": "$font",
-                              "fontSize": 12.5,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "oC0D0",
-                          "x": 0,
-                          "y": 0,
-                          "name": "No split",
-                          "enabled": false,
-                          "gap": 6,
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "jh9OR",
-                              "name": "Icon",
-                              "width": 13,
-                              "height": 13,
-                              "icon": "minus",
-                              "library": "lucide",
-                              "fill": "$fg-3"
-                            },
-                            {
-                              "type": "text",
-                              "id": "VgLit",
-                              "name": "Text",
-                              "fill": "$fg-2",
-                              "content": "No separator in it, so it doesn't split: the pull request shows its full title.",
-                              "fontFamily": "$font",
-                              "fontSize": 12.5,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "algS1",
-                  "name": "State · Try a title · no split",
-                  "gap": 24,
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "l7KsWI",
-                      "name": "Caption",
-                      "fill": "$fg-2",
-                      "textGrowth": "fixed-width",
-                      "width": 130,
-                      "content": "Try a title · no split",
-                      "fontFamily": "$font",
-                      "fontSize": 12,
-                      "fontWeight": "500"
-                    },
-                    {
-                      "id": "qtJGc",
-                      "type": "ref",
-                      "reusable": true,
-                      "ref": "E7u53c",
-                      "name": "Stack titles / Try a title · no split",
-                      "descendants": {
-                        "divEM": {
-                          "content": "Retry on reconnect"
-                        },
-                        "wraSa": {
-                          "enabled": false
-                        },
-                        "oC0D0": {
-                          "enabled": true
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
                   "id": "KA4Xr",
                   "name": "State · Separators",
                   "gap": 24,
@@ -270674,7 +270211,7 @@
                               "fill": "$fg-dim",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "A title splits at the earliest one in it; at the same place, the longest wins. A · marks a space, and spaces count.",
+                              "content": "The characters between the stack's name and the rest of a title. Spaces count: a · stands for one, so ·-· splits “Billing - Retry” but leaves “Pre-commit” whole.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 12,
@@ -270791,6 +270328,715 @@
                 },
                 {
                   "type": "frame",
+                  "id": "T7kED",
+                  "name": "State · Title field",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lLZOM",
+                      "name": "Caption",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": 130,
+                      "content": "Title field",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "b5LAZE",
+                      "name": "Stack titles / Title field",
+                      "reusable": true,
+                      "width": 532,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LPnL0",
+                          "name": "Label",
+                          "fill": "$fg-2",
+                          "content": "Pull request 1",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Mb8ga",
+                          "name": "Input",
+                          "width": "fill_container",
+                          "fill": "$bg-2",
+                          "cornerRadius": 6,
+                          "stroke": "$border-2",
+                          "strokeWidth": 1,
+                          "padding": [
+                            7,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "i9fRO",
+                              "name": "Value",
+                              "fill": "$fg",
+                              "content": "Offline queue — Store edits locally",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "BLaLn",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Caret",
+                              "enabled": false,
+                              "fill": "$accent",
+                              "width": 1,
+                              "height": 15
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pqlg7",
+                  "name": "State · Preview",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "I8fYx",
+                      "name": "Caption",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": 130,
+                      "content": "Preview",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mQQBn",
+                      "name": "Stack titles / Preview",
+                      "reusable": true,
+                      "width": 560,
+                      "cornerRadius": 8,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "padding": [
+                        12,
+                        14,
+                        14,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "BgCDc",
+                          "name": "Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ok5M5",
+                              "name": "Title",
+                              "fill": "$fg",
+                              "content": "Preview",
+                              "fontFamily": "$font",
+                              "fontSize": 13.5,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "VpmaO",
+                              "name": "Explanation",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Type titles to see how githq shows them.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bb1V1",
+                          "name": "Fields",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "children": [
+                            {
+                              "id": "o5pXXY",
+                              "type": "ref",
+                              "ref": "b5LAZE",
+                              "name": "Pull request 1",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "w7WZfi",
+                              "type": "ref",
+                              "ref": "b5LAZE",
+                              "name": "Pull request 2",
+                              "width": "fill_container",
+                              "descendants": {
+                                "LPnL0": {
+                                  "content": "Pull request 2"
+                                },
+                                "i9fRO": {
+                                  "content": "Offline queue — Replay on reconnect"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "J7PfR",
+                          "name": "Sample",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "layout": "vertical",
+                          "padding": [
+                            8,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "id": "DuTO4",
+                              "type": "ref",
+                              "ref": "noACw",
+                              "name": "Stack Offline queue",
+                              "width": "fill_container",
+                              "descendants": {
+                                "jnjrS": {
+                                  "content": "Offline queue"
+                                },
+                                "EFcsw": {
+                                  "content": "2"
+                                },
+                                "mGuNS": {
+                                  "icon": "chevron-down"
+                                },
+                                "g9u7a7": {
+                                  "content": "5m"
+                                },
+                                "kHyrh": {
+                                  "content": "fitloop/mobile"
+                                },
+                                "kdBD2": {
+                                  "fill": "$green"
+                                },
+                                "V6vODy": {
+                                  "fill": "$fg-3"
+                                },
+                                "NxcNY": {
+                                  "enabled": false
+                                },
+                                "k6THbK": {
+                                  "name": "Status 1 of 2 ready"
+                                },
+                                "k6THbK/muoMv": {
+                                  "name": "icon hourglass",
+                                  "icon": "hourglass",
+                                  "fill": "$fg-3"
+                                },
+                                "k6THbK/uYfBa": {
+                                  "content": "1 of 2 ready, #1287 waits for review",
+                                  "fill": "$fg-dim"
+                                },
+                                "g9rhf/g9LUX": {
+                                  "content": "+214"
+                                },
+                                "g9rhf/Cb3Zq": {
+                                  "content": "−38"
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "C9tEHw",
+                              "name": "Stack rows",
+                              "width": "fill_container",
+                              "padding": [
+                                0,
+                                0,
+                                4,
+                                23
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "hITK2",
+                                  "name": "Rail",
+                                  "width": "fill_container",
+                                  "stroke": "$border-2",
+                                  "strokeWidth": {
+                                    "left": 1
+                                  },
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "id": "hWQLy",
+                                      "type": "ref",
+                                      "ref": "jzfoH",
+                                      "name": "Row #1286",
+                                      "width": "fill_container",
+                                      "padding": [
+                                        1,
+                                        8,
+                                        1,
+                                        10
+                                      ],
+                                      "descendants": {
+                                        "Ro9CD/TZbKU": {
+                                          "width": 13,
+                                          "height": 13
+                                        },
+                                        "v0RPVZ": {
+                                          "fill": "$fg",
+                                          "content": "Store edits locally",
+                                          "fontSize": 13.5,
+                                          "fontWeight": "500"
+                                        },
+                                        "w2vdFA": {
+                                          "content": "#1286"
+                                        },
+                                        "cwGZc": {
+                                          "content": "5m"
+                                        },
+                                        "bvtz1": {
+                                          "name": "#1286",
+                                          "content": "#1286",
+                                          "enabled": false
+                                        },
+                                        "lLaLZ": {
+                                          "name": "Status Approved · ready to merge"
+                                        },
+                                        "lLaLZ/muoMv": {
+                                          "name": "icon circle-check",
+                                          "icon": "circle-check",
+                                          "fill": "$green"
+                                        },
+                                        "lLaLZ/uYfBa": {
+                                          "fill": "$green",
+                                          "content": "Approved · ready to merge"
+                                        },
+                                        "Rx2ve/g9LUX": {
+                                          "content": "+142"
+                                        },
+                                        "Rx2ve/Cb3Zq": {
+                                          "content": "−20"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "f6jCZ1",
+                                      "type": "ref",
+                                      "ref": "jzfoH",
+                                      "name": "Row #1287",
+                                      "width": "fill_container",
+                                      "padding": [
+                                        1,
+                                        8,
+                                        1,
+                                        10
+                                      ],
+                                      "descendants": {
+                                        "Ro9CD/TZbKU": {
+                                          "width": 13,
+                                          "height": 13
+                                        },
+                                        "v0RPVZ": {
+                                          "fill": "$fg",
+                                          "content": "Replay on reconnect",
+                                          "fontSize": 13.5,
+                                          "fontWeight": "500"
+                                        },
+                                        "w2vdFA": {
+                                          "content": "#1287"
+                                        },
+                                        "cwGZc": {
+                                          "content": "5m"
+                                        },
+                                        "bvtz1": {
+                                          "name": "#1287",
+                                          "content": "#1287",
+                                          "enabled": false
+                                        },
+                                        "lLaLZ": {
+                                          "name": "Status Waiting for review"
+                                        },
+                                        "lLaLZ/muoMv": {
+                                          "name": "icon hourglass",
+                                          "icon": "hourglass",
+                                          "fill": "$fg-3"
+                                        },
+                                        "lLaLZ/uYfBa": {
+                                          "fill": "$fg-dim",
+                                          "content": "Waiting for review"
+                                        },
+                                        "Rx2ve/g9LUX": {
+                                          "content": "+72"
+                                        },
+                                        "Rx2ve/Cb3Zq": {
+                                          "content": "−18"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v0Eshc",
+                  "name": "State · Preview · custom separators",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CkKNW",
+                      "name": "Caption",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": 130,
+                      "content": "Preview · custom separators",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "id": "o3IuFg",
+                      "type": "ref",
+                      "reusable": true,
+                      "ref": "mQQBn",
+                      "name": "Stack titles / Preview · custom separators",
+                      "descendants": {
+                        "o5pXXY/i9fRO": {
+                          "content": "Billing: Retry failed charges"
+                        },
+                        "w7WZfi/i9fRO": {
+                          "content": "Billing: Email the receipt"
+                        },
+                        "DuTO4/jnjrS": {
+                          "content": "Billing"
+                        },
+                        "DuTO4/kHyrh": {
+                          "content": "acme-corp/billing"
+                        },
+                        "DuTO4/k6THbK/uYfBa": {
+                          "content": "1 of 2 ready, #413 waits for review"
+                        },
+                        "hWQLy/v0RPVZ": {
+                          "content": "Retry failed charges"
+                        },
+                        "hWQLy/w2vdFA": {
+                          "content": "#412"
+                        },
+                        "f6jCZ1/v0RPVZ": {
+                          "content": "Email the receipt"
+                        },
+                        "f6jCZ1/w2vdFA": {
+                          "content": "#413"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "A9Mtw",
+                  "name": "State · Preview · a title that doesn't split",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FGBSv",
+                      "name": "Caption",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": 130,
+                      "content": "Preview · a title that doesn't split",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "id": "AzJzw",
+                      "type": "ref",
+                      "reusable": true,
+                      "ref": "mQQBn",
+                      "name": "Stack titles / Preview · no split",
+                      "descendants": {
+                        "w7WZfi/i9fRO": {
+                          "content": "Retry on reconnect"
+                        },
+                        "w7WZfi/BLaLn": {
+                          "enabled": true
+                        },
+                        "f6jCZ1/v0RPVZ": {
+                          "content": "Retry on reconnect"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hU4Fa",
+                  "name": "State · Preview · off",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gMO2I",
+                      "name": "Caption",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": 130,
+                      "content": "Preview · off",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "id": "B0bDxD",
+                      "type": "ref",
+                      "reusable": true,
+                      "ref": "mQQBn",
+                      "name": "Stack titles / Preview · off",
+                      "descendants": {
+                        "DuTO4/jnjrS": {
+                          "content": "Offline queue — Store edits locally"
+                        },
+                        "hWQLy/v0RPVZ": {
+                          "content": "Offline queue — Store edits locally"
+                        },
+                        "f6jCZ1/v0RPVZ": {
+                          "content": "Offline queue — Replay on reconnect"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nnRYi",
+                  "name": "State · Preview · phone",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IklIR",
+                      "name": "Caption",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": 130,
+                      "content": "Preview · phone",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ByFjq",
+                      "name": "Stack titles / Preview · phone",
+                      "reusable": true,
+                      "width": 390,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "E7AFj",
+                          "name": "Fields",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": [
+                            2,
+                            16,
+                            14,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "VFUTt",
+                              "name": "Explanation",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Type titles to see how githq shows them.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "id": "mZJns",
+                              "type": "ref",
+                              "ref": "b5LAZE",
+                              "name": "Pull request 1",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "vMWyn",
+                              "type": "ref",
+                              "ref": "b5LAZE",
+                              "name": "Pull request 2",
+                              "width": "fill_container",
+                              "descendants": {
+                                "LPnL0": {
+                                  "content": "Pull request 2"
+                                },
+                                "i9fRO": {
+                                  "content": "Offline queue — Replay on reconnect"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DEKxw",
+                          "name": "Sample",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "layout": "vertical",
+                          "padding": [
+                            8,
+                            0,
+                            4,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "id": "Y5V6l",
+                              "type": "ref",
+                              "ref": "pFppk",
+                              "name": "Stack Offline queue",
+                              "width": "fill_container",
+                              "descendants": {
+                                "d9xbi/TZbKU": {
+                                  "name": "icon layers",
+                                  "icon": "layers",
+                                  "fill": "$fg-2"
+                                },
+                                "JjNDf": {
+                                  "content": "Offline queue"
+                                },
+                                "gL1eY": {
+                                  "content": "fitloop/mobile"
+                                },
+                                "r5ont": {
+                                  "enabled": true,
+                                  "name": "Status 1 of 2 ready"
+                                },
+                                "r5ont/muoMv": {
+                                  "icon": "hourglass",
+                                  "fill": "$fg-3"
+                                },
+                                "r5ont/uYfBa": {
+                                  "content": "1 of 2 ready",
+                                  "fill": "$fg-dim"
+                                },
+                                "NKqu4": {
+                                  "content": "5m"
+                                }
+                              }
+                            },
+                            {
+                              "id": "c1Q6w",
+                              "type": "ref",
+                              "ref": "U1Ipg",
+                              "name": "Nested #1286",
+                              "width": "fill_container",
+                              "descendants": {
+                                "rClQZ": {
+                                  "content": "#1286"
+                                },
+                                "MF8Ez": {
+                                  "content": "Store edits locally"
+                                },
+                                "H8CEt": {
+                                  "name": "Status Approved"
+                                },
+                                "H8CEt/muoMv": {
+                                  "icon": "circle-check",
+                                  "fill": "$green"
+                                },
+                                "H8CEt/uYfBa": {
+                                  "content": "Approved",
+                                  "fill": "$green"
+                                }
+                              }
+                            },
+                            {
+                              "id": "Ydf8z",
+                              "type": "ref",
+                              "ref": "U1Ipg",
+                              "name": "Nested #1287",
+                              "width": "fill_container",
+                              "descendants": {
+                                "rClQZ": {
+                                  "content": "#1287"
+                                },
+                                "MF8Ez": {
+                                  "content": "Replay on reconnect"
+                                },
+                                "H8CEt": {
+                                  "name": "Status Review"
+                                },
+                                "H8CEt/muoMv": {
+                                  "icon": "hourglass",
+                                  "fill": "$fg-3"
+                                },
+                                "H8CEt/uYfBa": {
+                                  "content": "Review",
+                                  "fill": "$fg-dim"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
                   "id": "RgpnJ",
                   "name": "State · Block · on",
                   "gap": 24,
@@ -270814,53 +271060,46 @@
                       "reusable": true,
                       "width": 560,
                       "layout": "vertical",
-                      "gap": 20,
+                      "gap": 24,
                       "children": [
                         {
                           "id": "ak2r4",
                           "type": "ref",
                           "ref": "AQNxV",
-                          "name": "Name stacks from their titles",
+                          "name": "Use title prefixes as stack names",
                           "width": "fill_container",
                           "descendants": {
                             "rPvpU": {
-                              "content": "Name stacks from their titles"
+                              "content": "Use title prefixes as stack names"
                             },
                             "SScER": {
-                              "content": "Off, a stack is named after the issue it closes or its first pull request, and every pull request keeps its full title."
+                              "content": "When this is off, a stack takes the title of the issue it closes, or of its first pull request, and every pull request shows its full title."
                             }
                           }
                         },
                         {
                           "type": "frame",
                           "id": "X0augm",
-                          "name": "Details",
+                          "name": "Separators block",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 24,
                           "children": [
-                            {
-                              "id": "d26RQ",
-                              "type": "ref",
-                              "ref": "QxzUM",
-                              "name": "Example",
-                              "width": "fill_container"
-                            },
                             {
                               "id": "LzsEm",
                               "type": "ref",
                               "ref": "SgBJH",
                               "name": "Separators",
                               "width": "fill_container"
-                            },
-                            {
-                              "id": "VD5XA",
-                              "type": "ref",
-                              "ref": "E7u53c",
-                              "name": "Try a title",
-                              "width": "fill_container"
                             }
                           ]
+                        },
+                        {
+                          "id": "T2x42o",
+                          "type": "ref",
+                          "ref": "mQQBn",
+                          "name": "Preview",
+                          "width": "fill_container"
                         }
                       ]
                     }
@@ -270892,7 +271131,7 @@
                       "name": "Stack titles / Settings · off",
                       "descendants": {
                         "ak2r4/SScER": {
-                          "content": "Stacks are named after the issue they close or their first pull request, and every pull request shows its full title."
+                          "content": "When this is off, a stack takes the title of the issue it closes, or of its first pull request, and every pull request shows its full title."
                         },
                         "ak2r4/dBU9c": {
                           "id": "AhOsJ",
@@ -270902,6 +271141,13 @@
                         },
                         "X0augm": {
                           "opacity": 0.4
+                        },
+                        "T2x42o": {
+                          "id": "a6gh2",
+                          "type": "ref",
+                          "ref": "B0bDxD",
+                          "name": "Preview",
+                          "width": "fill_container"
                         }
                       }
                     }
@@ -288429,7 +288675,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "A new section, Pull requests (5), after Code review. Its one block says what githq does with titles, then the switch, a worked example drawn from the first separator (the stack part in the accent, the matched separator marked, the rest as the row shows it, in the stack entry's look), the separators and a field to try a title on. Restore appears only once the list differs from the defaults (— and –). Changes apply at once and are saved with the synced settings, as the status bar says.",
+                      "content": "A new section, Pull requests (5), after Code review. The intro says what a stack is and how a shared start of the titles names it, with two titles as the example. Then the switch, the separators, and a Preview card like Display › Typography's: two plain title fields, a divider, and the stack exactly as a list shows it, built from the list's own stack entry and rows. Typing in a field updates the stack below. Restore appears only once the list differs from the defaults (— and –). Changes apply at once and are saved with the synced settings, as the status bar says.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -288565,7 +288811,7 @@
                                           "fill": "$fg-2",
                                           "textGrowth": "fixed-width",
                                           "width": "fill_container",
-                                          "content": "githq gathers pull requests that build on one another into a stack. When their titles start with the same part and a separator, that part names the stack, and each pull request in it shows only the rest.",
+                                          "content": "Pull requests that build on one another form a stack. When their titles start with the same name and a separator, as in “Offline queue — Store edits locally” and “Offline queue — Replay on reconnect”, githq shows that name once, as the stack's name, and each pull request by the rest of its title.",
                                           "lineHeight": 1.5,
                                           "fontFamily": "$font",
                                           "fontSize": 12.5,
@@ -288653,7 +288899,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Separators : and · - · (a hyphen with a space on each side; the · marks a space, so it differs from a bare -). The example is redrawn from the first one, :. The field shows that · - · splits Pre-commit - fix lint at the spaced hyphen and leaves Pre-commit whole. Restore — and – brings the defaults back.",
+                      "content": "Separators : and ·-· (a hyphen with a space on each side; · stands for a space, so it differs from a bare -). The preview's titles use the colon, Billing: Retry failed charges and Billing: Email the receipt, so the stack is named Billing and its rows show the rest. Restore — and – brings the defaults back.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -288789,7 +289035,7 @@
                                           "fill": "$fg-2",
                                           "textGrowth": "fixed-width",
                                           "width": "fill_container",
-                                          "content": "githq gathers pull requests that build on one another into a stack. When their titles start with the same part and a separator, that part names the stack, and each pull request in it shows only the rest.",
+                                          "content": "Pull requests that build on one another form a stack. When their titles start with the same name and a separator, as in “Offline queue — Store edits locally” and “Offline queue — Replay on reconnect”, githq shows that name once, as the stack's name, and each pull request by the rest of its title.",
                                           "lineHeight": 1.5,
                                           "fontFamily": "$font",
                                           "fontSize": 12.5,
@@ -288804,9 +289050,6 @@
                                       "name": "Stacked pull requests",
                                       "width": "fill_container",
                                       "descendants": {
-                                        "d26RQ/qQrVQ": {
-                                          "content": ":"
-                                        },
                                         "LzsEm/U9Anko/xxftH": {
                                           "content": ":"
                                         },
@@ -288828,14 +289071,12 @@
                                         "LzsEm/I8Bso": {
                                           "enabled": true
                                         },
-                                        "VD5XA/divEM": {
-                                          "content": "Pre-commit - fix lint"
-                                        },
-                                        "VD5XA/fApDe": {
-                                          "content": "Pre-commit"
-                                        },
-                                        "VD5XA/UbO1i": {
-                                          "content": "fix lint"
+                                        "T2x42o": {
+                                          "id": "tk5b9",
+                                          "type": "ref",
+                                          "ref": "o3IuFg",
+                                          "name": "Preview",
+                                          "width": "fill_container"
                                         }
                                       }
                                     }
@@ -288912,7 +289153,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Retry on reconnect holds none of the separators, so it does not split: the result says the pull request keeps its full title. In a stack, such a pull request shows its full title while the others show their rest.",
+                      "content": "The second title, Retry on reconnect, holds no separator, so it doesn't split: its row shows the full title. The first still splits, so the stack keeps the name Offline queue. Had neither split, the stack would take the title of the issue it closes or of its first pull request, as with the switch off.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -289048,7 +289289,7 @@
                                           "fill": "$fg-2",
                                           "textGrowth": "fixed-width",
                                           "width": "fill_container",
-                                          "content": "githq gathers pull requests that build on one another into a stack. When their titles start with the same part and a separator, that part names the stack, and each pull request in it shows only the rest.",
+                                          "content": "Pull requests that build on one another form a stack. When their titles start with the same name and a separator, as in “Offline queue — Store edits locally” and “Offline queue — Replay on reconnect”, githq shows that name once, as the stack's name, and each pull request by the rest of its title.",
                                           "lineHeight": 1.5,
                                           "fontFamily": "$font",
                                           "fontSize": 12.5,
@@ -289063,14 +289304,12 @@
                                       "name": "Stacked pull requests",
                                       "width": "fill_container",
                                       "descendants": {
-                                        "VD5XA/divEM": {
-                                          "content": "Retry on reconnect"
-                                        },
-                                        "VD5XA/wraSa": {
-                                          "enabled": false
-                                        },
-                                        "VD5XA/oC0D0": {
-                                          "enabled": true
+                                        "T2x42o": {
+                                          "id": "jaRI9",
+                                          "type": "ref",
+                                          "ref": "AzJzw",
+                                          "name": "Preview",
+                                          "width": "fill_container"
                                         }
                                       }
                                     }
@@ -289147,7 +289386,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "The switch off. The line under it says how stacks are named instead. The example, separators and field stay in place, dimmed and inert, rather than collapsing: the page doesn't jump when the switch flips, and the user sees their separators are kept for when it is turned back on.",
+                      "content": "The switch off. The preview stays live and shows what off means: the stack takes its first pull request's full title, and every row shows its full title. Only the separators are dimmed and inert, kept in place for when the switch is turned back on, so the page doesn't jump.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -289283,7 +289522,7 @@
                                           "fill": "$fg-2",
                                           "textGrowth": "fixed-width",
                                           "width": "fill_container",
-                                          "content": "githq gathers pull requests that build on one another into a stack. When their titles start with the same part and a separator, that part names the stack, and each pull request in it shows only the rest.",
+                                          "content": "Pull requests that build on one another form a stack. When their titles start with the same name and a separator, as in “Offline queue — Store edits locally” and “Offline queue — Replay on reconnect”, githq shows that name once, as the stack's name, and each pull request by the rest of its title.",
                                           "lineHeight": 1.5,
                                           "fontFamily": "$font",
                                           "fontSize": 12.5,
@@ -289507,7 +289746,7 @@
                                           "fill": "$fg-2",
                                           "textGrowth": "fixed-width",
                                           "width": "fill_container",
-                                          "content": "githq gathers pull requests that build on one another into a stack. When their titles start with the same part and a separator, that part names the stack, and each pull request in it shows only the rest.",
+                                          "content": "Pull requests that build on one another form a stack. When their titles start with the same name and a separator, as in “Offline queue — Store edits locally” and “Offline queue — Replay on reconnect”, githq shows that name once, as the stack's name, and each pull request by the rest of its title.",
                                           "lineHeight": 1.5,
                                           "fontFamily": "$font",
                                           "fontSize": 12.5,
@@ -289653,7 +289892,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "A Stacked pull requests section after Commit email. By default a repository follows Settings › Pull requests, and the note shows what that means right now (splits at — and –, or doesn't split titles when the switch there is off). The select's other choice, This repository's own, opens T38. Changes apply at once.",
+                      "content": "A Stacked pull requests section after Commit email. By default a repository follows Settings › Pull requests, and the note says what that means right now (names stacks from title prefixes before — or –, or that titles aren't split when the switch there is off). The select's other choice, This repository's own, opens T38. Changes apply at once.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -290075,7 +290314,7 @@
                                           "content": "Stacked pull requests"
                                         },
                                         "nWg89": {
-                                          "content": "How stacks in acme-corp/billing are named from their pull requests' titles. Settings › Pull requests holds the default."
+                                          "content": "Whether stacks in acme-corp/billing are named from the start of their pull requests' titles, and at which separators. Settings › Pull requests sets the default."
                                         },
                                         "y4KVc1": {
                                           "type": "frame",
@@ -290099,7 +290338,7 @@
                                                   "content": "Same as in Settings"
                                                 },
                                                 "E7UWZ4": {
-                                                  "content": "splits titles at — and –, as in Settings"
+                                                  "content": "names stacks from title prefixes before — or –, as in Settings"
                                                 }
                                               }
                                             }
@@ -290249,7 +290488,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "This repository's own: the same switch, example, separators and field as Settings › Pull requests (T32), for acme-corp/billing only, starting from a copy of the global ones. Here the team writes Billing: Retry failed charges, so the separators are : and the defaults; the example and the field follow the first. Switching back to Same as in Settings drops them.",
+                      "content": "This repository's own: the same switch, separators and preview as Settings › Pull requests (T32), for acme-corp/billing only, starting from a copy of the global ones. Here the team writes Billing: Retry failed charges, so the separators are : and the defaults, and the preview shows that stack. Switching back to Same as in Settings drops them.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -290672,7 +290911,7 @@
                                           "content": "Stacked pull requests"
                                         },
                                         "nWg89": {
-                                          "content": "How stacks in acme-corp/billing are named from their pull requests' titles. Settings › Pull requests holds the default."
+                                          "content": "Whether stacks in acme-corp/billing are named from the start of their pull requests' titles, and at which separators. Settings › Pull requests sets the default."
                                         },
                                         "lrs0m": {
                                           "children": [
@@ -290709,24 +290948,6 @@
                                                   "name": "Own stack titles",
                                                   "width": 560,
                                                   "descendants": {
-                                                    "d26RQ/UXY3v": {
-                                                      "content": "Billing"
-                                                    },
-                                                    "d26RQ/qQrVQ": {
-                                                      "content": ":"
-                                                    },
-                                                    "d26RQ/dCHSj": {
-                                                      "content": "Retry failed charges"
-                                                    },
-                                                    "d26RQ/ODEeG": {
-                                                      "content": "Billing"
-                                                    },
-                                                    "d26RQ/k2Nzxy": {
-                                                      "content": "Retry failed charges"
-                                                    },
-                                                    "d26RQ/W6TAHe": {
-                                                      "content": "Email the receipt"
-                                                    },
                                                     "LzsEm/U9Anko/xxftH": {
                                                       "content": ":"
                                                     },
@@ -290751,14 +290972,12 @@
                                                     "LzsEm/I8Bso": {
                                                       "enabled": true
                                                     },
-                                                    "VD5XA/divEM": {
-                                                      "content": "Billing: Retry failed charges"
-                                                    },
-                                                    "VD5XA/fApDe": {
-                                                      "content": "Billing"
-                                                    },
-                                                    "VD5XA/UbO1i": {
-                                                      "content": "Retry failed charges"
+                                                    "T2x42o": {
+                                                      "id": "X0H7Qe",
+                                                      "type": "ref",
+                                                      "ref": "o3IuFg",
+                                                      "name": "Preview",
+                                                      "width": "fill_container"
                                                     }
                                                   }
                                                 }
@@ -534860,7 +535079,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "MB152 with T37's section, after Tracking: two choices instead of the desktop's select, since a phone has the room. Same as in Settings (selected) says what that means now; This repository's own opens the same switch, example, separators and field as MB278 below the choices, for this repository only.",
+                              "content": "MB152 with T37's section, after Tracking: two choices instead of the desktop's select, since a phone has the room. Same as in Settings (selected) says what that means now; This repository's own opens the same switch, preview and separators as MB278 below the choices, for this repository only.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -535071,7 +535290,7 @@
                                       "content": "Same as in Settings"
                                     },
                                     "q1KDl": {
-                                      "content": "Splits titles at — and –."
+                                      "content": "Names stacks from title prefixes before — or –, as Settings › Pull requests does."
                                     }
                                   }
                                 },
@@ -538377,7 +538596,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "T32 on a phone, in one column: the switch as a switch row, the example and the try field as on the desktop at the column's width, and the separators as rows, each removed by its red minus, with Add a separator under them (it opens a field above the keyboard, refused as in T36). Restore — and – shows as a row only once the list differs. The row in the list of sections (MB146) says — – or Off.",
+                              "content": "T32 on a phone, in one column: the intro, the switch as a switch row, then the Preview right under it, where it explains the intro best: two plain title fields and the stack as the phone's list nests it, the stack's row with its pull requests under it. The separators follow below the fold (the page scrolls): rows removed by their red minus, Add a separator opens a field above the keyboard, refused as in T36; Restore — and – shows as a row only when the list differs. The row in the list of sections (MB146) says — – or Off.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -538458,7 +538677,7 @@
                                   "width": "fill_container",
                                   "descendants": {
                                     "s0z2t": {
-                                      "content": "When the pull requests of a stack start their titles with the same part and a separator, that part names the stack and each shows only the rest."
+                                      "content": "Pull requests that build on one another form a stack. When their titles start with the same name and a separator, as in “Offline queue — Store edits locally” and “Offline queue — Replay on reconnect”, githq shows that name once, as the stack's name, and each pull request by the rest of its title."
                                     }
                                   }
                                 },
@@ -538466,38 +538685,35 @@
                                   "id": "rkY47",
                                   "type": "ref",
                                   "ref": "UVD7H",
-                                  "name": "Name stacks from their titles",
+                                  "name": "Use title prefixes as stack names",
                                   "width": "fill_container",
                                   "descendants": {
                                     "XzMxI": {
-                                      "content": "Name stacks from their titles"
+                                      "content": "Use title prefixes as stack names"
                                     },
                                     "Kb3zO": {
-                                      "content": "Off, a stack is named after the issue it closes or its first pull request."
+                                      "content": "When this is off, a stack takes the title of the issue it closes, or of its first pull request, and every pull request shows its full title."
                                     }
                                   }
                                 },
                                 {
-                                  "type": "frame",
-                                  "id": "c52PQH",
-                                  "name": "Example",
+                                  "id": "E5Fpo",
+                                  "type": "ref",
+                                  "ref": "qv3BF",
+                                  "name": "Preview",
                                   "width": "fill_container",
-                                  "layout": "vertical",
-                                  "padding": [
-                                    6,
-                                    16,
-                                    4,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "id": "yPBca",
-                                      "type": "ref",
-                                      "ref": "QxzUM",
-                                      "name": "Example",
-                                      "width": "fill_container"
+                                  "descendants": {
+                                    "i3oQX": {
+                                      "content": "Preview"
                                     }
-                                  ]
+                                  }
+                                },
+                                {
+                                  "id": "KwRVC",
+                                  "type": "ref",
+                                  "ref": "ByFjq",
+                                  "name": "Preview",
+                                  "width": "fill_container"
                                 },
                                 {
                                   "id": "IGzLc",
@@ -538507,7 +538723,19 @@
                                   "width": "fill_container",
                                   "descendants": {
                                     "i3oQX": {
-                                      "content": "Separators · the earliest in a title splits it"
+                                      "content": "Separators"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "XFfy6",
+                                  "type": "ref",
+                                  "ref": "l7pgf6",
+                                  "name": "Separators note",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "s0z2t": {
+                                      "content": "The characters between the stack's name and the rest of a title. Spaces count: a · stands for one."
                                     }
                                   }
                                 },
@@ -538577,28 +538805,6 @@
                                       "enabled": false
                                     }
                                   }
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Y8PdL8",
-                                  "name": "Try a title",
-                                  "width": "fill_container",
-                                  "layout": "vertical",
-                                  "padding": [
-                                    14,
-                                    16,
-                                    8,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "id": "i6H4LG",
-                                      "type": "ref",
-                                      "ref": "E7u53c",
-                                      "name": "Try a title",
-                                      "width": "fill_container"
-                                    }
-                                  ]
                                 }
                               ]
                             },
