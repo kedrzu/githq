@@ -32,5 +32,8 @@
                 ]
             }
         ]
+    },
+    "webcredentials": {
+        "apps": ["36227N57ZP.dev.githq.mobile"]
     }
 }
