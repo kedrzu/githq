@@ -12,6 +12,7 @@ import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { MergeContext } from '@/merge/MergeContext.js';
 import type { MergeRecord, PullRequestCommand } from '@/merge/MergeTypes.js';
 import { Browser } from '@/services/Browser.js';
+import { Clock } from '@/services/Clock.js';
 import type { ItemDetail } from '@/store/ItemDetailTypes.js';
 import type { PullRequestItem } from '@/store/ItemTypes.js';
 
@@ -219,7 +220,7 @@ export const PullRequestAutoMergeOn: Story = {
             ...F3_PULL_REQUEST,
             autoMerge: {
                 mergeMethod: 'SQUASH',
-                enabledAt: new Date(Date.now() - 12 * 60_000).toISOString(),
+                enabledAt: new Date(SAMPLE_NOW - 12 * 60_000).toISOString(),
                 enabledBy: 'mlaine',
                 commitHeadline: null,
             },
@@ -557,6 +558,14 @@ function withSignedIn(): Decorator {
                 const container = createContainer();
                 container.set(LanguageContext, () => APP_LANGUAGE);
                 container.set(Browser, parameters.browser ?? createSignedInBrowser());
+                // The time the `now` arg says: the verdict's "12 minutes ago" may not move with the run's length.
+                container.set(Clock, {
+                    now: () => SAMPLE_NOW,
+                    schedule: (callback, delayMs) => {
+                        const timer = setTimeout(callback, delayMs);
+                        return () => clearTimeout(timer);
+                    },
+                });
                 setIndexedDbPersistence(container);
                 provideContainer(container);
                 const tracking = container.resolve(TrackingStore);
