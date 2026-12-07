@@ -513049,6 +513049,1567 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "o6RyE",
+              "name": "Phone app",
+              "layout": "vertical",
+              "gap": 32,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "MyNtl",
+                  "name": "Phone app title",
+                  "fill": "$fg-dim",
+                  "content": "Phone app — what only the iPhone app has (docs/design/mobile-app/ D6–D8): signing in inside the app, iOS's own alert and sheet, the reviewers' token, Updates with the changelog at 358 px",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "frame",
+                  "id": "LYezb",
+                  "name": "Parts",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Q42bjQ",
+                      "name": "Sign in",
+                      "gap": 32,
+                      "padding": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FhO77",
+                          "name": "Phone app / Sign in column",
+                          "reusable": true,
+                          "width": 350,
+                          "layout": "vertical",
+                          "gap": 14,
+                          "children": [
+                            {
+                              "id": "RheiR",
+                              "type": "ref",
+                              "ref": "EW9Xm",
+                              "name": "Column",
+                              "width": "fill_container",
+                              "descendants": {
+                                "AyqUn": {
+                                  "enabled": true
+                                },
+                                "tnj3z": {
+                                  "content": "On this iPhone, and nowhere else. githq has no server that stores your issues."
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "CWBW8",
+                              "name": "Token link",
+                              "width": "fill_container",
+                              "height": 44,
+                              "gap": 6,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "V7GzR",
+                                  "name": "Icon",
+                                  "width": 13,
+                                  "height": 13,
+                                  "icon": "key-round",
+                                  "library": "lucide",
+                                  "fill": "$fg-dim"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "oJmmO",
+                                  "name": "Label",
+                                  "fill": "$fg-dim",
+                                  "content": "Sign in with a token",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "g23e8",
+                          "type": "ref",
+                          "reusable": true,
+                          "ref": "FhO77",
+                          "name": "Phone app / Sign in column · signing in",
+                          "descendants": {
+                            "RheiR/XbGir/v1vM9": {
+                              "icon": "loader-circle"
+                            },
+                            "RheiR/XbGir/ct37E": {
+                              "content": "Signing in…"
+                            },
+                            "RheiR/xkuD5": {
+                              "opacity": 0.4
+                            },
+                            "CWBW8": {
+                              "opacity": 0.4
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sHW5N",
+                          "name": "Phone app / iOS alert",
+                          "reusable": true,
+                          "clip": true,
+                          "width": 270,
+                          "fill": "#252527F0",
+                          "cornerRadius": 14,
+                          "effect": {
+                            "type": "background_blur",
+                            "radius": 30
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "scHNb",
+                              "name": "Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "padding": [
+                                19,
+                                16,
+                                18,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "LOGUp",
+                                  "name": "Title",
+                                  "fill": "#FFFFFF",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "“githq” Wants to Use “github.com” to Sign In",
+                                  "lineHeight": 1.3,
+                                  "textAlign": "center",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 17,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "DUhX9",
+                                  "name": "Message",
+                                  "fill": "#FFFFFF",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "This allows the app and website to share information about you.",
+                                  "lineHeight": 1.35,
+                                  "textAlign": "center",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "M7Gez",
+                              "name": "Buttons",
+                              "width": "fill_container",
+                              "stroke": "#5454588F",
+                              "strokeWidth": {
+                                "top": 0.5
+                              },
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ZaqD8",
+                                  "name": "Cancel",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "stroke": "#5454588F",
+                                  "strokeWidth": {
+                                    "right": 0.5
+                                  },
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "lCmEc",
+                                      "name": "Label",
+                                      "fill": "#0A84FF",
+                                      "content": "Cancel",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 17,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RnXu7",
+                                  "name": "Continue",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "d7GzI",
+                                      "name": "Label",
+                                      "fill": "#0A84FF",
+                                      "content": "Continue",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 17,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "VUPdI",
+                          "name": "Phone app / iOS sheet bar",
+                          "reusable": true,
+                          "width": 390,
+                          "height": 52,
+                          "fill": "#1C1C1E",
+                          "stroke": "#38383A",
+                          "strokeWidth": {
+                            "bottom": 0.5
+                          },
+                          "padding": [
+                            0,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "YrOPX",
+                              "name": "Cancel",
+                              "width": 80,
+                              "height": 44,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "HtewG",
+                                  "name": "Label",
+                                  "fill": "#0A84FF",
+                                  "content": "Cancel",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 17,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rvchN",
+                              "name": "Address",
+                              "width": "fill_container",
+                              "gap": 5,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "u73fcT",
+                                  "name": "Lock",
+                                  "width": 12,
+                                  "height": 12,
+                                  "icon": "lock",
+                                  "library": "lucide",
+                                  "fill": "#EBEBF599"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "m2x4w1",
+                                  "name": "Domain",
+                                  "fill": "#FFFFFF",
+                                  "content": "github.com",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xKXDu",
+                              "name": "Balance",
+                              "width": 80,
+                              "height": 44
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "U7UVaR",
+                          "name": "Phone app / GitHub's consent page",
+                          "reusable": true,
+                          "width": 390,
+                          "fill": "#0D1117",
+                          "layout": "vertical",
+                          "gap": 20,
+                          "padding": [
+                            28,
+                            16,
+                            24,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Vxq6x",
+                              "name": "Who",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "nRYko",
+                                  "name": "App logo",
+                                  "width": 56,
+                                  "height": 56,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "docs/assets/app-icons/app-icon-128.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 12
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "QXfIO",
+                                  "name": "Dots",
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "QFCLW",
+                                      "name": "Dot",
+                                      "fill": "#3D444D",
+                                      "width": 4,
+                                      "height": 4
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "Uq1V0",
+                                      "name": "Dot",
+                                      "fill": "#3D444D",
+                                      "width": 4,
+                                      "height": 4
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "IMmZm",
+                                      "name": "Dot",
+                                      "fill": "#3D444D",
+                                      "width": 4,
+                                      "height": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "EbARe",
+                                  "name": "Avatar",
+                                  "width": 56,
+                                  "height": 56,
+                                  "fill": "#C9A26B",
+                                  "cornerRadius": 28,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "YpA94",
+                                      "name": "Initials",
+                                      "fill": "#0D1117",
+                                      "content": "ML",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 20,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "QcFnI",
+                              "name": "Heading",
+                              "fill": "#F0F6FC",
+                              "content": "Authorize githq",
+                              "fontFamily": "Inter",
+                              "fontSize": 24
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rw02X",
+                              "name": "Card",
+                              "width": "fill_container",
+                              "cornerRadius": 6,
+                              "stroke": "#3D444D",
+                              "strokeWidth": 1,
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "N1ca9G",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "fill": "#151B23",
+                                  "stroke": "#3D444D",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "padding": 16,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "N9Mack",
+                                      "name": "App",
+                                      "fill": "#F0F6FC",
+                                      "content": "githq by kedrzu",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "g2duOR",
+                                      "name": "Wants",
+                                      "fill": "#9198A1",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "wants to access your mlaine account",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "t0drt",
+                                  "name": "Permission Repositories",
+                                  "width": "fill_container",
+                                  "stroke": "#3D444D",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "gap": 12,
+                                  "padding": [
+                                    12,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "nYePl",
+                                      "name": "Icon",
+                                      "padding": [
+                                        2,
+                                        0,
+                                        0,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "GOK8W",
+                                          "name": "Icon",
+                                          "width": 16,
+                                          "height": 16,
+                                          "icon": "book-lock",
+                                          "library": "lucide",
+                                          "fill": "#9198A1"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "pC5Pc",
+                                      "name": "Text",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "iR6II",
+                                          "name": "Title",
+                                          "fill": "#F0F6FC",
+                                          "content": "Repositories",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "GMzCW",
+                                          "name": "Detail",
+                                          "fill": "#9198A1",
+                                          "content": "Public and private",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "l5z8xN",
+                                  "name": "Permission Projects",
+                                  "width": "fill_container",
+                                  "stroke": "#3D444D",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "gap": 12,
+                                  "padding": [
+                                    12,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "x2Yws",
+                                      "name": "Icon",
+                                      "padding": [
+                                        2,
+                                        0,
+                                        0,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "VE0qG",
+                                          "name": "Icon",
+                                          "width": 16,
+                                          "height": 16,
+                                          "icon": "square-kanban",
+                                          "library": "lucide",
+                                          "fill": "#9198A1"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "mOEwV",
+                                      "name": "Text",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bHUv1",
+                                          "name": "Title",
+                                          "fill": "#F0F6FC",
+                                          "content": "Projects",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "juCGY",
+                                          "name": "Detail",
+                                          "fill": "#9198A1",
+                                          "content": "Read and write",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "IajXR",
+                                  "name": "Permission Organizations and teams",
+                                  "width": "fill_container",
+                                  "stroke": "#3D444D",
+                                  "gap": 12,
+                                  "padding": [
+                                    12,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "WoZg6",
+                                      "name": "Icon",
+                                      "padding": [
+                                        2,
+                                        0,
+                                        0,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "lt6B7",
+                                          "name": "Icon",
+                                          "width": 16,
+                                          "height": 16,
+                                          "icon": "users",
+                                          "library": "lucide",
+                                          "fill": "#9198A1"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "oOVED",
+                                      "name": "Text",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "kAH07",
+                                          "name": "Title",
+                                          "fill": "#F0F6FC",
+                                          "content": "Organizations and teams",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "hIVx1",
+                                          "name": "Detail",
+                                          "fill": "#9198A1",
+                                          "content": "Read-only access",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "d24ps",
+                              "name": "Buttons",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Kbh1j",
+                                  "name": "Cancel",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "fill": "#212830",
+                                  "cornerRadius": 6,
+                                  "stroke": "#3D444D",
+                                  "strokeWidth": 1,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "sOgJE",
+                                      "name": "Label",
+                                      "fill": "#F0F6FC",
+                                      "content": "Cancel",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "c1xiu",
+                                  "name": "Authorize",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "fill": "#238636",
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "yaKuH",
+                                      "name": "Label",
+                                      "fill": "#FFFFFF",
+                                      "content": "Authorize githq",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "p2zYkD",
+                              "name": "Redirect",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "O4wSEQ",
+                                  "name": "Line 1",
+                                  "fill": "#9198A1",
+                                  "content": "Authorizing will redirect to",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "WAQEE",
+                                  "name": "Line 2",
+                                  "fill": "#F0F6FC",
+                                  "content": "https://githq.dev",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "m3POU",
+                              "name": "Footer",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Nw7Lw",
+                                  "name": "Icon",
+                                  "width": 13,
+                                  "height": 13,
+                                  "icon": "info",
+                                  "library": "lucide",
+                                  "fill": "#9198A1"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "kdZgD",
+                                  "name": "Text",
+                                  "fill": "#9198A1",
+                                  "content": "Not owned or operated by GitHub",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "shGSk",
+                      "name": "Token",
+                      "layout": "vertical",
+                      "gap": 24,
+                      "padding": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TAfQW",
+                          "name": "Phone app / Token field",
+                          "reusable": true,
+                          "width": 358,
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "X4MH2",
+                              "name": "Label",
+                              "fill": "$fg-2",
+                              "content": "Token",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rua8z",
+                              "name": "Box",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 48,
+                              "fill": "$bg-3",
+                              "cornerRadius": 10,
+                              "stroke": "$border-2",
+                              "strokeWidth": 1,
+                              "gap": 1,
+                              "padding": [
+                                0,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "CDgbu",
+                                  "name": "Value",
+                                  "fill": "$fg",
+                                  "content": "ghp_R7kQ2mVx9TfLc4Wn8YpZ1sHd3JbE6uAo0Gt5",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 16,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "jt5sq",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Caret",
+                                  "enabled": false,
+                                  "fill": "$accent",
+                                  "width": 2,
+                                  "height": 20
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "F0rJR6",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Hint",
+                              "enabled": false,
+                              "fill": "$fg-dim",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container(0)",
+                              "content": "Hint",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "g8V7dv",
+                          "type": "ref",
+                          "reusable": true,
+                          "ref": "TAfQW",
+                          "name": "Phone app / Token field · focused",
+                          "descendants": {
+                            "rua8z": {
+                              "stroke": "$accent",
+                              "justifyContent": "end"
+                            },
+                            "jt5sq": {
+                              "enabled": true
+                            }
+                          }
+                        },
+                        {
+                          "id": "N5ceV",
+                          "type": "ref",
+                          "reusable": true,
+                          "ref": "TAfQW",
+                          "name": "Phone app / Token field · refused",
+                          "descendants": {
+                            "rua8z": {
+                              "stroke": "$red"
+                            },
+                            "F0rJR6": {
+                              "enabled": true,
+                              "fill": "$red",
+                              "content": "GitHub didn't accept this token."
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kdRqY",
+                      "name": "Updates",
+                      "gap": 32,
+                      "padding": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "l7Syv5",
+                          "name": "Phone app / Updates / Version",
+                          "reusable": true,
+                          "width": 390,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": [
+                            20,
+                            16,
+                            8,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lGMyc",
+                              "name": "Version",
+                              "fill": "$fg",
+                              "content": "githq 0.3.0",
+                              "fontFamily": "$mono",
+                              "fontSize": 22,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "erLqH",
+                              "name": "Source",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Updates come from the App Store.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "WOfmG",
+                          "type": "ref",
+                          "reusable": true,
+                          "ref": "l7Syv5",
+                          "name": "Phone app / Updates / Version · TestFlight",
+                          "descendants": {
+                            "lGMyc": {
+                              "content": "githq 0.3.0 (214)"
+                            },
+                            "erLqH": {
+                              "content": "A Development build from TestFlight. Updates come from TestFlight."
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gYyuS",
+                          "name": "Phone app / Changelog / Change",
+                          "reusable": true,
+                          "width": 300,
+                          "gap": 10,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "fdtoj",
+                              "name": "Bullet",
+                              "padding": [
+                                8,
+                                0,
+                                0,
+                                2
+                              ],
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "KUANa",
+                                  "name": "Dot",
+                                  "fill": "$fg-3",
+                                  "width": 3,
+                                  "height": 3
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "qfS0m",
+                              "name": "Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "b29vZU",
+                                  "name": "Title",
+                                  "fill": "$fg",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Change",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "UJwvv",
+                                  "name": "Meta",
+                                  "fill": "$fg-dim",
+                                  "content": "#1",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FjcyV",
+                          "name": "Phone app / Changelog / Release · 0.3.0",
+                          "reusable": true,
+                          "width": 308,
+                          "layout": "vertical",
+                          "gap": 16,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "qojxd",
+                              "name": "Summary",
+                              "fill": "$fg",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "githq is on the iPhone, from the App Store: the phone layout with the whole height of the screen, signed in through iOS's own sheet. Every screen now reaches WCAG 2.2 AA.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "B12CkO",
+                              "name": "Group · Features",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "eq7q4",
+                                  "name": "Heading",
+                                  "fill": "$fg-2",
+                                  "content": "Features",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "id": "L7ytfz",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #420",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "githq for iPhone, on the App Store"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#420"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "Rsq9D",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #132",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "Reach WCAG 2.2 AA and check it in stories and e2e"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#132"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "aj1Uo",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #115",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "Show pull request sizes in green and red, the same in every list"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#115 · by @octocat"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "o4VCws",
+                              "name": "Group · Fixes",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "OLKIm",
+                                  "name": "Heading",
+                                  "fill": "$fg-2",
+                                  "content": "Fixes",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "id": "K4VKd",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #414",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "Close the command menu's level with the key that opened it"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#414"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "r290g",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #135",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "Say Workflows section where the app still said tab"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#135"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "B3ENZ",
+                          "name": "Phone app / Changelog / Development · list",
+                          "reusable": true,
+                          "width": 308,
+                          "layout": "vertical",
+                          "gap": 16,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "FQPxZ",
+                              "name": "Count",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "4 changes you'd notice, out of 7 commits.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 13.5,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "md2uX",
+                              "name": "Group · Features",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "OJk7f",
+                                  "name": "Heading",
+                                  "fill": "$fg-2",
+                                  "content": "Features",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "id": "WAGiG",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #132",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "Reach WCAG 2.2 AA and check it in stories and e2e"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#132"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "qTrhU",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #133",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "Close a pull request in one step, with undo"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#133"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "y3bjT",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #115",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "Show pull request sizes in green and red, the same in every list"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#115 · by @octocat"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "D6ubm",
+                              "name": "Group · Fixes",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "BhoB3",
+                                  "name": "Heading",
+                                  "fill": "$fg-2",
+                                  "content": "Fixes",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "id": "P3GLtJ",
+                                  "type": "ref",
+                                  "ref": "gYyuS",
+                                  "name": "Change #135",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "b29vZU": {
+                                      "content": "Say Workflows section where the app still said tab"
+                                    },
+                                    "UJwvv": {
+                                      "content": "#135"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KkQu3",
+                          "name": "Phone app / Changelog / Block",
+                          "reusable": true,
+                          "width": 390,
+                          "layout": "vertical",
+                          "padding": [
+                            0,
+                            0,
+                            16,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "id": "l1TM5",
+                              "type": "ref",
+                              "ref": "qv3BF",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "descendants": {
+                                "i3oQX": {
+                                  "content": "Changelog"
+                                },
+                                "ZkuKE": {
+                                  "enabled": true,
+                                  "content": "All releases on GitHub"
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "u51SkO",
+                              "name": "List",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": [
+                                4,
+                                16,
+                                0,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "id": "X0yuO",
+                                  "type": "ref",
+                                  "ref": "kYYMN",
+                                  "name": "Version githq 0.3.0",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "UbJRm": {
+                                      "content": "githq 0.3.0"
+                                    },
+                                    "J3brH": {
+                                      "content": "December 1, 2026"
+                                    },
+                                    "wFBLn": {
+                                      "enabled": true
+                                    },
+                                    "P9sAU": {
+                                      "children": [
+                                        {
+                                          "id": "VfkHm",
+                                          "type": "ref",
+                                          "ref": "FjcyV",
+                                          "name": "Content",
+                                          "width": "fill_container"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "FOkLg",
+                                  "type": "ref",
+                                  "ref": "q6YMI",
+                                  "name": "Version githq 0.2.0",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "UbJRm": {
+                                      "content": "githq 0.2.0"
+                                    },
+                                    "J3brH": {
+                                      "content": "November 3, 2026"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "L5skP",
+                                  "type": "ref",
+                                  "ref": "q6YMI",
+                                  "name": "Version githq 0.1.2",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "UbJRm": {
+                                      "content": "githq 0.1.2"
+                                    },
+                                    "J3brH": {
+                                      "content": "October 21, 2026"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "wEy6V",
+                                  "type": "ref",
+                                  "ref": "q6YMI",
+                                  "name": "Version githq 0.1.1",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "UbJRm": {
+                                      "content": "githq 0.1.1"
+                                    },
+                                    "J3brH": {
+                                      "content": "October 14, 2026"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "lENDl",
+                          "type": "ref",
+                          "reusable": true,
+                          "ref": "KkQu3",
+                          "name": "Phone app / Changelog / Block · Development",
+                          "descendants": {
+                            "l1TM5/ZkuKE": {
+                              "content": "All commits on GitHub"
+                            },
+                            "u51SkO": {
+                              "type": "frame",
+                              "id": "EeXr2",
+                              "name": "List",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": [
+                                4,
+                                16,
+                                0,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "id": "PWxkK",
+                                  "type": "ref",
+                                  "ref": "kYYMN",
+                                  "name": "Version Development",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "UbJRm": {
+                                      "content": "Development"
+                                    },
+                                    "J3brH": {
+                                      "content": "since 0.2.0"
+                                    },
+                                    "wFBLn": {
+                                      "enabled": true
+                                    },
+                                    "P9sAU": {
+                                      "children": [
+                                        {
+                                          "id": "DPfRN",
+                                          "type": "ref",
+                                          "ref": "B3ENZ",
+                                          "name": "Content",
+                                          "width": "fill_container"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "N7ZyQ",
+                                  "type": "ref",
+                                  "ref": "q6YMI",
+                                  "name": "Version githq 0.2.0",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "UbJRm": {
+                                      "content": "githq 0.2.0"
+                                    },
+                                    "J3brH": {
+                                      "content": "November 3, 2026"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "j6nK5F",
+                                  "type": "ref",
+                                  "ref": "q6YMI",
+                                  "name": "Version githq 0.1.2",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "UbJRm": {
+                                      "content": "githq 0.1.2"
+                                    },
+                                    "J3brH": {
+                                      "content": "October 21, 2026"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O0Cgk",
+                          "name": "Phone app / Settings / Sections",
+                          "reusable": true,
+                          "width": 390,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "h6O0Wk",
+                              "type": "ref",
+                              "ref": "m35OG",
+                              "name": "Sections",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "HgqsW",
+                              "type": "ref",
+                              "ref": "qv3BF",
+                              "name": "This app",
+                              "width": "fill_container",
+                              "descendants": {
+                                "i3oQX": {
+                                  "content": "This app"
+                                }
+                              }
+                            },
+                            {
+                              "id": "Os8lP",
+                              "type": "ref",
+                              "ref": "saAOr",
+                              "name": "Updates",
+                              "width": "fill_container",
+                              "descendants": {
+                                "GvBwY": {
+                                  "icon": "circle-arrow-down"
+                                },
+                                "FELdG": {
+                                  "content": "Updates"
+                                },
+                                "Jsnjd": {
+                                  "content": "0.3.0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -547836,6 +549397,1739 @@
                               "ref": "sWprg",
                               "name": "Composer · empty again",
                               "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "isC5Q",
+      "x": 26976,
+      "y": 100470,
+      "name": "Phone app · Sign in and Updates",
+      "fill": "#08090B",
+      "layout": "vertical",
+      "gap": 72,
+      "padding": 80,
+      "children": [
+        {
+          "type": "frame",
+          "id": "gApLh",
+          "name": "Header",
+          "width": 1400,
+          "layout": "vertical",
+          "gap": 10,
+          "children": [
+            {
+              "type": "text",
+              "id": "z1Zl0",
+              "name": "Tag",
+              "fill": "$accent",
+              "content": "PHONE APP",
+              "fontFamily": "$mono",
+              "fontSize": 13,
+              "fontWeight": "normal",
+              "letterSpacing": 1
+            },
+            {
+              "type": "text",
+              "id": "aTZJU",
+              "name": "Title",
+              "fill": "$fg",
+              "content": "What only the iPhone app has",
+              "fontFamily": "$font",
+              "fontSize": 36,
+              "fontWeight": "600",
+              "letterSpacing": -0.5
+            },
+            {
+              "type": "text",
+              "id": "GtEsZ",
+              "name": "Description",
+              "fill": "$fg-2",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "The iPhone app shows the phone layout drawn in App · Mobile; only what the app has and the phone's browser does not is drawn here (docs/design/mobile-app/, D5–D8). Signing in: no landing page in front, Sign in with GitHub opens iOS's own sign-in sheet with GitHub's consent page, which closes itself after Authorize. Apple's reviewers' way in: a quiet \"Sign in with a token\" link, in the phone app only. Settings · Updates: the version and where updates come from, with no stream to choose and nothing to install, as iOS updates the app. Drawn at 390 × 844. Screen codes are IP. New components are in Components · Mobile → Phone app.",
+              "lineHeight": 1.5,
+              "fontFamily": "$font",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "f3BQf",
+          "name": "Signing in inside the app",
+          "layout": "vertical",
+          "gap": 40,
+          "children": [
+            {
+              "type": "frame",
+              "id": "op3iD",
+              "name": "Header",
+              "width": 1400,
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rkoVC",
+                  "name": "Title",
+                  "fill": "$fg",
+                  "content": "Signing in inside the app · IP1–IP6",
+                  "fontFamily": "$font",
+                  "fontSize": 22,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "W7eHV1",
+                  "name": "Description",
+                  "fill": "$fg-2",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "D8 in docs/design/mobile-app/DECISIONS.md: the app opens on its own Sign in screen, Sign in with GitHub opens iOS's sign-in sheet with GitHub's consent page, and after Authorize the sheet closes itself and the app goes on to the existing first run (MB134 / MB135). The alert and the sheet are iOS's own; githq draws only what is around them.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "C3UgCC",
+              "name": "Row · Sign in",
+              "gap": 40,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XEu5B",
+                  "name": "Slot · IP1 · Sign in",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "otWF0",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MtRKG",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP1 · Sign in",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "MdfPZ",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "What the app opens on while signed out, as the desktop app opens on Desktop · Sign in: there is no landing page in front, so the landing page's bar is gone and the wordmark heads the column. Otherwise Sign in / Column · phone as on MB275: the headline and lead, Sign in with GitHub (IP2, then iOS's sheet), \"Prefer not to approve a third-party app?\" with Sign in with your organization's app (the existing Device Flow), and what GitHub's next screen will ask for, with \"Where your data goes\" reading \"On this iPhone, and nowhere else\". Last, small and quiet, Sign in with a token (IP7), Apple's reviewers' way in, only in the phone app (D6). Drawn whole: it scrolls past the fold. No key hints, as a phone has no keyboard.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ey152",
+                      "name": "IP1 · Sign in",
+                      "clip": true,
+                      "width": 390,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "qGS3O",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TSV03",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "padding": [
+                            28,
+                            20,
+                            24,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "id": "WP7vx",
+                              "type": "ref",
+                              "ref": "FhO77",
+                              "name": "Column",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "b4zqI",
+                          "type": "ref",
+                          "ref": "n6xuXi",
+                          "name": "Home indicator",
+                          "width": "fill_container"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nZCtk",
+                  "name": "Slot · IP2 · iOS asks first",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ANZ7U",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sDgtR",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP2 · iOS asks first",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ga4Fo",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Tapping Sign in with GitHub on IP1: before its sheet opens, iOS asks with its own alert, \"“githq” Wants to Use “github.com” to Sign In\". The alert is iOS's, drawn as iOS draws it in dark mode; githq can't change its words or its buttons. Continue opens the sheet (IP3). Cancel returns to IP1 as it was, with no banner, since the user said no on this screen.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JYpYl",
+                      "name": "IP2 · iOS asks first",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "A5sAyf",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "j2c2A",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "padding": [
+                            28,
+                            20,
+                            24,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "id": "ijTOH",
+                              "type": "ref",
+                              "ref": "FhO77",
+                              "name": "Column",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V0p50",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "ykcw5",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SJKhT",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "iOS dims the app",
+                          "width": 390,
+                          "height": 844,
+                          "fill": "#00000080",
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "ZV1dd",
+                              "type": "ref",
+                              "ref": "sHW5N",
+                              "name": "iOS alert"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UYoaV",
+                  "name": "Slot · IP3 · GitHub in iOS's sheet",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "LT57U",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "H91IK7",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP3 · GitHub in iOS's sheet",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "q7Wub",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "iOS's sign-in sheet (ASWebAuthenticationSession) over the app, with Cancel and github.com in its bar and GitHub's consent page inside, simplified. It shares Safari's cookies, so someone signed in to GitHub in Safari only taps Authorize; otherwise GitHub's own sign-in comes first, in the same sheet. After Authorize, GitHub returns to a githq.dev address, the sheet catches it and closes itself, and the app goes on through IP4 to MB134 (saved settings found) or MB135 (choose what to track). Cancel in the sheet's bar returns to IP1 with no banner; Cancel on GitHub's page gives IP5.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p9mHS",
+                      "name": "IP3 · GitHub in iOS's sheet",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "#000000",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "UjGIW",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "k3yb6",
+                          "name": "The app, behind",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": [
+                                10,
+                                10,
+                                0,
+                                0
+                              ],
+                              "id": "xKoCd",
+                              "name": "Card",
+                              "fill": "#1A1F27",
+                              "width": "fill_container",
+                              "height": 10
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gwx7Z",
+                          "name": "Sheet",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "#0D1117",
+                          "cornerRadius": [
+                            10,
+                            10,
+                            0,
+                            0
+                          ],
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "q4iu6x",
+                              "type": "ref",
+                              "ref": "VUPdI",
+                              "name": "Sheet bar",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "jXkMI",
+                              "type": "ref",
+                              "ref": "U7UVaR",
+                              "name": "GitHub's consent page",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l4DyU",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "I9CAp",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EaI1n",
+                  "name": "Slot · IP4 · Signing in",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "H19qt",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Rqh87",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP4 · Signing in",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "NilQa",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "The moment between the sheet closing and the token arriving, about a second, while the app trades GitHub's code for a token at githq's token service. Sign in with GitHub shows a spinner and \"Signing in…\"; Sign in with your organization's app and Sign in with a token are disabled until it ends. Then MB134 or MB135; on a failure, IP6.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "j2Q3uw",
+                      "name": "IP4 · Signing in",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "TnMXA",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qjZX9",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "padding": [
+                            28,
+                            20,
+                            24,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "id": "YnMon",
+                              "type": "ref",
+                              "ref": "g23e8",
+                              "name": "Column",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "HWUje",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "uqakt",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g4iGMv",
+                  "name": "Slot · IP5 · Sign-in cancelled on GitHub",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RbtOi",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mRZ5b",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP5 · Sign-in cancelled on GitHub",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "oYPFg",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Shown when GitHub's page was refused (Cancel on GitHub's consent page in IP3): IP1 with MB276's banner, Sign in / Notice banner, under the status strip, its detail hidden as on MB276: \"Sign-in cancelled on GitHub.\" Try again opens the sign-in again, through iOS's alert (IP2); × dismisses the line. Cancel in iOS's alert (IP2) or in the sheet's bar (IP3) returns to IP1 with no banner, since the user did it themselves on this screen.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s3BSG",
+                      "name": "IP5 · Sign-in cancelled on GitHub",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "kw7Zu",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "vWBVg",
+                          "type": "ref",
+                          "ref": "Gj8XR",
+                          "name": "Banner",
+                          "width": "fill_container",
+                          "descendants": {
+                            "c7Zuy": {
+                              "content": "Sign-in cancelled on GitHub."
+                            },
+                            "Y1wfyF": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SgFsV",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "padding": [
+                            28,
+                            20,
+                            24,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "id": "QiVzq",
+                              "type": "ref",
+                              "ref": "FhO77",
+                              "name": "Column",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fVm88",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "tLNoj",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fXQ0A",
+                  "name": "Slot · IP6 · The sign-in failed",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WhSm8",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VeCPn",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP6 · The sign-in failed",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "J0WaV",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "The same banner when the sign-in couldn't finish: \"GitHub couldn't finish the sign-in.\" It carries the other one-line failures too: offline, \"githq can't reach GitHub. Check your connection.\"; less access than githq needs, \"GitHub granted less access than githq needs.\"; the Keychain not reachable, \"githq can't reach the Keychain, so you'll sign in again next time.\" Try again restarts the sign-in; × dismisses the line.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HppEg",
+                      "name": "IP6 · The sign-in failed",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "bo0Ux",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "Xt1Va",
+                          "type": "ref",
+                          "ref": "Gj8XR",
+                          "name": "Banner",
+                          "width": "fill_container",
+                          "descendants": {
+                            "c7Zuy": {
+                              "content": "GitHub couldn't finish the sign-in."
+                            },
+                            "Y1wfyF": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yVorV",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "padding": [
+                            28,
+                            20,
+                            24,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "id": "PvuVt",
+                              "type": "ref",
+                              "ref": "FhO77",
+                              "name": "Column",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vSnvS",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "zEk7W",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fZ3L2",
+          "name": "Apple's reviewers' way in",
+          "layout": "vertical",
+          "gap": 40,
+          "children": [
+            {
+              "type": "frame",
+              "id": "N1wpQ",
+              "name": "Header",
+              "width": 1400,
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rfTsy",
+                  "name": "Title",
+                  "fill": "$fg",
+                  "content": "Apple's reviewers' way in · IP7–IP8",
+                  "fontFamily": "$font",
+                  "fontSize": 22,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "WOUK8",
+                  "name": "Description",
+                  "fill": "$fg-2",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "D6: GitHub's own sign-in page stops a reviewer with a shared account (a code sent by email, or a second factor), so the phone app, and only the phone app, takes a pasted token of a demo account. Reached from the quiet link at the end of IP1; it never competes with Sign in with GitHub.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kPWFR",
+              "name": "Row · Token",
+              "gap": 40,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "PuFRZ",
+                  "name": "Slot · IP7 · Sign in with a token",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HKQLO",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "d7tpL",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP7 · Sign in with a token",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "C2sWO",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Tapping Sign in with a token on IP1. Back to Sign in on the top-left, as on every phone screen (MB35). One line says what to paste: a classic personal access token with the repo, project and read:org scopes; nothing on the screen mentions reviewers. The field is focused with the keyboard up, the pasted token shown from its end with the caret, in the code font. Sign in asks GitHub about the token, busy as on IP4, then goes on to MB134 or MB135; a refused token gives IP8. Only the phone app has this screen (D7 cuts it out of the web and the desktop).",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T4BeX",
+                      "name": "IP7 · Sign in with a token",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "S6XIAA",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "zFXH9",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "Sign in"
+                            },
+                            "LaOVG": {
+                              "enabled": false
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XkOU4",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 28,
+                          "padding": [
+                            24,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "do8Rd",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "dqOTp",
+                                  "name": "Title",
+                                  "fill": "$fg",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Sign in with a token",
+                                  "lineHeight": 1.2,
+                                  "fontFamily": "$font",
+                                  "fontSize": 26,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.4
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "lLrXM",
+                                  "name": "Lead",
+                                  "fill": "$fg-2",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Paste a GitHub token with the repo, project and read:org scopes.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "G9LMi",
+                              "name": "Form",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 20,
+                              "children": [
+                                {
+                                  "id": "ri9H1",
+                                  "type": "ref",
+                                  "ref": "g8V7dv",
+                                  "name": "Token",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "wI8J9",
+                                  "type": "ref",
+                                  "ref": "MUwAt",
+                                  "name": "Sign in",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "yB76j": {
+                                      "content": "Sign in"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xgLXL",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "YnPlJ",
+                              "type": "ref",
+                              "ref": "qEkWs",
+                              "name": "Keyboard",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "T5QLOH",
+                  "name": "Slot · IP8 · The token was refused",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "x3B1OP",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Ch7j7",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP8 · The token was refused",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "pUoVr",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "GitHub didn't accept the token (mistyped, expired or revoked): the field in its error state with \"GitHub didn't accept this token.\" under it. The keyboard is down so the line and the button show; the token stays in the field, shown from its start, to correct or replace. Tapping the field brings the keyboard back; editing the token clears the red.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "R8v8M",
+                      "name": "IP8 · The token was refused",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "r5wArc",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "Emdk6",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "Sign in"
+                            },
+                            "LaOVG": {
+                              "enabled": false
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l5D2kt",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 28,
+                          "padding": [
+                            24,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "x9RV6A",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "WKqsv",
+                                  "name": "Title",
+                                  "fill": "$fg",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Sign in with a token",
+                                  "lineHeight": 1.2,
+                                  "fontFamily": "$font",
+                                  "fontSize": 26,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.4
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Zst1k",
+                                  "name": "Lead",
+                                  "fill": "$fg-2",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Paste a GitHub token with the repo, project and read:org scopes.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "hRUyR",
+                              "name": "Form",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 20,
+                              "children": [
+                                {
+                                  "id": "HG9HU",
+                                  "type": "ref",
+                                  "ref": "N5ceV",
+                                  "name": "Token",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "mcrqV",
+                                  "type": "ref",
+                                  "ref": "MUwAt",
+                                  "name": "Sign in",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "yB76j": {
+                                      "content": "Sign in"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dIgtt",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "U4M7I",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "GzJVa",
+          "name": "Settings · Updates on a phone",
+          "layout": "vertical",
+          "gap": 40,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Grm3n",
+              "name": "Header",
+              "width": 1400,
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "o7rquU",
+                  "name": "Title",
+                  "fill": "$fg",
+                  "content": "Settings · Updates on a phone · IP9–IP11",
+                  "fontFamily": "$font",
+                  "fontSize": 22,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "oZc8P",
+                  "name": "Description",
+                  "fill": "$fg-2",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "On the desktop, Settings · Updates shows the version, the update stream and the changelog (U3, U4). On a phone iOS updates the app and the stream is where it came from, TestFlight (Development) or the App Store (Stable), so there is nothing to choose and nothing to install (D5, D7): the version, where updates come from, and the changelog.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Eq1jV",
+              "name": "Row · Settings",
+              "gap": 40,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ZtSsU",
+                  "name": "Slot · IP9 · Settings · The list of sections, in the app",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zIpOF",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "adkWX",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP9 · Settings · The list of sections, in the app",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "HYyV8",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "MB146 in the app, with Updates in a group of its own, This app, after Your settings: it says which build of githq is on this phone rather than holding a setting of yours, so it doesn't sit under Account. Its value is the running version, 0.3.0, and 0.3.0 (214) on a TestFlight build.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KNYzE",
+                      "name": "IP9 · Settings · The list of sections, in the app",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "fMQc8",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "nT8MK",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "My work"
+                            },
+                            "LaOVG": {
+                              "content": "Settings"
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wVheh",
+                          "name": "Content",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "XIOF8",
+                              "type": "ref",
+                              "ref": "O0Cgk",
+                              "name": "Sections",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LGhga",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "HUM4t",
+                              "type": "ref",
+                              "ref": "RGShR",
+                              "name": "Command line",
+                              "width": "fill_container",
+                              "descendants": {
+                                "s3BoH2/I8SGfR": {
+                                  "enabled": false
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "u8yP5",
+                  "name": "Slot · IP10 · Settings · Updates · App Store",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GEiCY",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kRs4a",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP10 · Settings · Updates · App Store",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Q63IR",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Tapping Updates on IP9, back to Settings as on MB151 onwards. The version, githq 0.3.0, and one line saying where updates come from: \"Updates come from the App Store.\" No stream to choose, no Check for updates and nothing to install: iOS updates the app. Below, the changelog in the phone's style, Phone app / Changelog / Block: the desktop's version cards with changes that wrap at 358 px, the running version's Stable fold open and the older ones closed further down; All releases on GitHub leaves for GitHub's releases page. No key hints.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NkXI2",
+                      "name": "IP10 · Settings · Updates · App Store",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "P5Zo8s",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "C2nYf",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "Settings"
+                            },
+                            "LaOVG": {
+                              "content": "Updates"
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cUFt4",
+                          "name": "Content",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "e09MFW",
+                              "type": "ref",
+                              "ref": "l7Syv5",
+                              "name": "Version",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "smNgx",
+                              "type": "ref",
+                              "ref": "KkQu3",
+                              "name": "Changelog",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jRpoq",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "I0SpW",
+                              "type": "ref",
+                              "ref": "RGShR",
+                              "name": "Command line",
+                              "width": "fill_container",
+                              "descendants": {
+                                "s3BoH2/I8SGfR": {
+                                  "enabled": false
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n2lib",
+                  "name": "Slot · IP11 · Settings · Updates · TestFlight",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "jUKXC",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MTlrt",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP11 · Settings · Updates · TestFlight",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "r3Kob",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "The same on a Development build installed from TestFlight: githq 0.3.0 (214), the desktop's 0.3.0-dev.214 as iOS numbers it (D5), and \"A Development build from TestFlight. Updates come from TestFlight.\" The changelog as on U4: the Development fold open with what changed since 0.2.0, and All commits on GitHub in place of All releases.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S5utX2",
+                      "name": "IP11 · Settings · Updates · TestFlight",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "zILrU",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "NluUN",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "Settings"
+                            },
+                            "LaOVG": {
+                              "content": "Updates"
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "E48QzV",
+                          "name": "Content",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "YM8ic",
+                              "type": "ref",
+                              "ref": "WOfmG",
+                              "name": "Version",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "ztVoI",
+                              "type": "ref",
+                              "ref": "lENDl",
+                              "name": "Changelog",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Uq1Uz",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "iz2FY",
+                              "type": "ref",
+                              "ref": "RGShR",
+                              "name": "Command line",
+                              "width": "fill_container",
+                              "descendants": {
+                                "s3BoH2/I8SGfR": {
+                                  "enabled": false
+                                }
+                              }
                             }
                           ]
                         }
