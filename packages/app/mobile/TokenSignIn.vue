@@ -104,7 +104,6 @@ async function onSubmit() {
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  padding-top: env(safe-area-inset-top, 0px);
   background: $color-bg;
 }
 
