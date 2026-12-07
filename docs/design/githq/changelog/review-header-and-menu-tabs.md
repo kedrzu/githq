@@ -271,7 +271,7 @@ Nodes:
     - `Review / Stack segment` (`EcPxn`): 22 × 20, radius 4, centred `Number` (`eb6Uu`, `$font` 12 `$fg-2`), hidden
       absolute `Draft` (`s9uDaz`, 6 px `$amber` dot at 15, 2) and `Marker` (`T0Y00X`, 10 × 2 `$accent`, radius 1, at
       6, 17); `Marker` deleted in round 7.
-    - `Review / Stack segment · current` (`pGU1s`), instance: fill `$bg-3`, `Number` `$fg` 600, `Marker` shown (round 7: no marker, a 1.5 px `$fg-2` border).
+    - `Review / Stack segment · current` (`pGU1s`), instance: fill `$bg-3`, `Number` `$fg` 600, `Marker` shown (round 7: no marker, a 1.5 px `$fg-2` border; round 8: no fill, a 1 px `$fg-2` border).
     - `Review / Stack segment · draft` (`eiUF7`), instance: `Draft` shown.
 - [ ] App · Code review (`CEDLB`):
   - CR170 renamed "CR170 · The stack's squares after the title" → "CR170 · The stack's place after the title" (slot
@@ -377,14 +377,14 @@ Where it departs from the brief, and why:
 Nodes:
 
 - [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
-  - `Review / Stack segment` (`EcPxn`): 22 × 20 borderless → 20 × 20 with a 1 px `$border` stroke; `Draft` (`s9uDaz`)
+  - `Review / Stack segment` (`EcPxn`): 22 × 20 borderless → 20 × 20 with a 1 px `$border` stroke (round 8: `#9198A154`, number `#9198A1E6`); `Draft` (`s9uDaz`)
     6 px at 15, 2 → 5 px at 13, 3; `Marker` (`T0Y00X`) at 6, 17 → 5, 18 (over the bottom edge); `Marker` deleted in round 7.
   - `Review / Stack place` (`W8CeDn`): `Segments` (`bt11Y`) gap 2 → 4.
   - `Review / Stack segment · with icon` (`Sb0mC`): new 1 px `$border` stroke (Variant B's neutral squares). Deleted in round 7.
   - `Review / Stack place · state icons` (`IAYlg`): `Segments` (`iL9iG`) gap 2 → 4. Deleted in round 7.
   - New row `Stack segments · state colours` (`I0SqA`) after `havKo`, instances of `EcPxn` with the number in the
     state's colour and a tinted stroke: `· merged` (`Ec3YC`, `$purple`), `· passed` (`aExq3`, `$green`), `· running`
-    (`NH4OC`, `$amber`), `· failing` (`BE8le`, `$red`); `· current, passed` (`JiBGe`), instance of `pGU1s`, `$green` (round 7: its stroke `$fg-2`, the current ring).
+    (`NH4OC`, `$amber`), `· failing` (`BE8le`, `$red`); `· current, passed` (`JiBGe`), instance of `pGU1s`, `$green` (round 7: its stroke `$fg-2`, the current ring; round 8: `$green` again, the tints 33 %).
   - New row `Stack edges` (`oqFT6`): `Review / Stack edge · before` (`Z0zZut`): 20 px high, radius 4, padding 0 3 0 1,
     gap 1; `Before` (`zNYUx`, lucide `chevron-left` 12 `$fg-3`), `Count` (`SEUvW`, gap 1: `Hidden` `nXQvE` "+2" `$font`
     12 `$fg-2`, hidden `Dot` `RQ3cW` 5 px `$red`, top-aligned), hidden `After` (`PQ9th`, `chevron-right`).
@@ -465,9 +465,9 @@ Nodes:
 
 - [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Stack segment` (`EcPxn`): `Marker` (`T0Y00X`) deleted.
-  - `Review / Stack segment · current` (`pGU1s`): stroke `$border` 1 px → `$fg-2` 1.5 px; the `Marker` override gone.
-  - `Review / Stack segment · current, passed` (`JiBGe`): stroke `#3FB95059` → `$fg-2`.
-  - New in row `I0SqA`: `Review / Stack segment · current, failing` (`LyzP0`, instance of `pGU1s`, number `$red`) and
+  - `Review / Stack segment · current` (`pGU1s`): stroke `$border` 1 px → `$fg-2` 1.5 px (round 8: 1 px, no `$bg-3` fill); the `Marker` override gone.
+  - `Review / Stack segment · current, passed` (`JiBGe`): stroke `#3FB95059` → `$fg-2` (round 8: → `$green`).
+  - New in row `I0SqA`: `Review / Stack segment · current, failing` (`LyzP0`, instance of `pGU1s`, number `$red`; round 8: stroke `$red`) and
     `· current, draft` (`QAtl4`, instance of `pGU1s`, `Draft` dot shown).
   - `Review / Stack edge · before` (`Z0zZut`): padding 0 3 0 1 and gap 1 → none; `Count` (`SEUvW`, with `Hidden`
     `nXQvE` and `Dot` `RQ3cW`) and `After` (`PQ9th`) deleted; `Before` (`zNYUx`) renamed `Chevron`. 12 × 20.
@@ -508,3 +508,43 @@ Nodes:
     question closed.
 - [ ] Layout: `CEDLB` shrank 833 px; the 25 top-level frames from the menus row down moved up 833 px (1200 px between
   the rows).
+
+## Round 8 · agent brief
+
+Asked (`.context/review-header-tabs-brief-8.md`): the current square stands out by colour only, every border 1 px, no
+neutral ring; every square that is not current equally quiet, the same border alpha and number strength in every state;
+the current one's border and number at the state's full strength. Changed: the segment components restyled, one new
+current variant, a reference frame CR195, the CR170 and CR188 captions.
+
+Where it departs from the brief, and why:
+
+- Not current: border at 33 % of the state's colour, number at 90 %, in every state. Neutral (a draft, waiting for its
+  base) is `$fg-2` treated the same way, so its border (`#9198A154`) is a shade lighter than `$border` and reads as
+  quietly as the others. 90 % is the floor: on `$bg` red is 4.7:1 there (85 % would be 4.3), violet 5.3, neutral 5.5,
+  green and amber 6.2.
+- Current: border and number at the state's full strength, the number semibold, no `$bg-3` fill: it read as "this one"
+  without it, a failing neighbour's 33 % red included (CR195). A draft or waiting current one is the neutral state at
+  full strength, a `$fg-2` border with a `$fg` number, since its state has no colour of its own; it is the same 1 px as
+  every other current border.
+- The per-state current set is `· current` (waiting), `· current, passed`, `· current, running` (new), `· current,
+  failing` and `· current, draft`; none was replaced, so none deleted. No segment variant was left without a use.
+- CR195 sits first in `Row of screens · A window over a stack of six` (`C6LQMQ`), 233 px high inside the row's 350, so
+  nothing moved.
+
+Nodes:
+
+- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`), row `Stack segments · state colours`
+  (`I0SqA`):
+  - `Review / Stack segment` (`EcPxn`): stroke `$border` → `#9198A154`; `Number` (`eb6Uu`) `$fg-2` → `#9198A1E6`.
+  - `· merged` (`Ec3YC`): stroke `#AB7DF84D` → `#AB7DF854`, number `$purple` → `#AB7DF8E6`.
+  - `· passed` (`aExq3`): stroke `#3FB95040` → `#3FB95054`, number `$green` → `#3FB950E6`.
+  - `· running` (`NH4OC`): stroke `#D299224D` → `#D2992254`, number `$amber` → `#D29922E6`.
+  - `· failing` (`BE8le`): stroke `#F8514999` → `#F8514954`, number `$red` → `#F85149E6`.
+  - `· current` (`pGU1s`): fill `$bg-3` → none, stroke width 1.5 → 1 (stroke `$fg-2`, number `$fg` 600 kept).
+  - `· current, passed` (`JiBGe`): stroke `$fg-2` → `$green`.
+  - `· current, failing` (`LyzP0`): stroke `$fg-2` (inherited) → `$red`.
+  - New `Review / Stack segment · current, running` (`Yt9Wi`), instance of `pGU1s`: stroke `$amber`, number `$amber`.
+- [ ] App · Code review (`CEDLB`):
+  - New CR195 (`OCoQR`, screen `b79VF`, caption `ma5PM`) · The current square in each state, first in `C6LQMQ`: four
+    places of five, current passing, failing (next to a failing #4), draft, running.
+  - CR188 caption (`lniCs`) and CR170 caption (`C4pSio`): the 1 px colour-only current square, CR195 named.

@@ -382470,7 +382470,7 @@
                           "width": 20,
                           "height": 20,
                           "cornerRadius": 4,
-                          "stroke": "$border",
+                          "stroke": "#9198A154",
                           "strokeWidth": 1,
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -382479,7 +382479,7 @@
                               "type": "text",
                               "id": "eb6Uu",
                               "name": "Number",
-                              "fill": "$fg-2",
+                              "fill": "#9198A1E6",
                               "content": "2",
                               "fontFamily": "$font",
                               "fontSize": 12,
@@ -382505,9 +382505,9 @@
                           "reusable": true,
                           "ref": "EcPxn",
                           "name": "Review / Stack segment · current",
-                          "fill": "$bg-3",
+                          "fill": [],
                           "stroke": "$fg-2",
-                          "strokeWidth": 1.5,
+                          "strokeWidth": 1,
                           "descendants": {
                             "eb6Uu": {
                               "content": "1",
@@ -382546,11 +382546,11 @@
                           "reusable": true,
                           "ref": "EcPxn",
                           "name": "Review / Stack segment · merged",
-                          "stroke": "#AB7DF84D",
+                          "stroke": "#AB7DF854",
                           "descendants": {
                             "eb6Uu": {
                               "content": "1",
-                              "fill": "$purple"
+                              "fill": "#AB7DF8E6"
                             }
                           }
                         },
@@ -382560,11 +382560,11 @@
                           "reusable": true,
                           "ref": "EcPxn",
                           "name": "Review / Stack segment · passed",
-                          "stroke": "#3FB95040",
+                          "stroke": "#3FB95054",
                           "descendants": {
                             "eb6Uu": {
                               "content": "3",
-                              "fill": "$green"
+                              "fill": "#3FB950E6"
                             }
                           }
                         },
@@ -382574,11 +382574,11 @@
                           "reusable": true,
                           "ref": "EcPxn",
                           "name": "Review / Stack segment · running",
-                          "stroke": "#D299224D",
+                          "stroke": "#D2992254",
                           "descendants": {
                             "eb6Uu": {
                               "content": "3",
-                              "fill": "$amber"
+                              "fill": "#D29922E6"
                             }
                           }
                         },
@@ -382588,11 +382588,11 @@
                           "reusable": true,
                           "ref": "EcPxn",
                           "name": "Review / Stack segment · failing",
-                          "stroke": "#F8514999",
+                          "stroke": "#F8514954",
                           "descendants": {
                             "eb6Uu": {
                               "content": "5",
-                              "fill": "$red"
+                              "fill": "#F85149E6"
                             }
                           }
                         },
@@ -382602,11 +382602,25 @@
                           "reusable": true,
                           "ref": "pGU1s",
                           "name": "Review / Stack segment · current, passed",
-                          "stroke": "$fg-2",
+                          "stroke": "$green",
                           "descendants": {
                             "eb6Uu": {
                               "content": "2",
                               "fill": "$green"
+                            }
+                          }
+                        },
+                        {
+                          "id": "Yt9Wi",
+                          "type": "ref",
+                          "reusable": true,
+                          "ref": "pGU1s",
+                          "name": "Review / Stack segment · current, running",
+                          "stroke": "$amber",
+                          "descendants": {
+                            "eb6Uu": {
+                              "content": "3",
+                              "fill": "$amber"
                             }
                           }
                         },
@@ -382616,6 +382630,7 @@
                           "reusable": true,
                           "ref": "pGU1s",
                           "name": "Review / Stack segment · current, failing",
+                          "stroke": "$red",
                           "descendants": {
                             "eb6Uu": {
                               "content": "5",
@@ -480682,7 +480697,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Line 2 is the state, #699, the pull request's own part of the title, then the stack's place (Review / Stack place): one bordered control, 24 px high with a 1 px $border and radius 6. The layers icon, then a small bordered square per pull request, first to last, 4 px apart, each a click to that pull request (the browser's tooltip \"4: #730 Sentry user identified by telemetry id\", as SP83), and ⌘J at the end inside the border. Each square says its pull request's state by colour alone (CR188): here #699 open and ready ($green), #728 ready, #729 checks running ($amber), #730 a draft with your pending review's amber dot, #731 failing ($red), #732 waiting for its base. The open one is the current square: a 1.5 px $fg-2 border, a $bg-3 fill and its number semibold in its state's colour. J and K step, ⌘J opens the Stack tab. Six pull requests measure 206 px, ten 302 px. When it and the whole title don't both fit, the place shows a window of the stack around the current one (CR172, CR179, CR190–CR194).",
+                      "content": "Line 2 is the state, #699, the pull request's own part of the title, then the stack's place (Review / Stack place): one bordered control, 24 px high with a 1 px $border and radius 6. The layers icon, then a small bordered square per pull request, first to last, 4 px apart, each a click to that pull request (the browser's tooltip \"4: #730 Sentry user identified by telemetry id\", as SP83), and ⌘J at the end inside the border. Each square says its pull request's state by colour alone (CR188): here #699 open and ready ($green), #728 ready, #729 checks running ($amber), #730 a draft with your pending review's amber dot, #731 failing ($red), #732 waiting for its base. The open one is the current square: its 1 px border and its number at the state's full strength, the number semibold; the others' borders sit at 33 % and their numbers at 90 % (CR195). J and K step, ⌘J opens the Stack tab. Six pull requests measure 206 px, ten 302 px. When it and the whole title don't both fit, the place shows a window of the stack around the current one (CR172, CR179, CR190–CR194).",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -484079,6 +484094,506 @@
           "children": [
             {
               "type": "frame",
+              "id": "OCoQR",
+              "name": "Slot · CR195 · The current square in each state",
+              "width": 1000,
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "I8eweE",
+                  "name": "Caption",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "exbk5",
+                      "name": "Caption title",
+                      "fill": "$fg",
+                      "content": "CR195 · The current square in each state",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ma5PM",
+                      "name": "Caption note",
+                      "fill": "$fg-2",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "The reference for the current square. Every border is 1 px. A square that is not current has its border at 33 % of its state's colour and its number at 90 %, the same for every state: merged $purple, passed $green, running $amber, failing $red, a draft or waiting for its base neutral ($fg-2). The current square has its border and its number at the state's full strength, the number semibold; a draft or waiting one has a $fg-2 border and a $fg number. No fill, no ring, no accent. Numbers on $bg: red 4.7:1 at 90 % (5.7 at 100 %), violet 5.3, neutral 5.5, green and amber 6.2; 85 % would drop red to 4.3, so 90 % is the floor.",
+                      "lineHeight": 1.45,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b79VF",
+                  "name": "CR195 · The current square in each state",
+                  "width": "fill_container",
+                  "fill": "$bg",
+                  "cornerRadius": 10,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "gap": 40,
+                  "padding": [
+                    28,
+                    32
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kDkuO",
+                      "name": "Current passing",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "eZ1Ce",
+                          "name": "Label",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v7RJr",
+                              "name": "Title",
+                              "fill": "$fg",
+                              "content": "Current passing",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "J3WbV5",
+                              "name": "Note",
+                              "fill": "$fg-2",
+                              "content": "On #2: its checks passed",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "lWaSZ",
+                          "type": "ref",
+                          "ref": "W8CeDn",
+                          "name": "Stack place · current passing",
+                          "descendants": {
+                            "bt11Y": {
+                              "type": "frame",
+                              "id": "L2AiY",
+                              "name": "Segments",
+                              "gap": 4,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "gz5eh",
+                                  "type": "ref",
+                                  "ref": "Ec3YC",
+                                  "name": "Segment 1",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "1"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "GfE2H",
+                                  "type": "ref",
+                                  "ref": "JiBGe",
+                                  "name": "Segment 2",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "2"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "YLVbZ",
+                                  "type": "ref",
+                                  "ref": "NH4OC",
+                                  "name": "Segment 3",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "3"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "UGNfX",
+                                  "type": "ref",
+                                  "ref": "BE8le",
+                                  "name": "Segment 4",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "4"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "BBT92",
+                                  "type": "ref",
+                                  "ref": "EcPxn",
+                                  "name": "Segment 5",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "5"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Tp5qI",
+                      "name": "Current failing",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Y9dUQj",
+                          "name": "Label",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "iwdJQ",
+                              "name": "Title",
+                              "fill": "$fg",
+                              "content": "Current failing",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "VaJog",
+                              "name": "Note",
+                              "fill": "$fg-2",
+                              "content": "On #3, next to #4, also failing",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "BFjN5",
+                          "type": "ref",
+                          "ref": "W8CeDn",
+                          "name": "Stack place · current failing",
+                          "descendants": {
+                            "bt11Y": {
+                              "type": "frame",
+                              "id": "Cw2uJ",
+                              "name": "Segments",
+                              "gap": 4,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "Cijmz",
+                                  "type": "ref",
+                                  "ref": "Ec3YC",
+                                  "name": "Segment 1",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "1"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "Ph4zN",
+                                  "type": "ref",
+                                  "ref": "aExq3",
+                                  "name": "Segment 2",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "2"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "ocfQu",
+                                  "type": "ref",
+                                  "ref": "LyzP0",
+                                  "name": "Segment 3",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "3"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "mj5k4",
+                                  "type": "ref",
+                                  "ref": "BE8le",
+                                  "name": "Segment 4",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "4"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "p5twJ",
+                                  "type": "ref",
+                                  "ref": "EcPxn",
+                                  "name": "Segment 5",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "5"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EkRDh",
+                      "name": "Current draft",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "v34PH",
+                          "name": "Label",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hJTSM",
+                              "name": "Title",
+                              "fill": "$fg",
+                              "content": "Current draft",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "dDf0m",
+                              "name": "Note",
+                              "fill": "$fg-2",
+                              "content": "On #3, a draft with your pending review",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "fOXi0",
+                          "type": "ref",
+                          "ref": "W8CeDn",
+                          "name": "Stack place · current draft",
+                          "descendants": {
+                            "bt11Y": {
+                              "type": "frame",
+                              "id": "zF95b",
+                              "name": "Segments",
+                              "gap": 4,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "rkFY7",
+                                  "type": "ref",
+                                  "ref": "Ec3YC",
+                                  "name": "Segment 1",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "1"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "Y4ptN",
+                                  "type": "ref",
+                                  "ref": "aExq3",
+                                  "name": "Segment 2",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "2"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "J3zmH",
+                                  "type": "ref",
+                                  "ref": "QAtl4",
+                                  "name": "Segment 3",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "3"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "ncZgl",
+                                  "type": "ref",
+                                  "ref": "BE8le",
+                                  "name": "Segment 4",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "4"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "i3AyK",
+                                  "type": "ref",
+                                  "ref": "EcPxn",
+                                  "name": "Segment 5",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "5"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u8jZCr",
+                      "name": "Current running",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JvPrp",
+                          "name": "Label",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "meoiV",
+                              "name": "Title",
+                              "fill": "$fg",
+                              "content": "Current running",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "w8HMkq",
+                              "name": "Note",
+                              "fill": "$fg-2",
+                              "content": "On #3, its checks running",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "vyjRQ",
+                          "type": "ref",
+                          "ref": "W8CeDn",
+                          "name": "Stack place · current running",
+                          "descendants": {
+                            "bt11Y": {
+                              "type": "frame",
+                              "id": "lvU4m",
+                              "name": "Segments",
+                              "gap": 4,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "GVYxT",
+                                  "type": "ref",
+                                  "ref": "Ec3YC",
+                                  "name": "Segment 1",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "1"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "Uh6ZU",
+                                  "type": "ref",
+                                  "ref": "aExq3",
+                                  "name": "Segment 2",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "2"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "V6CuY",
+                                  "type": "ref",
+                                  "ref": "Yt9Wi",
+                                  "name": "Segment 3",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "3"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "iEc7s",
+                                  "type": "ref",
+                                  "ref": "BE8le",
+                                  "name": "Segment 4",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "4"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "gQFzF",
+                                  "type": "ref",
+                                  "ref": "EcPxn",
+                                  "name": "Segment 5",
+                                  "descendants": {
+                                    "eb6Uu": {
+                                      "content": "5"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "rtd9V",
               "name": "Slot · CR188 · Coloured numbers, tinted borders",
               "width": 1440,
@@ -484110,7 +484625,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "The squares as chosen: each pull request its own bordered square (20 × 20, radius 4, 4 px apart) inside the stack place's outer border, its state in colour alone. The number takes its state's colour and the square's 1 px border a faint tint of it: #699 merged ($purple, border 30 %), #728 open here and ready ($green), #729 checks running ($amber, 30 %), #730 a draft (neutral $border, $fg-2 number) with your pending review's amber dot in the corner, #731 checks failing ($red, 60 %: the one tint that has to read from across the screen), #732 waiting for its base (neutral). The current square is marked by a 1.5 px $fg-2 border, a $bg-3 fill and a semibold number, whatever its state: one neutral ring reads as \"this one\" next to the faint state borders, where the state's own colour at full strength barely differs from a failing square's 60 % red. No accent colour. 206 px for six pull requests, 302 for ten.",
+                      "content": "The squares as chosen: each pull request its own bordered square (20 × 20, radius 4, 4 px apart) inside the stack place's outer border, its state in colour alone. Every border is 1 px. A square that is not current has its border at 33 % of its state's colour and its number at 90 %, the same for every state: #699 merged ($purple), #729 checks running ($amber), #730 a draft (neutral, $fg-2) with your pending review's amber dot in the corner, #731 checks failing ($red), #732 waiting for its base (neutral). The current square, #728 open here and ready, has its border and number at $green's full strength, the number semibold: no fill, no ring, no accent, so a failing neighbour can't out-shout it. Each state's current square: CR195. 206 px for six pull requests, 302 for ten.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
