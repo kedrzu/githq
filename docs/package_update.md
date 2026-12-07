@@ -82,6 +82,20 @@ newer version fixes it. One `###` per package and attempted version.
   `bun --cwd packages/app test:stories -- components/Menu.spec.ts components/HeaderTabs.spec.ts`.
   Retry on a later 2.x, or plan the change as its own task.
 
+### graphql 17.1.0 (attempted 2026-12-07, reverted)
+
+- **Problem**: `packages/github`'s codegen (`bun --cwd packages/github codegen`) fails to validate
+  GitHub's schema (`packages/github/src/schema.graphql`). graphql 17 enforces that an implementation
+  field is not deprecated where its interface field is not, and GitHub's schema breaks that rule.
+- **Error**: 8 errors like `Interface field Subscribable.viewerCanSubscribe is not deprecated, so
+  implementation field Team.viewerCanSubscribe must not be deprecated.`, then `script "codegen"
+  exited with code 1`.
+- **Status**: incompatible
+- **Notes**: `graphql` is only the codegen's dev dependency here, so nothing else needs 17;
+  GraphQL Codegen 8 peers `graphql ^16 || ^17` and runs on 16.14.2. Retry when GitHub's schema
+  (`bun --cwd packages/github schema`) no longer has such fields, or a graphql release makes the
+  check optional. nzyme's `packages/linear` pins graphql 17.1.0 separately, which installs its own copy.
+
 ### oxlint-tsgolint 7.0.2009 (attempted 2026-12-07, reverted)
 
 - **Problem**: `typescript/no-meaningless-void-operator` (enabled by nzyme's oxlint preset) now
