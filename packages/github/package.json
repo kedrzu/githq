@@ -21,10 +21,10 @@
         "yaml": "2.9.1"
     },
     "devDependencies": {
-        "@graphql-codegen/add": "7.1.1",
-        "@graphql-codegen/cli": "7.4.6",
-        "@graphql-codegen/typescript-generic-sdk": "5.0.1",
-        "@graphql-codegen/typescript-operations": "6.1.10",
+        "@graphql-codegen/add": "8.0.0",
+        "@graphql-codegen/cli": "8.0.0",
+        "@graphql-codegen/typescript-generic-sdk": "6.0.1",
+        "@graphql-codegen/typescript-operations": "7.0.4",
         "@nzyme/tsconfig": "workspace:*",
         "@typescript/native-preview": "^7.0.0-dev.20260707.2",
         "graphql": "16.14.2",

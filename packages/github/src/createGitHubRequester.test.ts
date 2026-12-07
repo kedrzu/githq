@@ -26,7 +26,7 @@ test('posts the operation with the bearer token and returns its data', async () 
     expect(init?.method).toBe('POST');
     expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer gho_token');
     expect(JSON.parse(typeof init?.body === 'string' ? init.body : '')).toEqual({
-        query: ViewerDocument.toString(),
+        query: ViewerDocument,
         variables: {},
     });
 });
