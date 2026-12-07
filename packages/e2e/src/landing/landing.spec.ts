@@ -11,6 +11,7 @@ import { SignInPageHarness } from '../harnesses/SignInPage.harness.js';
 import { E2E_BASE_URL } from '../localApp.js';
 import { signIn, skipTokenRechecks } from '../session.js';
 import { answerTrackingCandidates } from '../tracking/answerTracking.js';
+import { waitForFonts } from '../utils/waitForFonts.js';
 
 // `/` answers two pages by the signed-in hint cookie (`packages/worker/src/home.ts`): the prerendered landing page
 // (`_landing.html`) without it, the SPA's shell (`index.html`) with it. Checked here at the Worker, raw and in the
@@ -49,15 +50,10 @@ test('/download is open to everyone: signed out it offers signing in, signed in 
 
 /**
  * Where a page's download button and what sits around it are drawn, to compare a page before and after hydration.
- * Measured with the page's own fonts: `load` does not wait for a font the browser asks for only once it lays the page
- * out, which under load can come after it, and the fallback faces are wider by a fraction of a pixel (#196).
+ * Measured with the page's own fonts: the fallback faces are wider by a fraction of a pixel (#196).
  */
 async function readActionBoxes(page: Page) {
-    // Laying the page out asks for every font it uses; `ready` then waits for them.
-    await page.evaluate(async () => {
-        document.body.getBoundingClientRect();
-        await document.fonts.ready;
-    });
+    await waitForFonts(page);
     const main = page.getByRole('main');
     return {
         download: await main.getByRole('link', { name: 'Download the app' }).first().boundingBox(),

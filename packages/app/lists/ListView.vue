@@ -167,6 +167,8 @@ interface ListSlotProps<TValue> {
   halfChecked: boolean;
   /** Set on a stack's entry: draw it as one. */
   stack: ListStack | null;
+  /** Set on a stack's pull request shown inside its stack: the stack, so the row shows its own part of the title. */
+  readonly memberOf: ListStack | null;
   /** Set on an entry serving as a stack's header (`ListRow.stacks`, D12): draw the stack's pips and state on it. */
   header: ListStack | null;
   /** How deep it is nested: 0 a top-level entry, 2 a pull request of a stack with a header of its own under an issue (D23). */
@@ -1276,6 +1278,7 @@ function getSlotProps({ current, row, group }: GetSlotPropsParams): ListSlotProp
     checked: !selecting.value && isChecked(key),
     halfChecked: !selecting.value && isHalfChecked(key),
     stack: current.stack,
+    memberOf: current.memberOf,
     header: current.header,
     depth: current.depth,
     stackMarker: current.parent ? null : (row.stackMarker ?? null),

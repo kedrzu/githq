@@ -470,6 +470,7 @@ function toListItem(item: Item, nested: readonly Item[]): ListRow<Item> {
           halfChecked,
           stack,
           stackMarker,
+          memberOf,
           header,
           depth,
           expanded,
@@ -509,6 +510,7 @@ function toListItem(item: Item, nested: readonly Item[]): ListRow<Item> {
           :now="now"
           :checked="checked"
           :undone="undone.get(entry.id)"
+          :in-stack="memberOf?.description.name"
           :stack="stackMarker"
           @toggle="toggleStack"
         />

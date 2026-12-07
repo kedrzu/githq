@@ -19,6 +19,7 @@ const {
     QueueWhole,
     ClosedInside,
     DraftInside,
+    Convention,
     Held,
     Incomplete,
     LineMoved,
@@ -51,6 +52,15 @@ test('SP40: the panel names every pull request that lands, each with its state, 
 
     await expect.element(panel()).toHaveTextContent('All 3 land, first to last');
     await expect.element(primary('Squash and merge all 3')).toBeVisible();
+});
+
+test('D4: a stack titled "Stack — Part" is named by the shared part and its rows show each one\'s own', async () => {
+    await Convention.run();
+
+    await expect.element(panel()).toHaveTextContent('Offline queue');
+    await expect.element(member(66)).toHaveTextContent('Store edits locally');
+    await expect.element(member(66)).not.toHaveTextContent('Offline queue');
+    await expect.element(member(69)).toHaveTextContent('Fix a typo in the queue docs');
 });
 
 test('SP41: ↑ and ↓ move the line, later ones stay open, and the button counts (D18)', async () => {

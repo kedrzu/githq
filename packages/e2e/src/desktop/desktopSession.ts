@@ -85,7 +85,7 @@ export async function signInInTheBrowser({ page, github, native }: SignInInTheBr
         scopes: [...OAUTH_SCOPES],
     });
     const signIn = new DesktopSignInScreenHarness(page);
-    await signIn.signInButton.click();
+    await signIn.startSignIn();
     await expect(signIn.waitingHeading).toBeVisible();
     native.returnFromGitHub('sample-code');
 }

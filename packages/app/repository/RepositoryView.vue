@@ -636,7 +636,9 @@ function getSectionCount(value: RepositorySection) {
         @move="emit('move', $event)"
         @some-collapsed="someCollapsed = $event"
       >
-        <template #row="{ entry, parent, selected, checked, halfChecked, stack, stackMarker, expanded, toggleStack }">
+        <template
+          #row="{ entry, parent, selected, checked, halfChecked, stack, stackMarker, memberOf, expanded, toggleStack }"
+        >
           <StackRow
             v-if="stack"
             :stack="stack"
@@ -661,6 +663,7 @@ function getSectionCount(value: RepositorySection) {
             :now="now"
             :checked="checked"
             :undone="undone.get(entry.id)"
+            :in-stack="memberOf?.description.name"
             :stack="stackMarker"
           />
         </template>
