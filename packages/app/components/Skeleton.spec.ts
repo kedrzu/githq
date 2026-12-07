@@ -8,6 +8,7 @@ import * as ghostRowStories from './GhostRow.stories.js';
 import Skeleton from './Skeleton.vue';
 import SkeletonBar from './SkeletonBar.vue';
 import * as stories from './Skeleton.stories.js';
+import { anchorSkeletonAnimations } from './skeletonClock.js';
 
 /** `$skeleton-pass` and `$skeleton-row-stagger` in ms, `$skeleton-band-period` in px. */
 const PASS = 2000;
@@ -44,6 +45,9 @@ test('every shape of a wrapper shows the same band, and the row below shows it 2
 test('a row mounted later lands on the same clock: its stagger behind row 0, whenever it came', async () => {
     const canvasElement = mount();
     await Shapes.run({ canvasElement });
+    // In a test, Storybook pauses every animation while the story's `afterEach` runs and then plays them on, which
+    // moves their start off the page's clock. Put the story's rows back on it, where they started.
+    anchorSkeletonAnimations(canvasElement);
     await new Promise(resolve => {
         setTimeout(resolve, 300);
     });
