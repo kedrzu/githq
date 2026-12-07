@@ -170,6 +170,7 @@ function createBridge(
         takeOpenedLink: notExpected,
         onLinkOpened: notExpected,
         onCloseWindowPressed: notExpected,
+        startAuthSession: notExpected,
     };
 }
 

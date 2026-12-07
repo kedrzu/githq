@@ -172,6 +172,7 @@ function createFakeNative() {
         takeOpenedLink: notExpected,
         onLinkOpened: notExpected,
         onCloseWindowPressed: notExpected,
+        startAuthSession: notExpected,
     };
 
     return { bridge, invoked, opened, finishes };

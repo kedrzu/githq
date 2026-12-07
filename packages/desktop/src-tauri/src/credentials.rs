@@ -261,6 +261,44 @@ impl Credentials {
     }
 }
 
+/// The file in the app's data folder whose absence marks the first launch after an install (`forget_after_install`).
+#[cfg(any(test, target_os = "ios"))]
+const INSTALL_MARKER: &str = "installed";
+
+/// Forgets the token an earlier install of the iPhone app left in the Keychain, which iOS keeps across an uninstall
+/// while it removes the app's data folder: on the launch that finds no marker there, the token goes and the marker is
+/// written. Run before the window asks for the token. A failure is only logged: the next launch tries again, and
+/// forgets the token again until the marker is written.
+#[cfg(target_os = "ios")]
+pub fn forget_after_install(app: &tauri::AppHandle) {
+    use tauri::Manager;
+
+    let result = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| std::io::Error::other(error.to_string()))
+        .and_then(|folder| forget_without_marker(&app.state::<Credentials>(), &folder));
+    if let Err(error) = result {
+        eprintln!("Could not mark the app as launched since its install: {error}");
+    }
+}
+
+/// Forgets the token unless `folder` has the install marker, then writes the marker.
+#[cfg(any(test, target_os = "ios"))]
+fn forget_without_marker(
+    credentials: &Credentials,
+    folder: &std::path::Path,
+) -> std::io::Result<()> {
+    let marker = folder.join(INSTALL_MARKER);
+    if marker.try_exists()? {
+        return Ok(());
+    }
+
+    credentials.delete();
+    std::fs::create_dir_all(folder)?;
+    std::fs::write(marker, b"")
+}
+
 // The commands run off the main thread (`async`): a credential store may block on a prompt to the user.
 
 /// The token kept from an earlier sign-in, if any, and whether the credential store works.
@@ -398,6 +436,32 @@ mod tests {
 
         // The failed write and the clean-up after it; the store is not asked again this run.
         assert_eq!(store.attempts(), 2);
+    }
+
+    #[test]
+    fn forgets_a_token_from_before_the_install_once() {
+        let folder =
+            std::env::temp_dir().join(format!("githq-install-marker-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let store = WorkingStore::default();
+        store.save("gho_before_the_uninstall").ok();
+
+        // The first launch after the install: no marker, so the token goes.
+        let first = Credentials::new(Box::new(store.clone()));
+        forget_without_marker(&first, &folder).expect("the marker is written");
+        assert_eq!(store.load().ok().flatten(), None);
+        assert!(folder.join(INSTALL_MARKER).exists());
+
+        // Every launch after it keeps what the user signed in with.
+        let next = Credentials::new(Box::new(store.clone()));
+        assert!(next.save("gho_signed_in"));
+        forget_without_marker(&next, &folder).expect("the marker is there");
+        assert_eq!(
+            store.load().ok().flatten().as_deref(),
+            Some("gho_signed_in")
+        );
+
+        let _ = std::fs::remove_dir_all(&folder);
     }
 
     #[test]

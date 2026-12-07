@@ -12,6 +12,12 @@ missingScopesTitle:
   en: githq didn't get the access it needs.
 missingScopes:
   en: GitHub granted less than githq asked for, and without repositories, projects and organisations it can't show your work.
+missingScopesShort:
+  en: GitHub granted less access than githq needs.
+offline:
+  en: githq can't reach GitHub. Check your connection.
+noKeychain:
+  en: githq can't reach the Keychain, so you'll sign in again next time.
 tokenRejectedTitle:
   en: You were signed out.
 tokenRejected:

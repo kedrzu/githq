@@ -69,13 +69,15 @@ export const DESKTOP_MARKERS: readonly BuildMarker[] = [
 ];
 
 /**
- * Text only the phone app's own code (what is behind `__MOBILE__`) puts into a build: its sign-in, with the link to the
- * sign-in with a pasted token, and that sign-in's page and its text (mobile D6, Apple's reviewers' way in). Pieces
- * without one- or two-letter words, which the translation compiler glues with no-break spaces. The production and
- * desktop builds must have none; the mobile build must have all (`checkMobileBuild.ts`).
+ * Text only the phone app's own code (what is behind `__MOBILE__`) puts into a build: its sign-in, with the command
+ * opening iOS's sign-in sheet and the link to the sign-in with a pasted token, and that sign-in's page and its text
+ * (mobile D6, Apple's reviewers' way in). Pieces without one- or two-letter words, which the translation compiler glues
+ * with no-break spaces. The production and desktop builds must have none; the mobile build must have all
+ * (`checkMobileBuild.ts`).
  */
 export const MOBILE_MARKERS: readonly BuildMarker[] = [
     { text: 'MobileSignInPage', what: "the phone app's sign-in" },
+    { text: 'plugin:auth-session|start', what: "the phone app's sign-in sheet" },
     { text: 'TokenSignInPage', what: "the phone app's sign-in with a token" },
     { text: 'project and read:org scopes.', what: "the text of the phone app's sign-in with a token" },
 ];

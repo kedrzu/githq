@@ -33,7 +33,10 @@ const props = defineProps<{
   app?: 'desktop' | 'phone';
   /** Where the sign-in is heading (`next`, `return_to`), kept on the way to the organization-app page. */
   returnQuery?: LocationQueryRaw;
-  /** "Sign in with GitHub" is busy: the desktop app opening GitHub in the browser. */
+  /**
+   * "Sign in with GitHub" is busy — the desktop app opening GitHub in the browser, the phone app trading GitHub's code
+   * (IP4) — and the organization's app disabled meanwhile.
+   */
   busy?: boolean;
 }>();
 
@@ -210,6 +213,7 @@ function moveHighlight(step: number) {
             size="lg"
             :icon="Plus"
             :link="otherAppLink"
+            :disabled="busy"
             :block="phone.active"
           >
             {{ t(l.useAnotherApp) }}
@@ -251,6 +255,7 @@ function moveHighlight(step: number) {
           :class="css.signInColumn_ownAppButton"
           :icon="Building2"
           :link="otherAppLink"
+          :disabled="busy"
           :size="phone.active ? 'lg' : undefined"
           :block="phone.active"
         >

@@ -123,6 +123,7 @@ function createFakeNative(): FakeNative {
             takeOpenedLink: notExpected,
             onLinkOpened: notExpected,
             onCloseWindowPressed: notExpected,
+            startAuthSession: notExpected,
         },
     };
 

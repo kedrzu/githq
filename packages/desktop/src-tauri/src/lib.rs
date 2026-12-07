@@ -55,50 +55,51 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Loopback::default())
-        .manage(PendingLink::default())
-        // Each one is also listed in `build.rs` and allowed for the window in `capabilities/desktop.json`.
+        .manage(PendingLink::default());
+
+    // The sign-in sheet's one command is answered by the plugin's Swift side (`plugin:auth-session|start`).
+    #[cfg(target_os = "ios")]
+    let builder = builder.plugin(tauri_plugin_auth_session::init());
+
+    builder
+        // Each one is also listed in `build.rs` and allowed for the window in `capabilities/desktop.json`, and those
+        // the phone shares in `capabilities/mobile.json`; the desktop's own are `#[cfg(desktop)]`.
         .invoke_handler(tauri::generate_handler![
             credentials::token_load,
             credentials::token_save,
             credentials::token_delete,
+            #[cfg(desktop)]
             deep_link::link_take,
             device_flow::device_start,
             device_flow::device_finish,
+            #[cfg(desktop)]
             loopback::loopback_start,
+            #[cfg(desktop)]
             loopback::loopback_finish,
+            #[cfg(desktop)]
             loopback::loopback_cancel,
             external::open_external,
             job_logs::read_job_log,
             attachments::upload_attachment,
             attachments::cancel_attachment,
+            #[cfg(desktop)]
             updater::update_status,
+            #[cfg(desktop)]
             updater::update_check,
+            #[cfg(desktop)]
             updater::update_set_stream,
+            #[cfg(desktop)]
             updater::update_restart,
-        ]);
-
-    #[cfg(mobile)]
-    let builder = builder
-        // Each one is also listed in `build.rs` and allowed for the window in `capabilities/mobile.json`.
-        .invoke_handler(tauri::generate_handler![
-            credentials::token_load,
-            credentials::token_save,
-            credentials::token_delete,
-            device_flow::device_start,
-            device_flow::device_finish,
-            external::open_external,
-            job_logs::read_job_log,
-            attachments::upload_attachment,
-            attachments::cancel_attachment,
-        ]);
-
-    builder
+        ])
         .plugin(tauri_plugin_opener::init())
         .manage(Credentials::os())
         .manage(DeviceFlow::github())
         .manage(JobLogs::github())
         .manage(Uploads::github())
         .setup(|app| {
+            // Before the window asks for the token: an uninstall leaves it in the Keychain.
+            #[cfg(target_os = "ios")]
+            credentials::forget_after_install(app.handle());
             // First, as it sets up the state the window's commands reach for.
             #[cfg(desktop)]
             updater::start(app.handle());

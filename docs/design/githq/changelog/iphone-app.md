@@ -116,45 +116,62 @@ Decisions taken in this round:
 - IP12's notice is `Own app / Notice` with `wifi-off` and "githq can't reach GitHub." / "Check your connection and try
   again.", the wording and component G27 uses for the same failure. It sits between the field and Sign in; the field
   keeps the token and is not red.
+
 - The desktop's `Own app / Column` and its steps have fixed 566–600 px parts (a 180 px key column, one-line step heads)
   that overflow at 358 px, so the phone has its own parts. `Own app / Setting row` and `Own app / Notice` reflow and
   are reused as they are; the fields are the phone's `Phone app / Token field` (48 px, 16 px text).
+
 - Each value to type into GitHub's form has a label above it and a 44 px copy button, since on a phone the form is more
   often filled on another device.
+
 - Step 1 is drawn in IP13 only, so it is not a component; steps 2 and 3 and the folded steps are.
+
 - "Copy code and open GitHub" is the phone's primary button with the `arrow-up-right` "leaves the app" icon; Cancel is
   the secondary button under "Waiting for GitHub…".
+
 - IP14 and IP15 don't fit 844 px with the title and lead, so they are drawn scrolled to the steps (223 px): the page's
   title moves into the top bar, as on iOS, and every action of the state stays in view. IP13 is drawn whole.
+
 - G24–G31 are not drawn; IP15's caption lists them with the same notice on the phone.
 
 - [ ] Phone app · Sign in and Updates (`isC5Q`): header description (`GtEsZ`) gains a sentence on the organization's
   app; the frame grows 2592 px taller (to 6988), nothing outside it moved.
+
 - [ ] Apple's reviewers' way in (`fZ3L2`): title (`rfTsy`) "IP7–IP8" → "IP7–IP8, IP12"; new
   `IP12 · The token couldn't be checked` (`v4u3Eu`, slot `Yd5yp`) after IP8: IP8's layout with the plain
   `Phone app / Token field` and the notice (`yZURk`) above Sign in.
+
 - [ ] Your organization's app on the iPhone (`mdsuT`): new section between the reviewers' and Settings · Updates, with
   `IP13 · Your organization's app` (`uu1K6`, slot `lBYJq`), drawn whole (2156 px);
   `IP14 · Your organization's app · code shown` (`gvumf`, slot `r9zT4`);
   `IP15 · Your organization's app · GitHub doesn't accept the client ID` (`WMpqE`, slot `P0Rkkz`).
+
 - [ ] Components · Mobile → Phone app (`o6RyE`): new part `Organization's app` (`kaTSt`) after Updates, three columns;
   the group stays within the frame's widest row and its height, so `App · Mobile` did not grow.
+
 - [ ] Phone app / Org app / Intro (`vnRAJ`): new. "Sign in through your organization's app" at 26 px and the lead ending
   "your token goes from GitHub straight to this iPhone, into its Keychain."
+
 - [ ] Phone app / Org app / Footnote (`Z4eK7`): new. "Your organization can revoke access at any time by deleting the
   app." with a 36 px "How it works ↗" link below it.
+
 - [ ] Phone app / Org app / Value row (`rXwZL`): new. Label above a 15 px mono value, an optional note, and a 44 px copy
   button.
+
 - [ ] Phone app / Org app / Step head (`vlv9D`): new. A 24 px number (or check), the title with an optional summary
   below it, and an optional 44 px tall action on the right.
+
 - [ ] Phone app / Org app / Step · folded (`J7qunW`): new. A step head on one line under a top border; variants
   `Phone app / Org app / Step 1 · done` (`XBopS`, "Created once, by an owner", Show the steps),
   `Step 2 · done` (`iGTEq`, the client ID, Change), `Step 3 · later` (`cxjQU`, "to enter on GitHub", dim).
+
 - [ ] Phone app / Org app / Client ID field (`y052K1`): new, a `Phone app / Token field` labelled Client ID with the
   "Ov23li…" placeholder and the hint "Not the client secret: githq never asks for it."
+
 - [ ] Phone app / Org app / Step 2 · open (`OuPtf`): new. Head, where to find the client ID, the field, a hidden notice
   and Continue; variant `· not accepted` (`Y07uz`): the client ID filled and the notice "GitHub didn't accept this
   client ID." with Show the steps.
+
 - [ ] Phone app / Org app / Step 3 · code (`dklKT`): new. Head, "Enter it at github.com/login/device…", a hidden
   notice, the code at 38 px mono, Copy code and open GitHub, "Waiting for GitHub… · the code works for 15 minutes",
   Cancel.

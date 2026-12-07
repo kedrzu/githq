@@ -52,6 +52,17 @@ export interface LoopbackCode {
  */
 export type LoopbackSignInError = 'denied' | 'timedOut' | 'superseded' | 'failed';
 
+/** What iOS's sign-in sheet answers: the address GitHub sent it back to, `state`, `code` or `error` and all. */
+export interface AuthSessionAnswer {
+    readonly url: string;
+}
+
+/**
+ * Why iOS's sign-in sheet has no address: `cancelled` — the user cancelled iOS's alert or the sheet; `failed` — anything
+ * else (the sheet could not open, …).
+ */
+export type AuthSessionError = 'cancelled' | 'failed';
+
 /** Why `update_set_stream` refused: `notAvailable` — this platform has no choice of stream (Windows). */
 export type SetUpdateStreamError = 'notAvailable';
 
@@ -104,7 +115,7 @@ export type ScrollPhase = 'began' | 'ended' | 'cancelled';
  * app share, and the desktop app's own ({@link DesktopCommandsShape}). A command that fails rejects with its error code,
  * a bare string.
  */
-export interface NativeBridgeShape extends DesktopCommandsShape {
+export interface NativeBridgeShape extends DesktopCommandsShape, MobileCommandsShape {
     /** `token_load`: never rejects. */
     loadToken(): Promise<StoredToken>;
     /**
@@ -198,6 +209,19 @@ export interface DesktopCommandsShape {
 }
 
 /**
+ * The phone app's own commands — its sign-in sheet — in the mobile build only (`__MOBILE__`): in the desktop build they
+ * reject, and nothing there calls them.
+ */
+export interface MobileCommandsShape {
+    /**
+     * `plugin:auth-session|start` (`packages/desktop/src-tauri/plugins/auth-session`): opens `url` in iOS's sign-in sheet
+     * and answers the address GitHub sent the sheet back to; rejects with Tauri's `{ message, code }`, read by
+     * {@link readAuthSessionError}.
+     */
+    startAuthSession(url: string): Promise<AuthSessionAnswer>;
+}
+
+/**
  * The native side of a native app, the desktop's or the phone's, through what Tauri injects into its window — the
  * only code that touches it. Resolving it anywhere else (a browser) throws rather than let the app run half working.
  * Native events are listened to as Tauri's own `listen` does: the event plugin's `plugin:event|listen` command, with
@@ -262,9 +286,32 @@ function createTauriBridge(): NativeBridgeShape {
         cancelAttachment: async id => {
             await tauri.invoke<null>('cancel_attachment', { id });
         },
-        // The mobile build drops the desktop app's own commands, with all their code.
+        // The mobile build drops the desktop app's own commands, with all their code, and the desktop build the phone
+        // app's.
         ...(__DESKTOP__ ? createDesktopCommands() : NO_DESKTOP_COMMANDS),
+        ...(__MOBILE__ ? createMobileCommands(tauri) : NO_MOBILE_COMMANDS),
     };
+}
+
+/** The phone app's own commands, through what Tauri injects into its window. */
+function createMobileCommands(tauri: TauriInternals): MobileCommandsShape {
+    return {
+        startAuthSession: url => tauri.invoke<AuthSessionAnswer>('plugin:auth-session|start', { url }),
+    };
+}
+
+/** The phone app's own commands in the desktop build, which has none of them and never calls them. */
+const NO_MOBILE_COMMANDS: MobileCommandsShape = {
+    startAuthSession: () => Promise.reject(new Error('Not a command of the githq desktop app')),
+};
+
+/**
+ * The {@link AuthSessionError} `startAuthSession` rejected with: a plugin's Swift side rejects with `{ message, code }`
+ * rather than a bare code, as the app's own commands do. Anything else is `failed`.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function readAuthSessionError(error: unknown): AuthSessionError {
+    return isPlainObject(error) && error.code === 'cancelled' ? 'cancelled' : 'failed';
 }
 
 /**

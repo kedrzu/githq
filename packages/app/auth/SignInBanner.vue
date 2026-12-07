@@ -1,4 +1,4 @@
-<!-- G33 (githq.pen "Sign in / Notice banner"): the Sign in page's one line under the top bar on why the user is back from a sign-in — cancelled or failed on the way back from GitHub, granted too little, or signed out because GitHub stopped accepting the token (through githq's app or the organization's own) — with "Try again" and a way to dismiss it. On a phone (`PhoneLayout.active`, MB276) the detail doesn't fit the line: the title alone says what happened. -->
+<!-- G33 (githq.pen "Sign in / Notice banner"): the Sign in page's one line under the top bar on why the user is back from a sign-in — cancelled or failed on the way back from GitHub, granted too little, GitHub out of reach or the Keychain not working (the phone app's, IP6), or signed out because GitHub stopped accepting the token (through githq's app or the organization's own) — with "Try again" and a way to dismiss it. On a phone (`PhoneLayout.active`, MB276) the detail doesn't fit the line: the title alone says what happened. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -6,7 +6,7 @@ import { useService } from '@nzyme/vue-ioc/useService.js';
 import { CircleAlert, X } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import type { SignInFailure } from '@/auth/AuthStore.js';
+import type { SignInBannerFailure } from '@/auth/SignInBannerFailure.js';
 import Button from '@/components/Button.vue';
 import IconButton from '@/components/IconButton.vue';
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
@@ -14,7 +14,7 @@ import { PhoneLayout } from '@/shell/PhoneLayout.js';
 import * as l from './SignInBanner.loc.js';
 
 const props = defineProps<{
-  failure: SignInFailure;
+  failure: SignInBannerFailure;
 }>();
 
 const emit = defineEmits<{
@@ -33,7 +33,11 @@ const text = computed(() => {
     case 'failed':
       return { title: t(phone.active ? l.failedShort : l.didntFinish), detail: t(l.failed) };
     case 'missingScopes':
-      return { title: t(l.missingScopesTitle), detail: t(l.missingScopes) };
+      return { title: t(phone.active ? l.missingScopesShort : l.missingScopesTitle), detail: t(l.missingScopes) };
+    case 'offline':
+      return { title: t(phone.active ? l.offline : l.didntFinish), detail: t(l.offline) };
+    case 'noKeychain':
+      return { title: t(phone.active ? l.noKeychain : l.didntFinish), detail: t(l.noKeychain) };
     case 'tokenRejected':
       return { title: t(l.tokenRejectedTitle), detail: t(l.tokenRejected) };
     case 'organizationAppRejected':

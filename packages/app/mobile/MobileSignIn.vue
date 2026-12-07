@@ -6,9 +6,9 @@ import { computed } from 'vue';
 import type { LocationQueryRaw } from 'vue-router';
 import { RouterLink } from 'vue-router';
 
-import type { SignInFailure } from '@/auth/AuthStore.js';
 import type { OrganizationApp } from '@/auth/OrganizationApps.js';
 import { TOKEN_SIGN_IN_PATH } from '@/auth/routeAccess.js';
+import type { SignInBannerFailure } from '@/auth/SignInBannerFailure.js';
 import SignInBanner from '@/auth/SignInBanner.vue';
 import SignInColumn from '@/auth/SignInColumn.vue';
 
@@ -20,8 +20,8 @@ const props = defineProps<{
   /** Where the sign-in is heading (`next`, `return_to`), kept on the way to the other ways of signing in. */
   returnQuery?: LocationQueryRaw;
   /** Why the user is back here, which the banner at the top says. */
-  failure?: SignInFailure | null;
-  /** "Sign in with GitHub" is busy: the sign-in under way (IP4). */
+  failure?: SignInBannerFailure | null;
+  /** "Sign in with GitHub" is busy, and the other ways in disabled: the sign-in under way (IP4). */
   busy?: boolean;
 }>();
 
@@ -55,15 +55,24 @@ const tokenLink = computed(() => ({ path: TOKEN_SIGN_IN_PATH, query: props.retur
         @sign-in="emit('signIn')"
         @forget="emit('forget', $event)"
       />
+      <!-- Disabled while signing in (IP4): dimmed, and a tap goes nowhere. -->
       <RouterLink
-        :class="css.mobileSignIn_token"
+        v-slot="{ href, navigate }"
         :to="tokenLink"
+        custom
       >
-        <KeyRound
-          :class="css.mobileSignIn_tokenIcon"
-          aria-hidden="true"
-        />
-        {{ t(l.tokenSignIn) }}
+        <a
+          :class="[css.mobileSignIn_token, busy && css.mobileSignIn_token_disabled]"
+          :href="href"
+          :aria-disabled="busy || undefined"
+          @click="event => (busy ? event.preventDefault() : navigate(event))"
+        >
+          <KeyRound
+            :class="css.mobileSignIn_tokenIcon"
+            aria-hidden="true"
+          />
+          {{ t(l.tokenSignIn) }}
+        </a>
       </RouterLink>
     </main>
   </div>
@@ -100,6 +109,11 @@ const tokenLink = computed(() => ({ path: TOKEN_SIGN_IN_PATH, query: props.retur
   color: $color-fg-dim;
   text-decoration: none;
   border-radius: $radius-md;
+}
+
+.mobileSignIn_token_disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 .mobileSignIn_tokenIcon {

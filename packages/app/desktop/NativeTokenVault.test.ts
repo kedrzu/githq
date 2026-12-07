@@ -225,6 +225,7 @@ function createFakeNative(): FakeNative {
             takeOpenedLink: () => Promise.reject(new Error('Not expected')),
             onLinkOpened: () => Promise.reject(new Error('Not expected')),
             onCloseWindowPressed: () => Promise.reject(new Error('Not expected')),
+            startAuthSession: () => Promise.reject(new Error('Not expected')),
         },
         kept: null,
         calls: [],

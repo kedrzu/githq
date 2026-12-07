@@ -382,6 +382,7 @@ function createFakeLoopback(): FakeLoopback {
             takeOpenedLink: notExpected,
             onLinkOpened: notExpected,
             onCloseWindowPressed: notExpected,
+            startAuthSession: notExpected,
         },
         starts: [],
         finishes: [],

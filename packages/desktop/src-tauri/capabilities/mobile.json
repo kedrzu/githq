@@ -1,7 +1,7 @@
 {
     "$schema": "../gen/schemas/mobile-schema.json",
     "identifier": "mobile",
-    "description": "What the phone app's window may call in the shell: Tauri's core and the commands it shares with the desktop",
+    "description": "What the phone app's window may call in the shell: Tauri's core, the commands it shares with the desktop and its sign-in sheet",
     "platforms": ["iOS", "android"],
     "windows": ["main"],
     "permissions": [
@@ -14,6 +14,7 @@
         "allow-open-external",
         "allow-read-job-log",
         "allow-upload-attachment",
-        "allow-cancel-attachment"
+        "allow-cancel-attachment",
+        "auth-session:allow-start"
     ]
 }

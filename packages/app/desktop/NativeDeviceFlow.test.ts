@@ -89,5 +89,6 @@ function createBridge(device: Pick<NativeBridgeShape, 'startDeviceSignIn' | 'fin
         takeOpenedLink: notExpected,
         onLinkOpened: notExpected,
         onCloseWindowPressed: notExpected,
+        startAuthSession: notExpected,
     };
 }

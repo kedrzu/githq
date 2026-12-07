@@ -399,6 +399,7 @@ function createFakeNative(): FakeNative {
             takeOpenedLink: notExpected,
             onLinkOpened: notExpected,
             onCloseWindowPressed: notExpected,
+            startAuthSession: notExpected,
             onUpdateState: listener => {
                 native.calls.push('listen');
                 if (native.listenFails) {

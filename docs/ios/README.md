@@ -11,10 +11,18 @@ The iPhone app is the desktop app's Tauri project (`packages/desktop/src-tauri`)
 - **Rust:** the commands both apps share (the token, the Device Flow, opening links, job logs, attachments) are in
   both; the updater, deep links, the loopback sign-in, single instance and the window's size and macOS tricks are the
   desktop's alone (`#[cfg(desktop)]` in `src/lib.rs`, the desktop-target dependencies in `Cargo.toml`).
-  `capabilities/mobile.json` lets the phone's window call only the shared commands.
+  `capabilities/mobile.json` lets the phone's window call only the shared commands and the sign-in sheet.
 - **The token:** in the iPhone's Keychain, a generic password under the service `dev.githq.mobile`, readable after the
   first unlock since a restart and never moved to another device (`KeychainStore` in `src/credentials.rs`; `keyring`
-  has no iOS store). The account follows `GITHQ_ENV` as on the desktop.
+  has no iOS store). The account follows `GITHQ_ENV` as on the desktop. iOS keeps Keychain items across an uninstall,
+  so the first launch after an install forgets the token: it finds no marker file in the app's data folder, which an
+  uninstall removes (`forget_after_install` in `src/credentials.rs`).
+- **Sign in with GitHub:** GitHub's consent page opens in iOS's sign-in sheet (`ASWebAuthenticationSession`, mobile D8)
+  through a plugin of our own, `src-tauri/plugins/auth-session`: a Swift package (`ios/`) answering
+  `plugin:auth-session|start`, built and linked for iOS only. GitHub returns to `https://githq.dev/auth/phone/callback`,
+  which the sheet catches itself only because githq.dev is an associated domain of the app: the entitlement
+  `webcredentials:githq.dev` (`githq_iOS.entitlements`, also in `project.yml`) and githq.dev's
+  `apple-app-site-association` naming `36227N57ZP.dev.githq.mobile`. The page does the rest (`mobile/PhoneSignIn.ts`).
 - **The Xcode project:** `src-tauri/gen/apple`, written by `tauri ios init` and committed. Its `project.yml` is
   XcodeGen's source of `githq.xcodeproj`: after changing it, run `xcodegen generate` in that folder. iPhone only
   (`TARGETED_DEVICE_FAMILY` 1), portrait only.

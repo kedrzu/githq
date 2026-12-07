@@ -55,6 +55,11 @@ targets:
         CFBundleVersion: '0.1.0'
     entitlements:
       path: githq_iOS/githq_iOS.entitlements
+      properties:
+        # The sign-in sheet's return to https://githq.dev/auth/phone/callback (mobile D8): iOS lets the sheet catch an
+        # https address only on a domain associated with the app, which githq.dev's apple-app-site-association names.
+        com.apple.developer.associated-domains:
+          - webcredentials:githq.dev
     scheme:
       environmentVariables:
         RUST_BACKTRACE: full

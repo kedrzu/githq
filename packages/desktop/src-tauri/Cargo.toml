@@ -33,9 +33,10 @@ tauri-plugin-deep-link = "2.6.3"
 tauri-plugin-single-instance = { version = "2.5.5", features = ["deep-link"] }
 tauri-plugin-updater = "2.14.1"
 
-# The iPhone app's Keychain (`credentials.rs`).
+# The iPhone app's Keychain (`credentials.rs`) and its sign-in sheet (`plugins/auth-session`).
 [target.'cfg(target_os = "ios")'.dependencies]
 security-framework = "3.7.0"
+tauri-plugin-auth-session = { path = "plugins/auth-session" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 dispatch2 = "0.3.1"
