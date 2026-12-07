@@ -45,7 +45,7 @@ const VIEWED: SampleReviewFile = {
 };
 const FILES = [IN_FOLDER, LONG, TARGET, VIEWED];
 
-test('⌘P opens the menu at Go to file with every file of the pull request, the cursor’s checked, and keeps it from the browser (CR144)', async ({
+test('⌘P opens the menu on its Files tab with every file of the pull request, the cursor’s checked, and keeps it from the browser (CR144)', async ({
     page,
     github,
 }) => {
@@ -57,6 +57,7 @@ test('⌘P opens the menu at Go to file with every file of the pull request, the
     await page.keyboard.press('ControlOrMeta+p');
 
     await expect(goToFileField(menu)).toBeFocused();
+    await expect(menu.tab('Files')).toHaveAttribute('aria-selected', 'true');
     // The file list's order, folder by folder.
     await expect(menu.root.getByRole('option')).toHaveText([
         /engine\.ts/u,
@@ -124,19 +125,22 @@ test('a file the path filter or "hide viewed" holds back gives way when picked, 
     });
 });
 
-test('⌘K lists Go to file with ⌘P on a review, and the open menu moves to its level on ⌘P', async ({
+test('⌘K on the review of a pull request outside a stack has the tabs All and Files, Go to file with ⌘P among its lines; ⌘P moves to Files and Esc there closes the menu', async ({
     page,
     github,
 }) => {
     const { menu } = await openReview(page, github);
 
     await menu.open();
+    await expect(menu.tabs).toHaveText([/^\s*All\b/u, /^\s*Files\b/u]);
+    await expect(menu.tab('All')).toHaveAttribute('aria-selected', 'true');
     await expect(menu.option(/^Go to file/u).locator('kbd')).toHaveText(/^(Ctrl\+)?P$/u);
     await page.keyboard.press('ControlOrMeta+p');
+    await expect(menu.tab('Files')).toHaveAttribute('aria-selected', 'true');
     await expect(goToFileField(menu)).toBeFocused();
     await expect(menu.option(/ReviewFileList\.vue/u)).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(menu.field).toHaveAccessibleName('Type a command or search…');
+    await expect(menu.root).toBeHidden();
 });
 
 test('off a review ⌘K has no Go to file and ⌘P is left to the browser', async ({ page, github }) => {
@@ -155,7 +159,7 @@ test('off a review ⌘K has no Go to file and ⌘P is left to the browser', asyn
     await expect(menu.root).toBeHidden();
 });
 
-test('from a comment box ⌘P opens Go to file and Esc brings the draft back untouched; ⌘A and ⌘Z stay the box’s', async ({
+test('from a comment box ⌘P opens the Files tab and Esc brings the draft back untouched; ⌘A and ⌘Z stay the box’s', async ({
     page,
     github,
 }) => {
@@ -167,8 +171,6 @@ test('from a comment box ⌘P opens Go to file and Esc brings the draft back unt
 
     await page.keyboard.press('ControlOrMeta+p');
     await expect(goToFileField(menu)).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(menu.field).toHaveAccessibleName('Type a command or search…');
     await page.keyboard.press('Escape');
     await expect(menu.root).toBeHidden();
     await expect(field).toHaveValue('Half a thought');

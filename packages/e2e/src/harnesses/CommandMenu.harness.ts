@@ -19,6 +19,16 @@ export class CommandMenuHarness {
         return this.root.getByRole('textbox');
     }
 
+    /** The tabs under the field (All, Files, Stack…), on a review or an opened pull request of a stack only. */
+    get tabs(): Locator {
+        return this.root.getByRole('tablist').getByRole('tab');
+    }
+
+    /** A tab by its name; `aria-selected` says whether it is the one shown. */
+    tab(name: string): Locator {
+        return this.root.getByRole('tablist').getByRole('tab', { name, exact: true });
+    }
+
     /** A line of the list, by its text. */
     option(name: string | RegExp): Locator {
         return this.root.getByRole('option', { name });
