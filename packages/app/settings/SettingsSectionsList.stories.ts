@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
+
 import SettingsSectionsList from './SettingsSectionsList.vue';
 
 const meta = {
@@ -9,6 +11,7 @@ const meta = {
         trackedProjects: 3,
         animations: true,
         reviewCommentChoice: 'single',
+        stackTitles: DEFAULT_STACK_TITLE_CONVENTION,
         usageStatistics: true,
         saving: 'on',
         login: 'mlaine',
@@ -28,10 +31,19 @@ type Story = StoryObj<typeof meta>;
 /** MB146: the sections grouped, each saying its state. */
 export const Sections: Story = {};
 
-/** Animations, statistics and saving off, comments into a draft review. */
+/** Animations, statistics, stack titles and saving off, comments into a draft review. */
 export const Off: Story = {
-    args: { animations: false, usageStatistics: false, saving: 'off', reviewCommentChoice: 'draft' },
+    args: {
+        animations: false,
+        usageStatistics: false,
+        saving: 'off',
+        reviewCommentChoice: 'draft',
+        stackTitles: { enabled: false, separators: ['—', '–'] },
+    },
 };
+
+/** Stacks named by custom separators: each space shown as `·`. */
+export const CustomSeparators: Story = { args: { stackTitles: { enabled: true, separators: [':', ' - '] } } };
 
 /** Syncing the settings stopped: its row says so in amber. */
 export const SavingStopped: Story = { args: { saving: 'stopped' } };

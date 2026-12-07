@@ -1,0 +1,22 @@
+title:
+  en: Stacked pull requests
+description:
+  en: Whether stacks in {repository} are named from the start of their pull requests' titles, and at which separators. Settings › Pull requests sets the default.
+forRepository:
+  en: For this repository
+sameAsSettings:
+  en: Same as in Settings
+own:
+  en: This repository's own
+sameNote:
+  en: names stacks from title prefixes before {separators}, as in Settings
+sameOffNote:
+  en: doesn't split titles, as in Settings
+ownNote:
+  en: only {repository}
+sameDetail:
+  en: Names stacks from title prefixes before {separators}, as Settings › Pull requests does.
+sameOffDetail:
+  en: Doesn't split titles, as Settings › Pull requests does.
+ownDetail:
+  en: Its own switch and separators, for {repository} only.

@@ -10,6 +10,7 @@ import { findStackHolder } from './findStackHolder.js';
 import { getStackMembers } from './getStackMembers.js';
 import type { PullRequestStack } from './groupStacks.js';
 import { splitStackTitle } from './splitStackTitle.js';
+import type { StackTitleConvention } from './StackTitleConvention.js';
 import { toStackBlocker } from './toStackBlocker.js';
 
 /** What a stack's entry shows (D4, D5, D7, D14, D15): its name, count, pips and state, for the UI to put in words. */
@@ -33,8 +34,11 @@ export interface StackName {
     readonly title: string;
     /** The issue whose title it is; `null` when it is the shared stack part of the titles or the first pull request's. */
     readonly issueId: string | null;
-    /** The name is the stack part shared by its pull requests' titles ("Stack — Part"); each shows its own part. */
-    readonly convention: boolean;
+    /**
+     * The separators the name was split from its pull requests' titles with ("Stack — Part"), each showing its own
+     * part; `null` when the name is not from the convention (it is off, or no title conforms).
+     */
+    readonly separators: readonly string[] | null;
 }
 
 /** A pip of a stack's entry: a pull request in its own state, or a place the copy does not hold yet. */
@@ -193,6 +197,8 @@ export interface DescribeStackParams {
     readonly viewerLogin: string;
     /** An item of the local copy by id — the issues a stack closes, for its name. */
     readonly getItem: (id: string) => Item | undefined;
+    /** How titles name the stack, the user's setting for its repository: required, so no caller misses it. */
+    readonly titleConvention: StackTitleConvention;
 }
 
 /**
@@ -282,34 +288,35 @@ export function describeStack(params: DescribeStackParams): StackDescription {
 }
 
 /**
- * The stack's name (D4): the stack part most pull requests of the copy share in their "Stack — Part" titles, the
- * earliest member's among equals; otherwise the title of the first issue in the copy that one of its pull requests closes — in
+ * The stack's name (D4): while the convention is on, the stack part most pull requests of the copy share in their
+ * "Stack — Part" titles, the earliest member's among equals; otherwise the title of the first issue in the copy that one of its pull requests closes — in
  * their order, each pull request's issues in theirs — otherwise its first pull request's title.
  */
 function getStackName(params: DescribeStackParams): StackName {
     const { members } = params.stack;
-    const shared = getSharedStackPart(members);
+    const { enabled, separators } = params.titleConvention;
+    const shared = enabled ? getSharedStackPart(members, separators) : null;
     if (shared !== null) {
-        return { title: shared, issueId: null, convention: true };
+        return { title: shared, issueId: null, separators };
     }
 
     for (const member of members) {
         for (const issueId of member.closingIssueIds) {
             const issue = params.getItem(issueId);
             if (issue?.kind === 'issue') {
-                return { title: issue.title, issueId: issue.id, convention: false };
+                return { title: issue.title, issueId: issue.id, separators: null };
             }
         }
     }
 
-    return { title: members[0]?.title ?? '', issueId: null, convention: false };
+    return { title: members[0]?.title ?? '', issueId: null, separators: null };
 }
 
 /** The most frequent stack part of the members' titles, a tie going to the earliest member's; `null` when none conforms. */
-function getSharedStackPart(members: readonly PullRequestItem[]): string | null {
+function getSharedStackPart(members: readonly PullRequestItem[], separators: readonly string[]): string | null {
     const counts = new Map<string, number>();
     for (const member of members) {
-        const split = splitStackTitle(member.title);
+        const split = splitStackTitle(member.title, separators);
         if (split) {
             counts.set(split.stack, (counts.get(split.stack) ?? 0) + 1);
         }

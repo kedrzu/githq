@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { StackSeparatorsHarness } from './StackSeparators.harness.js';
+
 /** Playwright harness for the Settings screen's own column (`SettingsView.vue`, D26). */
 export class SettingsScreenHarness {
     readonly page: Page;
@@ -23,6 +25,7 @@ export class SettingsScreenHarness {
             | 'Display'
             | 'Privacy'
             | 'Projects'
+            | 'Pull requests'
             | 'Repositories'
             | 'Sync settings'
             | 'Updates',
@@ -47,6 +50,16 @@ export class SettingsScreenHarness {
         return this.root
             .getByRole('region', { name: role })
             .getByRole('button', { name: `Font ${current}`, exact: true });
+    }
+
+    /** The Pull requests section's switch for the stack title convention (stacked PRs D4). */
+    get stackTitlesSwitch(): Locator {
+        return this.root.getByRole('switch', { name: 'Use title prefixes as stack names' });
+    }
+
+    /** The Pull requests section's separators. */
+    get stackSeparators(): StackSeparatorsHarness {
+        return new StackSeparatorsHarness(this.root);
     }
 
     /** The Privacy section's switch for usage statistics. */

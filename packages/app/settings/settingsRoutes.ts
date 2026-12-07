@@ -16,6 +16,7 @@ export type SettingsSection =
     | 'projects'
     | 'repositories'
     | 'review'
+    | 'pullRequests'
     | 'privacy'
     | 'sync'
     | 'updates';
@@ -30,6 +31,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     'projects',
     'display',
     'review',
+    'pullRequests',
     'privacy',
     'sync',
     'account',

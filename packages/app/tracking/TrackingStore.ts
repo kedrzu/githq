@@ -26,12 +26,16 @@ import {
     readOwnerCommitEmail,
     readRefSort,
     readRepositoryCommitEmail,
+    readRepositoryStackTitles,
     readReviewCommentChoice,
     readSettingsDocument,
+    readStackTitles,
     readWorkflowRunsGroupBy,
     writeOwnerCommitEmail,
     writeRefSort,
     writeRepositoryCommitEmail,
+    writeRepositoryStackTitles,
+    writeStackTitles,
     writeWorkflowRunsGroupBy,
     writeWorkflowSettings,
 } from '@/settings/sync/SettingsDocument.js';
@@ -45,6 +49,7 @@ import type {
 import { readSettingsSaving, SETTINGS_SAVING_OFF } from '@/settings/sync/SettingsSaving.js';
 import type { SettingsSaving } from '@/settings/sync/SettingsSaving.js';
 import { ItemStore } from '@/store/ItemStore.js';
+import type { StackTitleConvention } from '@/store/stacks/StackTitleConvention.js';
 import { readTypography, writeTypography } from '@/typography/readTypography.js';
 import type { TypographyChange, TypographyRoleChange } from '@/typography/readTypography.js';
 import type { TypographyPreset } from '@/typography/typographyCatalog.js';
@@ -232,6 +237,13 @@ export const TrackingStore = defineService({
             get reviewDiffWidth() {
                 return readMaxWidth(keptRef.value.document.reviewDiffWidth);
             },
+            /**
+             * How titles name their stack in every repository without its own (stacked PRs D4); a stack is named with
+             * {@link stackTitleConvention}. Reactive.
+             */
+            get globalStackTitles() {
+                return readStackTitles(keptRef.value.document);
+            },
             /** How a workflow's runs are grouped, one choice for every workflow; reactive. */
             get workflowRunsGroupBy() {
                 return readWorkflowRunsGroupBy(keptRef.value.document);
@@ -265,6 +277,10 @@ export const TrackingStore = defineService({
             commitEmailChoices,
             setOwnerCommitEmail,
             setRepositoryCommitEmail,
+            stackTitleConvention,
+            repositoryStackTitles,
+            setStackTitles,
+            setRepositoryStackTitles,
             setMaxWidth,
             setWorkflowRunsGroupBy,
             onUntrack,
@@ -447,6 +463,57 @@ export const TrackingStore = defineService({
         function setRepositoryCommitEmail(nameWithOwner: string, email: string | null | undefined) {
             const written = write(kept => {
                 const document = writeRepositoryCommitEmail({ document: kept.document, nameWithOwner, email });
+                return document && { ...kept, document };
+            });
+            if (written) {
+                changedHere();
+            }
+        }
+
+        /**
+         * How titles name the stacks of a repository (stacked PRs D4): its own convention while it is tracked and has
+         * one, otherwise the global one — also for no repository. Reactive when read in a computed or a render.
+         */
+        function stackTitleConvention(nameWithOwner?: string): StackTitleConvention {
+            const { document } = keptRef.value;
+            const entry = document.repositories.find(
+                repository => repository.tracking && repository.nameWithOwner === nameWithOwner,
+            );
+            return readRepositoryStackTitles(entry) ?? readStackTitles(document);
+        }
+
+        /**
+         * The repository's own stack title convention, `undefined` while it follows the global one. Reactive when read
+         * in a computed or a render.
+         */
+        function repositoryStackTitles(nameWithOwner: string): StackTitleConvention | undefined {
+            const entry = keptRef.value.document.repositories.find(
+                repository => repository.nameWithOwner === nameWithOwner,
+            );
+            return readRepositoryStackTitles(entry);
+        }
+
+        /**
+         * The user's stack title convention for every repository without its own. Nothing when it breaks the separator
+         * rules or reads as that already.
+         */
+        function setStackTitles(convention: StackTitleConvention) {
+            const written = write(kept => {
+                const document = writeStackTitles(kept.document, convention);
+                return document && { ...kept, document };
+            });
+            if (written) {
+                changedHere();
+            }
+        }
+
+        /**
+         * The repository's own stack title convention, `undefined` to follow the global one. Nothing when the settings
+         * hold no entry of it, it breaks the separator rules or reads as that already.
+         */
+        function setRepositoryStackTitles(nameWithOwner: string, convention: StackTitleConvention | undefined) {
+            const written = write(kept => {
+                const document = writeRepositoryStackTitles({ document: kept.document, nameWithOwner, convention });
                 return document && { ...kept, document };
             });
             if (written) {

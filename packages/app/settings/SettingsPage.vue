@@ -18,6 +18,7 @@ import CodeReviewSection from './CodeReviewSection.vue';
 import DisplaySection from './DisplaySection.vue';
 import PhoneSettingsScreen from './PhoneSettingsScreen.vue';
 import PrivacySection from './PrivacySection.vue';
+import PullRequestsSection from './PullRequestsSection.vue';
 import SavingSection from './SavingSection.vue';
 import SettingsFrame from './SettingsFrame.vue';
 import * as l from './SettingsPage.loc.js';
@@ -77,6 +78,7 @@ function add() {
       :tracked-projects="tracking.projects.length"
       :animations="tracking.animations"
       :review-comment-choice="tracking.reviewCommentChoice"
+      :stack-titles="tracking.globalStackTitles"
       :usage-statistics="tracking.usageStatistics"
       :saving="sync.state.state"
       :login="auth.viewer?.login ?? null"
@@ -117,6 +119,10 @@ function add() {
     />
     <PrivacySection
       v-else-if="section === 'privacy'"
+      :phone="phone.active"
+    />
+    <PullRequestsSection
+      v-else-if="section === 'pullRequests'"
       :phone="phone.active"
     />
     <CodeReviewSection

@@ -5,6 +5,7 @@ import { expect, test } from 'bun:test';
 import type { Item, PullRequestItem } from '@/store/ItemTypes.js';
 import { describeStack } from '@/store/stacks/describeStack.js';
 import { groupStacks } from '@/store/stacks/groupStacks.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { sampleIssue } from '@/testing/sampleItems.js';
 import { sampleStack } from '@/testing/sampleStacks.js';
 
@@ -220,7 +221,12 @@ function fold(
         stacks: groupStacks(items),
         describe: stack => {
             described.push(stack.id);
-            return describeStack({ stack, viewerLogin: 'viewer', getItem: () => undefined });
+            return describeStack({
+                stack,
+                viewerLogin: 'viewer',
+                getItem: () => undefined,
+                titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+            });
         },
     });
 }

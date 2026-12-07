@@ -242,7 +242,13 @@ const shownList = computed(() => {
       groups: built.groups,
       getPullRequest: item => (item.kind === 'pullRequest' ? item : null),
       stacks: groupStacks(repositoryItems.value),
-      describe: stack => describeStack({ stack, viewerLogin: auth.viewer?.login ?? '', getItem: id => items.get(id) }),
+      describe: stack =>
+        describeStack({
+          stack,
+          viewerLogin: auth.viewer?.login ?? '',
+          getItem: id => items.get(id),
+          titleConvention: tracking.stackTitleConvention(stack.members[0]?.repository.nameWithOwner),
+        }),
     }),
   };
 });
