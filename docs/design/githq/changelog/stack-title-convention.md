@@ -88,15 +88,28 @@ Built on `feat/stack-title-separator-setting`: every entry above is ticked excep
 which round 2 replaced with the Preview before anything was built. D4 in `docs/design/stacked-prs/DECISIONS.md` records
 the setting and its splitting rule. Where the build differs from the drawing, for the design to catch up:
 
-- [ ] Preview on a computer (T32–T35, T38): the stack has no rail beside its rows (a list draws the rail only under an
+- [x] Preview on a computer (T32–T35, T38): the stack has no rail beside its rows (a list draws the rail only under an
   issue), and its sentence reads "#1287 waiting for review", as `StackRow` words it.
-- [ ] Preview on a phone (MB278): its rows are the phone list's (`↳ #1286 Store edits locally`, no review status), built
+- [x] Preview on a phone (MB278): its rows are the phone list's (`↳ #1286 Store edits locally`, no review status), built
   from `StackRow` and `ItemRow`, which take the phone layout themselves.
-- [ ] MB278: "Add a separator" opens its field inline in the separators group, not above the keyboard.
-- [ ] T37, T38: the select follows its label's width rather than aligning with Commit email's selects. Its side note
+- [x] MB278: "Add a separator" opens its field inline in the separators group, not above the keyboard.
+- [x] T37, T38: the select follows its label's width rather than aligning with Commit email's selects. Its side note
   while following reads "names stacks from title prefixes before — or –, as in Settings", or "doesn't split titles, as
   in Settings" when Settings has the convention off: that state is not drawn.
-- [ ] MB279: the "This repository's own" state (the separators and preview open below the choices) is not drawn.
-- [ ] Stack titles / Add field · error (`RkywR`): only the spaces-only and duplicate errors are drawn; the build also
+- [x] MB279: the "This repository's own" state (the separators and preview open below the choices) is not drawn.
+- [x] Stack titles / Add field · error (`RkywR`): only the spaces-only and duplicate errors are drawn; the build also
   says "Too long. A separator has at most 10 characters.", "A line break. Titles have none, so it would never split
   one." and "The list is full. Remove a separator to add another; it holds up to 8."
+
+## Round 6 · agent brief, the drawing follows the build
+
+Asked (`.context/stack-title-convention-brief-5.md`): bring the drawing in line with round 5. Done, so round 5's entries
+are ticked.
+
+- [x] Stack titles / Preview (`mQQBn`): rail `hITK2` deleted, rows `hWQLy`, `f6jCZ1` in `Stack rows` (`C9tEHw`); the
+  sentence (`DuTO4/k6THbK/uYfBa`) "#1287 waiting for review"; title overrides of `o3IuFg`, `AzJzw`, `B0bDxD` restored.
+- [x] Stack titles / Preview · phone (`ByFjq`): the rows' status (`H8CEt`) hidden.
+- [x] Settings / Commit email row · label fits (`t3Y3D4`): new, `q6Tox` with the label as wide as its text; T37's row
+  `iLuFD` → `P0r3u`, T38's `nEvpn` → `BYDpn`.
+- [x] MB280 · A repository's settings · Stacked pull requests · its own (`ZyOv4`): new, after MB279.
+- [x] Captions: MB278 (`hN4Bi`), MB279 (`RMnAR`), T36 (`ybnNW`, every error), T37 (`Ytscx`).

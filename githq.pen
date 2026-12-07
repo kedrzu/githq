@@ -268965,6 +268965,28 @@
                   ]
                 },
                 {
+                  "id": "t3Y3D4",
+                  "type": "ref",
+                  "reusable": true,
+                  "ref": "q6Tox",
+                  "name": "Settings / Commit email row · label fits",
+                  "width": "fill_container",
+                  "descendants": {
+                    "e1d06": {
+                      "width": "fit_content"
+                    },
+                    "o4yf2Q": {
+                      "content": "For this repository"
+                    },
+                    "e2KYLy/NiMVj": {
+                      "content": "Same as in Settings"
+                    },
+                    "E7UWZ4": {
+                      "content": "names stacks from title prefixes before — or –, as in Settings"
+                    }
+                  }
+                },
+                {
                   "type": "frame",
                   "id": "oY5Nl",
                   "name": "Rows preview",
@@ -270563,7 +270585,7 @@
                                   "fill": "$fg-3"
                                 },
                                 "k6THbK/uYfBa": {
-                                  "content": "1 of 2 ready, #1287 waits for review",
+                                  "content": "1 of 2 ready, #1287 waiting for review",
                                   "fill": "$fg-dim"
                                 },
                                 "g9rhf/g9LUX": {
@@ -270579,6 +270601,7 @@
                               "id": "C9tEHw",
                               "name": "Stack rows",
                               "width": "fill_container",
+                              "layout": "vertical",
                               "padding": [
                                 0,
                                 0,
@@ -270587,125 +270610,112 @@
                               ],
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "hITK2",
-                                  "name": "Rail",
+                                  "id": "hWQLy",
+                                  "type": "ref",
+                                  "ref": "jzfoH",
+                                  "name": "Row #1286",
                                   "width": "fill_container",
-                                  "stroke": "$border-2",
-                                  "strokeWidth": {
-                                    "left": 1
-                                  },
-                                  "layout": "vertical",
-                                  "children": [
-                                    {
-                                      "id": "hWQLy",
-                                      "type": "ref",
-                                      "ref": "jzfoH",
-                                      "name": "Row #1286",
-                                      "width": "fill_container",
-                                      "padding": [
-                                        1,
-                                        8,
-                                        1,
-                                        10
-                                      ],
-                                      "descendants": {
-                                        "Ro9CD/TZbKU": {
-                                          "width": 13,
-                                          "height": 13
-                                        },
-                                        "v0RPVZ": {
-                                          "fill": "$fg",
-                                          "content": "Store edits locally",
-                                          "fontSize": 13.5,
-                                          "fontWeight": "500"
-                                        },
-                                        "w2vdFA": {
-                                          "content": "#1286"
-                                        },
-                                        "cwGZc": {
-                                          "content": "5m"
-                                        },
-                                        "bvtz1": {
-                                          "name": "#1286",
-                                          "content": "#1286",
-                                          "enabled": false
-                                        },
-                                        "lLaLZ": {
-                                          "name": "Status Approved · ready to merge"
-                                        },
-                                        "lLaLZ/muoMv": {
-                                          "name": "icon circle-check",
-                                          "icon": "circle-check",
-                                          "fill": "$green"
-                                        },
-                                        "lLaLZ/uYfBa": {
-                                          "fill": "$green",
-                                          "content": "Approved · ready to merge"
-                                        },
-                                        "Rx2ve/g9LUX": {
-                                          "content": "+142"
-                                        },
-                                        "Rx2ve/Cb3Zq": {
-                                          "content": "−20"
-                                        }
-                                      }
+                                  "padding": [
+                                    1,
+                                    8,
+                                    1,
+                                    10
+                                  ],
+                                  "descendants": {
+                                    "Ro9CD/TZbKU": {
+                                      "width": 13,
+                                      "height": 13
                                     },
-                                    {
-                                      "id": "f6jCZ1",
-                                      "type": "ref",
-                                      "ref": "jzfoH",
-                                      "name": "Row #1287",
-                                      "width": "fill_container",
-                                      "padding": [
-                                        1,
-                                        8,
-                                        1,
-                                        10
-                                      ],
-                                      "descendants": {
-                                        "Ro9CD/TZbKU": {
-                                          "width": 13,
-                                          "height": 13
-                                        },
-                                        "v0RPVZ": {
-                                          "fill": "$fg",
-                                          "content": "Replay on reconnect",
-                                          "fontSize": 13.5,
-                                          "fontWeight": "500"
-                                        },
-                                        "w2vdFA": {
-                                          "content": "#1287"
-                                        },
-                                        "cwGZc": {
-                                          "content": "5m"
-                                        },
-                                        "bvtz1": {
-                                          "name": "#1287",
-                                          "content": "#1287",
-                                          "enabled": false
-                                        },
-                                        "lLaLZ": {
-                                          "name": "Status Waiting for review"
-                                        },
-                                        "lLaLZ/muoMv": {
-                                          "name": "icon hourglass",
-                                          "icon": "hourglass",
-                                          "fill": "$fg-3"
-                                        },
-                                        "lLaLZ/uYfBa": {
-                                          "fill": "$fg-dim",
-                                          "content": "Waiting for review"
-                                        },
-                                        "Rx2ve/g9LUX": {
-                                          "content": "+72"
-                                        },
-                                        "Rx2ve/Cb3Zq": {
-                                          "content": "−18"
-                                        }
-                                      }
+                                    "v0RPVZ": {
+                                      "fill": "$fg",
+                                      "content": "Store edits locally",
+                                      "fontSize": 13.5,
+                                      "fontWeight": "500"
+                                    },
+                                    "w2vdFA": {
+                                      "content": "#1286"
+                                    },
+                                    "cwGZc": {
+                                      "content": "5m"
+                                    },
+                                    "bvtz1": {
+                                      "name": "#1286",
+                                      "content": "#1286",
+                                      "enabled": false
+                                    },
+                                    "lLaLZ": {
+                                      "name": "Status Approved · ready to merge"
+                                    },
+                                    "lLaLZ/muoMv": {
+                                      "name": "icon circle-check",
+                                      "icon": "circle-check",
+                                      "fill": "$green"
+                                    },
+                                    "lLaLZ/uYfBa": {
+                                      "fill": "$green",
+                                      "content": "Approved · ready to merge"
+                                    },
+                                    "Rx2ve/g9LUX": {
+                                      "content": "+142"
+                                    },
+                                    "Rx2ve/Cb3Zq": {
+                                      "content": "−20"
                                     }
-                                  ]
+                                  }
+                                },
+                                {
+                                  "id": "f6jCZ1",
+                                  "type": "ref",
+                                  "ref": "jzfoH",
+                                  "name": "Row #1287",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    1,
+                                    8,
+                                    1,
+                                    10
+                                  ],
+                                  "descendants": {
+                                    "Ro9CD/TZbKU": {
+                                      "width": 13,
+                                      "height": 13
+                                    },
+                                    "v0RPVZ": {
+                                      "fill": "$fg",
+                                      "content": "Replay on reconnect",
+                                      "fontSize": 13.5,
+                                      "fontWeight": "500"
+                                    },
+                                    "w2vdFA": {
+                                      "content": "#1287"
+                                    },
+                                    "cwGZc": {
+                                      "content": "5m"
+                                    },
+                                    "bvtz1": {
+                                      "name": "#1287",
+                                      "content": "#1287",
+                                      "enabled": false
+                                    },
+                                    "lLaLZ": {
+                                      "name": "Status Waiting for review"
+                                    },
+                                    "lLaLZ/muoMv": {
+                                      "name": "icon hourglass",
+                                      "icon": "hourglass",
+                                      "fill": "$fg-3"
+                                    },
+                                    "lLaLZ/uYfBa": {
+                                      "fill": "$fg-dim",
+                                      "content": "Waiting for review"
+                                    },
+                                    "Rx2ve/g9LUX": {
+                                      "content": "+72"
+                                    },
+                                    "Rx2ve/Cb3Zq": {
+                                      "content": "−18"
+                                    }
+                                  }
                                 }
                               ]
                             }
@@ -270753,7 +270763,7 @@
                           "content": "acme-corp/billing"
                         },
                         "DuTO4/k6THbK/uYfBa": {
-                          "content": "1 of 2 ready, #413 waits for review"
+                          "content": "1 of 2 ready, #413 waiting for review"
                         },
                         "hWQLy/v0RPVZ": {
                           "content": "Retry failed charges"
@@ -270991,7 +271001,8 @@
                                   "content": "Store edits locally"
                                 },
                                 "H8CEt": {
-                                  "name": "Status Approved"
+                                  "name": "Status Approved",
+                                  "enabled": false
                                 },
                                 "H8CEt/muoMv": {
                                   "icon": "circle-check",
@@ -271017,7 +271028,8 @@
                                   "content": "Replay on reconnect"
                                 },
                                 "H8CEt": {
-                                  "name": "Status Review"
+                                  "name": "Status Review",
+                                  "enabled": false
                                 },
                                 "H8CEt/muoMv": {
                                   "icon": "hourglass",
@@ -289610,7 +289622,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Two refusals at once. The add field holds only spaces (···): it stays open in red and says why; ↵ does nothing until it holds another character. A duplicate is refused the same way (This one is already in the list). The one separator left can't be removed: its × is dimmed, and its tooltip says the switch is how to stop splitting titles.",
+                      "content": "Two refusals at once. The add field holds only spaces (···): it stays open in red and says why; ↵ does nothing until it holds another character. Every other refusal looks the same, with its own line: a duplicate (This one is already in the list), “Too long. A separator has at most 10 characters.”, “A line break. Titles have none, so it would never split one.” and “The list is full. Remove a separator to add another; it holds up to 8.” The one separator left can't be removed: its × is dimmed, and its tooltip says the switch is how to stop splitting titles.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -289892,7 +289904,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "A Stacked pull requests section after Commit email. By default a repository follows Settings › Pull requests, and the note says what that means right now (names stacks from title prefixes before — or –, or that titles aren't split when the switch there is off). The select's other choice, This repository's own, opens T38. Changes apply at once.",
+                      "content": "A Stacked pull requests section after Commit email. By default a repository follows Settings › Pull requests, and the note says what that means right now: “names stacks from title prefixes before — or –, as in Settings”, or “doesn't split titles, as in Settings” when the switch there is off. The select follows its label's width rather than lining up with Commit email's selects. Its other choice, This repository's own, opens T38. Changes apply at once.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -290325,9 +290337,9 @@
                                           "gap": 2,
                                           "children": [
                                             {
-                                              "id": "iLuFD",
+                                              "id": "P0r3u",
                                               "type": "ref",
-                                              "ref": "q6Tox",
+                                              "ref": "t3Y3D4",
                                               "name": "Row",
                                               "width": "fill_container",
                                               "descendants": {
@@ -290924,9 +290936,9 @@
                                               "gap": 14,
                                               "children": [
                                                 {
-                                                  "id": "nEvpn",
+                                                  "id": "BYDpn",
                                                   "type": "ref",
-                                                  "ref": "q6Tox",
+                                                  "ref": "t3Y3D4",
                                                   "name": "Row",
                                                   "width": "fill_container",
                                                   "descendants": {
@@ -535079,7 +535091,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "MB152 with T37's section, after Tracking: two choices instead of the desktop's select, since a phone has the room. Same as in Settings (selected) says what that means now; This repository's own opens the same switch, preview and separators as MB278 below the choices, for this repository only.",
+                              "content": "MB152 with T37's section, after Tracking: two choices instead of the desktop's select, since a phone has the room. Same as in Settings (selected) says what that means now; This repository's own opens the same switch, preview and separators as MB278 below the choices, for this repository only (MB280).",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -535405,6 +535417,305 @@
                               "children": [
                                 {
                                   "id": "QXFln",
+                                  "type": "ref",
+                                  "ref": "RGShR",
+                                  "name": "Command line",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "s3BoH2/I8SGfR": {
+                                      "enabled": false
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZyOv4",
+                      "name": "Slot · MB280 · Settings · A repository's settings · Stacked pull requests · this repository's own",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "iq67q",
+                          "name": "Caption",
+                          "width": 390,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "S88Uq",
+                              "name": "Caption title",
+                              "fill": "$fg",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "MB280 · Settings · A repository's settings · Stacked pull requests · this repository's own",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gy4Tu",
+                              "name": "Caption note",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "MB279 with This repository's own chosen, scrolled to the section: the choices stay, and below them open the same switch row, Preview and separators as MB278, for fitloop/webapp only, starting from a copy of the ones in Settings. The preview's stack shows this repository. Add a separator opens its field inline in the Separators group, refused as in T36. Going back to Same as in Settings drops them.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "z7sW1",
+                          "name": "MB280 · Settings · A repository's settings · Stacked pull requests · this repository's own",
+                          "clip": true,
+                          "width": 390,
+                          "height": 844,
+                          "fill": "$bg",
+                          "cornerRadius": 24,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "JEVv2",
+                              "type": "ref",
+                              "ref": "BpXu0",
+                              "name": "Status strip",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "fAQeK",
+                              "type": "ref",
+                              "ref": "mVWVs",
+                              "name": "Top bar",
+                              "width": "fill_container",
+                              "descendants": {
+                                "a3kCD": {
+                                  "enabled": false
+                                },
+                                "oHtoi": {
+                                  "enabled": true
+                                },
+                                "oHtoi/ioLYI": {
+                                  "content": "Repositories"
+                                },
+                                "LaOVG": {
+                                  "content": "fitloop/webapp"
+                                },
+                                "yCsSA": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "l9cgO",
+                              "name": "Content",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "id": "H7HBx",
+                                  "type": "ref",
+                                  "ref": "qv3BF",
+                                  "name": "Stacked pull requests",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "i3oQX": {
+                                      "content": "Stacked pull requests"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "i2ifo8",
+                                  "type": "ref",
+                                  "ref": "CtZUc",
+                                  "name": "Same as in Settings",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "w0fvBH": {
+                                      "content": "Same as in Settings"
+                                    },
+                                    "q1KDl": {
+                                      "content": "Names stacks from title prefixes before — or –, as Settings › Pull requests does."
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "x7K48",
+                                  "type": "ref",
+                                  "ref": "z5RlBA",
+                                  "name": "This repository's own",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "w0fvBH": {
+                                      "content": "This repository's own"
+                                    },
+                                    "q1KDl": {
+                                      "content": "Its own switch and separators, for fitloop/webapp only."
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "SHNxd",
+                                  "type": "ref",
+                                  "ref": "UVD7H",
+                                  "name": "Use title prefixes as stack names",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "XzMxI": {
+                                      "content": "Use title prefixes as stack names"
+                                    },
+                                    "Kb3zO": {
+                                      "content": "The stack takes its name from the start its pull requests' titles share. Each pull request then shows only the rest of its title, so rows are shorter and easier to tell apart."
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "dFEf0",
+                                  "type": "ref",
+                                  "ref": "qv3BF",
+                                  "name": "Preview",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "i3oQX": {
+                                      "content": "Preview"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "tl8a7",
+                                  "type": "ref",
+                                  "ref": "ByFjq",
+                                  "name": "Preview",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "Y5V6l/gL1eY": {
+                                      "content": "fitloop/webapp"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "ajZvA",
+                                  "type": "ref",
+                                  "ref": "qv3BF",
+                                  "name": "Separators",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "i3oQX": {
+                                      "content": "Separators"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "sQlX2",
+                                  "type": "ref",
+                                  "ref": "l7pgf6",
+                                  "name": "Separators note",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "s0z2t": {
+                                      "content": "The characters between the stack's name and the rest of a title. Spaces count: a · stands for one."
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "f8GFVT",
+                                  "type": "ref",
+                                  "ref": "saAOr",
+                                  "name": "Separator em dash",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "GvBwY": {
+                                      "icon": "circle-minus",
+                                      "fill": "$red"
+                                    },
+                                    "FELdG": {
+                                      "content": "—"
+                                    },
+                                    "Jsnjd": {
+                                      "content": "em dash"
+                                    },
+                                    "o2fHt": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "EzyzV",
+                                  "type": "ref",
+                                  "ref": "saAOr",
+                                  "name": "Separator en dash",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "GvBwY": {
+                                      "icon": "circle-minus",
+                                      "fill": "$red"
+                                    },
+                                    "FELdG": {
+                                      "content": "–"
+                                    },
+                                    "Jsnjd": {
+                                      "content": "en dash"
+                                    },
+                                    "o2fHt": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "q87uu",
+                                  "type": "ref",
+                                  "ref": "saAOr",
+                                  "name": "Add a separator",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "GvBwY": {
+                                      "fill": "$accent",
+                                      "icon": "plus"
+                                    },
+                                    "FELdG": {
+                                      "fill": "$accent",
+                                      "content": "Add a separator"
+                                    },
+                                    "Jsnjd": {
+                                      "enabled": false
+                                    },
+                                    "o2fHt": {
+                                      "enabled": false
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "y7cJq",
+                              "layoutPosition": "absolute",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Holder",
+                              "width": 390,
+                              "height": 844,
+                              "layout": "vertical",
+                              "justifyContent": "end",
+                              "children": [
+                                {
+                                  "id": "y6hZ6b",
                                   "type": "ref",
                                   "ref": "RGShR",
                                   "name": "Command line",
@@ -538596,7 +538907,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "T32 on a phone, in one column: the intro, the switch as a switch row, then the Preview right under it, where it explains the intro best: two plain title fields and the stack as the phone's list nests it, the stack's row with its pull requests under it. The separators follow below the fold (the page scrolls): rows removed by their red minus, Add a separator opens a field above the keyboard, refused as in T36; Restore — and – shows as a row only when the list differs. The row in the list of sections (MB146) says — – or Off.",
+                              "content": "T32 on a phone, in one column: the intro, the switch as a switch row, then the Preview right under it, where it explains the intro best: two plain title fields and the stack as the phone's list nests it, the stack's row with its pull requests under it (↳, the pull request icon, the number and the title, no review status). The separators follow below the fold (the page scrolls): rows removed by their red minus, Add a separator opens its field inline in the Separators group, in place of its row, refused as in T36; Restore — and – shows as a row only when the list differs. The row in the list of sections (MB146) says — – or Off.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
