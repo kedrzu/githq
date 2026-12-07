@@ -351,6 +351,7 @@ test('every screen of Settings', async ({ page, github }) => {
         'Projects',
         'Display',
         'Code review',
+        'Pull requests',
         'Privacy',
         'Sync settings',
     ] as const) {

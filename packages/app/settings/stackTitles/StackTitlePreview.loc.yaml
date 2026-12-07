@@ -1,0 +1,12 @@
+title:
+  en: Preview
+description:
+  en: Type titles to see how githq shows them.
+first:
+  en: Pull request 1
+second:
+  en: Pull request 2
+firstSample:
+  en: Offline queue — Store edits locally
+secondSample:
+  en: Offline queue — Replay on reconnect

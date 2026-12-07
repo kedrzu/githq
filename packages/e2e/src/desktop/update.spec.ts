@@ -166,7 +166,7 @@ test('a Development build goes to Stable only through the confirmation; Developm
     await expect.poll(() => native.streamChanges).toEqual(['development']);
 });
 
-test('Settings has Updates in the desktop app: the last tab, on `8` and in the command menu', async ({
+test('Settings has Updates in the desktop app: the last tab, on `9` and in the command menu', async ({
     page,
     github,
     native,
@@ -184,13 +184,13 @@ test('Settings has Updates in the desktop app: the last tab, on `8` and in the c
 
     const settings = new SettingsScreenHarness(page);
     await expect(settings.section('Updates')).toHaveAttribute('aria-pressed', 'true');
-    await expect(settings.section('Updates')).toHaveAttribute('aria-keyshortcuts', '8');
+    await expect(settings.section('Updates')).toHaveAttribute('aria-keyshortcuts', '9');
     // The version's line, not the changelog's fold of the same version.
     await expect(page.locator('p').getByText('githq 1.3.0', { exact: true })).toBeVisible();
 
-    await page.keyboard.press('7');
-    await expect(settings.section('Account')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('8');
+    await expect(settings.section('Account')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('9');
     await expect(settings.section('Updates')).toHaveAttribute('aria-pressed', 'true');
 
     await page.keyboard.press('u');
@@ -318,7 +318,7 @@ test('after an update the toast says so once and What changed leads to the chang
 
     const settings = new SettingsScreenHarness(page);
     await expect(settings.section('Updates')).toHaveAttribute('aria-pressed', 'true');
-    await expect(settings.section('Updates')).toHaveAttribute('aria-keyshortcuts', '8');
+    await expect(settings.section('Updates')).toHaveAttribute('aria-keyshortcuts', '9');
     await expect(
         page.getByRole('group', { name: 'Settings sections' }).getByRole('button', { name: /^Changelog/ }),
     ).toHaveCount(0);

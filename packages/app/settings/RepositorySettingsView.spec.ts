@@ -331,7 +331,7 @@ test('W12: Enter edits a pattern in place, with the same preview naming what sto
     expect(onWorkflowSettings).toHaveBeenCalledExactlyOnceWith({ defaultBranch: true, refs: ['v*.*.*'] });
 });
 
-test("Commit email sits between Tracking and Workflow alerts; a pick asks for the owner's default by the owner's login", async () => {
+test("Commit email and Stacked pull requests sit between Tracking and Workflow alerts; a pick asks for the owner's default by the owner's login", async () => {
     const onOwnerCommitEmail = vi.fn();
     await Synced.run({ args: { ...Synced.args, onOwnerCommitEmail } });
 
@@ -339,7 +339,13 @@ test("Commit email sits between Tracking and Workflow alerts; a pick asks for th
         .getByRole('heading', { level: 2 })
         .elements()
         .map(heading => heading.textContent?.trim());
-    expect(headings).toEqual(['fitloop/webapp', 'Tracking', 'Commit email', 'Workflow alerts']);
+    expect(headings).toEqual([
+        'fitloop/webapp',
+        'Tracking',
+        'Commit email',
+        'Stacked pull requests',
+        'Workflow alerts',
+    ]);
     await expect.element(page.getByText(/commits\sas\smichal@fitloop\.dev/u)).toBeVisible();
 
     await userEvent.click(page.getByRole('button', { name: /^For\sall\sof\sfitloop/u }));
