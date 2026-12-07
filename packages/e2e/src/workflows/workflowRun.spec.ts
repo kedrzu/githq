@@ -782,6 +782,16 @@ test('W40, W4l: a cancel GitHub refuses as the run already finished is one toast
     const screen = new WorkflowRunScreenHarness(page);
     const shell = new AppShellHarness(page);
     await expect(screen.head).toContainText('Running');
+    // The head says Running from the synced list at once; the page's own read of the run must have been answered
+    // first, or it reads the run finished and offers no cancel at all.
+    await expect
+        .poll(() =>
+            github.restCalls.some(
+                call =>
+                    call.method === 'GET' && call.url.pathname === `/repos/${SAMPLE_REPOSITORY}/actions/runs/${runId}`,
+            ),
+        )
+        .toBe(true);
     // It ends on GitHub before the page asks again.
     world.finishRun(SAMPLE_REPOSITORY, runId, 'success');
 
