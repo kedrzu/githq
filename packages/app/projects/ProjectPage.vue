@@ -410,7 +410,13 @@ function foldGroups(current: Project, matched: readonly ProjectEntry[], by: Proj
     entries: entries.value.filter(entry => !entry.item.isArchived),
     build: shown => buildGroups(current, shown, by),
     stacks: stacks.value,
-    describe: stack => describeStack({ stack, viewerLogin: auth.viewer?.login ?? '', getItem: id => items.get(id) }),
+    describe: stack =>
+      describeStack({
+        stack,
+        viewerLogin: auth.viewer?.login ?? '',
+        getItem: id => items.get(id),
+        titleConvention: tracking.stackTitleConvention(stack.members[0]?.repository.nameWithOwner),
+      }),
   });
 }
 

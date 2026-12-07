@@ -8,6 +8,10 @@ import type { StackDescription, StackPip, StackPullRequestPip } from './describe
 import { describeStack } from './describeStack.js';
 import { findStackHolder } from './findStackHolder.js';
 import { groupStacks } from './groupStacks.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from './StackTitleConvention.js';
+import type { StackTitleConvention } from './StackTitleConvention.js';
+
+const DASHES = ['—', '–'];
 
 const QUEUE_ENTRY = {
     position: 1,
@@ -34,7 +38,7 @@ test('the name is the title of the first issue in the copy that the stack closes
     expect(description.name).toEqual({
         title: 'Offline queue for booking edits',
         issueId: 'I_named',
-        convention: false,
+        separators: null,
     });
 });
 
@@ -47,7 +51,7 @@ test('with no closed issue in the copy, the name is the first pull request title
         { size: 2 },
     );
 
-    expect(description.name).toEqual({ title: 'Draw the key glyphs', issueId: null, convention: false });
+    expect(description.name).toEqual({ title: 'Draw the key glyphs', issueId: null, separators: null });
 });
 
 test('the name is the stack part of the titles "Stack — Part", em or en dash, with or without spaces', () => {
@@ -57,7 +61,7 @@ test('the name is the stack part of the titles "Stack — Part", em or en dash, 
         pr(3, { title: 'Offline queue—Drop stale edits' }),
     ]);
 
-    expect(description.name).toEqual({ title: 'Offline queue', issueId: null, convention: true });
+    expect(description.name).toEqual({ title: 'Offline queue', issueId: null, separators: DASHES });
 });
 
 test('the convention beats the title of the issue the stack closes', () => {
@@ -68,7 +72,7 @@ test('the convention beats the title of the issue the stack closes', () => {
         { items: [issue] },
     );
 
-    expect(description.name).toEqual({ title: 'Offline queue', issueId: null, convention: true });
+    expect(description.name).toEqual({ title: 'Offline queue', issueId: null, separators: DASHES });
 });
 
 test('the most frequent stack part names the stack, a tie going to the earliest member', () => {
@@ -87,6 +91,37 @@ test('the most frequent stack part names the stack, a tie going to the earliest 
 
     expect(majority.name.title).toBe('Queue');
     expect(tie.name.title).toBe('Queue');
+});
+
+test('the user’s separators name the stack in place of the dashes, which then no longer split', () => {
+    const colon = { titleConvention: { enabled: true, separators: [':'] } };
+
+    const named = describeMembers(
+        [pr(1, { title: 'Offline queue: Store edits' }), pr(2, { title: 'Offline queue: Replay' })],
+        colon,
+    );
+    const dashed = describeMembers(
+        [pr(1, { title: 'Pre-commit — fix' }), pr(2, { title: 'Pre-commit — lint' })],
+        colon,
+    );
+
+    expect(named.name).toEqual({ title: 'Offline queue', issueId: null, separators: [':'] });
+    expect(dashed.name).toEqual({ title: 'Pre-commit — fix', issueId: null, separators: null });
+});
+
+test('with the convention off the issue names the stack, else the first pull request, whatever the titles', () => {
+    const off = { enabled: false, separators: DASHES };
+    const issue = { ...sampleIssue('I_named'), title: 'Offline queue for booking edits' };
+    const members = [
+        pr(1, { title: 'Offline queue — Store', closingIssueIds: ['I_named'] }),
+        pr(2, { title: 'Offline queue — Replay' }),
+    ];
+
+    const byIssue = describeMembers(members, { items: [issue], titleConvention: off });
+    const byTitle = describeMembers(members, { titleConvention: off });
+
+    expect(byIssue.name).toEqual({ title: 'Offline queue for booking edits', issueId: 'I_named', separators: null });
+    expect(byTitle.name).toEqual({ title: 'Offline queue — Store', issueId: null, separators: null });
 });
 
 test('every open pull request able to merge reads ready', () => {
@@ -372,6 +407,7 @@ interface DescribeOptions {
     readonly size?: number;
     readonly viewer?: string;
     readonly items?: readonly Item[];
+    readonly titleConvention?: StackTitleConvention;
 }
 
 function describeMembers(members: readonly PullRequestItem[], options: DescribeOptions = {}): StackDescription {
@@ -386,7 +422,12 @@ function describeMembers(members: readonly PullRequestItem[], options: DescribeO
     }
 
     const items = new Map((options.items ?? []).map(item => [item.id, item]));
-    return describeStack({ stack, viewerLogin: options.viewer ?? 'octocat', getItem: id => items.get(id) });
+    return describeStack({
+        stack,
+        viewerLogin: options.viewer ?? 'octocat',
+        getItem: id => items.get(id),
+        titleConvention: options.titleConvention ?? DEFAULT_STACK_TITLE_CONVENTION,
+    });
 }
 
 /** The pull request at a position of the stack: #101 is first. */

@@ -4,6 +4,7 @@ import { countListRows } from '@/lists/countListRows.js';
 import type { Item } from '@/store/ItemTypes.js';
 import { describeStack } from '@/store/stacks/describeStack.js';
 import { groupStacks } from '@/store/stacks/groupStacks.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { sampleIssue } from '@/testing/sampleItems.js';
 import { SAMPLE_PROJECT, SAMPLE_PROJECT_FIELDS, SAMPLE_TODAY } from '@/testing/sampleProject.js';
 import { sampleStack } from '@/testing/sampleStacks.js';
@@ -48,7 +49,13 @@ function fold(grouping: ProjectGrouping) {
                 today: SAMPLE_TODAY,
             }),
         stacks: groupStacks(items.values()),
-        describe: stack => describeStack({ stack, viewerLogin: 'kedrzu', getItem: id => items.get(id) }),
+        describe: stack =>
+            describeStack({
+                stack,
+                viewerLogin: 'kedrzu',
+                getItem: id => items.get(id),
+                titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+            }),
     });
 }
 

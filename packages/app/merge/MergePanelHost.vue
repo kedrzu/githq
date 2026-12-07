@@ -72,6 +72,7 @@ const description = computed(() => {
     items: items.all,
     viewerLogin: auth.viewer?.login ?? '',
     getItem: id => details.getItem(id),
+    titleConvention: tracking.stackTitleConvention(item.repository.nameWithOwner),
     withoutMerging: sending.value,
   });
 });

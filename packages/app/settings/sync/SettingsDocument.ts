@@ -3,6 +3,9 @@ import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 import * as z from 'zod/mini';
 
 import type { RefTreeGroup, RefTreeOrder } from '@/commits/buildRefTree.js';
+import { validateStackSeparator } from '@/settings/stackTitles/validateStackSeparator.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
+import type { StackTitleConvention } from '@/store/stacks/StackTitleConvention.js';
 import type { TrackedProject, TrackedRepository } from '@/tracking/TrackingTypes.js';
 import type { WorkflowRefSettings, WorkflowRunsGroupBy } from '@/workflows/WorkflowTypes.js';
 
@@ -68,6 +71,12 @@ export interface SettingsDocument {
      * with `writeTypography` (`@/typography/readTypography.ts`).
      */
     readonly typography?: unknown;
+    /**
+     * How pull request titles name their stack in every repository without its own (stacked PRs D4), `{ enabled,
+     * separators }` as written in the file: a value not understood is kept until the user changes it, so read it with
+     * {@link readStackTitles} and write it with {@link writeStackTitles}.
+     */
+    readonly stackTitles?: unknown;
     readonly [field: string]: unknown;
 }
 
@@ -86,6 +95,12 @@ export type MaxWidth = number | 'full';
 /** A repository of {@link SettingsDocument}, named by `nameWithOwner`. */
 export interface SettingsRepository extends TrackedRepository {
     readonly tracking: boolean;
+    /**
+     * The repository's own stack title convention, as written in the file: absent, it follows the global one
+     * ({@link SettingsDocument.stackTitles}); read it with {@link readRepositoryStackTitles} and write it with
+     * {@link writeRepositoryStackTitles}.
+     */
+    readonly stackTitles?: unknown;
     readonly [field: string]: unknown;
 }
 
@@ -110,6 +125,8 @@ export type ParsedSettings =
 export const DEFAULT_WORKFLOW_SETTINGS: WorkflowRefSettings = { defaultBranch: true, refs: [] };
 
 const WorkflowSettingsSchema = z.object({ defaultBranch: z.boolean(), refs: z.array(z.string()) });
+
+const StackTitlesSchema = z.object({ enabled: z.boolean(), separators: z.array(z.string()) });
 
 const VersionSchema = z.looseObject({ version: z.int() });
 
@@ -195,6 +212,7 @@ export function serializeSettings(document: SettingsDocument): string {
         animations,
         typography,
         usageStatistics,
+        stackTitles,
         ...rest
     } = document;
     const ordered: SettingsDocument = {
@@ -223,6 +241,7 @@ export function serializeSettings(document: SettingsDocument): string {
         animations,
         typography,
         usageStatistics,
+        stackTitles,
         ...rest,
     };
     return `${JSON.stringify(ordered, null, 2)}\n`;
@@ -494,6 +513,92 @@ export function writeWorkflowRunsGroupBy(
 
     const previous = isPlainObject(document.workflowRuns) ? document.workflowRuns : {};
     return { ...document, workflowRuns: { ...previous, groupBy } };
+}
+
+/**
+ * How titles name their stack in every repository without its own; {@link DEFAULT_STACK_TITLE_CONVENTION} while absent
+ * or not understood (a newer build's, or one that breaks the separator rules), which stays in the file until the user
+ * changes it.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function readStackTitles(document: SettingsDocument): StackTitleConvention {
+    return readStackTitleConvention(document.stackTitles) ?? DEFAULT_STACK_TITLE_CONVENTION;
+}
+
+/**
+ * The document with the global stack title convention replaced whole by `convention`; `null` when it breaks the
+ * separator rules or reads as that already, so a value not understood stays until the user changes the setting.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function writeStackTitles(
+    document: SettingsDocument,
+    convention: StackTitleConvention,
+): SettingsDocument | null {
+    const written = readStackTitleConvention(convention);
+    if (!written || deepEquals(readStackTitles(document), written)) {
+        return null;
+    }
+
+    return { ...document, stackTitles: written };
+}
+
+/**
+ * The repository's own stack title convention; `undefined` to follow the global one — no entry, an entry without it,
+ * or a value not understood, which stays in the file until the user changes it.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function readRepositoryStackTitles(
+    repository: SettingsRepository | undefined,
+): StackTitleConvention | undefined {
+    return readStackTitleConvention(repository?.stackTitles) ?? undefined;
+}
+
+/** What {@link writeRepositoryStackTitles} writes where. */
+export interface WriteRepositoryStackTitlesParams {
+    readonly document: SettingsDocument;
+    /** The repository whose entry takes it. */
+    readonly nameWithOwner: string;
+    /** `undefined` follows the global convention and removes the key. */
+    readonly convention: StackTitleConvention | undefined;
+}
+
+/**
+ * The document with the repository's own stack title convention replaced whole; `null` when it has no entry of the
+ * repository, the convention breaks the separator rules or the entry reads as that already, so a value not understood
+ * stays until the user changes the setting.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function writeRepositoryStackTitles(params: WriteRepositoryStackTitlesParams): SettingsDocument | null {
+    const { document, nameWithOwner, convention } = params;
+    const repository = document.repositories.find(entry => entry.nameWithOwner === nameWithOwner);
+    const written = convention && readStackTitleConvention(convention);
+    if (!repository || written === null || deepEquals(readRepositoryStackTitles(repository), written)) {
+        return null;
+    }
+
+    const { stackTitles: _removed, ...rest } = repository;
+    const entry = written === undefined ? rest : { ...repository, stackTitles: written };
+    return {
+        ...document,
+        repositories: document.repositories.map(other => (other === repository ? entry : other)),
+    };
+}
+
+/**
+ * A stack title convention as written: a boolean `enabled` and a non-empty list of separators, each passing
+ * {@link validateStackSeparator} beside the ones before it; `null` for anything else. Only those two fields, a copy.
+ */
+function readStackTitleConvention(value: unknown): StackTitleConvention | null {
+    const parsed = StackTitlesSchema.safeParse(value);
+    if (!parsed.success || parsed.data.separators.length === 0) {
+        return null;
+    }
+
+    const { separators } = parsed.data;
+    const valid = separators.every(
+        (separator, index) => validateStackSeparator(separator, separators.slice(0, index)) === null,
+    );
+    return valid ? parsed.data : null;
 }
 
 function isSameLogin(a: string, b: string) {

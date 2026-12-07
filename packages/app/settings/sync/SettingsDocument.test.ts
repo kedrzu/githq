@@ -10,16 +10,22 @@ import {
     readOwnerCommitEmail,
     readRefSort,
     readRepositoryCommitEmail,
+    readRepositoryStackTitles,
     readReviewCommentChoice,
+    readStackTitles,
     readWorkflowRunsGroupBy,
     readWorkflowSettings,
     serializeSettings,
     writeOwnerCommitEmail,
     writeRefSort,
     writeRepositoryCommitEmail,
+    writeRepositoryStackTitles,
+    writeStackTitles,
     writeWorkflowRunsGroupBy,
     writeWorkflowSettings,
 } from './SettingsDocument.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
+import type { StackTitleConvention } from '@/store/stacks/StackTitleConvention.js';
 import type { WorkflowRunsGroupBy } from '@/workflows/WorkflowTypes.js';
 
 import type {
@@ -429,6 +435,71 @@ test('the repository choice is written in its entry only, inherit removes the ke
     expect(writeRepositoryCommitEmail({ document: DOCUMENT, nameWithOwner, email: undefined })).toBeNull();
     expect(set && writeRepositoryCommitEmail({ document: set, nameWithOwner, email: 'me@work.test' })).toBeNull();
     expect(writeRepositoryCommitEmail({ document: DOCUMENT, nameWithOwner: 'x/none', email: null })).toBeNull();
+});
+
+const COLON: StackTitleConvention = { enabled: true, separators: [':', ' - '] };
+
+const UNUSABLE_STACK_TITLES: readonly unknown[] = [
+    { enabled: true, separators: [] },
+    { enabled: true, separators: [''] },
+    { enabled: true, separators: [':', ':'] },
+    { enabled: true, separators: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] },
+    { enabled: 'yes', separators: [':'] },
+    { mode: 'regex', pattern: '^(.+?):' },
+    true,
+];
+
+test('the global stack titles read as the default while absent or not understood, the value kept in the document', () => {
+    expect(readStackTitles(DOCUMENT)).toEqual(DEFAULT_STACK_TITLE_CONVENTION);
+    expect(readStackTitles({ ...DOCUMENT, stackTitles: COLON })).toEqual(COLON);
+    expect(readStackTitles({ ...DOCUMENT, stackTitles: { ...COLON, enabled: false } })).toEqual({
+        ...COLON,
+        enabled: false,
+    });
+
+    for (const stackTitles of UNUSABLE_STACK_TITLES) {
+        const document: SettingsDocument = { ...DOCUMENT, stackTitles };
+        expect(readStackTitles(document)).toEqual(DEFAULT_STACK_TITLE_CONVENTION);
+        expect(writeStackTitles(document, DEFAULT_STACK_TITLE_CONVENTION)).toBeNull();
+        expect(writeStackTitles(document, COLON)?.stackTitles).toEqual(COLON);
+    }
+});
+
+test('the global stack titles are written whole, never when they break the separator rules or read as that already', () => {
+    const newer: SettingsDocument = { ...DOCUMENT, stackTitles: { enabled: true, separators: ['—'], by: 'newer' } };
+    expect(writeStackTitles(newer, COLON)).toEqual({ ...DOCUMENT, stackTitles: COLON });
+    expect(writeStackTitles({ ...DOCUMENT, stackTitles: COLON }, COLON)).toBeNull();
+    expect(writeStackTitles(DOCUMENT, { enabled: true, separators: [] })).toBeNull();
+    expect(writeStackTitles(DOCUMENT, { enabled: false, separators: [':', ':'] })).toBeNull();
+    expect(writeStackTitles(DOCUMENT, { enabled: true, separators: [' '] })).toBeNull();
+});
+
+test('a repository without its own stack titles, or with ones not understood, follows the global setting', () => {
+    expect(readRepositoryStackTitles(undefined)).toBeUndefined();
+    expect(readRepositoryStackTitles(GITHQ)).toBeUndefined();
+    expect(readRepositoryStackTitles({ ...GITHQ, stackTitles: COLON })).toEqual(COLON);
+    for (const stackTitles of UNUSABLE_STACK_TITLES) {
+        expect(readRepositoryStackTitles({ ...GITHQ, stackTitles })).toBeUndefined();
+    }
+});
+
+test("a repository's stack titles are written in its entry only, following removes the key, no entry, a broken list or no change writes nothing", () => {
+    const nameWithOwner = 'kedrzu/githq';
+    const set = writeRepositoryStackTitles({ document: DOCUMENT, nameWithOwner, convention: COLON });
+    expect(set?.repositories).toEqual([{ ...GITHQ, stackTitles: COLON }, API]);
+    expect(set && writeRepositoryStackTitles({ document: set, nameWithOwner, convention: undefined })).toEqual(
+        DOCUMENT,
+    );
+    expect(set && writeRepositoryStackTitles({ document: set, nameWithOwner, convention: COLON })).toBeNull();
+    expect(writeRepositoryStackTitles({ document: DOCUMENT, nameWithOwner, convention: undefined })).toBeNull();
+    expect(
+        writeRepositoryStackTitles({
+            document: DOCUMENT,
+            nameWithOwner,
+            convention: { enabled: true, separators: [''] },
+        }),
+    ).toBeNull();
+    expect(writeRepositoryStackTitles({ document: DOCUMENT, nameWithOwner: 'x/none', convention: COLON })).toBeNull();
 });
 
 const GITHQ: SettingsRepository = { nameWithOwner: 'kedrzu/githq', id: 'R_1', tracking: true };

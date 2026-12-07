@@ -7,6 +7,7 @@ import { deleteDB } from 'idb';
 
 import { getLocalDatabaseName } from '@/store/IndexedDbPersistence.js';
 import { ItemStore } from '@/store/ItemStore.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import type { SettingsDocument } from '@/settings/sync/SettingsDocument.js';
 import { createTestSession } from '@/testing/createTestSession.js';
 import type { TestGraphQLAnswer, TestGraphQLRequest } from '@/testing/createTestSession.js';
@@ -414,6 +415,60 @@ test('the ref sort is set per group over what the document holds, only when it c
     expect(changes).toBe(1);
     expect(tracking.refSort).toEqual({ branches: 'name', tags: 'newest' });
     const expected: SettingsDocument = { ...document, refSort: { tags: 'by-semver', branches: 'name' } };
+    expect(tracking.document).toEqual(expected);
+    expect(JSON.parse(localStorage.get(key) ?? 'null')).toMatchObject({ document: expected });
+});
+
+test('a repository’s stack titles are its own while tracked, the global ones otherwise; each set only when it changes and is valid', async () => {
+    const login = uniqueLogin();
+    const key = `githq.settings.${login}`;
+    const colon = { enabled: true, separators: [':'] };
+    const off = { enabled: false, separators: ['—'] };
+    const newer = { mode: 'regex' };
+    const document: SettingsDocument = {
+        version: 1,
+        repositories: [
+            { ...WEB, tracking: true, stackTitles: colon },
+            { ...API, tracking: false, stackTitles: colon },
+            { ...DOCS, tracking: true },
+        ],
+        projects: [],
+        stackTitles: newer,
+    };
+    const localStorage = new Map([[key, JSON.stringify({ chosen: true, document, saving: { state: 'off' } })]]);
+    const { tracking } = await open({ login, localStorage });
+    let changes = 0;
+    tracking.onLocalChange(() => changes++);
+
+    // A newer build's global value reads as the default and stays; an untracked entry's own value is not used.
+    expect(tracking.globalStackTitles).toEqual(DEFAULT_STACK_TITLE_CONVENTION);
+    expect(tracking.stackTitleConvention('acme/web')).toEqual(colon);
+    expect(tracking.stackTitleConvention('acme/api')).toEqual(DEFAULT_STACK_TITLE_CONVENTION);
+    expect(tracking.stackTitleConvention('acme/docs')).toEqual(DEFAULT_STACK_TITLE_CONVENTION);
+    expect(tracking.stackTitleConvention()).toEqual(DEFAULT_STACK_TITLE_CONVENTION);
+    expect(tracking.repositoryStackTitles('acme/docs')).toBeUndefined();
+
+    tracking.setStackTitles(DEFAULT_STACK_TITLE_CONVENTION);
+    tracking.setStackTitles({ enabled: true, separators: [] });
+    tracking.setRepositoryStackTitles('acme/docs', { enabled: true, separators: [':', ':'] });
+    tracking.setRepositoryStackTitles('acme/web', colon);
+    expect(changes).toBe(0);
+    expect(tracking.document).toEqual(document);
+
+    tracking.setStackTitles(off);
+    tracking.setRepositoryStackTitles('acme/web', undefined);
+    expect(changes).toBe(2);
+    expect(tracking.stackTitleConvention('acme/web')).toEqual(off);
+    expect(tracking.stackTitleConvention('acme/docs')).toEqual(off);
+    const expected: SettingsDocument = {
+        ...document,
+        repositories: [
+            { ...WEB, tracking: true },
+            { ...API, tracking: false, stackTitles: colon },
+            { ...DOCS, tracking: true },
+        ],
+        stackTitles: off,
+    };
     expect(tracking.document).toEqual(expected);
     expect(JSON.parse(localStorage.get(key) ?? 'null')).toMatchObject({ document: expected });
 });

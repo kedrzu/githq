@@ -93,6 +93,7 @@ const waitingCount = computed(() => {
     :cant-be-read="cantBeRead"
     :viewer-login="auth.viewer.login"
     :get-item="id => items.get(id)"
+    :get-stack-title-convention="name => tracking.stackTitleConvention(name)"
     :now="list.now"
     :waiting-count="waitingCount"
     :tracked-repositories="tracking.repositoryNames"

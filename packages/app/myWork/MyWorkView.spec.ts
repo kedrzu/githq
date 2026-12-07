@@ -15,6 +15,8 @@ import type { ItemSort } from '@/lists/ItemSort.js';
 import type { ListViewOptions } from '@/lists/ListTypes.js';
 import type { MyWorkMembership } from '@/store/ItemStoreTypes.js';
 import type { Item } from '@/store/ItemTypes.js';
+import type { StackTitleConvention } from '@/store/stacks/StackTitleConvention.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { D1_ITEMS, D1_MEMBERSHIP, SAMPLE_NOW, sampleMembership, sampleMyWork } from '@/testing/sampleMyWork.js';
 import {
     CONVENTION_STACK,
@@ -537,6 +539,21 @@ const TAIL_MEMBERSHIP = sampleMembership({
     mentioned: [...(D1_MEMBERSHIP.mentioned ?? [])],
 });
 
+test('stacked PRs D4: switching the convention off re-titles an expanded stack without a reload', async () => {
+    const view = mount(
+        [...D1_ITEMS, ...CONVENTION_STACK],
+        sampleMembership({ authored: [...(D1_MEMBERSHIP.authored ?? []), ...CONVENTION_STACK.map(pr => pr.id)] }),
+    );
+
+    const mine = page.getByRole('region', { name: 'My pull requests' });
+    const entry = mine.getByRole('listitem').filter({ hasText: 'Offline queue' }).first();
+    await userEvent.click(entry.getByRole('button', { name: 'Expand the stack' }));
+    await expect.element(mine.getByText('Store edits locally', { exact: true })).toBeVisible();
+
+    view.stackTitles.value = { ...DEFAULT_STACK_TITLE_CONVENTION, enabled: false };
+    await expect.element(mine.getByText('Offline queue — Store edits locally', { exact: true }).first()).toBeVisible();
+});
+
 test('stacked PRs D16, SP13: the last open pull request of a stack is a plain row, marked as part of the stack', async () => {
     mount([...D1_ITEMS, ...TAIL_STACK], TAIL_MEMBERSHIP);
 
@@ -618,6 +635,7 @@ function mount(
     const checkedIds = ref<readonly string[]>([]);
     const openedId = ref<string | null>(null);
     const trackedRepositories = shallowRef<readonly string[]>([]);
+    const stackTitles = shallowRef<StackTitleConvention>(DEFAULT_STACK_TITLE_CONVENTION);
     const phone = ref(false);
     const opened: string[] = [];
     const optionChanges: ListViewOptions<MyWorkGrouping, ItemSort>[] = [];
@@ -644,6 +662,7 @@ function mount(
                 {
                     work: sampleMyWork(items.value, membership.value, filter.value),
                     viewerLogin: SAMPLE_VIEWER.login,
+                    getStackTitleConvention: () => stackTitles.value,
                     now: SAMPLE_NOW,
                     waitingCount: 0,
                     trackedRepositories: trackedRepositories.value,
@@ -685,6 +704,8 @@ function mount(
         checkedIds,
         /** The item opened over the list, as the page passes it. */
         openedId,
+        /** The convention naming stacks, as the settings hold it. */
+        stackTitles,
         /** The repositories the user tracks, in the sidebar's order. */
         trackedRepositories,
         /** The ids the view asked to open, in order. */
