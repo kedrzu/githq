@@ -71,7 +71,7 @@
         "@nzyme/crypto": "workspace:*",
         "@nzyme/ioc-testing": "workspace:*",
         "@nzyme/nuxt-tools": "workspace:*",
-        "@playwright/test": "1.64.0",
+        "@playwright/test": "1.65.2",
         "@resvg/resvg-js": "2.6.2",
         "@storybook/addon-a11y": "10.6.1",
         "@storybook/addon-docs": "10.6.1",

@@ -12,7 +12,7 @@
         "@githq/app": "workspace:*",
         "@githq/github": "workspace:*",
         "@nzyme/utils": "workspace:*",
-        "@playwright/test": "1.64.0"
+        "@playwright/test": "1.65.2"
     },
     "devDependencies": {
         "@axe-core/playwright": "4.14.1",
