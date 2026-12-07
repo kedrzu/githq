@@ -1,10 +1,10 @@
 import { expect, test } from '../fixtures.js';
 import { GitHubHttpError } from '../github/GitHubMock.js';
 import type { GitHubWorld } from '../github/GitHubWorld.js';
+import { AppShellHarness } from '../harnesses/AppShell.harness.js';
 import { CommitGraphHarness } from '../harnesses/CommitGraph.harness.js';
 import { ItemViewHarness } from '../harnesses/ItemView.harness.js';
 import { RepositoryScreenHarness } from '../harnesses/RepositoryScreen.harness.js';
-import { SettingsScreenHarness } from '../harnesses/SettingsScreen.harness.js';
 import { WorkflowItemHarness } from '../harnesses/WorkflowItem.harness.js';
 import { WorkflowRunScreenHarness } from '../harnesses/WorkflowRunScreen.harness.js';
 import { openTrackedWork } from '../tracking/openTrackedWork.js';
@@ -112,7 +112,8 @@ test('first run and loading D6, D12, ES22: GitHub failing, then offline, with no
     await expect(failing).toBeVisible();
 
     sample.world.install(github);
-    await page.keyboard.press('r');
+    // Enter would be the sidebar's link, which has the focus since it was clicked: the button tries again.
+    await graph.root.getByRole('button', { name: 'Try again' }).click();
     await expect(graph.row('Initial commit')).toBeAttached();
     await expect(failing).toHaveCount(0);
 
@@ -214,7 +215,7 @@ test('git-client D17, CH45: the divider dragged with the mouse: as far as two la
     expect((after?.x ?? 0) - (before?.x ?? 0)).toBe((Number(every) - 2) * 12);
 });
 
-test('git-client D13, D15, D16, CH18, CH27-CH29: the list is left of the graph; Enter opens the commit in the panel with the list staying; B goes to the filter and it stays; P and J move the cursor with it, Shift+Enter opens its pull request in its place, Back returns to it, O opens GitHub and Esc closes in order', async ({
+test('git-client D13, D15, D16, CH18, CH27-CH29: the list is left of the graph; Enter opens the commit in the panel with the list staying; B goes to the filter and it stays; P and J move the cursor with it, Shift+O opens its pull request in its place, Back returns to it, O opens GitHub and Esc closes in order', async ({
     page,
     github,
 }) => {
@@ -281,7 +282,7 @@ test('git-client D13, D15, D16, CH18, CH27-CH29: the list is left of the graph; 
 
     // The pull request in the commit's place, added to the history: Back comes back to the commit.
     const item = new ItemViewHarness(page);
-    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.press('Shift+O');
     await expect(item.title).toHaveText('Fix the crash on start');
     await expect(graph.details).toHaveCount(0);
     await page.goBack();
@@ -302,59 +303,41 @@ test('git-client D13, D15, D16, CH18, CH27-CH29: the list is left of the graph; 
     await expect(graph.cursorRow).toContainText('chore: set up the build');
 });
 
-test('git-client D15, CH46: the left column is one width: dragged in tabs it is kept across a reload, and the column layout has it on every section; dragged there it is back in tabs, within 200 to 480 px', async ({
+test('git-client D15, CH46: the list of branches and tags is dragged by its edge within 200 to 480 px, and its width is kept across a reload', async ({
     page,
     github,
 }) => {
     await page.setViewportSize({ width: 1500, height: 800 });
     const sample = createSampleTrackedWork();
     giveHistory(sample.world, SAMPLE_REPOSITORY);
-    const shell = await openTrackedWork(page, github, sample.world);
+    await openTrackedWork(page, github, sample.world);
 
     await page.goto(`/${SAMPLE_REPOSITORY}/commits`);
     const graph = new CommitGraphHarness(page, SAMPLE_REPOSITORY);
-    const repository = new RepositoryScreenHarness(page);
     await expect(graph.refList).toBeVisible();
-    const start = await graph.leftColumnEdgeX();
+    const start = await graph.refListEdgeX();
 
-    await graph.dragLeftColumnEdge(60);
-    await expect.poll(() => graph.leftColumnEdgeX()).toBe(start + 60);
+    await graph.dragRefListEdge(60);
+    await expect.poll(() => graph.refListEdgeX()).toBe(start + 60);
 
     await page.reload();
     await expect(graph.refList).toBeVisible();
-    await expect.poll(() => graph.leftColumnEdgeX()).toBe(start + 60);
-
-    await page.goto('/settings?tab=display');
-    await new SettingsScreenHarness(page).repositoryLayout('Column').click();
-    // A repository opens on the section it was last on.
-    await shell.tracked(SAMPLE_REPOSITORY).click();
-    await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/commits`);
-    await expect(graph.refList).toBeVisible();
-    await expect.poll(() => graph.leftColumnEdgeX()).toBe(start + 60);
-
-    await page.keyboard.press('1');
-    await expect(repository.section('Issues')).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => graph.leftColumnEdgeX()).toBe(start + 60);
+    await expect.poll(() => graph.refListEdgeX()).toBe(start + 60);
 
     // Past each limit it stops there: 280 + 60 less 400 is under the 200, and plus 400 is over the 480.
-    await graph.dragLeftColumnEdge(-400);
-    await expect.poll(() => graph.leftColumnEdgeX()).toBe(start - 80);
-    await graph.dragLeftColumnEdge(600);
-    await expect.poll(() => graph.leftColumnEdgeX()).toBe(start + 200);
+    await graph.dragRefListEdge(-400);
+    await expect.poll(() => graph.refListEdgeX()).toBe(start - 80);
+    await graph.dragRefListEdge(600);
+    await expect.poll(() => graph.refListEdgeX()).toBe(start + 200);
 
-    await graph.leftColumnEdge.focus();
+    await graph.refListEdge.focus();
     await page.keyboard.press('ArrowLeft');
-    await expect.poll(() => graph.leftColumnEdgeX()).toBeLessThan(start + 200);
-    const byKey = await graph.leftColumnEdgeX();
+    await expect.poll(() => graph.refListEdgeX()).toBeLessThan(start + 200);
+    const byKey = await graph.refListEdgeX();
 
-    await page.goto('/settings?tab=display');
-    await new SettingsScreenHarness(page).repositoryLayout('Tabs').click();
-    await shell.tracked(SAMPLE_REPOSITORY).click();
-    await expect(repository.section('Issues')).toHaveAttribute('aria-pressed', 'true');
-    await page.keyboard.press('3');
-    await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/commits`);
+    await page.reload();
     await expect(graph.refList).toBeVisible();
-    await expect.poll(() => graph.leftColumnEdgeX()).toBe(byKey);
+    await expect.poll(() => graph.refListEdgeX()).toBe(byKey);
 });
 
 test('a failing check opens its run in the app, and Esc comes back to the commit open in the panel with the cursor on it (D24); another way into the section opens nothing, its cursor on the commit opened last', async ({
@@ -374,7 +357,7 @@ test('a failing check opens its run in the app, and Esc comes back to the commit
     await page.keyboard.press('k');
     await page.keyboard.press('Enter');
     await expect(graph.detailsHeadline).toHaveText('feat: sign in with GitHub');
-    await graph.details.getByRole('link', { name: `Log · ci / ci / run ${runId}` }).click();
+    await graph.details.getByRole('link', { name: `ci / ci / run ${runId}` }).click();
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/actions/runs/${runId}`);
     await expect(new WorkflowRunScreenHarness(page).job('build')).toBeVisible();
 
@@ -393,6 +376,42 @@ test('a failing check opens its run in the app, and Esc comes back to the commit
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/commits`);
     await expect(graph.cursorRow).toContainText("Merge branch 'release/1.0'");
     await expect(graph.details).toHaveCount(0);
+});
+
+test("CH85, CH86: a commit's failing check re-runs its job from its row; GitHub refusing it is the run's refusal toast naming the check, the status bar's segment red, the check as it was", async ({
+    page,
+    github,
+}) => {
+    const sample = createSampleTrackedWork();
+    sample.world.workflow({ repository: SAMPLE_REPOSITORY, name: 'Deploy', runs: [] });
+    const runId = sample.world.workflowRun(SAMPLE_REPOSITORY, 'Deploy', { conclusion: 'failure', minutesAgo: 30 });
+    const [jobId] = sample.world.runJobs(SAMPLE_REPOSITORY, runId, [
+        { name: 'build', conclusion: 'failure', steps: [] },
+    ]);
+    giveHistory(sample.world, SAMPLE_REPOSITORY, [runId]);
+    sample.world.refuseRerun(SAMPLE_REPOSITORY, 403, 'Must have admin rights to Repository.');
+    await openTrackedWork(page, github, sample.world);
+    await page.goto(commitPanel('commits', 'f1'));
+    const graph = new CommitGraphHarness(page, SAMPLE_REPOSITORY);
+    const shell = new AppShellHarness(page);
+    const check = graph.details.getByRole('listitem').filter({ hasText: `ci / run ${runId}` });
+
+    await check.hover();
+    await check.getByRole('button', { name: 'Re-run job' }).click();
+
+    await expect(shell.toasts).toHaveCount(1);
+    await expect(shell.toasts).toContainText(
+        new RegExp(`ci / ci / run ${runId} wasn['’]t\\sre-run:\\sno\\spermission`, 'u'),
+    );
+    await expect(shell.toasts).toContainText(/the\scheck\sis\sstill\sfailed/u);
+    await expect(shell.toasts.getByRole('link', { name: /Open on GitHub/u })).toHaveAttribute(
+        'href',
+        `https://github.com/${SAMPLE_REPOSITORY}/actions/runs/${runId}`,
+    );
+    await expect(shell.failedRerun).toHaveText(/Re-run\srefused\sby\sGitHub/u);
+    await expect(check).toContainText('failed');
+    const rerun = `/repos/${SAMPLE_REPOSITORY}/actions/jobs/${jobId}/rerun`;
+    expect(github.restCalls.filter(call => call.method === 'POST' && call.url.pathname === rerun)).toHaveLength(1);
 });
 
 test('with a workflow open in the panel, a click on a commit in Commits opens the commit in its place', async ({
@@ -426,74 +445,41 @@ test('with a workflow open in the panel, a click on a commit in Commits opens th
     await expect(graph.cursorRow).toContainText('docs: describe the setup');
 });
 
-test("git-client D14, D15, CH4, CH6, CH42: Settings → Column shows the column at once; 2 and 3 change section in it, B, typing and Enter choose a ref from its list, the chosen ref's commit opens in the panel beside the graph with the list staying, and Esc closes it", async ({
+test('on its page a commit scrolls by ↓ and PageDown, and ↑ and PageUp back; in the panel they stay the graph', async ({
     page,
     github,
 }) => {
-    await page.setViewportSize({ width: 1500, height: 800 });
+    await page.setViewportSize({ width: 1500, height: 500 });
     const sample = createSampleTrackedWork();
-    giveHistory(sample.world, SAMPLE_REPOSITORY);
-    const shell = await openTrackedWork(page, github, sample.world);
-
-    await page.goto('/settings?tab=display');
-    await new SettingsScreenHarness(page).repositoryLayout('Column').click();
-    await shell.tracked(SAMPLE_REPOSITORY).click();
-
-    const repository = new RepositoryScreenHarness(page);
-    await expect(repository.section('Issues')).toHaveAttribute('aria-pressed', 'true');
-    await expect(repository.sectionTitle('Issues')).toBeVisible();
-    await expect(repository.titleMenuButton(SAMPLE_REPOSITORY)).toBeVisible();
-    await expect(repository.groupingButton).toBeVisible();
-
-    await page.keyboard.press('2');
-    await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/pulls`);
-    await expect(repository.sectionTitle('Pull requests')).toBeVisible();
-
-    await page.keyboard.press('3');
-    await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/commits`);
+    const body = Array.from({ length: 80 }, (_, index) => `Line ${index + 1} of a long message.`).join('\n\n');
+    sample.world.history(SAMPLE_REPOSITORY, {
+        commits: [
+            { oid: sha('c2'), headline: 'A long one', body, author: 'monalisa', minutesAgo: 10, parents: [sha('c1')] },
+            { oid: sha('c1'), headline: 'The first', author: 'monalisa', minutesAgo: 20 },
+        ],
+        branches: { main: sha('c2') },
+    });
+    await openTrackedWork(page, github, sample.world);
     const graph = new CommitGraphHarness(page, SAMPLE_REPOSITORY);
-    await expect(graph.rows).toHaveCount(6);
-    await expect(graph.refList).toBeVisible();
-    await expect(graph.refListTool).toHaveCount(0);
-    await expect(repository.groupingButton).toHaveCount(0);
-    await expect(graph.cursorRow).toContainText("Merge branch 'release/1.0'");
 
-    await page.keyboard.press('b');
-    await expect(graph.refFilter).toBeFocused();
-    await page.keyboard.type('rel');
-    await expect(graph.selectedRef).toContainText('release/1.0');
-    await page.keyboard.press('Enter');
-    await expect(graph.cursorRow).toContainText('fix: export the CSV header');
-    await expect(graph.refFilter).toHaveValue('');
-    await expect(graph.root).toBeFocused();
-    await expect(graph.detailsHeadline).toHaveText('fix: export the CSV header');
-    await expect(graph.refList).toBeVisible();
-    // Beside the graph, not over it.
-    const [rows, details] = await Promise.all([graph.root.boundingBox(), graph.details.boundingBox()]);
-    if (!rows || !details) {
-        throw new Error('The graph and the details are not both on screen');
-    }
+    // In the panel ↓ is the graph's: its cursor moves, the details stay at the top.
+    await page.goto(commitPanel('commits', 'c2'));
+    await expect(graph.detailsHeadline).toHaveText('A long one');
+    await expect(graph.details).toContainText('Line 80 of a long message.');
+    await page.keyboard.press('ArrowDown');
+    await expect(graph.cursorRow).toContainText('The first');
+    expect(await graph.detailsScrollTop()).toBe(0);
 
-    expect(rows.x + rows.width).toBeLessThanOrEqual(details.x);
-
-    await page.keyboard.press('j');
-    await expect(graph.detailsHeadline).toHaveText('docs: describe the setup');
-    await page.keyboard.press('p');
-    await expect(graph.detailsHeadline).toHaveText('chore: set up the build');
-
-    await page.keyboard.press('Escape');
-    await expect(graph.details).toHaveCount(0);
-    await expect(graph.refList).toBeVisible();
-    await expect(graph.root).toBeFocused();
-
-    // An item opens in its panel over the list, as in tabs; the column stays.
-    await page.keyboard.press('1');
-    await expect(repository.groupingButton).toBeVisible();
-    await page.keyboard.press('j');
-    await page.keyboard.press('Enter');
-    await expect(new ItemViewHarness(page).title).toHaveText('Crash on start');
-    await expect(repository.sectionTitle('Issues')).toBeVisible();
-    await expect(repository.section('Issues')).toBeVisible();
+    await page.goto(`/${SAMPLE_REPOSITORY}/commit/${sha('c2')}`);
+    await expect(graph.details).toContainText('Line 80 of a long message.');
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => graph.detailsScrollTop()).toBeGreaterThan(0);
+    const afterLine = await graph.detailsScrollTop();
+    await page.keyboard.press('PageDown');
+    await expect.poll(() => graph.detailsScrollTop()).toBeGreaterThan(afterLine + 100);
+    await page.keyboard.press('PageUp');
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(() => graph.detailsScrollTop()).toBe(0);
 });
 
 /**

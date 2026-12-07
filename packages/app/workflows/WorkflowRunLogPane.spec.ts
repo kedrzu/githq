@@ -1,11 +1,22 @@
 import { composeStories } from '@storybook/vue3';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './WorkflowRunLogPane.stories.js';
 
-const { Failed, GonePastRetention, Loading, LoadingNoJob, ReadyNoMarker, Refused, Running, Searching, TooLarge } =
-    composeStories(stories);
+const {
+    Annotated,
+    Failed,
+    GonePastRetention,
+    Loading,
+    LoadingNoJob,
+    NeverStartedWithReason,
+    ReadyNoMarker,
+    Refused,
+    Running,
+    Searching,
+    TooLarge,
+} = composeStories(stories);
 
 const keys = page.getByTestId('workflow-log-keys');
 
@@ -145,4 +156,39 @@ test('W4b, W4c: with the field focused the row keeps only what the field’s key
     await userEvent.keyboard('/');
     await expect.element(field).toHaveFocus();
     await expect.poll(hints).toEqual(['Show in the full log', 'Previous']);
+});
+
+test('W58: "Re-run job" after the size re-runs the job showing, with write access only', async () => {
+    const rerunJob = vi.fn();
+    await Annotated.run({ args: { ...Annotated.args, onRerunJob: rerunJob } });
+
+    await expect.element(page.getByTestId('workflow-annotation').first()).toHaveTextContent(/exit code 1/u);
+    await userEvent.click(page.getByRole('button', { name: 'Re-run job' }));
+    expect(rerunJob).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 103, name: 'build' }));
+
+    await Annotated.run({ args: { ...Annotated.args, canRerunJob: false } });
+    await expect.element(page.getByTestId('workflow-annotation').first()).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Re-run job' })).not.toBeInTheDocument();
+});
+
+test('W57: a job GitHub never started says why, how it ended on which runner, and re-runs it with write access only', async () => {
+    const rerunJob = vi.fn();
+    await NeverStartedWithReason.run({ args: { ...NeverStartedWithReason.args, onRerunJob: rerunJob } });
+
+    await expect.element(page.getByRole('heading', { name: 'bundle never started' })).toBeVisible();
+    await expect.element(page.getByTestId('workflow-log-size')).toHaveTextContent('cancelled · macos-latest');
+    await expect.element(page.getByTestId('workflow-annotation')).toHaveTextContent(/not acquired by Runner/u);
+    await userEvent.click(page.getByRole('button', { name: 'Re-run job' }));
+    expect(rerunJob).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 108 }));
+
+    await NeverStartedWithReason.run({ args: { ...NeverStartedWithReason.args, canRerunJob: false } });
+    await expect.element(page.getByRole('heading', { name: 'bundle never started' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Re-run job' })).not.toBeInTheDocument();
+});
+
+test('W4j: a job that hasn’t finished can’t be re-run, even with write access', async () => {
+    await Running.run({ args: { ...Running.args, canRerunJob: true } });
+
+    await expect.element(page.getByRole('heading', { name: 'build is still running' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Re-run job' })).not.toBeInTheDocument();
 });

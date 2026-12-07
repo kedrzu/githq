@@ -23,18 +23,20 @@ import {
     readAnimations,
     readMaxWidth,
     readUsageStatistics,
+    readOwnerCommitEmail,
     readRefSort,
-    readRepositoryLayout,
+    readRepositoryCommitEmail,
     readReviewCommentChoice,
     readSettingsDocument,
     readWorkflowRunsGroupBy,
+    writeOwnerCommitEmail,
     writeRefSort,
+    writeRepositoryCommitEmail,
     writeWorkflowRunsGroupBy,
     writeWorkflowSettings,
 } from '@/settings/sync/SettingsDocument.js';
 import type {
     MaxWidth,
-    RepositoryLayout,
     ReviewCommentChoice,
     SettingsDocument,
     SettingsProject,
@@ -43,10 +45,14 @@ import type {
 import { readSettingsSaving, SETTINGS_SAVING_OFF } from '@/settings/sync/SettingsSaving.js';
 import type { SettingsSaving } from '@/settings/sync/SettingsSaving.js';
 import { ItemStore } from '@/store/ItemStore.js';
+import { readTypography, writeTypography } from '@/typography/readTypography.js';
+import type { TypographyChange, TypographyRoleChange } from '@/typography/readTypography.js';
+import type { TypographyPreset } from '@/typography/typographyCatalog.js';
 import { TabChannel } from '@/sync/TabChannel.js';
 import { createTabInbox } from '@/sync/createTabInbox.js';
 import type { TabInbox } from '@/sync/createTabInbox.js';
 import type { TabMessage } from '@/sync/TabChannel.js';
+import { parseRepositoryName } from '@/utils/parseRepositoryName.js';
 import type { WorkflowRefSettings, WorkflowRunsGroupBy } from '@/workflows/WorkflowTypes.js';
 
 import { TrackingPersistence } from './TrackingPersistence.js';
@@ -69,6 +75,14 @@ import type {
     TrackingCandidates,
     TrackingProgress,
 } from './TrackingTypes.js';
+
+/** The default commit email chosen for a repository and for its owner. */
+export interface CommitEmailChoices {
+    /** `undefined` inherits the owner's choice, `null` is GitHub's default, a string that address. */
+    readonly repository: string | null | undefined;
+    /** An address, or `null` for GitHub's default. */
+    readonly owner: string | null;
+}
 
 /** What the user chose to track on the tracking screen (G2, G8). */
 export interface TrackingChoice {
@@ -187,13 +201,16 @@ export const TrackingStore = defineService({
             get document() {
                 return keptRef.value.document;
             },
-            /** How a repository's sections are laid out (git-client D14); reactive. */
-            get repositoryLayout() {
-                return readRepositoryLayout(keptRef.value.document);
-            },
             /** Whether the short UI animations play; reactive. */
             get animations() {
                 return readAnimations(keptRef.value.document);
+            },
+            /**
+             * The typography the settings choose, whatever the layout: `TypographyStore.applied` is what is drawn.
+             * Reactive.
+             */
+            get typography() {
+                return readTypography(keptRef.value.document);
             },
             /** Whether usage statistics are shared; reactive. */
             get usageStatistics() {
@@ -236,13 +253,18 @@ export const TrackingStore = defineService({
             markChosen,
             track,
             untrack,
+            move,
             replaceDocument,
             setWorkflowSettings,
-            setRepositoryLayout,
             setAnimations,
+            setTypographyPreset,
+            setTypography,
             setUsageStatistics,
             setReviewCommentChoice,
             setRefSort,
+            commitEmailChoices,
+            setOwnerCommitEmail,
+            setRepositoryCommitEmail,
             setMaxWidth,
             setWorkflowRunsGroupBy,
             onUntrack,
@@ -331,6 +353,42 @@ export const TrackingStore = defineService({
         }
 
         /**
+         * Puts the repository or project right before or after `place.anchor`, the other of the same kind, in the
+         * settings document's order — the order the sidebar and Settings show. Entries not shown (untracked ones)
+         * keep their places relative to each other, and every entry is moved as it is. Nothing when the kinds differ,
+         * either is not in the document or it already stands there.
+         */
+        function move(target: TrackedTarget, place: { anchor: TrackedTarget; side: 'before' | 'after' }) {
+            const written = write(kept => {
+                const { anchor, side } = place;
+                if (target.kind === 'repository' && anchor.kind === 'repository') {
+                    const repositories = moveEntry(
+                        kept.document.repositories,
+                        target.nameWithOwner,
+                        { anchor: anchor.nameWithOwner, side },
+                        repository => repository.nameWithOwner,
+                    );
+                    return repositories && { ...kept, document: { ...kept.document, repositories } };
+                }
+
+                if (target.kind === 'project' && anchor.kind === 'project') {
+                    const projects = moveEntry(
+                        kept.document.projects,
+                        target.id,
+                        { anchor: anchor.id, side },
+                        project => project.id,
+                    );
+                    return projects && { ...kept, document: { ...kept.document, projects } };
+                }
+
+                return null;
+            });
+            if (written) {
+                changedHere();
+            }
+        }
+
+        /**
          * Replaces the settings document wholesale — with the settings repository's, merged (settings-sync D11). What
          * it no longer tracks is untracked, its copy dropped; what it newly tracks is downloaded. Kept and sent to the
          * other tabs like any change; nothing while signed out.
@@ -355,15 +413,42 @@ export const TrackingStore = defineService({
         }
 
         /**
-         * The user's choice of the repository layout, in the settings as the slot holds them now. Nothing when it reads
-         * as that already: a value of a newer build, which reads as tabs, stays until the user picks something else.
+         * The default commit email chosen for the repository and for its owner, as the slot holds them now: `repository`
+         * is `undefined` to inherit the owner's, `null` for GitHub's default; `owner` is `null` for GitHub's default.
+         * Reactive when read in a computed or a render.
          */
-        function setRepositoryLayout(layout: RepositoryLayout) {
-            const written = write(kept =>
-                readRepositoryLayout(kept.document) === layout
-                    ? null
-                    : { ...kept, document: { ...kept.document, repositoryLayout: layout } },
-            );
+        function commitEmailChoices(nameWithOwner: string): CommitEmailChoices {
+            const { document } = keptRef.value;
+            const entry = document.repositories.find(repository => repository.nameWithOwner === nameWithOwner);
+            return {
+                repository: readRepositoryCommitEmail(entry),
+                owner: readOwnerCommitEmail(document, parseRepositoryName(nameWithOwner).owner),
+            };
+        }
+
+        /**
+         * The user's default commit email for an owner's repositories (`null` for GitHub's default), a change made
+         * here: kept, sent to the other tabs and saved. Nothing when the owner reads as that already.
+         */
+        function setOwnerCommitEmail(owner: string, email: string | null) {
+            const written = write(kept => {
+                const document = writeOwnerCommitEmail({ document: kept.document, owner, email });
+                return document && { ...kept, document };
+            });
+            if (written) {
+                changedHere();
+            }
+        }
+
+        /**
+         * The user's default commit email for a repository: `undefined` inherits the owner's, `null` is GitHub's
+         * default, a string that address. Nothing when the settings hold no entry of it, or that choice already.
+         */
+        function setRepositoryCommitEmail(nameWithOwner: string, email: string | null | undefined) {
+            const written = write(kept => {
+                const document = writeRepositoryCommitEmail({ document: kept.document, nameWithOwner, email });
+                return document && { ...kept, document };
+            });
             if (written) {
                 changedHere();
             }
@@ -376,6 +461,32 @@ export const TrackingStore = defineService({
                     ? null
                     : { ...kept, document: { ...kept.document, animations: on } },
             );
+            if (written) {
+                changedHere();
+            }
+        }
+
+        /**
+         * The user's typography preset, in the settings as the slot holds them now: drops every hand-made size and line
+         * height, keeps the fonts. Nothing when it reads as that preset already.
+         */
+        function setTypographyPreset(preset: TypographyPreset) {
+            writeTypographyChange({ preset });
+        }
+
+        /**
+         * The user's font, size or line height for a role, in the settings as the slot holds them now — every other field
+         * stays as it is. Nothing when each reads as that already.
+         */
+        function setTypography(change: TypographyRoleChange) {
+            writeTypographyChange(change);
+        }
+
+        function writeTypographyChange(change: TypographyChange) {
+            const written = write(kept => {
+                const document = writeTypography(kept.document, change);
+                return document && { ...kept, document };
+            });
             if (written) {
                 changedHere();
             }
@@ -474,7 +585,7 @@ export const TrackingStore = defineService({
 
         /**
          * Calls `listener` after the user changed their settings in this tab — chose, tracked or untracked, picked the
-         * repository layout or the way of a review's comment, or set a repository's workflows — not when another tab
+         * way of a review's comment, or set a repository's workflows — not when another tab
          * did, nor when the document was replaced.
          */
         function onLocalChange(listener: () => void) {
@@ -1087,6 +1198,32 @@ function applyEntries<T extends SettingsRepository | SettingsProject>(
     }
 
     return next;
+}
+
+/**
+ * `entries` with the one keyed `key` moved right before or after the one keyed `place.anchor`, as the same object;
+ * `null` when either is missing or the order stays.
+ */
+function moveEntry<T>(
+    entries: readonly T[],
+    key: string,
+    place: { anchor: string; side: 'before' | 'after' },
+    keyOf: (entry: T) => string,
+): T[] | null {
+    const entry = entries.find(other => keyOf(other) === key);
+    if (!entry || key === place.anchor) {
+        return null;
+    }
+
+    const rest = entries.filter(other => other !== entry);
+    const anchorIndex = rest.findIndex(other => keyOf(other) === place.anchor);
+    if (anchorIndex < 0) {
+        return null;
+    }
+
+    const next = [...rest];
+    next.splice(place.side === 'before' ? anchorIndex : anchorIndex + 1, 0, entry);
+    return next.every((other, index) => other === entries[index]) ? null : next;
 }
 
 /** A page of repositories as offered: without the user's settings repository, counted without it too. */

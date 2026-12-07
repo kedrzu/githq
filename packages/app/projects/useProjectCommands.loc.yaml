@@ -1,16 +1,2 @@
-open:
-  en: Open
-views:
-  en: Views
-newIssue:
-  en: New issue
-openOnGitHub:
-  en: Open on GitHub
-copyLink:
-  en: Copy link
-settings:
-  en: Settings
-untrack:
-  en: Stop tracking
 savedView:
   en: saved view

@@ -64,6 +64,7 @@ test('signing in leaves for the Worker with a fresh state kept in this tab, and 
         accessToken: 'gho_new',
         refreshToken: 'ghr_new',
         expiresAt: expect.any(Number),
+        clientId: null,
     });
     expect(auth.signedIn).toBe(true);
     expect(auth.viewer).toEqual(VIEWER);
@@ -300,6 +301,64 @@ test('a token GitHub rejected is not sent to be revoked', async () => {
     expect(github.revoked).toEqual([]);
 });
 
+/** A session signed in through an organization's own OAuth App: a token that never expires, nothing to renew it. */
+const ORGANIZATION_APP: OAuthCredentials = {
+    accessToken: 'gho_org',
+    refreshToken: null,
+    expiresAt: null,
+    clientId: 'Ov23liOrgApp00000001',
+};
+
+test('a session of an organization’s own app keeps its client ID, and signing out never sends its token to be revoked', async () => {
+    const github = fakeGitHub({ scopes: ALL_SCOPES });
+    const { auth, browser } = setup(github);
+
+    const result = await auth.signInWithToken('gho_org', { clientId: 'Ov23liOrgApp00000001' });
+
+    expect(result).toEqual({ ok: true, returnTo: '/' });
+    expect(JSON.parse(browser.local.get(TOKEN_KEY) ?? '')).toEqual(ORGANIZATION_APP);
+    auth.signOut();
+    await settle();
+    expect(auth.signedIn).toBe(false);
+    expect(browser.local.has(TOKEN_KEY)).toBe(false);
+    expect(github.revoked).toEqual([]);
+});
+
+test('a session of an organization’s own app that GitHub keeps rejecting ends with its own reason, never renewed', async () => {
+    const github = fakeGitHub({ scopes: ALL_SCOPES, rejectToken: true });
+    const { auth, browser } = setup(github, signedIn(ORGANIZATION_APP));
+
+    await auth.refreshViewer();
+
+    expect(github.tokensSeen).toEqual(['gho_org', 'gho_org', 'gho_org']);
+    expect(auth.signedIn).toBe(false);
+    expect(auth.failure).toBe('organizationAppRejected');
+    expect(browser.local.has(TOKEN_KEY)).toBe(false);
+    expect(github.refreshes).toEqual([]);
+    expect(github.revoked).toEqual([]);
+});
+
+test('a token of an organization’s own app GitHub rejects right at sign-in fails with that app’s reason', async () => {
+    const github = fakeGitHub({ scopes: ALL_SCOPES, rejectToken: true });
+    const { auth } = setup(github);
+
+    const result = await auth.signInWithToken('gho_org', { clientId: 'Ov23liOrgApp00000001' });
+
+    expect(result).toEqual({ ok: false, failure: 'organizationAppRejected' });
+});
+
+test('a session without a refresh token is never renewed: not on a timer, nor before a request', async () => {
+    const github = fakeGitHub({ scopes: ALL_SCOPES });
+    const clock = createTestClock(START);
+    const { auth } = setup(github, signedIn(ORGANIZATION_APP), { clock });
+
+    await clock.advance(24 * HOUR);
+
+    expect(await auth.getFreshToken()).toBe('gho_org');
+    expect(github.refreshes).toEqual([]);
+    expect(auth.signedIn).toBe(true);
+});
+
 test('signing out in another tab signs this tab out, and nothing more goes to GitHub with the old token', async () => {
     const github = fakeGitHub({ scopes: ALL_SCOPES });
     const { auth, browser } = setup(github, {
@@ -399,7 +458,12 @@ test('every GitHub answer reports its allowance', async () => {
 const START = Date.UTC(2026, 10, 13, 9, 0, 0);
 const HOUR = 3_600_000;
 /** A session GitHub's web flow signed in: its access token expires in an hour. */
-const EXPIRING: OAuthCredentials = { accessToken: 'gho_old', refreshToken: 'ghr_old', expiresAt: START + HOUR };
+const EXPIRING: OAuthCredentials = {
+    accessToken: 'gho_old',
+    refreshToken: 'ghr_old',
+    expiresAt: START + HOUR,
+    clientId: null,
+};
 
 test('the token is renewed on a timer 5 minutes before it expires, kept only in the vault and never logged', async () => {
     const github = fakeGitHub({ scopes: ALL_SCOPES });
@@ -416,6 +480,7 @@ test('the token is renewed on a timer 5 minutes before it expires, kept only in 
         accessToken: 'gho_renewed1',
         refreshToken: 'ghr_renewed1',
         expiresAt: clock.now() + 28_800_000,
+        clientId: null,
     };
     expect(JSON.parse(browser.local.get(TOKEN_KEY) ?? '')).toEqual(expected);
     expect(auth.signedIn).toBe(true);

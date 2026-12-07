@@ -1,9 +1,11 @@
-<!-- The pull request's own conversation beside the diff (D5, D24): comments on the pull request rather than on a line and review summaries in one time order under its description, which stays folded until asked for — each the same card as on the pull request's thread (`CommentEntry`, `ReviewSummary`, CR120), narrow as its column is (`CommentCard`), with the same ⋯: Edit in place, Quote reply into the composer here, Copy link, Delete…, where GitHub says the user may (`useCommentActions`). It scrolls on its own, opening at the newest and following it while there, and nothing in the diff moves it. A summary's threads take the reader to the diff. Comments and reviews not read yet come on asking, what is being read staying where it is. At its foot a comment on the pull request itself, which goes out at once as it does on an opened item, draft review or not (D17), and which with a draft open says so where it is written; it shows at once, "Sending…", and one GitHub did not take stays with why, Discard and Retry (`CommentFailedCard`). -->
+<!-- The pull request's own conversation beside the diff (D5, D24): comments on the pull request rather than on a line and review summaries in one time order under its description, which stays folded until asked for — each the same card as on the pull request's thread (`CommentEntry`, `ReviewSummary`, CR120), narrow as its column is (`CommentCard`), with the same ⋯: Edit in place, Quote reply into the composer here, Copy link, Delete, where GitHub says the user may (`useCommentActions`). It scrolls on its own, opening at the newest and following it while there, and nothing in the diff moves it. A summary's threads take the reader to the diff. Comments and reviews not read yet come on asking, what is being read staying where it is. At its foot a comment on the pull request itself, which goes out at once as it does on an opened item, draft review or not (D17), and which with a draft open says so where it is written; it shows at once, "Sending…", and one GitHub did not take stays with why, Discard and Retry (`CommentFailedCard`). -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { X } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { toggleConversation } from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import CommentDeleteDialog from '@/comments/CommentDeleteDialog.vue';
 import CommentEntry from '@/comments/CommentEntry.vue';
 import CommentFailedCard from '@/comments/CommentFailedCard.vue';
@@ -19,8 +21,6 @@ import ItemComposer from '@/item/ItemComposer.vue';
 import { useNow } from '@/services/useNow.js';
 import type { PullRequestDetail } from '@/store/ItemDetailTypes.js';
 import type { Item, ItemUser } from '@/store/ItemTypes.js';
-
-import { REVIEW_KEYS } from '../useReviewKeySheet.js';
 
 import { buildConversation } from './buildConversation.js';
 import type { ReviewOwnThreads } from './getReviewOwnThreads.js';
@@ -203,7 +203,7 @@ async function showOlder(load: () => Promise<void>) {
         >{{ count }}</span
       >
       <span :class="css.reviewConversation_spacer" />
-      <Kbd :keys="REVIEW_KEYS.conversation" />
+      <Kbd :keys="keyOf(toggleConversation)" />
       <IconButton
         :icon="X"
         :label="t(l.close)"
@@ -401,17 +401,13 @@ async function showOlder(load: () => Promise<void>) {
 }
 
 .reviewConversation_scroller {
-  @include focus-ring;
+  @include focus-ring(-2px);
 
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   // What is being read is held here, when older comments come in above it.
   overflow-anchor: none;
-
-  &:focus-visible {
-    outline-offset: -2px;
-  }
 }
 
 // The cards 8 apart, as on the pull request's thread.
@@ -422,10 +418,8 @@ async function showOlder(load: () => Promise<void>) {
   padding: $spacing-8 $spacing-14 $spacing-14;
 }
 
-// GitHub's rendering, at the reading size of every card.
+// GitHub's rendering, in the card text colour.
 .reviewConversation_text {
-  --github-html-font-size: #{$font-size-reading};
-  --github-html-line-height: #{$line-height-reading};
   --github-html-color: #{$color-fg};
 }
 

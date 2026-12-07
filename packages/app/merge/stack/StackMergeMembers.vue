@@ -1,4 +1,4 @@
-<!-- The pull requests of a stack in its merge panel, first to last (stacked PRs D11, D18; SP40–SP62): each with its number, title and what it says now — its own state, staying open below the line, held by an earlier one, its checks running again after earlier ones landed (SP58), being merged, in a merge queue (SP54) — those going marked as landing, the line after the last of them with `↑` `↓` beside it ("Stops here", or "Can go up to here" where the next one holds the rest, SP45), later ones dimmed; places the copy does not hold yet in one row each run (SP50). -->
+<!-- The pull requests of a stack in its merge panel, first to last (stacked PRs D11, D18; SP40–SP62): each with its number, title (its own part when the stack's name is the shared part of the titles) and what it says now — its own state, staying open below the line, held by an earlier one, its checks running again after earlier ones landed (SP58), being merged, in a merge queue (SP54) — those going marked as landing, the line after the last of them with `↑` `↓` beside it ("Stops here", or "Can go up to here" where the next one holds the rest, SP45), later ones dimmed; places the copy does not hold yet in one row each run (SP50). -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -13,7 +13,8 @@ import type { StackLook } from '@/lists/useStackFacts.js';
 import { getPullRequestKind } from '@/lists/utils/getPullRequestKind.js';
 import { getStackRowText } from '@/lists/utils/getStackRowText.js';
 import type { PullRequestItem } from '@/store/ItemTypes.js';
-import type { StackPullRequestPipKind } from '@/store/stacks/describeStack.js';
+import type { StackName, StackPullRequestPipKind } from '@/store/stacks/describeStack.js';
+import { getStackMemberTitle } from '@/store/stacks/getStackMemberTitle.js';
 
 import { useMergeQueueTexts } from '../useMergeQueueTexts.js';
 
@@ -21,6 +22,8 @@ import * as l from './StackMergeMembers.loc.js';
 import type { StackMergeRow, StackMergeRowState } from './StackMergeTypes.js';
 
 const props = defineProps<{
+  /** The stack's name: each row shows its pull request's title inside the stack, not the full one. */
+  name: StackName;
   rows: readonly StackMergeRow[];
   /** The line after the last one going: `stops` where it was put, `held` at the last that can land; `null` for none. */
   line: 'held' | 'stops' | null;
@@ -173,7 +176,7 @@ function getOwnTone(kind: StackPullRequestPipKind): StackLook['tone'] {
         />
         <template v-if="item.pullRequest">
           <span :class="css.stackMergeMembers_number">#{{ item.pullRequest.number }}</span>
-          <span :class="css.stackMergeMembers_title">{{ item.pullRequest.title }}</span>
+          <span :class="css.stackMergeMembers_title">{{ getStackMemberTitle(name, item.pullRequest) }}</span>
         </template>
         <StackTone
           :look="{ icon: item.icon, tone: item.tone }"

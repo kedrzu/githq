@@ -1,6 +1,8 @@
+import type { AttachmentAnswer } from '@githq/github/attachments.js';
 import { defineInterface } from '@nzyme/ioc/Interface.js';
 import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 
+import type { DeviceCode, DeviceGrant } from '@/auth/DeviceFlow.js';
 import type { UpdateActivity, UpdateState, UpdateStream } from '@/services/AppUpdate.js';
 
 /** What `token_load` found from an earlier sign-in, and whether the OS credential store works. */
@@ -17,33 +19,38 @@ export interface StoredToken {
  */
 export type OpenExternalError = 'notWebPage' | 'failed';
 
-/** What `device_start` answers: the code to show and where the user types it. */
-export interface DeviceCode {
-    /** The code the user types on GitHub (`WDJB-MJHT`). */
-    readonly userCode: string;
-    /** The page they type it on (`https://github.com/login/device`). */
-    readonly verificationUri: string;
-    /** How many seconds the code is valid for, as GitHub said. */
-    readonly expiresIn: number;
-}
-
-/** What `device_finish` answers once the user approved githq on GitHub. */
-export interface DeviceGrant {
-    readonly token: string;
-    /** The scopes GitHub granted, comma-separated as GitHub sends them (`repo,project,read:org`). */
-    readonly scope: string;
-    /** The token that gets a new `token` once it expires; `null` when GitHub issued a token that never expires. */
-    readonly refreshToken: string | null;
-    /** How many seconds `token` is valid for, as GitHub said; `null` when it never expires. */
-    readonly expiresIn: number | null;
-}
-
 /**
  * Why a device sign-in command did not answer: `expired` — the code ran out before the user approved it; `denied` —
  * the user declined on GitHub; `offline` — GitHub could not be reached; `superseded` — a newer `device_start`
- * replaced the attempt; `failed` — anything else.
+ * replaced the attempt; `unknownApp` — the client ID is not of an OAuth App GitHub lets sign in with the device flow
+ * (unknown to GitHub, or its device flow is off); `failed` — anything else.
  */
-export type DeviceSignInError = 'expired' | 'denied' | 'offline' | 'superseded' | 'failed';
+export type DeviceSignInError = 'expired' | 'denied' | 'offline' | 'superseded' | 'unknownApp' | 'failed';
+
+/** What `loopback_start` opens a port on `127.0.0.1` for. */
+export interface LoopbackStartParams {
+    /** The sign-in's `state`: only the callback carrying it ends the attempt (`OAUTH_STATE_PATTERN`). */
+    readonly state: string;
+    /** Where the browser is sent on once the callback came, with how it went as `result`. */
+    readonly doneUrl: string;
+}
+
+/** What `loopback_start` answers: the port to put in the `redirect_uri`. */
+export interface LoopbackStarted {
+    readonly port: number;
+}
+
+/** What `loopback_finish` answers: GitHub's code, for the app to trade with its PKCE verifier. */
+export interface LoopbackCode {
+    readonly code: string;
+}
+
+/**
+ * Why `loopback_finish` (or `loopback_start`) has no code: `denied` — the user declined on GitHub; `timedOut` — the
+ * browser did not come back within 10 minutes; `superseded` — a newer attempt or a cancel ended this one; `failed` —
+ * anything else (a port that could not be opened, a callback without a code, …).
+ */
+export type LoopbackSignInError = 'denied' | 'timedOut' | 'superseded' | 'failed';
 
 /** Why `update_set_stream` refused: `notAvailable` — this platform has no choice of stream (Windows). */
 export type SetUpdateStreamError = 'notAvailable';
@@ -71,6 +78,24 @@ export interface JobLogAnswer {
  */
 export type ReadJobLogError = 'invalid' | 'refused' | 'tooLarge' | 'offline' | 'failed';
 
+/** What `upload_attachment` uploads to GitHub's user attachments; the token goes to GitHub only. */
+export interface UploadAttachmentParams {
+    /** The app's id for the upload, which {@link NativeBridgeShape.cancelAttachment} names. */
+    readonly id: string;
+    readonly name: string;
+    readonly contentType: string;
+    /** The repository's numeric REST id (`databaseId`). */
+    readonly repositoryId: number;
+    readonly token: string;
+    readonly bytes: Uint8Array;
+}
+
+/**
+ * Why `upload_attachment` has no answer: `invalid` — something it was given is missing or malformed; `offline` — GitHub
+ * could not be reached; `aborted` — `cancel_attachment` stopped it; `failed` — anything else.
+ */
+export type UploadAttachmentError = 'invalid' | 'offline' | 'aborted' | 'failed';
+
 /** A trackpad scroll's phase (`report_scroll_phases` in `packages/desktop/src-tauri/src/lib.rs`). */
 export type ScrollPhase = 'began' | 'ended' | 'cancelled';
 
@@ -91,17 +116,34 @@ export interface NativeBridgeShape {
     /** `open_external`: opens a web page in the system browser; rejects with an {@link OpenExternalError}. */
     openExternal(url: string): Promise<void>;
     /**
-     * `device_start`: asks GitHub for a device code, superseding any sign-in already started; rejects with a
-     * {@link DeviceSignInError} (`offline`, `superseded`, `failed`).
+     * `device_start`: asks GitHub for a device code to sign in through an organization's own OAuth App `clientId`,
+     * superseding any sign-in already started; rejects with a {@link DeviceSignInError} (`offline`, `superseded`,
+     * `unknownApp`, `failed`).
      */
-    startDeviceSignIn(): Promise<DeviceCode>;
+    startDeviceSignIn(clientId: string): Promise<DeviceCode>;
     /**
      * `device_finish`: waits until the user approved the started sign-in on GitHub; rejects with a
      * {@link DeviceSignInError}.
      */
     finishDeviceSignIn(): Promise<DeviceGrant>;
+    /**
+     * `loopback_start`: opens a port on `127.0.0.1` for the browser sign-in's callback, closing any attempt under way;
+     * rejects with a {@link LoopbackSignInError} (`failed`).
+     */
+    startLoopbackSignIn(params: LoopbackStartParams): Promise<LoopbackStarted>;
+    /** `loopback_finish`: waits for the browser to come back to the started attempt; rejects with a {@link LoopbackSignInError}. */
+    finishLoopbackSignIn(): Promise<LoopbackCode>;
+    /** `loopback_cancel`: closes the port of the attempt under way, whose `loopback_finish` answers `superseded`. */
+    cancelLoopbackSignIn(): Promise<void>;
     /** `read_job_log`: asks GitHub for a job's log and reads where it redirects; rejects with a {@link ReadJobLogError}. */
     readJobLog(params: ReadJobLogParams): Promise<JobLogAnswer>;
+    /**
+     * `upload_attachment`: uploads a file to GitHub's user attachments and answers GitHub's answer, whatever its status;
+     * rejects with an {@link UploadAttachmentError}.
+     */
+    uploadAttachment(params: UploadAttachmentParams): Promise<AttachmentAnswer>;
+    /** `cancel_attachment`: stops the upload with this id, which then rejects `aborted`; nothing if it has ended. */
+    cancelAttachment(id: string): Promise<void>;
     /**
      * Calls `listener` with the whole state each time it changes (the `update-state` event; a payload that isn't one is
      * ignored); resolves once it listens. Then ask {@link updateStatus}: what changed before is not told again.
@@ -160,10 +202,19 @@ export const NativeBridge = defineInterface<NativeBridgeShape>({
 
 /** The part of `window.__TAURI_INTERNALS__` the bridge uses. */
 interface TauriInternals {
-    /** Runs a command; resolves with what it returns, rejects with its error. */
-    invoke<T>(command: string, args?: Record<string, unknown>): Promise<T>;
+    /**
+     * Runs a command; resolves with what it returns, rejects with its error. A typed array as `args` goes as the raw
+     * body, which the command reads with its `headers`.
+     */
+    invoke<T>(command: string, args?: Record<string, unknown> | Uint8Array, options?: TauriInvokeOptions): Promise<T>;
     /** Registers a callback the native side can call; answers its id. */
     transformCallback(callback: (message: unknown) => void, once?: boolean): number;
+}
+
+/** What else an invoke sends. */
+interface TauriInvokeOptions {
+    /** Header values are Latin-1 only: anything else is percent-encoded first. */
+    readonly headers?: Readonly<Record<string, string>>;
 }
 
 /** What a native event's callback receives. */
@@ -183,10 +234,33 @@ function createTauriBridge(): NativeBridgeShape {
         openExternal: async url => {
             await tauri.invoke<null>('open_external', { url });
         },
-        startDeviceSignIn: () => tauri.invoke<DeviceCode>('device_start'),
+        // Tauri hands `clientId` to the command's `client_id`.
+        startDeviceSignIn: clientId => tauri.invoke<DeviceCode>('device_start', { clientId }),
         finishDeviceSignIn: () => tauri.invoke<DeviceGrant>('device_finish'),
+        // `doneUrl` goes to the command's `done_url`.
+        startLoopbackSignIn: ({ state, doneUrl }) =>
+            tauri.invoke<LoopbackStarted>('loopback_start', { state, doneUrl }),
+        finishLoopbackSignIn: () => tauri.invoke<LoopbackCode>('loopback_finish'),
+        cancelLoopbackSignIn: async () => {
+            await tauri.invoke<null>('loopback_cancel');
+        },
         readJobLog: ({ owner, name, jobId, token }) =>
             tauri.invoke<JobLogAnswer>('read_job_log', { owner, name, jobId, token }),
+        // The file as the raw body: as arguments it would go as JSON, a number per byte. The name is percent-encoded,
+        // as a header can carry no macOS screenshot's narrow no-break space, nor a Polish letter.
+        uploadAttachment: ({ id, name, contentType, repositoryId, token, bytes }) =>
+            tauri.invoke<AttachmentAnswer>('upload_attachment', bytes, {
+                headers: {
+                    'x-githq-upload-id': id,
+                    'x-githq-name': encodeURIComponent(name),
+                    'x-githq-content-type': contentType,
+                    'x-githq-repository-id': String(repositoryId),
+                    'x-githq-token': token,
+                },
+            }),
+        cancelAttachment: async id => {
+            await tauri.invoke<null>('cancel_attachment', { id });
+        },
         onUpdateState: listener =>
             listen('update-state', payload => {
                 if (isUpdateState(payload)) {

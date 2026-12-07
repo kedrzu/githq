@@ -12,7 +12,7 @@ beside the list; <kbd>Enter</kbd> again or <kbd>Shift</kbd> <kbd>Enter</kbd> ope
 [Open an item](./my-work.md#open-an-item).
 
 The header holds the way through the list you came from (<kbd>K</kbd> and <kbd>J</kbd>, with your place, such as
-`3 / 13`), the button that opens it full screen or brings it back to the panel (<kbd>Shift</kbd> <kbd>Enter</kbd>), **Open on GitHub** (<kbd>O</kbd>) and **Close**
+`3 / 13`), the button that opens it full screen (<kbd>Shift</kbd> <kbd>Enter</kbd>) or brings it back to the panel (<kbd>Esc</kbd>), **Open on GitHub** (<kbd>O</kbd>) and **Close**
 (<kbd>Esc</kbd>). The pull request's reference, such as `acme/portal #1187`, opens the item menu: every action you may
 take on it, each with its key. <kbd>⌘</kbd> <kbd>.</kbd> opens the same menu.
 
@@ -22,8 +22,8 @@ The page leads with a one-line verdict, such as **Ready to merge**, **Can't merg
 holds it back: failing or running checks, a review still missing or asking for changes, conflicts with the base branch,
 a branch behind its base. Then its branches, its size, and the ways on:
 
-- **Merge…** (<kbd>Shift</kbd> <kbd>M</kbd>) opens the merge panel. Its label names the way forward when there is one,
-  such as **Update branch**, **Resolve on GitHub** or **Queue…**. Without write access to the repository, it reads
+- **Merge pull request** (<kbd>Shift</kbd> <kbd>M</kbd>) opens the merge panel. Its label names the way forward when there is one,
+  such as **Update branch**, **Resolve on GitHub** or **Queue**. Without write access to the repository, it reads
   **You can't merge in this repository**.
 - **Review files** (<kbd>D</kbd>) opens the code review. <kbd>Shift</kbd> <kbd>O</kbd> opens the changed files on GitHub
   instead.
@@ -106,12 +106,17 @@ Press <kbd>?</kbd> for **Keys in a review**, all of them on one sheet.
 
 |Key|What it does|
 |-|-|
+|<kbd>⌘</kbd> <kbd>P</kbd>|Go to a file by a few letters of its name|
 |<kbd>]</kbd> / <kbd>[</kbd>|Next or previous file|
 |<kbd>N</kbd> / <kbd>Shift</kbd> <kbd>N</kbd>|Next or previous comment thread, unresolved ones first|
 |<kbd>↓</kbd> / <kbd>↑</kbd>|Line by line|
 |<kbd>J</kbd> / <kbd>K</kbd>|Next or previous pull request of the list you came from|
 |<kbd>Esc</kbd>|Back to the pull request|
 |<kbd>O</kbd>|Open the pull request on GitHub|
+
+<kbd>⌘</kbd> <kbd>P</kbd> opens **Go to file** in the command menu: type a few letters of a file's name in their order, such as
+`rvwfl` for `ReviewFileList.vue`, and press <kbd>Enter</kbd>. It works from a comment box too. A file the path filter or **Hide viewed files**
+keeps out of the diff is shown again when you pick it.
 
 A pull request of a stack shows the stack above the files, and a click on a row opens that pull request's review.
 
@@ -160,10 +165,10 @@ the comment at once. With drafts first, the other button reads **Comment now**.
 ### Your draft review, and submitting
 
 While you have a draft review, comments join it: the buttons read **Add to draft** and **Submit draft**. A toolbar at
-the foot of the diff counts your pending comments, which others can't see until you submit, with **Discard review…** and
-**Submit review…**.
+the foot of the diff counts your pending comments, which others can't see until you submit, with **Discard review** and
+**Submit review**.
 
-**Submit review…** (<kbd>Shift</kbd> <kbd>S</kbd>) opens a dialog: an optional comment on the pull request, and what the
+**Submit review** (<kbd>Shift</kbd> <kbd>S</kbd>) opens a dialog: an optional comment on the pull request, and what the
 review is, **Comment**, **Approve** or **Request changes**, on <kbd>1</kbd>, <kbd>2</kbd> and <kbd>3</kbd>.
 <kbd>⌘</kbd> <kbd>Enter</kbd> sends it. If GitHub refuses, everything you wrote is kept, with **Try again**.
 

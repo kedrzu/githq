@@ -1,43 +1,17 @@
 countArriving:
   en: …
-next:
-  en: Next item
-previous:
-  en: Previous item
-open:
-  en: Open the selected item
-openFullScreen:
-  en: Open full screen
-openOnGitHub:
-  en: Open on GitHub
-check:
-  en: Select for editing together
-checkNext:
-  en: Select the next one too
-checkPrevious:
-  en: Select the previous one too
-uncheck:
-  en: Clear the selection
-nextColumn:
-  en: Next or previous column
-moveToColumn:
-  en: Move to the next or previous column
-toggleStack:
-  en: Expand or collapse a stack
-merge:
-  en: Merge…
 mergeStack:
   en: Merge all {count}
 mergeStackPart:
   en: Merge {count}
 queue:
-  en: Queue…
+  en: Queue
 inQueue:
   en: In the queue
 rebaseOnGitHub:
   en: Rebase on GitHub
 markReady:
-  en: 'Mark #{number} ready…'
+  en: 'Mark #{number} ready'
 pullRequests:
   plural: count
   en:

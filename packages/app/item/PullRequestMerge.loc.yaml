@@ -1,5 +1,3 @@
-updateBranch:
-  en: Update branch
 checks:
   en: Checks
 reviews:
@@ -13,10 +11,6 @@ files:
     many: '{count} files'
 branchInto:
   en: '{head} into {base}'
-openOnGitHub:
-  en: Open on GitHub
-reviewFiles:
-  en: Review files
 cannotMerge:
   en: You can't merge in this repository
 waitingForGitHub:
@@ -39,6 +33,8 @@ notAnswered:
   en: GitHub hasn't answered · not shown as merged
 nextRefreshSettles:
   en: The next refresh settles it
+mergeShort:
+  en: Merge
 backToMerge:
   en: Back to the merge
 deleteBranch:

@@ -1,9 +1,10 @@
-# Path: the desktop app — signing in with a code, and updating
+# Path: the desktop app — signing in in the browser, and updating
 
 Read `README.md` in this folder first.
 
-**Status:** designed in `githq.pen`, frames "Desktop · Sign in with a device code" (S1–S4) and "Desktop · Updates"
-(U1 chosen, U2 an alternative not chosen, U3–U48 the update streams and the changelog; U26–U37 are gone).
+**Status:** designed in `githq.pen`, frames "Desktop · Sign in" and "App · First sign-in" (S4–S12, and G36–G38 for
+the browser tab's page; S1–S3 are gone) and "Desktop · Updates" (U1 chosen, U2 an alternative not chosen, U3–U48
+the update streams and the changelog; U26–U37 are gone).
 
 ## Purpose
 
@@ -13,28 +14,28 @@ screens of its own. Why the updates work as they do: [desktop releases](../../de
 
 ## The user's task
 
-"Let me sign in without handing my GitHub token to anyone but GitHub, and keep the app current without it
-getting in my way."
+"Let me sign in with GitHub in a click, and keep the app current without it getting in my way."
 
-## Signing in with a code
+## Signing in in the browser
 
-1. **Before signing in (S1).** The desktop app's own screen: the web has no such screen and goes from the landing
-   page straight to GitHub ([D21](../DECISIONS.md#d21)), and the desktop app has no landing page, so it opens here
-   signed out, whatever address it opens at. It says what githq is and what GitHub will ask for, and that the data
-   stays "On this computer, and nowhere else". The action is "Sign in with GitHub" (↵).
-2. **The code (S2).** githq asks GitHub for a short code and shows it large, in the monospace font, with a label.
-   The main action "Copy code and open GitHub" (↵) copies it and opens github.com/login/device in the system
-   browser, where the user pastes it and approves githq. "Cancel" (Esc) abandons the code. A quiet line says
-   githq is waiting for GitHub and how long the code works, using the lifetime GitHub returned (about 15 minutes).
-   The window carries on by itself once GitHub reports the approval. There is nothing to click back in the app.
+1. **Before signing in (S5).** The Sign in page, the same column as the web's ([D50](../DECISIONS.md#d50)). The
+   desktop app has no landing page, so it opens here signed out, whatever address it opens at. It says what GitHub
+   will ask for and that the data stays "On this computer, and nowhere else". The main action is "Sign in with GitHub"
+   (↵); signing in through an organization's own app (S5–S9) keeps its code (S6, S7).
+2. **In the browser (S10).** githq opens GitHub's consent screen in the system browser. The window says to finish
+   there, with "Open GitHub again" (↵), which reopens the same page, and "Cancel" (Esc). A quiet line says githq is
+   waiting for GitHub and stops after 10 minutes. Once the user approves, GitHub sends the browser back to the app on
+   `127.0.0.1`, the tab shows githq.dev's "Return to githq" page (G36), and the window comes to the front and carries
+   on by itself.
 3. **Landing.** Signed in, the user continues as on the web: choosing what to track on first sign-in, or straight
    to my work.
 
 ## States
 
-- **Failed (S3).** The code expired, the user declined on GitHub, GitHub can't be reached, or something else
-  went wrong. One line says which, the action becomes "Get a new code", and what GitHub will ask for waits behind
-  "Why?". The user is never left on "Waiting".
+- **Didn't finish (S11, S12).** Back on the Sign in page with one line saying why: the user cancelled on GitHub
+  (S11), no answer in 10 minutes (S12), GitHub or githq.dev can't be reached, the browser couldn't be opened, or
+  something else went wrong. The browser tab shows G37 after a cancel and G38 when GitHub reported another error. The
+  user is never left on "Waiting".
 - **Less access than needed.** GitHub granted fewer scopes than githq asks for: nothing is kept, and the screen
   says so.
 - **No keychain (S4).** The system keychain can't be reached (a Linux desktop without a Secret Service, a refused
@@ -56,7 +57,7 @@ getting in my way."
 
 ## Updates in Settings
 
-A section only the desktop app has, after Account, with the key 6.
+A section only the desktop app has, the last one, after Account, with the key 8. Under the version and the stream it holds the changelog (After an update, below).
 
 - **What is running (U3, U4).** The version in the monospace font (`0.2.0`, `0.3.0-dev.214`), and under it what kind of
   build that is and which stream it follows, since after a switch the two can differ. A Development build also names
@@ -85,7 +86,7 @@ A section only the desktop app has, after Account, with the key 6.
 ## Update commands in the command palette
 
 Every update action is a command in ⌘K, shown only while it can run ([D18](../../desktop-releases/DECISIONS.md#d18)): Check
-for updates, Settings: Updates, Settings: Changelog, Switch to Stable or Development, Restart, Later, Try again and What changed.
+for updates, Settings: Updates, Switch to Stable or Development, Restart, Later, Try again and What changed.
 
 Check for updates is the same action as in Settings (U20). The palette closes on running it and the outcome appears at the right end of the status
 bar, where U1 speaks (U21), never as a toast. U22 has every outcome. Up to date goes away by itself; a failure stays until
@@ -95,9 +96,10 @@ Try again or Dismiss. A check nobody asked for says nothing until U1.
 
 - **The toast.** On the first launch after the version changed, in the bottom right corner above the status bar, a brief
   toast: it goes by itself after 6 seconds, not while hovered or focused ([D40](../DECISIONS.md#d40)). No window opens by itself. Stable (U23) and Development (U24) offer "What changed" (⌥W, also a command in ⌘K
-  while the toast shows), which goes to the changelog. After going back to an older Stable (U25) it says which version is
+  while the toast shows), which goes to Settings: Updates, where the changelog is. After going back to an older Stable (U25) it says which version is
   running and offers nothing.
-- **Changelog.** A section of Settings, after Updates, with the key 7, on the desktop app only. Every version has its own
+- **Changelog.** A block of Settings' Updates section, under the version and the update stream ([D20](../../desktop-releases/DECISIONS.md#d20)),
+  on the desktop app only. Its head has the keys ↑↓ and Space and the link to GitHub (`O`). Every version has its own
   fold, newest first, the first open and the rest collapsed, and each opens on its own. There are no ranges between
   versions: a version says its own changes.
   - Stable (U41): a plain-language summary, then the list under Breaking changes, Features, Fixes and Performance. A release
@@ -119,4 +121,5 @@ offers nothing. U40 has the whole sequence.
 - **Links leave the app.** Every link to github.com or anywhere else opens in the system browser, and the app
   stays where it was. This includes "open on GitHub", links in an issue's text, and the organisation-approval
   link.
-- **No sign-in step through githq.dev.** The desktop app never talks to githq's own servers ([D23](../DECISIONS.md#d23)).
+- **githq.dev only for the token.** The desktop app talks to githq's own server only to trade the sign-in's code,
+  renew the token and revoke it on sign-out, which need the client secret ([D23](../DECISIONS.md#d23)).

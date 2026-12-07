@@ -1,9 +1,22 @@
 import type { BrowserContext, Page, Request, Route } from '@playwright/test';
 
+import { ATTACHMENTS_PATH } from '@githq/github/attachments.js';
 import type { Sdk } from '@githq/github/generated.gen.js';
 import type { GitHubGraphQLErrorEntry } from '@githq/github/GitHubApiError.js';
-import { OAUTH_REFRESH_PATH, OAUTH_REVOKE_PATH, OAUTH_TOKEN_PATH } from '@githq/github/oauth.js';
-import type { OAuthTokenExchangeResult } from '@githq/github/oauth.js';
+import {
+    OAUTH_DESKTOP_TOKEN_PATH,
+    OAUTH_DEVICE_CODE_PATH,
+    OAUTH_DEVICE_TOKEN_PATH,
+    OAUTH_REFRESH_PATH,
+    OAUTH_REVOKE_PATH,
+    OAUTH_TOKEN_PATH,
+} from '@githq/github/oauth.js';
+import type {
+    OAuthDeviceCode,
+    OAuthDeviceFailureCode,
+    OAuthDevicePending,
+    OAuthTokenExchangeResult,
+} from '@githq/github/oauth.js';
 import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 
 /** A GraphQL operation the app sends: a method of the generated SDK (`packages/github/src/operations`). */
@@ -89,7 +102,51 @@ export interface GitHubTokenExchange {
     readonly scopes: readonly string[];
 }
 
+/**
+ * A file the app uploads to GitHub's user attachments (`POST /api/attachments`, which the Worker passes on to
+ * `uploads.github.com`), as the mock read it from the request it checked.
+ */
+export interface GitHubAttachmentUpload {
+    /** The token from the `Authorization: token <t>` header, the only form GitHub accepts there. */
+    readonly token: string;
+    /** `repository_id`: the repository's `databaseId`. */
+    readonly repositoryId: number;
+    /** `name`: the file's name. */
+    readonly name: string;
+    /** `content_type`: the file's MIME type. */
+    readonly contentType: string;
+    /** The file's bytes, sent as they are. */
+    readonly body: Buffer;
+}
+
+/** What an upload is answered with: the attachment's URL (`https://github.com/user-attachments/assets/<uuid>`), or GitHub refusing it. */
+export type GitHubAttachmentAnswer = string | GitHubHttpError;
+
 /** GitHub's GraphQL allowance, sent with every answer as `x-ratelimit-*`. */
+/**
+ * The Worker relaying GitHub's refusal of a Device Flow request (`POST /api/auth/device/code` or `…/device/token`):
+ * `400` with the error code — the user denied the code, it expired, or GitHub knows no such app.
+ */
+export class GitHubDeviceFailure {
+    constructor(readonly error: OAuthDeviceFailureCode) {}
+}
+
+/**
+ * What the Worker answers a Device Flow poll (`POST /api/auth/device/token`) with: `'pending'` while the user has not
+ * approved the code yet, the token once they have ({@link GitHubTokenExchange}: one with a refresh token or an expiry,
+ * or narrower scopes, as an organization's app may issue), or a refusal.
+ */
+export type GitHubDevicePoll = 'pending' | GitHubTokenExchange | GitHubDeviceFailure;
+
+/** A device code as the Worker answers `POST /api/auth/device/code`: polled every 0.1 s, so the tests do not wait. */
+export const SAMPLE_DEVICE_CODE: OAuthDeviceCode = {
+    deviceCode: '3584d83530557fdd1f46af8289938c8ef79f9dc5',
+    userCode: 'WDJB-MJHT',
+    verificationUri: 'https://github.com/login/device',
+    expiresIn: 900,
+    interval: 0.1,
+};
+
 export interface GitHubMockRateLimit {
     limit: number;
     remaining: number;
@@ -182,8 +239,10 @@ const AVATAR_PNG = Buffer.from(
  * browser too ({@link tokenExchange}), and unrouted like any other until a test registers it — so the Worker
  * never calls GitHub during the tests. So is its revocation of a token on signing out (`POST /api/auth/revoke`),
  * always answered `204` and recorded ({@link revokedTokens}), and its renewal of an expiring token
- * (`POST /api/auth/refresh`), answered for the refresh tokens a test registers ({@link tokenRefresh}). The Worker's
- * other way to GitHub, the redirect to its consent screen, is answered like a request to that screen (Chromium would
+ * (`POST /api/auth/refresh`), answered for the refresh tokens a test registers ({@link tokenRefresh}), and the two
+ * requests of the Device Flow of an organization's own app it relays (`POST /api/auth/device/code`, `…/device/token`),
+ * answered as a test says ({@link deviceCode}, {@link devicePoll}) and recorded, and its pass-through of a file's
+ * upload (`POST /api/attachments`), checked and answered as a test says ({@link attachments}). The Worker's other way to GitHub, the redirect to its consent screen, is answered like a request to that screen (Chromium would
  * not route it).
  *
  * The issue search (`GET /search/issues`), which every signed-in app polls for "my work", is always answered:
@@ -236,13 +295,21 @@ export class GitHubMock {
         pattern: RegExp;
         handler: (request: GitHubRestRequest, match: RegExpExecArray) => GitHubRestAnswer;
     }[] = [];
+    private attachmentHandler:
+        | ((upload: GitHubAttachmentUpload) => GitHubAttachmentAnswer | Promise<GitHubAttachmentAnswer>)
+        | null = null;
     private tokenExchangeAnswer: GitHubTokenExchange | GitHubHttpError | null = null;
     private readonly revoked: string[] = [];
     private readonly revocations: object[] = [];
     private readonly exchanges: object[] = [];
+    private readonly desktopExchanges: object[] = [];
     /** What each refresh token not spent yet is renewed with ({@link tokenRefresh}). */
     private readonly refreshAnswers = new Map<string, GitHubTokenExchange>();
     private readonly refreshes: object[] = [];
+    private deviceCodeAnswer: OAuthDeviceCode | GitHubDeviceFailure | null = null;
+    private devicePollAnswer: GitHubDevicePoll | null = null;
+    private readonly deviceCodeRequests: object[] = [];
+    private readonly devicePollRequests: object[] = [];
     private readonly unrouted: string[] = [];
     private readonly apiRequestsByPage = new Map<Page, string[]>();
     /** While answers are held: settles when they are released. */
@@ -262,7 +329,12 @@ export class GitHubMock {
         await context.route(
             // The app's token exchange, which the Worker forwards to `github.com`: answered in the browser instead.
             url => url.pathname === OAUTH_TOKEN_PATH,
-            route => this.handleTokenExchange(route),
+            route => this.handleTokenExchange(route, this.exchanges),
+        );
+        await context.route(
+            // The desktop app's exchange of its browser sign-in's code, forwarded to `github.com` too: the same answer.
+            url => url.pathname === OAUTH_DESKTOP_TOKEN_PATH,
+            route => this.handleTokenExchange(route, this.desktopExchanges),
         );
         await context.route(
             // The revocation on signing out, which the Worker forwards to GitHub's API: answered in the browser too.
@@ -273,6 +345,20 @@ export class GitHubMock {
             // The renewal of an expiring token, which the Worker forwards to `github.com`: answered in the browser too.
             url => url.pathname === OAUTH_REFRESH_PATH,
             route => this.handleRefresh(route),
+        );
+        await context.route(
+            // The Device Flow of an organization's own app, which the Worker relays to `github.com`: answered here too.
+            url => url.pathname === OAUTH_DEVICE_CODE_PATH,
+            route => this.handleDeviceCode(route),
+        );
+        await context.route(
+            url => url.pathname === OAUTH_DEVICE_TOKEN_PATH,
+            route => this.handleDevicePoll(route),
+        );
+        await context.route(
+            // The upload of a file, which the Worker passes on to `uploads.github.com`: answered in the browser too.
+            url => url.pathname === ATTACHMENTS_PATH,
+            route => this.handleAttachment(route),
         );
     }
 
@@ -286,9 +372,27 @@ export class GitHubMock {
         return this.revocations;
     }
 
-    /** The whole bodies of the app's token exchanges (`POST /api/auth/token`), oldest first. */
+    /** The whole bodies of the web app's token exchanges (`POST /api/auth/token`), oldest first. */
     get tokenExchangeBodies(): readonly object[] {
         return this.exchanges;
+    }
+
+    /**
+     * The whole bodies of the desktop app's exchanges of its browser sign-in's code (`POST /api/auth/desktop/token`),
+     * oldest first: the code, the `redirectUri` and the PKCE verifier.
+     */
+    get desktopTokenExchangeBodies(): readonly object[] {
+        return this.desktopExchanges;
+    }
+
+    /** The whole bodies of the app's requests for a device code (`POST /api/auth/device/code`), oldest first. */
+    get deviceCodeBodies(): readonly object[] {
+        return this.deviceCodeRequests;
+    }
+
+    /** The whole bodies of the app's polls of the Device Flow (`POST /api/auth/device/token`), oldest first. */
+    get devicePollBodies(): readonly object[] {
+        return this.devicePollRequests;
     }
 
     /**
@@ -366,9 +470,40 @@ export class GitHubMock {
         this.pages.set(path, handler);
     }
 
-    /** Answers the app's token exchange (`POST /api/auth/token`) as the Worker would after asking GitHub. */
+    /**
+     * Answers the app's uploads of a file (`POST /api/attachments`) as the Worker would after passing them to GitHub.
+     * Only a request GitHub would take reaches `handler` — a `token` authorization, a numeric `repository_id`, a name, a
+     * content type and a body; any other is answered `400` and fails the test ({@link assertAllRouted}). Without a
+     * handler, every upload is unrouted.
+     */
+    attachments(
+        handler: (upload: GitHubAttachmentUpload) => GitHubAttachmentAnswer | Promise<GitHubAttachmentAnswer>,
+    ): void {
+        this.attachmentHandler = handler;
+    }
+
+    /**
+     * Answers the app's token exchange (`POST /api/auth/token`, and the desktop app's `POST /api/auth/desktop/token`) as
+     * the Worker would after asking GitHub.
+     */
     tokenExchange(answer: GitHubTokenExchange | GitHubHttpError): void {
         this.tokenExchangeAnswer = answer;
+    }
+
+    /**
+     * Answers the app's requests for a device code (`POST /api/auth/device/code`) as the Worker would after asking
+     * GitHub, from now on.
+     */
+    deviceCode(answer: OAuthDeviceCode | GitHubDeviceFailure = SAMPLE_DEVICE_CODE): void {
+        this.deviceCodeAnswer = answer;
+    }
+
+    /**
+     * Answers every poll of the Device Flow (`POST /api/auth/device/token`) from now on as the Worker would after asking
+     * GitHub: `'pending'` until the test approves the code with a token, say.
+     */
+    devicePoll(answer: GitHubDevicePoll): void {
+        this.devicePollAnswer = answer;
     }
 
     /**
@@ -606,6 +741,29 @@ export class GitHubMock {
         );
     }
 
+    private async handleAttachment(route: Route) {
+        const request = route.request();
+        const handler = this.attachmentHandler;
+        if (!handler) {
+            await this.reject(route, describe(request));
+            return;
+        }
+
+        const upload = readAttachmentUpload(request);
+        if (typeof upload === 'string') {
+            this.unrouted.push(`${describe(request)} — ${upload}`);
+            await route.fulfill({ status: 400, json: { message: upload } });
+            return;
+        }
+
+        const answer = await handler(upload);
+        await route.fulfill(
+            answer instanceof GitHubHttpError
+                ? { status: answer.status, json: { message: answer.message } }
+                : { status: 201, json: { url: answer } },
+        );
+    }
+
     private async handleRevocation(route: Route) {
         const request = route.request();
         const body: unknown = parseJson(request.postData());
@@ -639,7 +797,8 @@ export class GitHubMock {
         await this.reject(route, `${describe(request)} — refresh token ${refreshToken}`);
     }
 
-    private async handleTokenExchange(route: Route) {
+    /** Answers a token exchange from {@link tokenExchange}, recording its body in `bodies`. */
+    private async handleTokenExchange(route: Route, bodies: object[]) {
         const request = route.request();
         const answer = this.tokenExchangeAnswer;
         const body: unknown = parseJson(request.postData());
@@ -648,11 +807,44 @@ export class GitHubMock {
             return;
         }
 
-        this.exchanges.push(body);
+        bodies.push(body);
         await route.fulfill(
             answer instanceof GitHubHttpError
                 ? { status: answer.status, json: { error: answer.message } }
                 : { status: 200, json: toTokenExchangeBody(answer) },
+        );
+    }
+
+    private async handleDeviceCode(route: Route) {
+        const request = route.request();
+        const answer = this.deviceCodeAnswer;
+        const body = parseJson(request.postData());
+        if (request.method() !== 'POST' || !answer || !isPlainObject(body)) {
+            await this.reject(route, describe(request));
+            return;
+        }
+
+        this.deviceCodeRequests.push(body);
+        await route.fulfill(toDeviceAnswer(answer));
+    }
+
+    private async handleDevicePoll(route: Route) {
+        const request = route.request();
+        const answer = this.devicePollAnswer;
+        const body = parseJson(request.postData());
+        if (request.method() !== 'POST' || !answer || !isPlainObject(body)) {
+            await this.reject(route, describe(request));
+            return;
+        }
+
+        this.devicePollRequests.push(body);
+        if (answer === 'pending') {
+            await route.fulfill({ status: 200, json: { status: 'pending' } satisfies OAuthDevicePending });
+            return;
+        }
+
+        await route.fulfill(
+            toDeviceAnswer(answer instanceof GitHubDeviceFailure ? answer : toTokenExchangeBody(answer)),
         );
     }
 
@@ -688,6 +880,13 @@ function toTokenExchangeBody(answer: GitHubTokenExchange): OAuthTokenExchangeRes
     };
 }
 
+/** The Worker's answer to a Device Flow request: `200` with `body`, or `400` with a refusal's error code. */
+function toDeviceAnswer(answer: object) {
+    return answer instanceof GitHubDeviceFailure
+        ? { status: 400, json: { error: answer.error } }
+        : { status: 200, json: answer };
+}
+
 /** The body GitHub answers an operation with: `{ data }`, and `errors` only when there are some. */
 function toGraphQLBody(answer: unknown): GitHubGraphQLBody {
     return answer instanceof GitHubPartialAnswer ? answer.toBody() : { data: answer };
@@ -710,6 +909,33 @@ function readOperationName(query: string) {
 function readToken(request: Request) {
     const authorization = request.headers().authorization;
     return authorization?.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : null;
+}
+
+/** The upload a request to `POST /api/attachments` makes, or what is wrong with it. */
+function readAttachmentUpload(request: Request): GitHubAttachmentUpload | string {
+    if (request.method() !== 'POST') {
+        return 'not a POST';
+    }
+
+    const authorization = request.headers().authorization;
+    if (!authorization?.startsWith('token ')) {
+        return `authorization is not "token <t>": ${authorization}`;
+    }
+
+    const query = new URL(request.url()).searchParams;
+    const repositoryId = Number(query.get('repository_id'));
+    if (!Number.isInteger(repositoryId) || repositoryId <= 0) {
+        return `repository_id is not a repository's databaseId: ${query.get('repository_id')}`;
+    }
+
+    const name = query.get('name');
+    const contentType = query.get('content_type');
+    const body = request.postDataBuffer();
+    if (!name || !contentType || !body || body.length === 0) {
+        return 'no name, content type or body';
+    }
+
+    return { token: authorization.slice('token '.length), repositoryId, name, contentType, body };
 }
 
 function describe(request: Request) {

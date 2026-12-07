@@ -9,6 +9,7 @@ import type {
     RepositoryMetadataQuery,
     ViewerProjectsQuery,
 } from '@githq/github/generated.gen.js';
+import { assert } from '@nzyme/utils/assert.js';
 import { createPromise } from '@nzyme/utils/createPromise.js';
 
 import { createIndexedDbPersistence } from '@/store/IndexedDbPersistence.js';
@@ -32,6 +33,7 @@ test("a repository's metadata is read once, used for 10 minutes — after a relo
     const expected: RepositoryMetadata = {
         nameWithOwner: 'acme/web',
         id: 'R_web',
+        databaseId: 1296269,
         viewerPermission: 'TRIAGE',
         hasIssuesEnabled: true,
         mergeCommitAllowed: false,
@@ -63,6 +65,25 @@ test("a repository's metadata is read once, used for 10 minutes — after a relo
     await after.session.clock.advance(6 * 60_000);
     expect((await after.repositories.ensure('acme/web'))?.fetchedAt).toBe(after.session.clock.now());
     expect(after.operations()).toEqual(['RepositoryMetadata']);
+});
+
+test('metadata kept from before the REST id was read still loads, without it', async () => {
+    const login = uniqueLogin();
+    const before = setup(login);
+    const read = await before.repositories.ensure('acme/web');
+    assert(read);
+    const { databaseId, ...old } = read;
+    expect(databaseId).toBe(1296269);
+    // What an entry written before `databaseId` joined the metadata holds, over the one just kept.
+    await before.session.clock.advance(0);
+    await before.persistence.saveRepository(login, old);
+
+    const after = setup(login);
+    const metadata = await after.repositories.ensure('acme/web');
+
+    expect(metadata).toEqual(old);
+    expect(metadata?.databaseId).toBeUndefined();
+    expect(after.operations()).toEqual([]);
 });
 
 test('the labels past the first page are read too, from where it ended', async () => {
@@ -128,6 +149,7 @@ function setup(login: string) {
 
     return {
         session,
+        persistence,
         repositories,
         /** The operations asked of GitHub, besides the stored user's check. */
         operations: () => session.operations().filter(operation => operation !== 'Viewer'),
@@ -169,6 +191,7 @@ function repositoryMetadata(name: unknown): RepositoryMetadataQuery {
     return {
         repository: {
             id: 'R_web',
+            databaseId: 1296269,
             nameWithOwner: `acme/${String(name)}`,
             viewerPermission: 'TRIAGE',
             isArchived: false,

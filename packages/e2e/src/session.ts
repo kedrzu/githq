@@ -8,7 +8,7 @@ import type { GitHubMock } from './github/GitHubMock.js';
 import { SAMPLE_TOKEN, SAMPLE_VIEWER } from './github/sampleViewer.js';
 import { AppShellHarness } from './harnesses/AppShell.harness.js';
 import { FirstSignInHarness } from './harnesses/FirstSignIn.harness.js';
-import { LandingHarness } from './harnesses/Landing.harness.js';
+import { SignInPageHarness } from './harnesses/SignInPage.harness.js';
 import { answerTrackingCandidates } from './tracking/answerTracking.js';
 
 /** Where the app keeps the token (`TOKEN_KEY` in `packages/app/auth/TokenVault.ts`). */
@@ -16,13 +16,17 @@ const TOKEN_KEY = 'githq.token';
 
 /**
  * Lets the app finish checking a token GitHub answered 401 for, in a session without a refresh token: it signs out only after checking again a few seconds
- * later (`REJECTION_RECHECK_DELAYS_MS` in `packages/app/auth/AuthStore.ts`), waits the page's clock skips. The clock
- * must be installed (`page.clock.install()`) before the page loads.
+ * later (`REJECTION_RECHECK_DELAYS_MS` in `packages/app/auth/AuthStore.ts`), waits the page's clock skips, until it
+ * signs out with `failure` (`organizationAppRejected` for a session of an organization's own app). The clock must be
+ * installed (`page.clock.install()`) before the page loads.
  */
-export async function skipTokenRechecks(page: Page) {
+export async function skipTokenRechecks(
+    page: Page,
+    failure: 'tokenRejected' | 'organizationAppRejected' = 'tokenRejected',
+) {
     await expect(async () => {
         await page.clock.fastForward('00:20');
-        expect(page.url()).toContain('failed=tokenRejected');
+        expect(page.url()).toContain(`failed=${failure}`);
     }).toPass();
 }
 
@@ -44,8 +48,8 @@ export async function readStoredCredentials(page: Page): Promise<OAuthCredential
 export async function signIn(page: Page, github: GitHubMock): Promise<AppShellHarness> {
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerTrackingCandidates(github, { login: SAMPLE_VIEWER.viewer.login });
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     await new FirstSignInHarness(page).continueButton.click();
 
     const shell = new AppShellHarness(page);

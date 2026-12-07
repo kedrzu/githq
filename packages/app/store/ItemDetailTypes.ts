@@ -324,6 +324,11 @@ export interface ItemCheck {
     readonly name: string;
     /** The Actions workflow a check run belongs to (GitHub shows "workflow / name"); `null` otherwise. */
     readonly workflow: string | null;
+    /**
+     * The Actions job a check run is (its `databaseId`), which a re-run of the job takes; `null` for a commit status
+     * and for a check run of another app, whose `databaseId` is no job's.
+     */
+    readonly jobId: number | null;
     readonly state: ItemCheckState;
     /**
      * A check run cancelled — by hand, or by a newer run of its workflow. `failing` as GitHub tells it, but no failure

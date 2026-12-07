@@ -1,13 +1,14 @@
-<!-- The viewer's own draft review on an item's thread (`Activity / Review · pending`, F14), last before the composer: an amber card, "Your review · pending" and when it was started, the threads it starts (`ItemThreadCodeThread`, their comments marked "Pending", no reply or resolve), and code review's own pending toolbar (`ReviewPendingToolbar`) at its foot: Discard review… and Submit review… (⇧S, also in the command menu) open code review's dialogs, and finish the draft through the same writing as code review (`ReviewWriting`), so a refusal shows here as it does there. -->
+<!-- The viewer's own draft review on an item's thread (`Activity / Review · pending`, F14), last before the composer: an amber card, "Your review · pending" and when it was started, the threads it starts (`ItemThreadCodeThread`, their comments marked "Pending" with their ⋯ — Edit, Copy link, Delete, no Quote reply — and no reply or resolve), and code review's own pending toolbar (`ReviewPendingToolbar`) at its foot: Discard review and Submit review (⇧S, also in the command menu) open code review's dialogs, and finish the draft through the same writing as code review (`ReviewWriting`), so a refusal shows here as it does there. The card is a stop of the reading cursor (`draftReview`), each of its threads one inside it (`thread:<id>`) and each comment of theirs one inside that; the cursor on the card or anywhere in it tints its head and leaves the amber border (`Activity / Review · pending, current`). -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { Send, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+import { bindCommand } from '@/commands/bindCommand.js';
+import { discardReview, submitReview } from '@/commands/definitions/index.js';
 import { useCommands } from '@/commands/useCommands.js';
 import CommentCard from '@/comments/CommentCard.vue';
 import ReviewPendingToolbar from '@/review/ReviewPendingToolbar.vue';
-import { REVIEW_KEYS } from '@/review/useReviewKeySheet.js';
+import type { ReviewCommentActions } from '@/review/threads/ReviewCommentActions.js';
 import type { PendingComment } from '@/review/writing/getPendingComments.js';
 import ReviewDiscardDialog from '@/review/writing/ReviewDiscardDialog.vue';
 import ReviewSubmitDialog from '@/review/writing/ReviewSubmitDialog.vue';
@@ -31,6 +32,8 @@ const props = defineProps<{
   writing: ReviewWriting | null;
   /** The draft's comments, its replies on other threads among them, as the dialogs list them. */
   comments: readonly PendingComment[];
+  /** What its threads' comments do from their ⋯: Edit, Copy link, Delete — no Quote reply, nothing to reply in. */
+  commentActions?: ReviewCommentActions | null;
 }>();
 
 const t = useTranslate();
@@ -45,27 +48,30 @@ const submission = computed({
 });
 
 useCommands(() => [
-  {
-    id: 'item.submitReview',
-    title: t(l.submitReview),
-    section: 'item',
-    key: REVIEW_KEYS.submit,
-    icon: Send,
-    when: () => finish.value !== null && finish.value.kind !== 'sending',
-    run: () => {
-      submitOpen.value = true;
+  bindCommand(
+    submitReview,
+    {
+      place: 'item',
+      section: 'item',
+      when: () => finish.value !== null && finish.value.kind !== 'sending',
+      run: () => {
+        submitOpen.value = true;
+      },
     },
-  },
-  {
-    id: 'item.discardReview',
-    title: t(l.discardReview),
-    section: 'item',
-    icon: Trash2,
-    when: () => finish.value !== null && finish.value.kind !== 'sending' && props.entry.review !== null,
-    run: () => {
-      discardOpen.value = true;
+    t,
+  ),
+  bindCommand(
+    discardReview,
+    {
+      place: 'item',
+      section: 'item',
+      when: () => finish.value !== null && finish.value.kind !== 'sending' && props.entry.review !== null,
+      run: () => {
+        discardOpen.value = true;
+      },
     },
-  },
+    t,
+  ),
 ]);
 
 function submit() {
@@ -86,6 +92,7 @@ function discard() {
     :now="now"
     :name="t(l.yourReview)"
     pending
+    stop="draftReview"
   >
     <template #verdict>
       <span :class="css.itemThreadPendingReview_verdict">{{ t(l.pending) }}</span>
@@ -101,6 +108,8 @@ function discard() {
           :thread="thread"
           :viewer="viewer"
           draft
+          :delete-failure="writing?.getDeleteFailure(thread.id) ?? null"
+          :comment-actions="commentActions"
         />
       </div>
     </template>

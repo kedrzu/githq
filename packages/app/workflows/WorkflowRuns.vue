@@ -1,4 +1,4 @@
-<!-- An opened workflow's runs (actions W43–W45): the toolbar — the filters Ref, Event, Status and Actor (`WorkflowRunFilters`), a divider, how many runs are loaded ("48 runs · newest first", "48+" while older ones remain) and the grouping ("Group: None", one setting for every workflow), each following the one before, nothing pinned to the end — then the runs, the newest first (`WorkflowRunRow`), in the grouping's groups, each folded or unfolded by its heading. They show at once from what is known; older ones are read as the end comes near ("Reading older runs…"), and a read GitHub fails is said under them, asked again by a click. With `keys`, `j`/`k` (and ↓/↑) select a run and `↵` opens it (`useRowSelection`), and where the user may change the repository's runs ⌘K re-runs all the jobs of the run under the cursor, or cancels it while it goes, with no key (D10); without, the keys are someone else's (the list beside the panel) and no run is drawn selected. -->
+<!-- An opened workflow's runs (actions W43–W45): the toolbar — the filters Ref, Event, Status and Actor (`WorkflowRunFilters`), a divider, how many runs are loaded ("48 runs · newest first", "48+" while older ones remain) and the grouping ("Group: None", one setting for every workflow), each following the one before, nothing pinned to the end — then the runs, the newest first (`WorkflowRunRow`), in the grouping's groups, each folded or unfolded by its heading. They show at once from what is known; older ones are read as the end comes near ("Reading older runs…"), and a read GitHub fails is said under them, asked again by a click. With `keys`, `j`/`k` (and ↓/↑) select a run and `↵` opens it (`useRowSelection`), and where the user may change the repository's runs ⌘K re-runs the failed jobs of the run under the cursor that failed, or all its jobs once it finished, or cancels it while it goes, with no key (D10); by the same gate every run's row offers its action as a small button, seen on the row hovered or selected — re-running the failed jobs of a run that failed, all of them of one that finished otherwise, cancelling one that goes (W63) —, whether the keys are the runs' or not; without, the keys are someone else's (the list beside the panel) and no run is drawn selected. -->
 <script lang="ts" setup>
 import type { GitHubWorkflowRun } from '@githq/github/rest/readWorkflowRuns.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -12,11 +12,9 @@ import {
   CircleCheck,
   CircleDashed,
   CircleSlash,
-  CircleStop,
   CircleX,
   GitBranch,
   LoaderCircle,
-  RefreshCw,
   Rows3,
   TriangleAlert,
   User,
@@ -24,17 +22,21 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef } from 'vue';
 
+import { bindCommand } from '@/commands/bindCommand.js';
+import { cancelRun, rerunAllJobs, rerunFailedJobs } from '@/commands/definitions/index.js';
 import { useCommands } from '@/commands/useCommands.js';
 import Button from '@/components/Button.vue';
 import Menu from '@/components/Menu.vue';
 import MenuLabel from '@/components/MenuLabel.vue';
 import MenuRadioGroup from '@/components/MenuRadioGroup.vue';
 import MenuRadioItem from '@/components/MenuRadioItem.vue';
+import MotionList from '@/components/MotionList.vue';
 import ListEndSentinel from '@/lists/ListEndSentinel.vue';
 import { useRowSelection } from '@/utils/useRowSelection.js';
 
 import { groupWorkflowRuns } from './groupWorkflowRuns.js';
 import type { WorkflowRunGroup, WorkflowRunGroupLabel } from './groupWorkflowRuns.js';
+import { getRunVerdict } from './utils/getRunVerdict.js';
 import { getWorkflowRunFilterChoices } from './utils/getWorkflowRunFilterChoices.js';
 import { NO_WORKFLOW_RUN_FILTERS } from './WorkflowRunHistory.js';
 import type { WorkflowRunFilters as Filters, WorkflowRunsBrowse } from './WorkflowRunHistory.js';
@@ -58,7 +60,7 @@ const props = defineProps<{
   keys: boolean;
   /**
    * The user may re-run and cancel the repository's runs (`getRepositoryDispatchBlock`, as for re-running the failed jobs):
-   * with `keys`, ⌘K offers "Re-run all jobs" or "Cancel run" for the run under the cursor.
+   * every row offers its action, and with `keys` ⌘K offers "Re-run failed jobs" (once it failed) and "Re-run all jobs", or "Cancel run", for the run under the cursor.
    */
   canChangeRuns?: boolean;
 }>();
@@ -70,9 +72,11 @@ const emit = defineEmits<{
   /** The end came near, or the failed read's line was clicked: the caller reads older runs. */
   readMore: [];
   openRun: [run: GitHubWorkflowRun];
-  /** "Re-run all jobs" in ⌘K, for the run under the cursor. */
+  /** "Re-run failed jobs" in ⌘K, for the run under the cursor, or on the row of a run that failed. */
+  rerun: [run: GitHubWorkflowRun];
+  /** "Re-run all jobs" in ⌘K, for the run under the cursor, or on a finished run's row. */
   rerunAll: [run: GitHubWorkflowRun];
-  /** "Cancel run" in ⌘K, for the run under the cursor. */
+  /** "Cancel run" in ⌘K, for the run under the cursor, or on a going run's row. */
   cancel: [run: GitHubWorkflowRun];
 }>();
 
@@ -166,6 +170,10 @@ const selection = useRowSelection({
   chosenKey: chosenRun,
   open: row => emit('openRun', row.run),
   enabled: () => props.keys,
+  // The opened workflow's own keys, under its heading.
+  place: 'workflow',
+  section: 'item',
+  openTitle: l.openRun,
 });
 
 // No key starts or stops a run (D10): ⌘K only.
@@ -175,27 +183,21 @@ useCommands(() => {
     return [];
   }
 
-  const detail = t(l.runNumber, { number: run.runNumber });
+  const binding = {
+    place: 'workflow',
+    section: 'view',
+    actsOnRow: true,
+    detail: t(l.runNumber, { number: run.runNumber }),
+  } as const;
+  if (run.status !== 'completed') {
+    return [bindCommand(cancelRun, { ...binding, run: () => emit('cancel', run) }, t)];
+  }
+
   return [
-    run.status === 'completed'
-      ? {
-          id: 'workflow.rerunAllJobs',
-          title: t(l.rerunAllJobs),
-          section: 'view',
-          actsOnRow: true,
-          icon: RefreshCw,
-          detail,
-          run: () => emit('rerunAll', run),
-        }
-      : {
-          id: 'workflow.cancelRun',
-          title: t(l.cancelRun),
-          section: 'view',
-          actsOnRow: true,
-          icon: CircleStop,
-          detail,
-          run: () => emit('cancel', run),
-        },
+    ...(getRunVerdict(run) === 'failed'
+      ? [bindCommand(rerunFailedJobs, { ...binding, run: () => emit('rerun', run) }, t)]
+      : []),
+    bindCommand(rerunAllJobs, { ...binding, run: () => emit('rerunAll', run) }, t),
   ];
 });
 
@@ -317,53 +319,63 @@ function describeGroup(label: WorkflowRunGroupLabel): { text: string; icon: Luci
       :class="css.workflowRuns_list"
       tabindex="-1"
     >
-      <template
-        v-for="group in groups"
-        :key="group.key"
+      <!-- A run arriving fades in and the rest slide down; another workflow's runs show at once. -->
+      <MotionList
+        :key="runs.runs[0]?.workflowId"
+        tag="div"
       >
-        <h2
-          v-if="group.label.kind !== 'all'"
-          :class="css.workflowRuns_heading"
+        <template
+          v-for="group in groups"
+          :key="group.key"
         >
-          <button
-            type="button"
-            :class="css.workflowRuns_toggle"
-            :aria-expanded="!folded.has(group.key)"
-            @click="toggle(group)"
+          <h2
+            v-if="group.label.kind !== 'all'"
+            :class="css.workflowRuns_heading"
           >
-            <component
-              :is="folded.has(group.key) ? ChevronRight : ChevronDown"
-              :class="css.workflowRuns_chevron"
-              aria-hidden="true"
+            <button
+              type="button"
+              :class="css.workflowRuns_toggle"
+              :aria-expanded="!folded.has(group.key)"
+              @click="toggle(group)"
+            >
+              <component
+                :is="folded.has(group.key) ? ChevronRight : ChevronDown"
+                :class="css.workflowRuns_chevron"
+                aria-hidden="true"
+              />
+              <component
+                :is="describeGroup(group.label).icon"
+                v-if="describeGroup(group.label).icon"
+                :class="[
+                  css.workflowRuns_headingIcon,
+                  group.label.kind === 'status' && css[`workflowRuns_status_${group.label.status}`],
+                ]"
+                aria-hidden="true"
+              />
+              <span :class="describeGroup(group.label).mono && css.workflowRuns_mono">{{
+                describeGroup(group.label).text
+              }}</span>
+              <span :class="css.workflowRuns_headingCount">{{ group.runs.length }}</span>
+            </button>
+          </h2>
+          <template v-if="!folded.has(group.key)">
+            <WorkflowRunRow
+              v-for="run in group.runs"
+              :key="run.id"
+              :data-run-key="getRunKey(run)"
+              :run="run"
+              :git-ref="getRunRef(run)"
+              :now="now"
+              :selected="keys && selection.selectedKey === getRunKey(run)"
+              :can-change-runs="canChangeRuns"
+              @open="openRun(run)"
+              @rerun="emit('rerun', run)"
+              @rerun-all="emit('rerunAll', run)"
+              @cancel="emit('cancel', run)"
             />
-            <component
-              :is="describeGroup(group.label).icon"
-              v-if="describeGroup(group.label).icon"
-              :class="[
-                css.workflowRuns_headingIcon,
-                group.label.kind === 'status' && css[`workflowRuns_status_${group.label.status}`],
-              ]"
-              aria-hidden="true"
-            />
-            <span :class="describeGroup(group.label).mono && css.workflowRuns_mono">{{
-              describeGroup(group.label).text
-            }}</span>
-            <span :class="css.workflowRuns_headingCount">{{ group.runs.length }}</span>
-          </button>
-        </h2>
-        <template v-if="!folded.has(group.key)">
-          <WorkflowRunRow
-            v-for="run in group.runs"
-            :key="run.id"
-            :data-run-key="getRunKey(run)"
-            :run="run"
-            :git-ref="getRunRef(run)"
-            :now="now"
-            :selected="keys && selection.selectedKey === getRunKey(run)"
-            @open="openRun(run)"
-          />
+          </template>
         </template>
-      </template>
+      </MotionList>
 
       <div
         v-if="empty"

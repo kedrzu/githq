@@ -558,7 +558,7 @@ test('⇧S opens the dialog, sending takes a press there: submitted as an approv
     expect(writes[0]?.variables).toMatchObject({ event: 'APPROVE', body: 'Reads well' });
 });
 
-test("a refused submission turns the toolbar red with GitHub's words and keeps everything: Edit review… has the choice, Try again sends the same", async ({
+test("a refused submission turns the toolbar red with GitHub's words and keeps everything: Edit review has the choice, Try again sends the same", async ({
     page,
     github,
 }) => {
@@ -574,7 +574,7 @@ test("a refused submission turns the toolbar red with GitHub's words and keeps e
     await expect(review.pendingToolbar).toContainText('Can not approve your own pull request');
     await expect(review.pendingToolbar).toContainText('Everything is kept');
 
-    await review.pendingToolbar.getByRole('button', { name: 'Edit review…' }).click();
+    await review.pendingToolbar.getByRole('button', { name: 'Edit review' }).click();
     await expect(review.submitDialog.getByRole('textbox')).toHaveValue('Reads well');
     await expect(review.submitDialog.getByRole('radio', { name: 'Approve' })).toBeChecked();
     await page.keyboard.press('Escape');
@@ -956,6 +956,45 @@ test('a reply GitHub refuses comes back in its box, and after a reload it is sti
     await expect.poll(() => writes.filter(write => write.name === 'AddPullRequestReviewThreadReply')).toHaveLength(2);
 });
 
+test('H on the thread N is at resolves it, and on a resolved one opened unresolves it', async ({ page, github }) => {
+    const { review, writes } = await openWriting(page, github, { threads: [OPEN_THREADS[0]!] });
+
+    await page.keyboard.press('n');
+    await expect(review.focusedThread).toContainText('First thread here');
+    await expect(review.focusedThread.getByRole('button', { name: /^Resolve thread/ })).toHaveAttribute(
+        'aria-keyshortcuts',
+        'H',
+    );
+    await page.keyboard.press('h');
+
+    await expect(review.thread('First thread here').getByRole('button', { name: /Resolved/ })).toBeVisible();
+    expect(writes.map(write => write.name)).toEqual(['ResolveReviewThread']);
+
+    await review
+        .thread('First thread here')
+        .getByRole('button', { name: /Resolved/ })
+        .click();
+    await expect(review.focusedThread).toContainText('First thread here');
+    await page.keyboard.press('h');
+
+    await expect(review.thread('First thread here').getByRole('button', { name: 'Resolve thread' })).toBeVisible();
+    expect(writes.map(write => write.name)).toEqual(['ResolveReviewThread', 'UnresolveReviewThread']);
+});
+
+test('H does nothing on a resolved thread folded to its one line', async ({ page, github }) => {
+    const { review, writes } = await openWriting(page, github, {
+        threads: [{ ...OPEN_THREADS[0]!, isResolved: true }],
+    });
+    const folded = review.thread('First thread here').getByRole('button', { name: /Resolved/ });
+
+    await review.pointAt(folded);
+    await expect(review.focusedThread).toContainText('First thread here');
+    await page.keyboard.press('h');
+
+    await expect(folded).toBeVisible();
+    expect(writes).toEqual([]);
+});
+
 test('Resolve folds the thread where it is, moving nothing above it, and N goes on to the open one', async ({
     page,
     github,
@@ -1139,7 +1178,7 @@ test('the keys sheet has every row whatever can run now, and no key of the app i
     await expect(writing.getByText('Suggest a change')).toBeVisible();
     // With no thread focused and no draft, R and ⇧S are listed all the same.
     await expect(writing.getByText('Reply to the thread')).toBeVisible();
-    await expect(writing.getByText('Submit review…')).toBeVisible();
+    await expect(writing.getByText('Submit review')).toBeVisible();
     await expect(sheet.getByText('New issue')).toBeHidden();
     const moving = sheet.getByRole('region', { name: 'Moving' });
     await expect(moving.getByText('Next and previous file')).toBeVisible();
@@ -1177,7 +1216,7 @@ test('⇧S with no draft: an approval goes with no line comment, naming the head
     await expect(review.pendingToolbar).toBeHidden();
 });
 
-test("an approval refused with no draft shows GitHub's words though no draft is open; Edit review… has the choice", async ({
+test("an approval refused with no draft shows GitHub's words though no draft is open; Edit review has the choice", async ({
     page,
     github,
 }) => {
@@ -1195,7 +1234,7 @@ test("an approval refused with no draft shows GitHub's words though no draft is 
     github.releaseAnswers();
 
     await expect(review.pendingToolbar).toContainText('Review Can not approve your own pull request');
-    await review.pendingToolbar.getByRole('button', { name: 'Edit review…' }).click();
+    await review.pendingToolbar.getByRole('button', { name: 'Edit review' }).click();
     await expect(review.submitDialog.getByRole('radio', { name: 'Approve' })).toBeChecked();
     await page.keyboard.press('Escape');
 
@@ -1260,7 +1299,7 @@ test('the palette offers what a review has keys for: back, GitHub and the cursor
     }
 });
 
-test('every file viewed with threads left: the block says so over them, and its Submit review… opens the dialog', async ({
+test('every file viewed with threads left: the block says so over them, and its Submit review opens the dialog', async ({
     page,
     github,
 }) => {
@@ -1290,6 +1329,6 @@ test('every file viewed with threads left: the block says so over them, and its 
     await expect(review.diff.getByText('All 2 files viewed')).toBeInViewport();
     await expect(review.diff.getByText(/thread.is.still.open.on.1.file,.shown.below/u)).toBeVisible();
     await expect(review.thread('Why here?')).toBeVisible();
-    await review.diff.getByRole('button', { name: 'Submit review…' }).click();
+    await review.diff.getByRole('button', { name: 'Submit review' }).click();
     await expect(review.submitDialog).toBeVisible();
 });

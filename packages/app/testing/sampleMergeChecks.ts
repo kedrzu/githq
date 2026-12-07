@@ -29,6 +29,7 @@ export function sampleMergeCheck(fullName: string, overrides: Partial<MergeCheck
         kind: 'checkRun',
         name: name ?? fullName,
         workflow: workflow ?? null,
+        jobId: 1,
         state: 'passing',
         cancelled: false,
         url: `https://github.com/fitloop/api/actions/runs/1/${encodeURIComponent(fullName)}`,

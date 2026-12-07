@@ -14,7 +14,7 @@ export type RepositorySection = RepositoryItemSection | 'commits' | 'workflows';
 /** A section listing the repository's items: the list engine, its options and the tracking explanation apply. */
 export type RepositoryItemSection = 'issues' | 'pullRequests';
 
-/** The sections in the order the tabs show them; the first is on `1`, the next on `2`, and so on. */
+/** The sections in the order the tabs show them, each on its number (`goToSection`): the first `1`, the next `2`… */
 export const REPOSITORY_SECTIONS: readonly RepositorySection[] = ['issues', 'pullRequests', 'commits', 'workflows'];
 
 /** Each section's icon, in the command menu. */

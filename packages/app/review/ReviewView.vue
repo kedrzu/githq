@@ -1,4 +1,4 @@
-<!-- A pull request's review (D24): the toolbar, the list of files on the left — its width dragged by its edge and kept on this device (`ColumnSplit`), the diff staying mounted as it hides — and the diff filling the rest, every file one after another under its pinned header. Files arrive and diffs are computed while it shows, none of it moving what is being read (D7): a jump (a click in the list, `[` `]`) lands its file's header exactly at the top and holds it there through files arriving above, the layout and the whitespace setting; a line being read stays on screen through them too. A file that fails, is too large or binary says so in place and the others go on (D35); a submodule shows the commits, files and pull requests between its two pointers, read only once its block is drawn. Lock files, generated and very large files start as a header, nothing of them fetched until opened; Space or a click on the header opens the file or collapses it (D8). `V` or the header's button sets the file's viewed mark, GitHub's own (D9), which collapses the file to its header in place, or with viewed files hidden the next file takes its place, and with all of them viewed the diff says so. The diff has a line cursor the pointer and the keys share (D44): moving the pointer over a file's header, a row of code, a thread or a gap puts it there, moving nothing, though not rows scrolling under a still pointer, a drag along the numbers or the pinned header's overlay, a press on which puts it on that file's header; ↓ ↑ move it a stop, faster the longer they are held, and PageDown PageUp a screen, the diff scrolling only to keep it a third of the screen from the edge it goes toward; a scroll taking it off the screen brings it to the first stop at the edge it left by. Its file is the current file, the one `V`, Space and `C` act on. `[` `]`, the list and `V` moving on put it on a file's header, N ⇧N and a link on their thread, and rows changing under it leave it on its stop, or the nearest left, its file's header first. Files selected in the list (x, { }, ⇧click, ⌘click, D10) take `V` together, in one request. `/` filters (D11): files filtered away leave the diff too, the reader moving on to the next one left. A gap's arrows show 20 lines below the hunk above it or above the hunk below, holding the row on that side where it is (D6, D7, D42); a click on the rest of the row goes toward the hunk on the side of a line a third down the screen, and so does E, for the gap under the cursor or else its file's nearest, and "Show all hidden lines" in the command menu opens all of that gap. Every thread shows where it belongs (D12, D13, D30), a file with an unresolved one is never hidden as viewed (D15), one gone from the diff has an entry of its own, and N ⇧N walk them, the open ones first, each landing held in place and opened (D7, D32). A pull request of a stack has the stack above the files, in a left column that scrolls as one: the rows go by and a bar stays pinned, the files' head under it (D25). `J` `K` walk the list it was opened from as in an opened pull request (D16), `[` `]` being the files; a row or a square of the stack and the command menu go to any of its pull requests, always replacing the address, so Back returns to where the review was entered (D2). The view options are commands of the command menu too, each flipping what its control does and its title saying what picking it does: the layout, whitespace changes, comments in collapsed files and, once the files are known, viewed files. ⌘B hides the left column and ⌥⌘B shows the pull request's conversation at the right (D5, D26), its width dragged by its edge from 340 px and kept on this device (D46), and a review's "2 threads in files" there lands on the first of them as N does. The diff stands in a box centred between them, the gaps beside it scrolling the diff: its left or right edge — the files' own edge, the cursor alone telling it — dragged (or moved by the arrow keys) symmetrically, from 800 px to the width there is, a maximum kept in the user's synced settings, by default the whole width; the side columns or the window drawing it narrower never change it, and the pinned header, the review's toasts and the pending toolbar's content keep to it. GitHub's allowance running out pauses the missing files, which carry on by themselves at its reset, and the status bar says so; files GitHub took the viewed mark off since the last visit are named in a line that goes once the first of them has been read (D35). What the user did here is kept for this pull request, and it opens where they left it, by the line, or the first time on its first file not viewed nor collapsed (D7, D14, D16), the cursor on the first stop under the pinned header, the status bar saying so until the first move (CR20, CR25, CR26). An address naming a comment on the code (`#discussion_r…`, GitHub's `#r…`), as a file's link on the pull request's page gives, lands instead on its thread as N does, its file let past the filter and hidden viewed files and opened if collapsed; the fragment then leaves the address. Every file viewed and those hidden, what is left of them shows under a block saying so, with the ways on (CR63). While the viewer has a draft review on it, a toolbar at the foot of the diff says how many comments wait and leads to submitting or discarding it (D28, D33); ⇧S opens the same dialog with no draft, for a review with no comments. ⌘F, outside a text field, opens find at the top right of the diff's box, over the code (D47): the shown lines' matches are marked, Enter ⇧Enter in its field and ⌘G ⇧⌘G or F3 ⇧F3 anywhere walk them, each drawn and held (D7) with the cursor on its row, the keys staying where they were; Esc in the field closes it and gives the keys back to the diff, and its query stays across J/K until the review is left. O to the pull request on GitHub and Esc, once there's no box, range, selection, find or filter to leave, back to the pull request; `?` shows all a review's keys (CR29). A line's number or `C` opens a comment box under it (D32), a drag from a number or the comment button along the lines, or a ⇧click on the numbers, making it a range (CR73): `C` takes the cursor's line, on the newer side unless the row has only the older, or a thread's own line, and does nothing on a header, a gap or a thread on the file (D44); a box closed, discarded or sent gives the keys back to the diff, the cursor on its line. Nothing moves for it unless the box wouldn't fit on screen, by as little as it takes (D7). A box scrolled out of the list's window takes the keys back when it comes back into it. Esc closes an empty box and asks before discarding one with text; a discarded one is offered back by a toast of the review's own at the foot of the diff, above the pending toolbar, Restore (⌘Z outside a text field) reopening it with its text (D40). `⇧↓` `⇧↑` from the diff choose lines from the cursor's line, the cursor on the end they move, Esc letting them go and `C` commenting on them, a box left on one of them taking them all; in an empty box they make it end a line further or sooner. While the keys are in a text field the cursor's row is not tinted, its comment buttons still there for the pointer (D44). `R`, on the thread under the cursor, or Reply… opens a reply box inside the thread, in a band after its comments, Resolve thread under it (CR74, D39), moving nothing unless the box wouldn't fit on screen, `⌘G` a suggestion where GitHub would take one (D18). Resolve folds the thread where it is, what is above it staying put and a viewed or gone file staying until it leaves the top of the screen (D7), and N and ⇧N go on through the open ones from there (CR15). The conversation's foot comments on the pull request itself, at once whatever draft is open (D17). The pull request reviewed is the command menu's subject, its actions there and on their keys as in an opened one — Merge… (`⇧M`), its branch, its checks, assignees, labels, closing — but while an item is opened over the review, whose own they then are. -->
+<!-- A pull request's review (D24): the toolbar, the list of files on the left — its width dragged by its edge and kept on this device (`ColumnSplit`), the diff staying mounted as it hides — and the diff filling the rest, every file one after another under its pinned header. Files arrive and diffs are computed while it shows, none of it moving what is being read (D7): a jump (a click in the list, `[` `]`) lands its file's header exactly at the top and holds it there through files arriving above, the layout and the whitespace setting; a line being read stays on screen through them too. A file that fails, is too large or binary says so in place and the others go on (D35); a submodule shows the commits, files and pull requests between its two pointers, read only once its block is drawn. Lock files, generated and very large files start as a header, nothing of them fetched until opened; Space or a click on the header opens the file or collapses it (D8). `V` or the header's button sets the file's viewed mark, GitHub's own (D9), which collapses the file to its header in place, or with viewed files hidden the next file takes its place, and with all of them viewed the diff says so. The diff has a line cursor the pointer and the keys share (D44): moving the pointer over a file's header, a row of code, a thread or a gap puts it there, moving nothing, though not rows scrolling under a still pointer, a drag along the numbers or the pinned header's overlay, a press on which puts it on that file's header; ↓ ↑ move it a stop, faster the longer they are held, and PageDown PageUp a screen, the diff scrolling only to keep it a third of the screen from the edge it goes toward; a scroll taking it off the screen brings it to the first stop at the edge it left by. Its file is the current file, the one `V`, Space and `C` act on. `[` `]`, the list and `V` moving on put it on a file's header, N ⇧N and a link on their thread, and rows changing under it leave it on its stop, or the nearest left, its file's header first. Files selected in the list (x, { }, ⇧click, ⌘click, D10) take `V` together, in one request. `/` filters (D11): files filtered away leave the diff too, the reader moving on to the next one left. A gap's arrows show 20 lines below the hunk above it or above the hunk below, holding the row on that side where it is (D6, D7, D42); a click on the rest of the row goes toward the hunk on the side of a line a third down the screen, and so does E, for the gap under the cursor or else its file's nearest, and "Show all hidden lines" in the command menu opens all of that gap. Every thread shows where it belongs (D12, D13, D30), a file with an unresolved one is never hidden as viewed (D15), one gone from the diff has an entry of its own, and N ⇧N walk them, the open ones first, each landing held in place and opened (D7, D32). A pull request of a stack has the stack above the files, in a left column that scrolls as one: the rows go by and a bar stays pinned, the files' head under it (D25). `J` `K` walk the list it was opened from as in an opened pull request (D16), `[` `]` being the files; a row or a square of the stack and the command menu go to any of its pull requests, always replacing the address, so Back returns to where the review was entered (D2). The view options are commands of the command menu too, each flipping what its control does and its title saying what picking it does: the layout, whitespace changes, comments in collapsed files and, once the files are known, viewed files. ⌘B hides the left column and ⌥⌘B shows the pull request's conversation at the right (D5, D26), its width dragged by its edge from 340 px and kept on this device (D46), and a review's "2 threads in files" there lands on the first of them as N does. The diff stands in a box centred between them, the gaps beside it scrolling the diff: its left or right edge — the files' own edge, the cursor alone telling it — dragged (or moved by the arrow keys) symmetrically, from 800 px to the width there is, a maximum kept in the user's synced settings, by default the whole width; the side columns or the window drawing it narrower never change it, and the pinned header, the review's toasts and the pending toolbar's content keep to it. GitHub's allowance running out pauses the missing files, which carry on by themselves at its reset, and the status bar says so; files GitHub took the viewed mark off since the last visit are named in a line that goes once the first of them has been read (D35). What the user did here is kept for this pull request, and it opens where they left it, by the line, or the first time on its first file not viewed nor collapsed (D7, D14, D16), the cursor on the first stop under the pinned header, the status bar saying so until the first move (CR20, CR25, CR26). An address naming a comment on the code (`#discussion_r…`, GitHub's `#r…`), as a file's link on the pull request's page gives, lands instead on its thread as N does, its file let past the filter and hidden viewed files and opened if collapsed; the fragment then leaves the address. Every file viewed and those hidden, what is left of them shows under a block saying so, with the ways on (CR63). While the viewer has a draft review on it, a toolbar at the foot of the diff says how many comments wait and leads to submitting or discarding it (D28, D33); ⇧S opens the same dialog with no draft, for a review with no comments. ⌘F, outside a text field, opens find at the top right of the diff's box, over the code (D47): the shown lines' matches are marked, Enter ⇧Enter in its field and ⌘G ⇧⌘G or F3 ⇧F3 anywhere walk them, each drawn and held (D7) with the cursor on its row, the keys staying where they were; Esc in the field closes it and gives the keys back to the diff, and its query stays across J/K until the review is left. O to the pull request on GitHub and Esc, once there's no box, range, selection, find or filter to leave, back to the pull request; `?` shows all a review's keys (CR29). A line's number or `C` opens a comment box under it (D32), a drag from a number or the comment button along the lines, or a ⇧click on the numbers, making it a range (CR73): `C` takes the cursor's line, on the newer side unless the row has only the older, or a thread's own line, and does nothing on a header, a gap or a thread on the file (D44); a box closed, discarded or sent gives the keys back to the diff, the cursor on its line. Nothing moves for it unless the box wouldn't fit on screen, by as little as it takes (D7). A box scrolled out of the list's window takes the keys back when it comes back into it. Esc closes an empty box and asks before discarding one with text; a discarded one is offered back by a toast of the review's own at the foot of the diff, above the pending toolbar, Restore (⌘Z outside a text field) reopening it with its text (D40). `⇧↓` `⇧↑` from the diff choose lines from the cursor's line, the cursor on the end they move, Esc letting them go and `C` commenting on them, a box left on one of them taking them all; in an empty box they make it end a line further or sooner. While the keys are in a text field the cursor's row is not tinted, its comment buttons still there for the pointer (D44). `R`, on the thread under the cursor, or Reply… opens a reply box inside the thread, in a band after its comments, Resolve thread under it (CR74, D39), moving nothing unless the box wouldn't fit on screen, `⌘G` a suggestion where GitHub would take one (D18). Resolve folds the thread where it is, what is above it staying put and a viewed or gone file staying until it leaves the top of the screen (D7), and N and ⇧N go on through the open ones from there (CR15). Each comment of a thread has its ⋯: Edit in place, Quote reply into its thread's reply box as Reply… opens it, Copy link and Delete, which asks first — each where GitHub lets the viewer — written through the writing (`useReviewCommentActions`). A thread shown whole is a stop of the cursor per comment, as on a pull request's thread (D49): ↑ from below lands on its last, its head and code belong to its first and its bands to its last, N ⇧N land on its first and a link on the comment it names; on the comment under the cursor, tinted, `W` edits it, `Q` quotes it into its thread's reply box and `.` opens its ⋯, each where the ⋯ offers it, and the ⋯ shows `W` and `Q`. The conversation's foot comments on the pull request itself, at once whatever draft is open (D17). The pull request reviewed is the command menu's subject, its actions there and on their keys as in an opened one — Merge pull request (`⇧M`), its branch, its checks, assignees, labels, closing — but while an item is opened over the review, whose own they then are. -->
 <script lang="ts">
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 
@@ -13,13 +13,8 @@ import { useService } from '@nzyme/vue-ioc/useService.js';
 import { injectContext } from '@nzyme/vue-utils/context.js';
 import { onWindowEvent } from '@nzyme/vue-utils/onWindowEvent.js';
 import {
-  ArrowDown,
   ArrowDownToLine,
-  ArrowLeft,
-  ArrowUp,
   ArrowUpToLine,
-  ChevronsDown,
-  ChevronsUp,
   CircleAlert,
   CircleCheck,
   Equal,
@@ -27,26 +22,18 @@ import {
   EyeOff,
   FileSearch,
   FunnelX,
-  Search,
   ChevronDown,
-  ChevronsUpDown,
   ChevronUp,
   Columns2,
   FoldVertical,
-  GitPullRequest,
   Github,
   ListChecks,
-  ListFilter,
   MessageSquare,
-  MessageSquarePlus,
   Reply,
+  RotateCcw,
   RotateCw,
-  Send,
-  PanelLeft,
-  PanelRight,
   Pause,
   Rows2,
-  Trash2,
   UnfoldVertical,
 } from 'lucide-vue-next';
 import { computed, nextTick, onScopeDispose, shallowRef, useTemplateRef, watch } from 'vue';
@@ -55,14 +42,16 @@ import { useRoute, useRouter } from 'vue-router';
 import { AccountSession } from '@/auth/AccountSession.js';
 import { AuthStore } from '@/auth/AuthStore.js';
 import { CommandRegistry } from '@/commands/CommandRegistry.js';
-import type { Command } from '@/commands/CommandTypes.js';
+import { bindCommand } from '@/commands/bindCommand.js';
+import * as definitions from '@/commands/definitions/index.js';
 import { useCommands } from '@/commands/useCommands.js';
 import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
-import { matchesCommandKey } from '@/commands/matchesCommandKey.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
+import CommentDeleteDialog from '@/comments/CommentDeleteDialog.vue';
+import { quoteIntoDraft } from '@/comments/quoteIntoDraft.js';
 import ColumnSplit from '@/components/ColumnSplit.vue';
 import EmptyState from '@/components/EmptyState.vue';
-import Kbd from '@/components/Kbd.vue';
 import Toaster from '@/components/Toaster.vue';
 import { useMaxWidth } from '@/components/useMaxWidth.js';
 import WidthHandle from '@/components/WidthHandle.vue';
@@ -89,16 +78,15 @@ import { Browser } from '@/services/Browser.js';
 import { LocalPreferences } from '@/services/LocalPreferences.js';
 import { ItemDetailStore } from '@/store/ItemDetailStore.js';
 import { ItemStore } from '@/store/ItemStore.js';
-import type { Item, PullRequestItem } from '@/store/ItemTypes.js';
+import type { Item } from '@/store/ItemTypes.js';
 import type { Freshness } from '@/sync/Freshness.js';
 import { ReloadHolds } from '@/sync/ReloadHolds.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
+import { TypographyStore } from '@/typography/TypographyStore.js';
 import { formatList } from '@/utils/formatList.js';
 import { formatTime } from '@/utils/formatTime.js';
 import { goBack } from '@/utils/goBack.js';
 import { isEditableTarget } from '@/utils/isEditableTarget.js';
-import { isLayerOpen } from '@/utils/isLayerOpen.js';
-import { isScreenCovered } from '@/utils/isScreenCovered.js';
 import { getGitHubUrl } from '@/tracking/trackingRoutes.js';
 
 import AnchoredList from './AnchoredList.vue';
@@ -141,7 +129,6 @@ import ReviewFindBar from './find/ReviewFindBar.vue';
 import { useReviewFind } from './find/useReviewFind.js';
 import { getReviewOwnThreads } from './conversation/getReviewOwnThreads.js';
 import ReviewConversation from './conversation/ReviewConversation.vue';
-import { findCursorOnScreen } from './cursor/findCursorOnScreen.js';
 import type { ReviewCursor } from './cursor/ReviewCursor.js';
 import { groupReviewFiles } from './groupReviewFiles.js';
 import type { ReviewFileGroup } from './groupReviewFiles.js';
@@ -159,12 +146,17 @@ import type { PullRequestFiles, ReviewFile, ReviewFileState } from './ReviewFile
 import { ReviewSubmodules } from './submodules/ReviewSubmodules.js';
 import type { ReviewSubmoduleChange } from './submodules/ReviewSubmodules.js';
 import { countThreads } from './threads/countThreads.js';
+import { getCodeCommentActions } from './threads/getCodeCommentActions.js';
+import type { ReviewThread } from './threads/ReviewThread.js';
 import type { ReviewThreadReplies } from './threads/ReviewThreadBox.vue';
 import { findLinkedThread, parseThreadAnchor } from './threads/findLinkedThread.js';
+import { isReviewThreadWhole } from './threads/isReviewThreadWhole.js';
+import { useReviewCommentActions } from './threads/useReviewCommentActions.js';
 import { findOpenThreadFrom, findThreadFromRow, listWalkedThreads } from './threads/walkThreads.js';
 import ReviewToolbar from './ReviewToolbar.vue';
 import * as l from './ReviewView.loc.js';
-import { REVIEW_KEYS, useReviewKeySheet } from './useReviewKeySheet.js';
+import { useGoToFileCommand } from './useGoToFileCommand.js';
+import { useReviewKeySheet } from './useReviewKeySheet.js';
 import { useReviewCursor } from './useReviewCursor.js';
 import { useReviewPosition } from './useReviewPosition.js';
 import type { ReviewArrival } from './useReviewPosition.js';
@@ -202,6 +194,8 @@ const NO_FILES: ReadonlySet<string> = new Set();
 /** A jump to a thread never lands higher than this under the top: the pinned header and a little air. */
 const THREAD_MIN_OFFSET = 46;
 const NO_TARGETS: readonly ReviewCommentTarget[] = [];
+/** Where the review's commands are offered, under the view's heading: an item opened over it keeps the keyboard. */
+const REVIEW_PLACE = { place: 'review', section: 'view' } as const;
 /** The stack's and the files' column: 300 px by default, dragged from 200 to 480 px (D24). */
 const FILE_LIST_WIDTH = { key: 'reviewFileList', default: 300, min: 200, max: 480 };
 /** The conversation's column at the right (CR121): 340 px by default and at least, dragged out to 720 px. */
@@ -240,6 +234,7 @@ const registry = useService(CommandRegistry);
 const browser = useService(Browser);
 const tracking = useService(TrackingStore);
 const submodules = useService(ReviewSubmodules);
+const typography = useService(TypographyStore);
 const router = useRouter();
 const route = useRoute();
 /** Merging, where the screen offers it (the shell's). */
@@ -271,6 +266,14 @@ const walkPosition = computed(() =>
 );
 const files = shallowRef<PullRequestFiles | null>(reviewFiles.open(props.reference));
 const list = useTemplateRef<AnchoredListExposed<ReviewRow>>('list');
+/** A line of code's height, which the diff's rows are estimated and stepped by; a number, so only its change counts. */
+const codeLineHeight = computed(() => typography.applied.code.lineHeight);
+const codeSize = computed(() => typography.applied.code.size);
+/** A new function as the line height changes, which has the list size its rows again, holding what is read. */
+const estimateRowHeight = computed(() => {
+  const lineHeight = codeLineHeight.value;
+  return (row: ReviewRow) => estimateReviewRowHeight(row, lineHeight);
+});
 const fileList = useTemplateRef<InstanceType<typeof ReviewFileList>>('fileList');
 const diffColumn = useTemplateRef<HTMLElement>('diffColumn');
 const findBox = useTemplateRef<HTMLElement>('findBox');
@@ -447,9 +450,11 @@ const filterOn = computed(() => filter.value.kind === 'on');
 const listGroups = computed((): readonly ReviewFileGroup[] =>
   filterOn.value && ordered.value.length > 0 ? [{ kind: 'root', files: ordered.value }] : groups.value,
 );
-const allPaths = computed(() =>
-  groupReviewFiles([...allFiles.value, ...goneFiles.value]).flatMap(group => group.files.map(file => file.path)),
+/** Every file in the list's order, whatever a filter or hidden viewed files hold back. */
+const allListed = computed(() =>
+  groupReviewFiles([...allFiles.value, ...goneFiles.value]).flatMap(group => group.files),
 );
+const allPaths = computed(() => allListed.value.map(file => file.path));
 const filterPattern = computed({
   get: () => filterInput.value.pattern,
   set: pattern => files.value?.setFilter({ pattern, regex: filterInput.value.regex }),
@@ -524,6 +529,8 @@ const reviewCursor = useReviewCursor({
   diffColumn,
   order: allPaths,
   isDragging: () => lineRange.value?.dragging === true,
+  isThreadWhole,
+  codeLineHeight,
   onMove: stopLanding,
 });
 /** Find in the diff's shown lines (D47): a new query lands from the cursor, a step goes to its match's row. */
@@ -574,6 +581,16 @@ const failedEdits = computed(() => (opened.id === null ? [] : commentDrafts.getF
 const conversationPeople = computed(() =>
   filterNotNull([opened.item?.author ?? null, ...(detail.value?.comments.nodes ?? []).map(comment => comment.author)]),
 );
+/** What the diff's threads' comments do from their ⋯, written through the writing; `.`, `Q` and `W` under the cursor. */
+const commentActions = useReviewCommentActions({
+  subject: () => opened.id ?? '',
+  writing,
+  threads: () => files.value?.threads ?? [],
+  repository: () => `${props.reference.owner}/${props.reference.name}`,
+  itemNumber: () => props.reference.number,
+  people: conversationPeople,
+  onQuote: quoteIntoReply,
+});
 const lostViewed = computed(() => files.value?.lostViewed ?? NO_FILES);
 /** By file, while there is a box to suggest in: what each has its lines in. */
 const diffsByPath = computed(() => {
@@ -594,16 +611,12 @@ const walkedThreads = computed(() => listWalkedThreads(rows.value));
 const lostViewedPaths = computed(() =>
   files.value?.lostViewedNotice ? allPaths.value.filter(path => lostViewed.value.has(path)) : [],
 );
-const otherStackPullRequests = computed((): PullRequestItem[] => {
-  const others: PullRequestItem[] = [];
-  for (const pip of stack.value?.pips ?? []) {
-    if (pip.kind !== 'missing' && pip.pullRequest.id !== opened.id) {
-      others.push(pip.pullRequest);
-    }
-  }
-
-  return others;
-});
+/** The stack's pull requests by their place in it, the one reviewed and those not read `null`: "Go to" the others. */
+const stackPullRequests = computed(() =>
+  (stack.value?.pips ?? []).map(pip =>
+    pip.kind !== 'missing' && pip.pullRequest.id !== opened.id ? pip.pullRequest : null,
+  ),
+);
 
 const nextNumber = computed(() => {
   const id = nextPullRequest.value;
@@ -889,19 +902,6 @@ onWindowEvent(
   { passive: true },
 );
 
-// ⌘F is a field's own inside one, the `/` filter's too, which a command's `Mod` key would run in: not one, then.
-onWindowEvent('keydown', event => {
-  if (
-    matchesCommandKey(event, REVIEW_KEYS.find) &&
-    !event.defaultPrevented &&
-    !isEditableTarget(event.target) &&
-    !isScreenCovered()
-  ) {
-    event.preventDefault();
-    void openFind();
-  }
-});
-
 onWindowEvent('pointerup', () => {
   const range = lineRange.value;
   if (range?.dragging) {
@@ -963,6 +963,13 @@ onWindowEvent('focus', () => {
 });
 
 useReviewKeySheet();
+const goToFileCommand = useGoToFileCommand({
+  files: allListed,
+  currentPath,
+  listComplete: () => files.value?.listComplete ?? false,
+  total: () => files.value?.changedFiles ?? null,
+  reveal: path => void goToFile(path),
+});
 
 /**
  * The pull request reviewed, while its actions are the keys' and the menu's: not with an item opened over the review,
@@ -973,6 +980,7 @@ const actingPullRequest = computed(() =>
 );
 const pullRequestCommands = useItemCommands({
   ids: () => (actingPullRequest.value ? [actingPullRequest.value.id] : []),
+  place: 'review',
   section: () => 'item',
   open: () => {},
   // The merge panel opens over the review, which stays where it is once the merge is sent.
@@ -988,425 +996,399 @@ useCommands(
 );
 
 useCommands(() => [
-  {
-    id: 'review.nextPullRequest',
-    title: t(l.nextPullRequest),
-    section: 'view',
-    key: REVIEW_KEYS.nextPullRequest,
-    icon: ChevronDown,
-    when: () => nextPullRequest.value !== null,
-    run: () => stepPullRequest(nextPullRequest.value, 'K'),
-  },
-  {
-    id: 'review.previousPullRequest',
-    title: t(l.previousPullRequest),
-    section: 'view',
-    key: REVIEW_KEYS.previousPullRequest,
-    icon: ChevronUp,
-    when: () => previousPullRequest.value !== null,
-    run: () => stepPullRequest(previousPullRequest.value, 'J'),
-  },
-  ...otherStackPullRequests.value.map((pullRequest): Command => ({
-    id: `review.goTo.${pullRequest.id}`,
-    title: t(l.goToPullRequest, { number: pullRequest.number, title: pullRequest.title }),
-    section: 'view',
-    icon: GitPullRequest,
-    run: () => goToPullRequest(pullRequest),
-  })),
-  {
-    id: 'review.previousFile',
-    title: t(l.previousFile),
-    section: 'view',
-    key: REVIEW_KEYS.previousFile,
-    icon: ArrowUpToLine,
-    when: () => ordered.value.length > 0,
-    run: () => stepFile(-1),
-  },
-  {
-    id: 'review.nextFile',
-    title: t(l.nextFile),
-    section: 'view',
-    key: REVIEW_KEYS.nextFile,
-    icon: ArrowDownToLine,
-    when: () => ordered.value.length > 0,
-    run: () => stepFile(1),
-  },
-  {
-    id: 'review.nextThread',
-    title: t(l.nextThread),
-    section: 'view',
-    key: REVIEW_KEYS.nextThread,
-    icon: MessageSquare,
-    when: () => walkedThreads.value.length > 0,
-    run: () => stepThread(1),
-  },
-  {
-    id: 'review.previousThread',
-    title: t(l.previousThread),
-    section: 'view',
-    key: REVIEW_KEYS.previousThread,
-    icon: MessageSquare,
-    when: () => walkedThreads.value.length > 0,
-    run: () => stepThread(-1),
-  },
-  {
-    id: 'review.comment',
-    title: t(l.commentOnLine),
-    section: 'view',
-    key: REVIEW_KEYS.comment,
-    icon: MessageSquarePlus,
-    // Always here, or with no files it would fall to a new issue, which the menu still offers: with no line on screen it does nothing.
-    run: () => {
-      const range = lineRange.value;
-      const line = findCursorLine();
-      if (range) {
+  goToFileCommand(),
+  bindCommand(
+    definitions.next,
+    {
+      ...REVIEW_PLACE,
+      title: t(l.nextPullRequest),
+      icon: ChevronDown,
+      // ↓/↑ are the diff's cursor.
+      otherKeys: false,
+      when: () => nextPullRequest.value !== null,
+      run: () => stepPullRequest(nextPullRequest.value, keyOf(definitions.previous)),
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.previous,
+    {
+      ...REVIEW_PLACE,
+      title: t(l.previousPullRequest),
+      icon: ChevronUp,
+      otherKeys: false,
+      when: () => previousPullRequest.value !== null,
+      run: () => stepPullRequest(previousPullRequest.value, keyOf(definitions.next)),
+    },
+    t,
+  ),
+  ...bindCommand(
+    definitions.goToStackPullRequest,
+    stackPullRequests.value.map(pullRequest =>
+      pullRequest
+        ? {
+            ...REVIEW_PLACE,
+            title: t(l.goToPullRequest, { number: pullRequest.number, title: pullRequest.title }),
+            run: () => goToPullRequest(pullRequest),
+          }
+        : null,
+    ),
+    t,
+  ),
+  bindCommand(
+    definitions.previousTab,
+    {
+      ...REVIEW_PLACE,
+      title: t(l.previousFile),
+      icon: ArrowUpToLine,
+      when: () => ordered.value.length > 0,
+      run: () => stepFile(-1),
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.nextTab,
+    {
+      ...REVIEW_PLACE,
+      title: t(l.nextFile),
+      icon: ArrowDownToLine,
+      when: () => ordered.value.length > 0,
+      run: () => stepFile(1),
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.nextThread,
+    { ...REVIEW_PLACE, when: () => walkedThreads.value.length > 0, run: () => stepThread(1) },
+    t,
+  ),
+  bindCommand(
+    definitions.previousThread,
+    { ...REVIEW_PLACE, when: () => walkedThreads.value.length > 0, run: () => stepThread(-1) },
+    t,
+  ),
+  bindCommand(
+    definitions.commentOnLine,
+    {
+      ...REVIEW_PLACE,
+      // Always here, so the key is never another's: with no line on screen it does nothing.
+      run: () => {
+        const range = lineRange.value;
+        const line = findCursorLine();
+        if (range) {
+          lineRange.value = null;
+          startRange(range);
+        } else if (line) {
+          startComment({ path: line.path, side: line.side, line: line.line, startLine: null, threadId: null });
+        }
+      },
+    },
+    t,
+  ),
+  // An item opened over the review keeps the keyboard, its `R` the comment box's (commands D13).
+  bindCommand(
+    definitions.comment,
+    {
+      ...REVIEW_PLACE,
+      title: t(l.replyInThread),
+      icon: Reply,
+      when: () => findFocusedThread()?.placement.thread.viewerCanReply === true,
+      run: () => {
+        const row = findFocusedThread();
+        if (row) {
+          startReply(row);
+        }
+      },
+    },
+    t,
+  ),
+  // `H` where the thread's Resolve band shows its button: a thread shown whole, which GitHub lets the viewer toggle.
+  bindCommand(
+    definitions.resolveThread,
+    {
+      ...REVIEW_PLACE,
+      title: findFocusedThread()?.placement.thread.isResolved ? t(l.unresolveThread) : t(l.resolveThread),
+      icon: findFocusedThread()?.placement.thread.isResolved ? RotateCcw : CircleCheck,
+      when: () => findTogglableThread() !== undefined,
+      run: () => {
+        const row = findTogglableThread();
+        if (row) {
+          setThreadResolved(row, !row.placement.thread.isResolved);
+        }
+      },
+    },
+    t,
+  ),
+  // `.`, `Q`, `W` on the comment under the cursor, as its ⋯ offers them (the item keeps its own over the review).
+  bindCommand(
+    definitions.commentMenu,
+    {
+      ...REVIEW_PLACE,
+      when: () => getCursorCommentActions()?.menu != null,
+      run: () => getCursorCommentActions()?.menu?.(),
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.quoteComment,
+    {
+      ...REVIEW_PLACE,
+      when: () => getCursorCommentActions()?.quote != null,
+      run: () => getCursorCommentActions()?.quote?.(),
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.editComment,
+    {
+      ...REVIEW_PLACE,
+      when: () => getCursorCommentActions()?.edit != null,
+      run: () => getCursorCommentActions()?.edit?.(),
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.rangeDown,
+    {
+      ...REVIEW_PLACE,
+      menu: false,
+      when: () => lineRange.value !== null || findCursorLine() !== null,
+      run: () => stepLineRange(1),
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.rangeUp,
+    {
+      ...REVIEW_PLACE,
+      menu: false,
+      when: () => lineRange.value !== null || findCursorLine() !== null,
+      run: () => stepLineRange(-1),
+    },
+    t,
+  ),
+  // Escape after the box's own, one layer at a time: the range, the selection, find, the filter, then back.
+  bindCommand(
+    definitions.clearRange,
+    {
+      ...REVIEW_PLACE,
+      menu: false,
+      when: () => lineRange.value !== null,
+      run: () => {
         lineRange.value = null;
-        startRange(range);
-      } else if (line) {
-        startComment({ path: line.path, side: line.side, line: line.line, startLine: null, threadId: null });
-      }
+      },
     },
-  },
-  {
-    id: 'review.reply',
-    title: t(l.replyInThread),
-    section: 'view',
-    key: REVIEW_KEYS.reply,
-    icon: Reply,
-    when: () => findFocusedThread()?.placement.thread.viewerCanReply === true,
-    run: () => {
-      const row = findFocusedThread();
-      if (row) {
-        startReply(row);
-      }
+    t,
+  ),
+  // An item opened over the review keeps the keyboard, its `⇧S` its own draft's submit (commands D13).
+  bindCommand(
+    definitions.submitReview,
+    {
+      ...REVIEW_PLACE,
+      // With no draft a review of no comments, which names the head read: not before there is one (D33).
+      when: () => finish.value.kind !== 'sending' && (pendingReview.value !== null || files.value?.headRefOid != null),
+      run: () => {
+        submitOpen.value = true;
+      },
     },
-  },
-  {
-    id: 'review.rangeDown',
-    title: t(l.rangeDown),
-    section: 'view',
-    key: REVIEW_KEYS.rangeDown,
-    menu: false,
-    when: () => lineRange.value !== null || findCursorLine() !== null,
-    run: () => stepLineRange(1),
-  },
-  {
-    id: 'review.rangeUp',
-    title: t(l.rangeUp),
-    section: 'view',
-    key: REVIEW_KEYS.rangeUp,
-    menu: false,
-    when: () => lineRange.value !== null || findCursorLine() !== null,
-    run: () => stepLineRange(-1),
-  },
-  {
-    id: 'review.clearRange',
-    title: t(l.clearRange),
-    section: 'view',
-    key: 'Escape',
-    menu: false,
-    when: () => lineRange.value !== null && !isLayerOpen(),
-    run: () => {
-      lineRange.value = null;
+    t,
+  ),
+  bindCommand(
+    definitions.discardReview,
+    {
+      ...REVIEW_PLACE,
+      when: () => pendingReview.value !== null && finish.value.kind !== 'sending',
+      run: () => {
+        discardOpen.value = true;
+      },
     },
-  },
-  {
-    id: 'review.submit',
-    title: t(l.submitReview),
-    section: 'view',
-    key: REVIEW_KEYS.submit,
-    icon: Send,
-    // With no draft a review of no comments, which names the head read: not before there is one (D33).
-    when: () => finish.value.kind !== 'sending' && (pendingReview.value !== null || files.value?.headRefOid != null),
-    run: () => {
-      submitOpen.value = true;
+    t,
+  ),
+  bindCommand(
+    definitions.toggleViewed,
+    {
+      ...REVIEW_PLACE,
+      title: (selected.value.size > 0 ? isSelectionViewed() : currentFile.value?.viewed === 'VIEWED')
+        ? t(l.markNotViewed)
+        : t(l.markViewed),
+      when: () => currentFile.value !== null || selected.value.size > 0,
+      run: () => {
+        if (selected.value.size > 0) {
+          markSelected();
+        } else if (currentFile.value) {
+          toggleViewed(currentFile.value.path);
+        }
+      },
     },
-  },
-  {
-    id: 'review.discard',
-    title: t(l.discardReview),
-    section: 'view',
-    icon: Trash2,
-    when: () => pendingReview.value !== null && finish.value.kind !== 'sending',
-    run: () => {
-      discardOpen.value = true;
+    t,
+  ),
+  bindCommand(
+    definitions.check,
+    {
+      ...REVIEW_PLACE,
+      title: t(l.toggleSelected),
+      icon: ListChecks,
+      when: () => canSelect(),
+      run: () => {
+        if (currentPath.value !== null) {
+          toggleSelected(currentPath.value);
+        }
+      },
     },
-  },
-  {
-    id: 'review.toggleViewed',
-    title: (selected.value.size > 0 ? isSelectionViewed() : currentFile.value?.viewed === 'VIEWED')
-      ? t(l.markNotViewed)
-      : t(l.markViewed),
-    section: 'view',
-    key: REVIEW_KEYS.viewed,
-    icon: Eye,
-    when: () => currentFile.value !== null || selected.value.size > 0,
-    run: () => {
-      if (selected.value.size > 0) {
-        markSelected();
-      } else if (currentFile.value) {
-        toggleViewed(currentFile.value.path);
-      }
-    },
-  },
-  {
-    id: 'review.toggleSelected',
-    title: t(l.toggleSelected),
-    section: 'view',
-    key: REVIEW_KEYS.select,
-    icon: ListChecks,
-    when: () => canSelect(),
-    run: () => {
-      if (currentPath.value !== null) {
-        toggleSelected(currentPath.value);
-      }
-    },
-  },
-  {
-    id: 'review.selectNext',
-    title: t(l.selectNext),
-    section: 'view',
-    key: REVIEW_KEYS.selectNext,
-    when: () => canSelect(),
-    run: () => extendSelection(1),
-  },
-  {
-    id: 'review.selectPrevious',
-    title: t(l.selectPrevious),
-    section: 'view',
-    key: REVIEW_KEYS.selectPrevious,
-    when: () => canSelect(),
-    run: () => extendSelection(-1),
-  },
-  {
-    id: 'review.clearSelection',
-    title: t(l.clearSelection),
-    section: 'view',
-    key: 'Escape',
-    menu: false,
-    when: () => selected.value.size > 0 && !isLayerOpen(),
-    run: clearSelection,
-  },
+    t,
+  ),
+  bindCommand(
+    definitions.selectNextFile,
+    { ...REVIEW_PLACE, when: () => canSelect(), run: () => extendSelection(1) },
+    t,
+  ),
+  bindCommand(
+    definitions.selectPreviousFile,
+    { ...REVIEW_PLACE, when: () => canSelect(), run: () => extendSelection(-1) },
+    t,
+  ),
+  bindCommand(
+    definitions.uncheck,
+    { ...REVIEW_PLACE, menu: false, when: () => selected.value.size > 0, run: clearSelection },
+    t,
+  ),
   // In the field the bar's own Esc closes it: no command runs from a field.
-  {
-    id: 'review.closeFind',
-    title: t(l.closeFind),
-    section: 'view',
-    key: REVIEW_KEYS.closeFind,
-    menu: false,
-    when: () => findOpen.value && !isLayerOpen(),
-    run: closeFind,
-  },
-  {
-    id: 'review.clearFilter',
-    title: t(l.clearFilter),
-    section: 'view',
-    key: 'Escape',
-    menu: false,
-    when: () => filterPattern.value !== '' && !isLayerOpen(),
-    run: () => {
-      filterPattern.value = '';
+  bindCommand(definitions.closeFind, { ...REVIEW_PLACE, menu: false, when: () => findOpen.value, run: closeFind }, t),
+  bindCommand(
+    definitions.clearFilter,
+    {
+      ...REVIEW_PLACE,
+      menu: false,
+      when: () => filterPattern.value !== '',
+      run: () => {
+        filterPattern.value = '';
+      },
     },
-  },
-  // Last of what Esc does, the box's own, the range, the selection, find and the filter going first. Not with a layer open, whose Esc that is,
-  // though the menu, a layer itself, offers it.
-  {
-    id: 'review.back',
-    title: t(l.backToPullRequest),
-    section: 'view',
-    key: REVIEW_KEYS.back,
-    icon: ArrowLeft,
-    when: () => registry.menu !== null || !isLayerOpen(),
-    run: back,
-  },
-  {
-    id: 'review.openOnGitHub',
-    title: t(l.openOnGitHub),
-    section: 'view',
-    key: REVIEW_KEYS.openOnGitHub,
-    icon: Github,
-    run: () => browser.openInNewTab(githubUrl.value),
-  },
+    t,
+  ),
+  // Last of what Esc does; the menu offers it too.
+  bindCommand(definitions.back, { ...REVIEW_PLACE, title: t(l.backToPullRequest), run: back }, t),
+  bindCommand(definitions.openOnGitHub, { ...REVIEW_PLACE, run: () => browser.openInNewTab(githubUrl.value) }, t),
   // Only the diff's: the conversation and the file list scroll on their own.
-  {
-    id: 'review.lineDown',
-    title: t(l.lineDown),
-    section: 'view',
-    key: REVIEW_KEYS.lineDown,
-    icon: ArrowDown,
-    when: isDiffScrollable,
-    run: () => reviewCursor.move(1),
-  },
-  {
-    id: 'review.lineUp',
-    title: t(l.lineUp),
-    section: 'view',
-    key: REVIEW_KEYS.lineUp,
-    icon: ArrowUp,
-    when: isDiffScrollable,
-    run: () => reviewCursor.move(-1),
-  },
-  {
-    id: 'review.pageDown',
-    title: t(l.pageDown),
-    section: 'view',
-    key: REVIEW_KEYS.pageDown,
-    icon: ChevronsDown,
-    when: isDiffScrollable,
-    run: () => reviewCursor.page(1),
-  },
-  {
-    id: 'review.pageUp',
-    title: t(l.pageUp),
-    section: 'view',
-    key: REVIEW_KEYS.pageUp,
-    icon: ChevronsUp,
-    when: isDiffScrollable,
-    run: () => reviewCursor.page(-1),
-  },
-  {
-    id: 'review.find',
-    title: t(l.find),
-    section: 'view',
-    // ⌘F is the window's `keydown` handler's: a command's `Mod` key would run in the filter's field too.
-    otherKeys: [REVIEW_KEYS.find],
-    icon: Search,
-    run: () => void openFind(),
-  },
-  {
-    id: 'review.findNext',
-    title: t(l.findNext),
-    section: 'view',
-    key: REVIEW_KEYS.findNext,
-    icon: ArrowDown,
-    when: hasFindMatches,
-    run: () => stepFind(1),
-  },
-  {
-    id: 'review.findNextF3',
-    title: t(l.findNext),
-    section: 'view',
-    key: REVIEW_KEYS.findNextF3,
-    menu: false,
-    when: hasFindMatches,
-    run: () => stepFind(1),
-  },
-  {
-    id: 'review.findPrevious',
-    title: t(l.findPrevious),
-    section: 'view',
-    key: REVIEW_KEYS.findPrevious,
-    icon: ArrowUp,
-    when: hasFindMatches,
-    run: () => stepFind(-1),
-  },
-  {
-    id: 'review.findPreviousF3',
-    title: t(l.findPrevious),
-    section: 'view',
-    key: REVIEW_KEYS.findPreviousF3,
-    menu: false,
-    when: hasFindMatches,
-    run: () => stepFind(-1),
-  },
-  {
-    id: 'review.focusFilter',
-    title: t(l.focusFilter),
-    section: 'view',
-    key: REVIEW_KEYS.filter,
-    icon: ListFilter,
-    run: () => void focusFilter(),
-  },
-  {
-    id: 'review.toggleFileList',
-    title: fileListHidden.value ? t(l.showFileList) : t(l.hideFileList),
-    section: 'view',
-    key: REVIEW_KEYS.fileList,
-    icon: PanelLeft,
-    run: () => {
-      fileListHidden.value = !fileListHidden.value;
+  bindCommand(definitions.lineDown, { ...REVIEW_PLACE, when: isDiffScrollable, run: () => reviewCursor.move(1) }, t),
+  bindCommand(definitions.lineUp, { ...REVIEW_PLACE, when: isDiffScrollable, run: () => reviewCursor.move(-1) }, t),
+  bindCommand(definitions.pageDown, { ...REVIEW_PLACE, when: isDiffScrollable, run: () => reviewCursor.page(1) }, t),
+  bindCommand(definitions.pageUp, { ...REVIEW_PLACE, when: isDiffScrollable, run: () => reviewCursor.page(-1) }, t),
+  bindCommand(
+    definitions.find,
+    {
+      ...REVIEW_PLACE,
+      title: t(l.find),
+      // ⌘F is a field's own inside one, the `/` filter's too, where the registry would run a `Mod` key; the find
+      // field's own takes it before.
+      when: () => registry.menu !== null || !isEditableTarget(document.activeElement),
+      run: () => void openFind(),
     },
-  },
-  {
-    id: 'review.toggleConversation',
-    title: conversationShown.value ? t(l.hideConversation) : t(l.showConversation),
-    section: 'view',
-    key: REVIEW_KEYS.conversation,
-    icon: PanelRight,
-    run: () => {
-      conversationShown.value = !conversationShown.value;
+    t,
+  ),
+  bindCommand(definitions.findNext, { ...REVIEW_PLACE, when: hasFindMatches, run: () => stepFind(1) }, t),
+  bindCommand(definitions.findPrevious, { ...REVIEW_PLACE, when: hasFindMatches, run: () => stepFind(-1) }, t),
+  bindCommand(definitions.focusFilter, { ...REVIEW_PLACE, run: () => void focusFilter() }, t),
+  bindCommand(
+    definitions.toggleFileList,
+    {
+      ...REVIEW_PLACE,
+      title: fileListHidden.value ? t(l.showFileList) : t(l.hideFileList),
+      run: () => {
+        fileListHidden.value = !fileListHidden.value;
+      },
     },
-  },
-  {
-    id: 'review.toggleLayout',
-    title: layout.value === 'split' ? t(l.showUnifiedDiff) : t(l.showSplitDiff),
-    section: 'view',
-    icon: layout.value === 'split' ? Rows2 : Columns2,
-    run: () => {
-      layout.value = layout.value === 'split' ? 'unified' : 'split';
+    t,
+  ),
+  bindCommand(
+    definitions.toggleConversation,
+    {
+      ...REVIEW_PLACE,
+      title: conversationShown.value ? t(l.hideConversation) : t(l.showConversation),
+      run: () => {
+        conversationShown.value = !conversationShown.value;
+      },
     },
-  },
-  {
-    id: 'review.toggleHideWhitespace',
-    title: hideWhitespace.value ? t(l.showWhitespaceChanges) : t(l.hideWhitespaceChanges),
-    section: 'view',
-    icon: Equal,
-    run: () => {
-      hideWhitespace.value = !hideWhitespace.value;
+    t,
+  ),
+  bindCommand(
+    definitions.toggleDiffLayout,
+    {
+      ...REVIEW_PLACE,
+      title: layout.value === 'split' ? t(l.showUnifiedDiff) : t(l.showSplitDiff),
+      icon: layout.value === 'split' ? Rows2 : Columns2,
+      run: () => {
+        layout.value = layout.value === 'split' ? 'unified' : 'split';
+      },
     },
-  },
-  {
-    id: 'review.toggleThreadsInCollapsed',
-    title: threadsInCollapsed.value ? t(l.hideCommentsInCollapsed) : t(l.showCommentsInCollapsed),
-    section: 'view',
-    icon: MessageSquare,
-    run: () => {
-      threadsInCollapsed.value = !threadsInCollapsed.value;
+    t,
+  ),
+  bindCommand(
+    definitions.toggleWhitespace,
+    {
+      ...REVIEW_PLACE,
+      title: hideWhitespace.value ? t(l.showWhitespaceChanges) : t(l.hideWhitespaceChanges),
+      run: () => {
+        hideWhitespace.value = !hideWhitespace.value;
+      },
     },
-  },
-  {
-    id: 'review.toggleHideViewed',
-    title: hideViewed.value ? t(l.showViewed) : t(l.hideViewedFiles),
-    section: 'view',
-    icon: hideViewed.value ? Eye : EyeOff,
-    // Hiding is the file list's setting: until the files are known there is nothing to set it on.
-    when: () => files.value !== null,
-    run: () => {
-      hideViewed.value = !hideViewed.value;
+    t,
+  ),
+  bindCommand(
+    definitions.toggleThreadsInCollapsed,
+    {
+      ...REVIEW_PLACE,
+      title: threadsInCollapsed.value ? t(l.hideCommentsInCollapsed) : t(l.showCommentsInCollapsed),
+      run: () => {
+        threadsInCollapsed.value = !threadsInCollapsed.value;
+      },
     },
-  },
-  {
-    id: 'review.toggleCollapsed',
-    title: isCurrentCollapsed() ? t(l.expandFile) : t(l.collapseFile),
-    section: 'view',
-    key: REVIEW_KEYS.collapse,
-    icon: isCurrentCollapsed() ? UnfoldVertical : FoldVertical,
-    // Space on a focused button is that button's, wherever else the key goes.
-    when: () => currentFile.value !== null && document.activeElement?.closest('button, a') == null,
-    run: () => {
-      if (currentFile.value) {
-        toggleCollapsed(currentFile.value.path);
-      }
+    t,
+  ),
+  bindCommand(
+    definitions.toggleHideViewed,
+    {
+      ...REVIEW_PLACE,
+      title: hideViewed.value ? t(l.showViewed) : t(l.hideViewedFiles),
+      icon: hideViewed.value ? Eye : EyeOff,
+      // Hiding is the file list's setting: until the files are known there is nothing to set it on.
+      when: () => files.value !== null,
+      run: () => {
+        hideViewed.value = !hideViewed.value;
+      },
     },
-  },
-  {
-    id: 'review.showHiddenLines',
-    title: t(l.showHiddenLines, { count: GAP_STEP }),
-    section: 'view',
-    key: REVIEW_KEYS.showHiddenLines,
-    icon: ChevronsUpDown,
-    when: () => findNearestGap() !== null,
-    run: () => expandNearestGap(false),
-  },
-  // No key: ⇧E is the pull request's Re-run failed checks, which the review keeps (D42).
-  {
-    id: 'review.showAllHiddenLines',
-    title: t(l.showAllHiddenLines),
-    section: 'view',
-    icon: ChevronsUpDown,
-    when: () => findNearestGap() !== null,
-    run: () => expandNearestGap(true),
-  },
+    t,
+  ),
+  bindCommand(
+    definitions.fold,
+    {
+      ...REVIEW_PLACE,
+      title: isCurrentCollapsed() ? t(l.expandFile) : t(l.collapseFile),
+      icon: isCurrentCollapsed() ? UnfoldVertical : FoldVertical,
+      when: () => currentFile.value !== null,
+      run: () => {
+        if (currentFile.value) {
+          toggleCollapsed(currentFile.value.path);
+        }
+      },
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.showHiddenLines,
+    {
+      ...REVIEW_PLACE,
+      title: t(l.showHiddenLines, { count: GAP_STEP }),
+      when: () => findNearestGap() !== null,
+      run: () => expandNearestGap(false),
+    },
+    t,
+  ),
+  bindCommand(
+    definitions.showAllHiddenLines,
+    { ...REVIEW_PLACE, when: () => findNearestGap() !== null, run: () => expandNearestGap(true) },
+    t,
+  ),
 ]);
 
 function isDiffScrollable() {
@@ -1416,7 +1398,7 @@ function isDiffScrollable() {
   );
 }
 
-function stepPullRequest(id: string | null, backKey: 'J' | 'K') {
+function stepPullRequest(id: string | null, backKey: string) {
   const item = id === null ? undefined : details.getItem(id);
   if (item) {
     navigation.noteReviewWalk({
@@ -1454,17 +1436,15 @@ function findLandingPath() {
  * stop is past it, or while its lines are still on their way, its threads waiting under the header for them.
  */
 function placeLandedCursor() {
-  const exposed = list.value;
-  const top = exposed
-    ? findCursorOnScreen({ rows: exposed.getShownRows(), viewport: exposed.getViewport(), edge: 'top' })
-    : null;
+  const top = reviewCursor.findTop();
   const path = findLandingPath();
   const header = path === null ? -1 : rows.value.findIndex(row => row.key === getReviewHeaderKey(path));
   const waiting = header !== -1 && isFileWaiting(rows.value, header);
   const inFile = top !== null && getReviewRowPath(top.key) === path && !waiting;
-  const key = path === null || inFile ? top?.key : getReviewHeaderKey(path);
-  if (key !== undefined) {
-    reviewCursor.setTo(key);
+  if (path !== null && !inFile) {
+    reviewCursor.setTo(getReviewHeaderKey(path));
+  } else if (top) {
+    reviewCursor.setTo(top.key, top.comment);
   }
 }
 
@@ -1551,7 +1531,7 @@ function landOnLink() {
 
   const row = rows.value.find(other => other.key === getReviewThreadKey(path, threadId));
   if (row?.kind === 'thread') {
-    jumpToThread(row);
+    jumpToThread(row, linked.commentId);
     return;
   }
 
@@ -1595,15 +1575,18 @@ function endLink() {
   }
 }
 
-/** A quarter down the screen, the code above it in sight (CR15), and held there (D7). A resolved one opens, to be read. */
-function jumpToThread(row: ReviewThreadRow) {
+/**
+ * A quarter down the screen, the code above it in sight (CR15), and held there (D7). A resolved one opens, to be read. The
+ * cursor on the comment asked for, a link's; else as `setTo` puts it.
+ */
+function jumpToThread(row: ReviewThreadRow, comment?: string) {
   const { id, isResolved } = row.placement.thread;
   if (isResolved) {
     files.value?.setThreadOpen(id, true);
   }
 
   stopLanding();
-  reviewCursor.setTo(row.key);
+  reviewCursor.setTo(row.key, comment);
   walkedCursor = cursor.value;
   justResolved.value = null;
   const height = list.value?.getViewport().height ?? 0;
@@ -1690,6 +1673,20 @@ async function jumpToReviewThreads(reviewId: string) {
   } else if (own.paths[0] !== undefined) {
     selectFile(own.paths[0]);
   }
+}
+
+/**
+ * Go to file's pick (⌘P): as a click in the file list, once the menu has let go of the focus. A filter or hidden viewed
+ * files holding it back give way, as for a linked thread.
+ */
+async function goToFile(path: string) {
+  if (isHeldBack(path)) {
+    filterPattern.value = '';
+    hideViewed.value = false;
+  }
+
+  await nextTick();
+  selectFile(path);
 }
 
 /** Whether the filter or hidden viewed files are what keeps the file out of the diff. */
@@ -2107,6 +2104,46 @@ function findFocusedThread() {
   return walkedThreads.value.find(({ placement }) => placement.thread.id === focusedThread.value);
 }
 
+/** The focused thread when `H` may act on it, by the rule `ReviewThreadBox` shows its Resolve button by. */
+function findTogglableThread() {
+  const row = findFocusedThread();
+  if (!row) {
+    return undefined;
+  }
+
+  const { thread } = row.placement;
+  return isThreadWhole(row) && (thread.isResolved ? thread.viewerCanUnresolve : thread.viewerCanResolve)
+    ? row
+    : undefined;
+}
+
+/**
+ * What `.`, `Q` and `W` do on the comment the cursor is on, by the rule its ⋯ follows; `null` off a comment. Quote reply
+ * where the thread takes a reply, as its box's comments offer it.
+ */
+function getCursorCommentActions() {
+  const commentId = cursor.value?.comment;
+  const row = cursorRow.value;
+  if (commentId === undefined || row?.kind !== 'thread') {
+    return null;
+  }
+
+  const { thread } = row.placement;
+  const comment = thread.comments.find(({ id }) => id === commentId);
+  if (!comment) {
+    return null;
+  }
+
+  const quote = writing.value !== null && thread.viewerCanReply ? () => quoteIntoReply(thread, comment.body) : null;
+  return getCodeCommentActions({ comment, commentActions, quote });
+}
+
+/** Shown whole, its comments each a stop of the cursor (D44): by the rule `ReviewThreadBox` shows it by. */
+function isThreadWhole(row: ReviewThreadRow) {
+  const { thread } = row.placement;
+  return isReviewThreadWhole({ thread, open: isThreadOpen(thread.id), replying: getThreadReplies(row).box !== null });
+}
+
 /** Its box under it: on its own lines, a resolved one opened to be read. */
 function startReply(row: ReviewThreadRow) {
   const { thread } = row.placement;
@@ -2138,6 +2175,21 @@ function setThreadResolved(row: ReviewThreadRow, resolved: boolean) {
   returnKeysToDiff();
   if (offset !== null) {
     void nextTick(() => list.value?.jumpTo(row.key, Math.max(offset, THREAD_MIN_OFFSET)));
+  }
+}
+
+/** Quote reply on a thread's comment: at the end of the thread's reply box, opened as Reply… opens it, which takes the cursor. */
+function quoteIntoReply(thread: ReviewThread, body: string) {
+  const writer = writing.value;
+  const row = rows.value.find(shown => shown.kind === 'thread' && shown.placement.thread.id === thread.id);
+  if (!writer || row?.kind !== 'thread') {
+    return;
+  }
+
+  startReply(row);
+  const box = commentTargets.value.find(target => target.threadId === thread.id && canEdit(target.id));
+  if (box) {
+    writer.setText(box.id, quoteIntoDraft(body, writer.getText(box.id)));
   }
 }
 
@@ -2313,8 +2365,8 @@ function readAgain() {
       :github-url="githubUrl"
       :position="walkPosition"
       @back="back"
-      @previous="stepPullRequest(previousPullRequest, 'J')"
-      @next="stepPullRequest(nextPullRequest, 'K')"
+      @previous="stepPullRequest(previousPullRequest, keyOf(definitions.next))"
+      @next="stepPullRequest(nextPullRequest, keyOf(definitions.previous))"
     />
     <ReviewLostViewedBar
       v-if="lostViewedPaths.length > 0"
@@ -2418,7 +2470,7 @@ function readAgain() {
               v-if="files?.list.kind === 'ready' && (ordered.length > 0 || filterOn)"
               ref="list"
               :rows="rows"
-              :estimate-height="estimateReviewRowHeight"
+              :estimate-height="estimateRowHeight"
               :is-pinned="isPinned"
               :push-room="FILE_GAP"
               :top-room="FILE_GAP"
@@ -2436,24 +2488,31 @@ function readAgain() {
                   :next-number="nextNumber"
                   :sending="finish.kind === 'sending'"
                   @submit="submitOpen = true"
-                  @next="stepPullRequest(nextPullRequest, 'K')"
+                  @next="stepPullRequest(nextPullRequest, keyOf(definitions.previous))"
                 />
                 <ReviewDiffRow
                   v-else
                   :row="row"
                   :github-url="githubUrl"
+                  :code-size="codeSize"
+                  :code-line-height="codeLineHeight"
                   :submodule="row.kind === 'submodule' ? getSubmoduleChange(row.file.path, row) : null"
                   :changed-since="row.kind === 'header' && lostViewed.has(row.file.path)"
                   :thread-open="row.kind === 'thread' && isThreadOpen(row.placement.thread.id)"
                   :thread-replies="row.kind === 'thread' ? getThreadReplies(row) : null"
                   :viewer="auth.viewer"
                   :thread-failure="row.kind === 'thread' ? writing?.getResolveFailure(row.placement.thread.id) : null"
+                  :thread-delete-failure="
+                    row.kind === 'thread' ? writing?.getDeleteFailure(row.placement.thread.id) : null
+                  "
+                  :comment-actions="commentActions"
                   :commented="row.kind === 'line' ? commentedLines.get(getReviewRowPath(row.key)) : undefined"
                   :marks="row.kind === 'line' ? find.getRowMarks(row.key) : null"
                   :layout="layout"
                   :pushed="pushed"
                   :pinned="pinned"
                   :cursor="!pinned && cursor?.key === row.key"
+                  :cursor-comment="!pinned && cursor?.key === row.key ? cursor.comment : undefined"
                   :quiet="keysInField"
                   :current="getReviewRowPath(row.key) === currentPath"
                   :toward-gap="getGapToward"
@@ -2534,21 +2593,19 @@ function readAgain() {
                 <template #action>
                   <Button
                     variant="secondary"
-                    size="sm"
+                    :icon="RotateCw"
                     @click="readAgain"
                   >
-                    <RotateCw aria-hidden="true" />
                     {{ t(l.tryAgain) }}
                   </Button>
                   <Button
                     variant="secondary"
-                    size="sm"
+                    :icon="Github"
                     :link="githubUrl"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Github aria-hidden="true" />
-                    {{ t(l.openOnGitHub) }}
+                    {{ t(definitions.openOnGitHub.title) }}
                   </Button>
                 </template>
               </EmptyState>
@@ -2562,13 +2619,12 @@ function readAgain() {
                 <template #action>
                   <Button
                     variant="secondary"
-                    size="sm"
+                    :icon="Github"
                     :link="githubUrl"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Github aria-hidden="true" />
-                    {{ t(l.openOnGitHub) }}
+                    {{ t(definitions.openOnGitHub.title) }}
                   </Button>
                 </template>
               </EmptyState>
@@ -2582,10 +2638,9 @@ function readAgain() {
                 <template #action>
                   <Button
                     variant="secondary"
-                    size="sm"
+                    :icon="FunnelX"
                     @click="filterPattern = ''"
                   >
-                    <FunnelX aria-hidden="true" />
                     {{ t(l.clearFilter) }}
                   </Button>
                 </template>
@@ -2600,10 +2655,9 @@ function readAgain() {
               >
                 <template #action>
                   <Button
-                    size="sm"
-                    variant="light"
-                    :kbd="REVIEW_KEYS.submit"
-                    :keyshortcuts="formatAriaKeyShortcuts(REVIEW_KEYS.submit)"
+                    variant="primary"
+                    :kbd="keyOf(definitions.submitReview)"
+                    :keyshortcuts="formatAriaKeyShortcuts(keyOf(definitions.submitReview))"
                     :busy="finish.kind === 'sending'"
                     @click="submitOpen = true"
                   >
@@ -2612,19 +2666,17 @@ function readAgain() {
                   <Button
                     v-if="nextNumber !== null"
                     variant="secondary"
-                    size="sm"
-                    :kbd="REVIEW_KEYS.nextPullRequest"
-                    :keyshortcuts="formatAriaKeyShortcuts(REVIEW_KEYS.nextPullRequest)"
+                    :kbd="keyOf(definitions.next)"
+                    :keyshortcuts="formatAriaKeyShortcuts(keyOf(definitions.next))"
                     @click="stepPullRequest(nextPullRequest, 'K')"
                   >
                     {{ t(allViewedLoc.next, { number: nextNumber }) }}
                   </Button>
                   <Button
                     variant="secondary"
-                    size="sm"
+                    :icon="Eye"
                     @click="hideViewed = false"
                   >
-                    <Eye aria-hidden="true" />
                     {{ t(l.showViewed) }}
                   </Button>
                 </template>
@@ -2646,22 +2698,21 @@ function readAgain() {
                   <Button
                     v-if="!conversationShown"
                     variant="secondary"
-                    size="sm"
+                    :icon="MessageSquare"
+                    :kbd="keyOf(definitions.toggleConversation)"
+                    :keyshortcuts="formatAriaKeyShortcuts(keyOf(definitions.toggleConversation))"
                     @click="conversationShown = true"
                   >
-                    <MessageSquare aria-hidden="true" />
                     {{ t(l.conversation) }}
-                    <Kbd :keys="REVIEW_KEYS.conversation" />
                   </Button>
                   <Button
                     variant="secondary"
-                    size="sm"
+                    :icon="Github"
                     :link="githubUrl"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Github aria-hidden="true" />
-                    {{ t(l.openOnGitHub) }}
+                    {{ t(definitions.openOnGitHub.title) }}
                   </Button>
                 </template>
               </EmptyState>
@@ -2739,6 +2790,11 @@ function readAgain() {
       :comment-count="pendingReview?.commentCount ?? 0"
       :comments="pendingComments"
       @discard="discardReview"
+    />
+    <CommentDeleteDialog
+      :open="commentActions.actions.deletingId !== null"
+      @update:open="commentActions.actions.cancelDelete()"
+      @delete="commentActions.actions.confirmDelete()"
     />
   </div>
 </template>

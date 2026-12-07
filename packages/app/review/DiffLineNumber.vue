@@ -47,9 +47,9 @@ const t = useTranslate();
   // The digits with some room before them, and 1 px the text's subpixels can't overflow. No round(): the desktop app runs
   // in system WebViews, which may be old.
   width: max(36px, calc(var(--diff-line-number-digits) * 1ch + #{$spacing-8} + 1px));
-  font-family: $font-family-mono;
-  font-size: 11px;
-  line-height: 20px;
+  font-family: $font-family-code;
+  font-size: $font-size-code-small;
+  line-height: $line-height-code;
   text-align: right;
   user-select: none;
 }

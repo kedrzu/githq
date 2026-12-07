@@ -1,6 +1,8 @@
-firstParent:
-  en: First parent
-secondParent:
-  en: Second parent
-openPullRequest:
-  en: Open its pull request
+scrollDown:
+  en: Scroll down
+scrollUp:
+  en: Scroll up
+screenDown:
+  en: Down a screen
+screenUp:
+  en: Up a screen

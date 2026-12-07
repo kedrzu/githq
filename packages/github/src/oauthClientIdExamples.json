@@ -1,0 +1,18 @@
+{
+    "valid": ["Ov23lif2w5Bag9u6xwag", "Ov23liWzKs9YNx9nFdEp", "0123456789abcdef0123", "a1b2c3d4e5f6a7b8c9d0"],
+    "invalid": [
+        "",
+        "Iv1.0123456789abcdef",
+        "Iv23liWzKs9YNx9nFdEp",
+        "Ov23lif2w5Bag9u6xwa",
+        "Ov23lif2w5Bag9u6xwagX",
+        "Ov23lif2w5Bag9u6xwa-",
+        " Ov23lif2w5Bag9u6xwag",
+        "Ov23lif2w5Bag9u6xwag\n",
+        "0123456789abcdef012",
+        "0123456789abcdef01234",
+        "0123456789ABCDEF0123",
+        "0123456789abcdef0123456789abcdef01234567",
+        "e2e-client"
+    ]
+}

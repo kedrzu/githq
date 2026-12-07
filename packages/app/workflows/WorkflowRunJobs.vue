@@ -1,4 +1,4 @@
-<!-- The Jobs column of a run's page (actions W4a, `Workflow / Jobs`): how many jobs stand how, then the jobs — failed first — each with its state and how long it took, or its status. The selected job shows its steps, each with its state and time; a failed step and a running one stand out. While a search of the selected job's log finds anything, its matches show on the job and, in place of the time, on the steps that have them; other jobs' logs aren't read for it (actions D12). Placeholder rows while the jobs are on their way (W4e). At the run's overview the selected job is the keys' cursor, its steps not shown (W34). A click selects a job; the keys are the page's (⌥J/⌥K). The column's width is the page's. -->
+<!-- The Jobs column of a run's page (actions W4a, `Workflow / Jobs`): how many jobs stand how, then the jobs — failed first — each with its state and how long it took, or its status. The selected job shows its steps, each with its state and time; a failed step and a running one stand out. While a search of the selected job's log finds anything, its matches show on the job and, in place of the time, on the steps that have them; other jobs' logs aren't read for it (actions D12). Placeholder rows while the jobs are on their way (W4e). At the run's overview the selected job is the keys' cursor, its steps not shown (W34). A click selects a job; the keys are the page's (⌥J/⌥K). It sits last in the run's column, which scrolls it with the run's head and facts and whose width is the page's. -->
 <script lang="ts" setup>
 import type { GitHubWorkflowJob, GitHubWorkflowStep } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -6,6 +6,7 @@ import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { Check, CircleCheck, CircleDashed, CircleSlash, CircleX, Loader } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+import MotionList from '@/components/MotionList.vue';
 import Skeleton from '@/components/Skeleton.vue';
 import SkeletonBar from '@/components/SkeletonBar.vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
@@ -22,6 +23,8 @@ const props = defineProps<{
   /** In the order shown. */
   jobs: readonly GitHubWorkflowJob[];
   counts: WorkflowJobCounts;
+  /** The run's, which a job's mark may depend on (`getJobMark`); `null` while the run isn't known or hasn't ended. */
+  runConclusion: string | null;
   selectedId: number | null;
   /** The jobs are on their way. */
   loading: boolean;
@@ -85,7 +88,7 @@ function getTaken(mark: WorkflowJobMark, entry: GitHubWorkflowJob | GitHubWorkfl
 }
 
 function describeJobTime(job: GitHubWorkflowJob) {
-  const mark = getJobMark(job);
+  const mark = getJobMark(job, props.runConclusion);
   switch (mark) {
     case 'waiting':
       return t(l.waitingTime);
@@ -94,12 +97,18 @@ function describeJobTime(job: GitHubWorkflowJob) {
     case 'none':
       return job.conclusion;
     case 'failed':
+      // Never started, its failure the run's: it took no time, its conclusion says what happened.
+      return job.conclusion === 'cancelled' ? job.conclusion : getTaken(mark, job);
     case 'passed':
     case 'running':
       return getTaken(mark, job);
     default:
       return assertNever(mark);
   }
+}
+
+function getMark(job: GitHubWorkflowJob) {
+  return getJobMark(job, props.runConclusion);
 }
 
 function describeStepTime(step: GitHubWorkflowStep) {
@@ -111,7 +120,6 @@ function describeStepTime(step: GitHubWorkflowStep) {
 <template>
   <nav
     :class="css.workflowRunJobs"
-    data-route-scroll="workflow-run-jobs"
     :aria-label="t(l.jobs)"
   >
     <div :class="css.workflowRunJobs_head">
@@ -132,7 +140,8 @@ function describeStepTime(step: GitHubWorkflowStep) {
         <SkeletonBar tone="weak" />
       </Skeleton>
     </div>
-    <ul
+    <!-- Jobs and steps starting as the run goes fade in, the rest sliding into place. -->
+    <MotionList
       v-else
       :class="css.workflowRunJobs_list"
     >
@@ -144,17 +153,17 @@ function describeStepTime(step: GitHubWorkflowStep) {
           type="button"
           :class="[css.workflowRunJobs_job, job.id === selectedId && css.workflowRunJobs_job_selected]"
           :aria-current="job.id === selectedId ? 'true' : undefined"
-          :data-mark="getJobMark(job)"
+          :data-mark="getMark(job)"
           tid="workflow-job"
           @click="emit('select', job)"
         >
           <component
-            :is="JOB_ICONS[getJobMark(job)]"
-            :class="[css.workflowRunJobs_jobIcon, css[`workflowRunJobs_icon_${getJobMark(job)}`]]"
+            :is="JOB_ICONS[getMark(job)]"
+            :class="[css.workflowRunJobs_jobIcon, css[`workflowRunJobs_icon_${getMark(job)}`]]"
             aria-hidden="true"
           />
           <span
-            :class="[css.workflowRunJobs_jobName, getJobMark(job) === 'skipped' && css.workflowRunJobs_jobName_quiet]"
+            :class="[css.workflowRunJobs_jobName, getMark(job) === 'skipped' && css.workflowRunJobs_jobName_quiet]"
             >{{ job.name }}</span
           >
           <span
@@ -168,7 +177,7 @@ function describeStepTime(step: GitHubWorkflowStep) {
           >
           <span :class="css.workflowRunJobs_jobTime">{{ describeJobTime(job) }}</span>
         </button>
-        <ul
+        <MotionList
           v-if="!hideSteps && job.id === selectedId && job.steps.length > 0"
           :class="css.workflowRunJobs_list"
         >
@@ -217,19 +226,16 @@ function describeStepTime(step: GitHubWorkflowStep) {
               >{{ describeStepTime(step) }}</span
             >
           </li>
-        </ul>
+        </MotionList>
       </li>
-    </ul>
+    </MotionList>
   </nav>
 </template>
 
 <style lang="scss" module="css">
-// Fills its column, whose width and edge are the page's (`ColumnSplit`).
+// As tall as its jobs: the run's column scrolls it, and its width and edge are the page's (`ColumnSplit`).
 .workflowRunJobs {
-  flex: 1;
-  min-height: 0;
   padding: $spacing-10 $spacing-8;
-  overflow-y: auto;
 }
 
 .workflowRunJobs_head {
@@ -288,10 +294,7 @@ function describeStepTime(step: GitHubWorkflowStep) {
     background: $color-bg-2;
   }
 
-  &:focus-visible {
-    outline: 2px solid $color-focus;
-    outline-offset: -2px;
-  }
+  @include focus-ring(-2px);
 }
 
 .workflowRunJobs_job_selected {

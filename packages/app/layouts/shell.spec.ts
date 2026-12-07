@@ -12,9 +12,11 @@ import { Browser } from '@/services/Browser.js';
 import { CommentDrafts } from '@/edits/CommentDrafts.js';
 import { ITEM_PAGE_PATHS } from '@/item/itemRoutes.js';
 import ItemPage from '@/item/ItemPage.vue';
+import { ProjectStore } from '@/projects/ProjectStore.js';
 import { ItemStore } from '@/store/ItemStore.js';
 import { createSignedInBrowser } from '@/testing/createSignedInBrowser.js';
 import { sampleIssue } from '@/testing/sampleItems.js';
+import { SAMPLE_PROJECT } from '@/testing/sampleProject.js';
 import { setIndexedDbPersistence } from '@/testing/setIndexedDbPersistence.js';
 import type { RepositorySection } from '@/repository/RepositorySection.js';
 import RepositoryView from '@/repository/RepositoryView.vue';
@@ -25,6 +27,7 @@ import { PendingUntracks } from '@/tracking/PendingUntracks.js';
 import { getRepositoryPath } from '@/tracking/trackingRoutes.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
 import type { TrackedTarget } from '@/tracking/TrackingTypes.js';
+import { CODE_FONTS, INTERFACE_FONTS, READING_FONTS } from '@/typography/typographyCatalog.js';
 
 import Shell from './shell.vue';
 
@@ -48,12 +51,23 @@ const WebList = defineComponent({
                 now: SAMPLE_NOW,
                 options: REPOSITORY_VIEW_DEFAULTS,
                 state: 'open',
-                section: route.params.segment === 'pulls' ? 'pullRequests' : 'issues',
+                section: route.params.section === 'pulls' ? 'pullRequests' : 'issues',
                 'onUpdate:section': (section: RepositorySection) =>
                     void router.replace(getRepositoryPath(WEB, section)),
             });
     },
 });
+
+/** The custom properties the shell sets for the type tokens (`styles/tokens.scss`). */
+const TYPOGRAPHY_PROPERTIES = [
+    '--font-family-interface',
+    '--font-family-reading',
+    '--font-family-code',
+    '--font-size-reading',
+    '--line-height-reading',
+    '--font-size-code',
+    '--line-height-code',
+];
 
 const toast = () => page.getByRole('region', { name: 'Notifications' }).getByRole('listitem');
 
@@ -100,14 +114,25 @@ for (const [name, target] of [
 
 test('the command menu offers neither a repository nor a project being untracked', async () => {
     const { pending } = await open();
+    const menu = page.getByRole('listbox', { name: 'Command menu' });
+    const filter = page.getByRole('textbox', { name: 'Type a command or search…' });
+
+    // Typed, the menu finds both while they are tracked: what follows can't pass for a search finding nothing.
+    await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
+    await userEvent.fill(filter, 'acme');
+    await expect.element(menu.getByRole('option', { name: WEB })).toBeInTheDocument();
+    await userEvent.fill(filter, ROADMAP);
+    await expect.element(menu.getByRole('option', { name: ROADMAP })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
 
     pending.untrack(WEB_TARGET, WEB);
     pending.untrack({ kind: 'project', id: 'PVT_1' }, ROADMAP);
 
     await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
-    const menu = page.getByRole('listbox', { name: 'Command menu' });
+    await userEvent.fill(filter, 'acme');
     await expect.element(menu.getByRole('option', { name: API })).toBeInTheDocument();
     await expect.element(menu.getByRole('option', { name: WEB })).not.toBeInTheDocument();
+    await userEvent.fill(filter, ROADMAP);
     await expect.element(menu.getByRole('option', { name: ROADMAP })).not.toBeInTheDocument();
 });
 
@@ -313,8 +338,118 @@ test('on a phone, the command menu rises from below with its field unfocused, it
     await expect.element(line).toBeVisible();
 });
 
+test("on a computer the open place's row is the current one, with nothing under it", async () => {
+    const { router } = await open();
+    await router.push('/acme/web/issues');
+
+    await expect
+        .element(
+            page.getByRole('navigation', { name: 'Sidebar' }).getByRole('link', { name: new RegExp(`^${WEB}`, 'u') }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+    expect(openPlaceRows(WEB)).toBeNull();
+});
+
+test("on a phone the open place's rows slide open in a Reveal with the animations on, and appear as they are with them off", async () => {
+    const { router, tracking } = await open('phone');
+    await router.push('/acme/web/issues');
+    // The list draws its own top bar with the button, over the shell's.
+    await userEvent.click(page.getByRole('button', { name: 'Open places' }).first());
+    const rows = () => openPlaceRows(WEB);
+    await expect.poll(() => rows()?.parentElement?.tagName).toBe('DIV');
+    const wrapper = rows()?.closest('li > div');
+    expect(wrapper && getComputedStyle(wrapper).transitionProperty).toContain('height');
+
+    tracking.setAnimations(false);
+
+    await expect.poll(() => rows()?.parentElement?.tagName).toBe('LI');
+});
+
+test("on a phone, the places panel's repositories and projects with saved views open in place; a project without is a link", async () => {
+    const { tracking, container } = await open('phone');
+    tracking.track({ project: SAMPLE_PROJECT });
+    container.resolve(ProjectStore).setProject(SAMPLE_PROJECT);
+
+    await userEvent.click(page.getByRole('button', { name: 'Open places' }));
+    const places = page.getByRole('dialog', { name: 'Places' });
+    await expect.element(places.getByRole('button', { name: new RegExp(`^${WEB}`, 'u') })).toBeVisible();
+    await expect
+        .element(places.getByRole('button', { name: new RegExp(`^${SAMPLE_PROJECT.title}`, 'u') }))
+        .toBeVisible();
+    // Roadmap's copy has not arrived: no saved views to show.
+    await expect.element(places.getByRole('link', { name: new RegExp(`^${ROADMAP}`, 'u') })).toBeVisible();
+});
+
+test('on a computer the typography the settings choose is on `<html>` as custom properties, follows a change, and leaves with the shell', async () => {
+    const { tracking, leave } = await open();
+    const style = document.documentElement.style;
+
+    expect(Object.fromEntries(TYPOGRAPHY_PROPERTIES.map(name => [name, style.getPropertyValue(name)]))).toEqual({
+        '--font-family-interface': INTERFACE_FONTS[0].stack,
+        '--font-family-reading': READING_FONTS[0].stack,
+        '--font-family-code': CODE_FONTS[0].stack,
+        '--font-size-reading': '14px',
+        '--line-height-reading': '1.5',
+        '--font-size-code': '12px',
+        '--line-height-code': '20px',
+    });
+
+    tracking.setTypography({ role: 'reading', font: 'literata', size: 16 });
+    tracking.setTypography({ role: 'code', lineHeight: 24 });
+    await nextTick();
+    expect(style.getPropertyValue('--font-family-reading')).toBe("'Literata', Georgia, serif");
+    expect(style.getPropertyValue('--font-size-reading')).toBe('16px');
+    expect(style.getPropertyValue('--line-height-code')).toBe('24px');
+
+    leave();
+    expect(TYPOGRAPHY_PROPERTIES.filter(name => style.getPropertyValue(name) !== '')).toEqual([]);
+});
+
+test("no file of a font the settings don't choose is fetched; picking one fetches it", async () => {
+    const { tracking } = await open();
+    await document.fonts.ready;
+    const defaults = ['Inter', 'JetBrains Mono', 'Geist'];
+    expect(fetchedFamilies().filter(family => !defaults.includes(family))).toEqual([]);
+
+    tracking.setTypography({ role: 'interface', font: 'ibm-plex-sans' });
+    await expect.poll(fetchedFamilies).toContain('IBM Plex Sans');
+    expect(fetchedFamilies().filter(family => ![...defaults, 'IBM Plex Sans'].includes(family))).toEqual([]);
+});
+
+test('on a phone the shell sets no typography: the styles draw with their fallbacks, whatever the settings choose', async () => {
+    const { tracking } = await open('phone');
+    tracking.setTypography({ role: 'reading', size: 18 });
+    await nextTick();
+
+    const style = document.documentElement.style;
+    expect(TYPOGRAPHY_PROPERTIES.filter(name => style.getPropertyValue(name) !== '')).toEqual([]);
+});
+
+/** The families of the font faces the page has fetched or is fetching, unquoted. */
+function fetchedFamilies() {
+    const families = new Set<string>();
+    for (const face of document.fonts) {
+        if (face.status !== 'unloaded') {
+            families.add(face.family.replaceAll(/["']/gu, ''));
+        }
+    }
+    return [...families];
+}
+
 function sidebarLink(name: string) {
     return page.getByRole('link', { name });
+}
+
+/** The list of rows under a tracked place in the sidebar or the places panel, while it shows them; its row a link, or a button on a phone. */
+function openPlaceRows(name: string) {
+    const nav = page.getByRole('navigation', { name: 'Sidebar' });
+    const pattern = new RegExp(`^${name}`, 'u');
+    return nav
+        .getByRole('link', { name: pattern })
+        .or(nav.getByRole('button', { name: pattern }))
+        .element()
+        .closest('li')
+        ?.querySelector('ul');
 }
 
 /**
@@ -342,7 +477,8 @@ async function open(device: 'computer' | 'phone' = 'computer') {
         history: createMemoryHistory(),
         routes: [
             { path: '/dashboard/workflows', name: 'workflows', component: defineComponent({ render: () => null }) },
-            { path: '/acme/web/:segment(issues|pulls)', component: WebList },
+            // The repository's route, by name, so the sidebar knows the place it is in (`getOpenPlace`).
+            { path: '/:owner(acme)/:name(web)/:section(issues|pulls)', name: 'repository', component: WebList },
             { path: ITEM_PAGE_PATHS[0], meta: { itemPage: 'issue' }, component: ItemPage },
             { path: '/:path(.*)*', component: defineComponent({ render: () => null }) },
         ],
@@ -353,10 +489,17 @@ async function open(device: 'computer' | 'phone' = 'computer') {
     app.use(IocPlugin, { container });
     app.use(router);
     app.mount(host);
-    onTestFinished(() => {
-        app.unmount();
-        host.remove();
-    });
+    let mounted = true;
+    onTestFinished(leave);
 
-    return { pending: container.resolve(PendingUntracks), tracking, router, container };
+    return { pending: container.resolve(PendingUntracks), tracking, router, container, leave };
+
+    /** Takes the shell away, as a screen of another layout does. */
+    function leave() {
+        if (mounted) {
+            mounted = false;
+            app.unmount();
+            host.remove();
+        }
+    }
 }

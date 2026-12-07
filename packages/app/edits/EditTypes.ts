@@ -64,6 +64,8 @@ export type EditRequest =
           readonly method: PullRequestMergeMethod;
           readonly title?: string;
           readonly body?: string;
+          /** The commit's author, only when the user chose another than their default (`MergeRequest.authorEmail`). */
+          readonly authorEmail?: string;
       }
     | { readonly kind: 'disableAutoMerge' }
     /** To the front of the merge queue (PM14); adding it the usual way is a merge (`createMergeEdits`). */
@@ -73,7 +75,9 @@ export type EditRequest =
     | { readonly kind: 'deleteBranch' }
     | { readonly kind: 'restoreBranch' }
     /** Its checks that failed, those GitHub Actions runs (merging D16). */
-    | { readonly kind: 'rerunFailedChecks' };
+    | { readonly kind: 'rerunFailedChecks' }
+    /** One of its checks that is a GitHub Actions job (`ItemCheck.jobId`), by its row (W64); `name` as the row shows it. */
+    | { readonly kind: 'rerunJob'; readonly jobId: number; readonly name: string };
 
 /** A request as one item's edits are made of it: a project's field already resolved to the item's place there. */
 export type ItemEditRequest = Exclude<EditRequest, { readonly kind: 'projectFieldInProject' }>;
@@ -119,6 +123,8 @@ export type EditSubject =
     | { readonly kind: 'branchDeleted' }
     | { readonly kind: 'branchRestored' }
     | { readonly kind: 'checksRerun' }
+    /** One check's job re-run, named as its row shows it. */
+    | { readonly kind: 'jobRerun'; readonly name: string }
     /** A pull request reverted by a new one (`PullRequestMerger`). */
     | { readonly kind: 'reverted' }
     /** A pull request merged (`PullRequestMerger`). */

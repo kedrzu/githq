@@ -64,9 +64,13 @@ brief: `docs/design/githq/ui/README.md`.
 - **Navigation is settled:** `docs/design/githq/navigation.md` — the levels (list, panel, full screen, a page inside an
   item) and what `↵`, `⇧↵`, `Esc`, `j`/`k` and Back do. A new screen fits into it; a screen that needs otherwise
   changes that document first.
+- **Buttons follow `docs/design/githq/buttons.md`** (D45): 24 / 32 / 40 px by what a place is for, one meaning per
+  variant, drawn with the `Button / …` family in App · Components. A new screen takes its buttons from there.
 - **The logo is settled.** The brandbook is the frame `Logo — git/hq` (`S5J7kt`): the wordmark `git/hq` and the
   sygnet `/hq`, in Geist 700, black or white only, with violet (`$accent`) on the slash alone. One of them in a given
   place, never both side by side, placed through `Brand / Wordmark` and `Brand / Sygnet`. Don't change it.
+- **App icons follow `docs/design/githq/app-icons.md`** (D48): the smaller the icon is shown, the larger "/hq" on its
+  tile. A place that shows the icon takes the file of its size from `docs/assets/app-icons/`.
 - **Nothing is pinned to a row's far right edge.** In a list row, a header or a toolbar that can stretch across a
   wide window, every piece of information follows the content it belongs to (a time after the status, a count after
   the title), so a wide window leaves empty space at the end instead of a gap in the middle. Only controls that belong

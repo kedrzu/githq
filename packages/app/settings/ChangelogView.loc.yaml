@@ -1,3 +1,5 @@
+title:
+  en: Changelog
 move:
   en: Move
 moveDown:
@@ -28,6 +30,8 @@ fixes:
   en: Fixes
 performance:
   en: Performance
+by:
+  en: by
 noticedChanges:
   plural: count
   en:

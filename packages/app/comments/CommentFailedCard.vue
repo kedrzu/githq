@@ -55,14 +55,14 @@ const editTexts = useEditTexts();
         >
         <span :class="css.commentFailedCard_buttons">
           <Button
-            size="compact"
+            size="md"
             @click="emit('discard')"
           >
             {{ t(l.discard) }}
           </Button>
           <Button
             v-if="canRetry"
-            size="compact"
+            size="md"
             :icon="RotateCw"
             @click="emit('retry')"
           >
@@ -78,6 +78,7 @@ const editTexts = useEditTexts();
 // As typed: GitHub has not rendered it.
 .commentFailedCard_typed {
   margin: 0;
+  font-family: $font-family-reading;
   font-size: $font-size-reading;
   line-height: $line-height-reading;
   color: $color-fg;

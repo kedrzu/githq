@@ -11,7 +11,9 @@ All your repos at the speed of thought.
 
 </div>
 
-<img src="docs/assets/readme/my-work.png" alt="githq: My work across every repository, with the sidebar marking the repositories whose workflows are broken" width="100%">
+<img src="docs/assets/readme/demo.webp" alt="githq in use: ⌘K finds an issue across every repository, S moves it to In Progress at once while GitHub is still saving, and ⌘K opens the project's board with the card already moved" width="100%">
+
+<p align="center"><sub>⌘K to find an issue in any repository · <kbd>S</kbd> to set its status · no spinner anywhere. Recorded from the real app (<code>bun run demo:readme</code>).</sub></p>
 
 ## Why
 
@@ -50,10 +52,11 @@ githq is a single-page app that talks to GitHub's GraphQL API straight from your
 kept in IndexedDB as a cache that can always be rebuilt from GitHub; tracked repositories and projects are
 refreshed with conditional REST requests, which cost nothing from your rate limit when nothing changed.
 
-The app is static files on Cloudflare. The only code that runs on a server is one stateless Worker that serves
-GitHub's OAuth token endpoints (sign-in, refresh, revoke), because they need the client secret. It has no database and never sees your
-issues. The design and every decision behind it, with the evidence, are in
-[`docs/design/githq/`](docs/design/githq/README.md) and [`DECISIONS.md`](docs/design/githq/DECISIONS.md).
+The app is static files on Cloudflare. The only code that runs on a server is one stateless Worker that serves GitHub's
+OAuth token endpoints (sign-in on the web and the desktop, refresh, revoke), because they need the client secret, and
+passes on the two Device Flow requests of a sign-in through an organization's own OAuth App, which GitHub answers with
+no CORS. It has no database and never sees your issues. The design and every decision behind it, with the evidence, are
+in [`docs/design/githq/`](docs/design/githq/README.md) and [`DECISIONS.md`](docs/design/githq/DECISIONS.md).
 
 ## Permissions and privacy
 
@@ -74,7 +77,10 @@ installer downloads and visits to the landing page and the docs, as anonymous to
 anything about your repositories — and you can turn that off in Settings → Privacy
 ([what is counted](https://githq.dev/docs/how-it-works/privacy-and-permissions#usage-statistics)). You can revoke
 access at any time under GitHub → Settings → Applications → Authorized OAuth Apps. An organization that
-restricts OAuth Apps keeps its private repositories hidden until an owner approves githq.
+restricts OAuth Apps keeps its private repositories hidden until an owner approves githq, or it creates an OAuth App
+of its own and everyone signs in through that, with its client ID: githq never gets that app's secret, so it can't
+revoke its tokens on sign-out
+([how](https://githq.dev/docs/getting-started/sign-in-and-install#your-organisations-own-app)).
 
 ## Status
 
@@ -91,7 +97,7 @@ bun run setup   # install, generate, build
 bun run dev     # the app on http://localhost:8787
 ```
 
-Without the OAuth App's client secret, from the secret store or `.env` (template: `.env.example`), the sign-in screen
+Without the OAuth App's client secret from the secret store, the sign-in screen
 of a development build takes a personal token — `gh auth token` works. Working on the design (`githq.pen`) needs
 `bunx pen login` once per machine. The rest of the commands, the checks and how we work are in
 [`AGENTS.md`](AGENTS.md).
@@ -153,17 +159,27 @@ Updates are signed with the project's updater key, and the app refuses an update
 
 Members of these roles use multi-factor authentication on GitHub and on any signing service.
 
-**Privacy.** The desktop app talks to these hosts and no others:
+**Privacy.** The desktop app collects no personal data and sends none of your data anywhere but GitHub. It talks to
+these hosts and no others:
 
 - `api.github.com`, for your issues, pull requests, the code they change and projects, and for any change you make, on your behalf
   with your token;
-- `github.com`, to sign in with a device code, and to check for and download updates from this repository's
-  GitHub Releases;
+- `github.com`, to sign in through your organization's own OAuth App with a device code, and to check for and
+  download updates from this repository's GitHub Releases;
 - GitHub's image hosts (`avatars.githubusercontent.com` and other `*.githubusercontent.com` hosts), for avatars
   and images in issues;
-- `githq.dev`, only to renew your token, which GitHub makes expire after 8 hours, and to revoke it at GitHub when you
-  sign out. Unless you turned **Share usage statistics** off in Settings → Privacy, each adds one to an anonymous
-  count of renewals or sign-outs that holds only that it came from the desktop app ([what githq counts](https://githq.dev/docs/how-it-works/privacy-and-permissions#usage-statistics)).
+- `githq.dev`, githq's own sign-in service, only to trade the code GitHub gives at sign-in for your token, to renew
+  the token, which GitHub makes expire after 8 hours, and to revoke it at GitHub when you sign out.
+
+Signing in through githq's own app happens in your browser: GitHub sends it back to the app on `127.0.0.1`, and the
+tab then shows a githq.dev page.
+
+**Anonymous usage counts.** When githq.dev creates, renews or revokes a token, it adds one to a count of sign-ins,
+renewals or sign-outs, so we know roughly how many people use githq. A count holds only the event and that it came
+from the desktop app: no GitHub login, token, IP address, device, country, nor anything about your repositories, issues
+or pull requests. It can't tell one person from another, and nothing is sent for it beyond the sign-in, renewal or
+sign-out itself. Turn it off in Settings → Privacy → **Share usage statistics**; githq works the same either way
+([what githq counts](https://githq.dev/docs/how-it-works/privacy-and-permissions#usage-statistics)).
 
 Your token stays in your system's keychain. The copy of your GitHub data stays on your computer. Links you open
 go to your own browser. What GitHub does with these requests is

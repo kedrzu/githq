@@ -31,6 +31,7 @@ export function sampleCheckRun(name: string, conclusion: CheckConclusionState | 
     const check: PullRequestCheckFieldsFragment = {
         __typename: 'CheckRun',
         id: `CR_${name}`,
+        databaseId: 456,
         name,
         status: conclusion === null ? 'IN_PROGRESS' : 'COMPLETED',
         conclusion,

@@ -1,0 +1,20 @@
+workflow:
+  en: Workflow
+event:
+  en: Event
+branch:
+  en: Branch
+tag:
+  en: Tag
+pullRequest:
+  en: Pull request
+into:
+  en: into
+commit:
+  en: Commit
+startedBy:
+  en: Started by
+attempt:
+  en: Attempt
+number:
+  en: '#{number}'

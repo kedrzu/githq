@@ -20,6 +20,16 @@ export const OAUTH_AUTHORIZE_PATH = '/api/auth/authorize';
 export const OAUTH_TOKEN_PATH = '/api/auth/token';
 
 /**
+ * The Worker's endpoint that trades the code of the desktop app's browser sign-in for a token: `POST` JSON
+ * `{ code, redirectUri, codeVerifier, telemetry? }`, answering an {@link OAuthTokenExchangeResult}. GitHub sent the
+ * code to the app's loopback listener, so `redirectUri` must be `http://127.0.0.1:<port>/auth/callback` (a port of
+ * 1024–65535) and `codeVerifier` the PKCE verifier (43–128 characters of `A–Z a–z 0–9 . _ ~ -`, RFC 7636); anything
+ * else answers `400` before GitHub is asked. Answers CORS like {@link OAUTH_REFRESH_PATH}, for the desktop app's
+ * webview: a code is useless without the verifier only its caller holds.
+ */
+export const OAUTH_DESKTOP_TOKEN_PATH = '/api/auth/desktop/token';
+
+/**
  * The Worker's endpoint that trades a refresh token for a new access token and a new refresh token, which needs the
  * client secret: `POST` JSON `{ refreshToken }`, answering an {@link OAuthTokenExchangeResult}. GitHub's OAuth App
  * tokens expire after 8 hours; once refreshed, the old access and refresh tokens stop working. A refresh token GitHub
@@ -42,6 +52,60 @@ export const OAUTH_REVOKE_PATH = '/api/auth/revoke';
  * approval of githq with one click (G5, D14): `GET`, opened in a new tab.
  */
 export const OAUTH_APPROVAL_PATH = '/api/auth/approval';
+
+/**
+ * The Worker's endpoint that starts GitHub's Device Flow for an organisation's own OAuth App, which GitHub sends no
+ * CORS for: `POST` JSON `{ clientId }`, answering an {@link OAuthDeviceCode}. An ID that is not
+ * an {@link OAUTH_APP_CLIENT_ID_PATTERN} match answers `400` `invalid_request`; an app GitHub does not know, or one
+ * with the Device Flow off, answers `error: 'unknown_app'`.
+ */
+export const OAUTH_DEVICE_CODE_PATH = '/api/auth/device/code';
+
+/**
+ * The Worker's endpoint that polls GitHub's Device Flow: `POST` JSON `{ clientId, deviceCode, telemetry? }`,
+ * answering an {@link OAuthTokenExchangeResult} once the user approved, or an {@link OAuthDevicePending} while they
+ * have not. Failures answer an {@link OAuthErrorBody} with {@link OAuthDeviceFailureCode}.
+ */
+export const OAUTH_DEVICE_TOKEN_PATH = '/api/auth/device/token';
+
+/** What `POST` {@link OAUTH_DEVICE_CODE_PATH} answers on success. */
+export interface OAuthDeviceCode {
+    deviceCode: string;
+    /** The code the user types at {@link verificationUri}. */
+    userCode: string;
+    verificationUri: string;
+    /** Seconds until the device code expires. */
+    expiresIn: number;
+    /** The least seconds to wait between polls. */
+    interval: number;
+}
+
+/** What `POST` {@link OAUTH_DEVICE_TOKEN_PATH} answers while the user has not approved yet. */
+export interface OAuthDevicePending {
+    /** `slowDown` asks for a longer wait between polls, `interval` being the new one. */
+    status: 'pending' | 'slowDown';
+    /** Seconds to wait before polling again, when GitHub changed it. */
+    interval?: number;
+}
+
+/** The `error` codes of the Device Flow endpoints beyond the generic Worker ones. */
+export type OAuthDeviceFailureCode = 'unknown_app' | 'expired_token' | 'access_denied';
+
+/**
+ * What an organisation's own OAuth App's client ID looks like: `Ov23` and 16 letters or digits, or the 20 lowercase
+ * hex characters of older apps. GitHub App IDs (`Iv1.…`) and client secrets do not match. Examples both this
+ * check and the desktop app's Rust one are tested against: `oauthClientIdExamples.json`.
+ */
+export const OAUTH_APP_CLIENT_ID_PATTERN = /^(?:Ov23[A-Za-z0-9]{16}|[0-9a-f]{20})$/;
+
+/**
+ * Whether a string is the client ID of an OAuth App.
+ * @util
+ * @__NO_SIDE_EFFECTS__
+ */
+export function isOAuthAppClientId(value: string): boolean {
+    return OAUTH_APP_CLIENT_ID_PATTERN.test(value);
+}
 
 /** The app's route GitHub sends the browser back to; it must match the OAuth App's registered callback URL. */
 export const OAUTH_CALLBACK_PATH = '/auth/callback';
@@ -88,6 +152,8 @@ export interface OAuthCredentials {
     refreshToken: string | null;
     /** When the access token expires, in epoch milliseconds; `null` when it never does. */
     expiresAt: number | null;
+    /** The client ID of the organisation's own OAuth App the token came from; `null` for githq's own app. */
+    clientId: string | null;
 }
 
 /** What every Worker auth endpoint answers on failure: a code (GitHub's own, when it is GitHub's error) and why. */

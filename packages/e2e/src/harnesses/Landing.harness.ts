@@ -1,14 +1,18 @@
+import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
+import { SignInPageHarness } from './SignInPage.harness.js';
+
 /**
- * Playwright harness for the landing page (`/` signed out, `LandingScreen.vue`) — "Sign in with GitHub", the
- * banner of a sign-in that did not finish (G1, `SignInBanner.vue`) and the development sign-in
- * (`DevTokenForm.vue`), which only the local build has.
+ * Playwright harness for the landing page (`/` signed out, `LandingScreen.vue`): its headline, "Download the app" and
+ * every "Sign in", each a link to the Sign in page (`/login`, {@link SignInPageHarness}).
  */
 export class LandingHarness {
     readonly root: Locator;
+    private readonly page: Page;
 
     constructor(page: Page) {
+        this.page = page;
         this.root = page.getByRole('main');
     }
 
@@ -18,8 +22,13 @@ export class LandingHarness {
     }
 
     /** The hero's "Sign in with GitHub", the first of the page's two (the other closes the page). */
-    get signInButton(): Locator {
-        return this.root.getByRole('button', { name: 'Sign in with GitHub' }).first();
+    get signInLink(): Locator {
+        return this.root.getByRole('link', { name: 'Sign in with GitHub' }).first();
+    }
+
+    /** "Sign in" in the top bar. */
+    get navSignInLink(): Locator {
+        return this.page.getByRole('banner').getByRole('link', { name: 'Sign in', exact: true });
     }
 
     /** The hero's "Download the app", the first of the page's two (the other closes the page). */
@@ -32,25 +41,24 @@ export class LandingHarness {
         return this.downloadLink.getByTestId(`landing-download-logo-${system}`);
     }
 
-    /** Why the visitor is back from a sign-in (G1): cancelled, failed, signed out. */
-    get banner(): Locator {
-        return this.root.getByRole('status');
+    /**
+     * Opens the Sign in page through the top bar's "Sign in", keeping where the landing page's address says to go
+     * after signing in — once the page has taken it into its links (the prerendered page's carry none).
+     */
+    async openSignIn(): Promise<SignInPageHarness> {
+        const query = new URL(this.page.url()).searchParams;
+        if (query.has('next') || query.has('return_to')) {
+            await expect(this.navSignInLink).toHaveAttribute('href', /[?&](next|return_to)=/);
+        }
+
+        await this.navSignInLink.click();
+        const signInPage = new SignInPageHarness(this.page);
+        await expect(signInPage.heading).toBeVisible();
+        return signInPage;
     }
 
-    /** The banner's "Try again". */
-    get tryAgainButton(): Locator {
-        return this.banner.getByRole('button', { name: 'Try again' });
-    }
-
-    /** The banner's dismiss button. */
-    get dismissButton(): Locator {
-        return this.banner.getByRole('button', { name: 'Dismiss' });
-    }
-
-    /** Signs in with a pasted token (the development sign-in). */
+    /** Signs in with a pasted token: the Sign in page's development sign-in, reached from here. */
     async signInWithToken(token: string): Promise<void> {
-        await this.root.getByText('Use a token (dev only)').click();
-        await this.root.getByLabel('Token', { exact: true }).fill(token);
-        await this.root.getByRole('button', { name: 'Sign in with token' }).click();
+        await (await this.openSignIn()).signInWithToken(token);
     }
 }

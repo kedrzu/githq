@@ -150,11 +150,21 @@ readingMore:
   en: Reading more…
 commits:
   en: Commits
-openOnGitHub:
-  en: Open on GitHub
 branchesAndTags:
   en: Branches and tags
 workflows:
   en: Workflows
-filterByStateCommand:
-  en: Filter by state…
+goToIssues:
+  en: Go to issues
+goToPullRequests:
+  en: Go to pull requests
+goToCommits:
+  en: Go to commits
+goToWorkflows:
+  en: Go to workflows
+stepSections:
+  en: Previous / next section
+previousSection:
+  en: Previous section
+nextSection:
+  en: Next section

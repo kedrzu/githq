@@ -1,8 +1,8 @@
-<!-- A comment or the description edited in place (`Activity / Comment · editing`, F15): the writer's avatar in the rail's gutter and the Markdown editor with the text, its border in the accent; Cancel (`Escape`) puts the card back unchanged, Update (`Mod+Enter`) saves. A reply in a code thread (`Activity / Code thread · replying`, F10) is the same editor without the gutter, in the thread's reply band: Cancel and Reply. One GitHub did not take opens again with the text and why, under the editor. Left with its text changed, it asks first in its footer (`Activity / Comment · editing, discard?`), as `MarkdownEditor` asks: Keep editing (`Escape`) or Discard (`Enter`). -->
+<!-- A comment or the description edited in place (`Activity / Comment · editing`, F15): the writer's avatar in the rail's gutter and the Markdown editor with the text, its border in the accent; Cancel (`Escape`) puts the card back unchanged, Update (`Mod+Enter`) saves, and waits, dimmed, while a file attached to it uploads. A reply in a code thread (`Activity / Code thread · replying`, F10) is the same editor without the gutter, in the thread's reply band: Cancel and Reply; a code thread's comment edited in place (`Review / Comment · editing`, `inline`) has none either, under the comment's own avatar and meta line. One GitHub did not take opens again with the text and why, under the editor. Left with its text changed, it asks first in its footer (`Activity / Comment · editing, discard?`), as `MarkdownEditor` asks: Keep editing (`Escape`) or Discard (`Enter`). -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { CircleAlert } from 'lucide-vue-next';
-import { computed, onMounted, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
 import Avatar from '@/components/Avatar.vue';
@@ -36,6 +36,8 @@ const props = defineProps<{
   autofocus?: boolean;
   /** Its text is not what the edit started with, or GitHub did not take it: leaving it asks first. */
   changed?: boolean;
+  /** In place under a code thread's comment's meta line, which has the avatar already: no gutter of its own. */
+  inline?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -47,6 +49,9 @@ const emit = defineEmits<{
 const text = defineModel<string>('text', { required: true });
 /** Its footer asks whether to discard the changes; the thread asks it too when the user leaves the item. */
 const asking = defineModel<boolean>('asking', { default: false });
+
+/** An attachment is still uploading: the text holds its placeholder, so it is not saved yet. */
+const uploading = ref(false);
 
 const SAVE_KEY = 'Mod+Enter';
 const LABELS = {
@@ -78,7 +83,7 @@ function canSave() {
 }
 
 function save() {
-  if (canSave() && !asking.value) {
+  if (canSave() && !asking.value && !uploading.value) {
     emit('save');
   }
 }
@@ -100,9 +105,9 @@ function onEscape(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div :class="kind === 'reply' ? css.commentEditor_reply : css.commentEditor">
+  <div :class="kind === 'reply' || inline ? css.commentEditor_reply : css.commentEditor">
     <div
-      v-if="kind !== 'reply'"
+      v-if="kind !== 'reply' && !inline"
       :class="css.commentEditor_gutter"
     >
       <Avatar
@@ -117,6 +122,7 @@ function onEscape(event: KeyboardEvent) {
         ref="editor"
         v-model="text"
         v-model:asking="asking"
+        v-model:uploading="uploading"
         :class="css.commentEditor_editor"
         :repository="repository"
         :item-number="itemNumber"
@@ -130,7 +136,7 @@ function onEscape(event: KeyboardEvent) {
       >
         <template #footer>
           <Button
-            size="compact"
+            size="md"
             kbd="Escape"
             keyshortcuts="Escape"
             @click="leave"
@@ -138,11 +144,11 @@ function onEscape(event: KeyboardEvent) {
             {{ t(l.cancel) }}
           </Button>
           <Button
-            size="compact"
+            size="md"
             variant="primary"
             :kbd="SAVE_KEY"
             :keyshortcuts="formatAriaKeyShortcuts(SAVE_KEY)"
-            :unavailable="!canSave()"
+            :unavailable="!canSave() || uploading"
             @click="save"
           >
             {{ saveLabel ?? t(labels.save) }}

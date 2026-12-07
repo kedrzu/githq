@@ -5,6 +5,7 @@ import { getPendingComments } from '@/review/writing/getPendingComments.js';
 import { idleReviewWriting } from '@/testing/idleReviewWriting.js';
 import { SAMPLE_NOW } from '@/testing/sampleMyWork.js';
 import { DRAFT_THREAD, PENDING_REVIEW, REVIEW_VIEWER } from '@/testing/sampleReviews.js';
+import { withReadingCursor } from '@/testing/withReadingCursor.js';
 
 import ItemThreadPendingReview from './ItemThreadPendingReview.vue';
 
@@ -36,7 +37,7 @@ type Story = StoryObj<typeof meta>;
 /** `Activity / Review · pending`: amber, its comment "Pending", the pending toolbar at its foot. */
 export const Pending: Story = {};
 
-/** Submitting it was refused: the toolbar turns red with why, Edit review… and Try again. */
+/** Submitting it was refused: the toolbar turns red with why, Edit review and Try again. */
 export const SubmitRefused: Story = {
     args: {
         writing: {
@@ -53,3 +54,6 @@ export const SubmitRefused: Story = {
         },
     },
 };
+
+/** `Activity / Review · pending, current`: the reading cursor on the draft, its head tinted, the amber border kept. */
+export const Current: Story = { decorators: [withReadingCursor('draftReview')] };

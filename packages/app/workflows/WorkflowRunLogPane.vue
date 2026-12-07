@@ -1,11 +1,14 @@
-<!-- A run's log pane (actions W4a): the job, how far its log is and the toggles of how it shows on top, whatever the log's state, the job's log (`WorkflowJobLog`) — or what stands in for it — and the key hints along the bottom, those that lead somewhere: none past retention, none for errors with no error marker, a search's own while one is open (W4b, W4c), and with its field focused only the field's. In its place: placeholder lines while it is read (W4e); the job still running, its log landing here by itself once it finishes (W4j); past GitHub's retention, with the failed step named (W4g); a read that failed, with GitHub's real answer and Enter to try again (W4i); a log the desktop app refused, which says so and can be tried again, or one too big for it, which GitHub is the way to and nothing tries again; a job that never ran, skipped or cancelled before it started, with its conclusion. A failure stays in here: the jobs and every other job's log keep working. -->
+<!-- A run's log pane (actions W4a): the job, how far its log is and the toggles of how it shows on top, whatever the log's state, the job's log (`WorkflowJobLog`) — or what stands in for it — and the key hints along the bottom, those that lead somewhere: none past retention, none for errors with no error marker, a search's own while one is open (W4b, W4c), and with its field focused only the field's. In its place: placeholder lines while it is read (W4e); the job still running, its log landing here by itself once it finishes (W4j); past GitHub's retention, with the failed step named (W4g); a read that failed, with GitHub's real answer and Enter to try again (W4i); a log the desktop app refused, which says so and can be tried again, or one too big for it, which GitHub is the way to and nothing tries again; a job that never started, skipped or cancelled before it did, with its conclusion and runner in the head and its conclusion again under the message. Above the log or what stands in for it, the job's failures and warnings (`WorkflowAnnotations`, W57, W58, W65). "Re-run job" (the same as ⌘K's, no key: D10) for a finished job, where the user may change the repository's runs: an `sm` tool after the job's size in the head (W58), an `md` action beside "Open on GitHub" for a job that never started (W57). A failure stays in here: the jobs and every other job's log keep working. -->
 <script lang="ts" setup>
+import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { CircleSlash, FileX, Ghost, Github, Hourglass, RotateCw, ShieldX, Unplug } from 'lucide-vue-next';
 import type { LucideIcon } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
+import * as definitions from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Kbd from '@/components/Kbd.vue';
@@ -13,12 +16,15 @@ import Skeleton from '@/components/Skeleton.vue';
 import SkeletonBar from '@/components/SkeletonBar.vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { formatDuration } from '@/utils/formatDuration.js';
+import type { TypographyRoleValues } from '@/typography/readTypography.js';
+import type { CodeFontId } from '@/typography/typographyCatalog.js';
 import { getElapsedUnit } from '@/utils/getElapsedUnit.js';
 
 import type { WorkflowLogPane } from './buildWorkflowRun.js';
 import type { LogMatches } from './utils/findLogMatches.js';
 import { getJobMark } from './utils/getJobMark.js';
 import type { LogLineAddress } from './utils/logLineHash.js';
+import WorkflowAnnotations from './WorkflowAnnotations.vue';
 import WorkflowJobLog from './WorkflowJobLog.vue';
 import WorkflowLogToolbar from './WorkflowLogToolbar.vue';
 import * as l from './WorkflowRunLogPane.loc.js';
@@ -34,6 +40,10 @@ const props = defineProps<{
   runCreatedAt: string | null;
   /** Epoch ms the ages are counted to. */
   now: number;
+  /** The Code role as drawn, which the log is in. */
+  codeTypography: TypographyRoleValues<CodeFontId>;
+  /** The user may change the repository's runs and the run has finished (`canChangeRuns`): a finished job can be re-run. */
+  canRerunJob?: boolean;
 }>();
 
 /** What is searched for in the log; `null` with the search closed. It outlives one job's log, as the pane does. */
@@ -46,6 +56,8 @@ const emit = defineEmits<{
   openOnGitHub: [];
   /** "Try again" was pressed. */
   retry: [];
+  /** "Re-run job" was pressed: the job showing. */
+  rerunJob: [job: GitHubWorkflowJob];
 }>();
 
 /** A hint along the bottom: the keys, and what they do. */
@@ -96,7 +108,7 @@ const size = computed(() => {
     case 'refused':
       return t(l.notLoaded);
     case 'neverRan':
-      return getConclusion(pane);
+      return [getConclusion(pane), ...pane.job.labels].join(' · ');
     default:
       return assertNever(pane);
   }
@@ -120,7 +132,7 @@ const message = computed((): LogMessage | null => {
         title: t(l.tooLargeTitle, { job: pane.job.name }),
         text: t(l.tooLargeText),
         detail: t(l.tooLargeDetail, { id: pane.job.id }),
-        gitHubLabel: t(l.openOnGitHub),
+        gitHubLabel: t(definitions.openOnGitHub.title),
       };
     case 'refused':
       return {
@@ -129,7 +141,7 @@ const message = computed((): LogMessage | null => {
         title: t(l.failedTitle, { job: pane.job.name }),
         text: t(l.refusedText),
         detail: t(l.refusedDetail, { id: pane.job.id }),
-        gitHubLabel: t(l.openOnGitHub),
+        gitHubLabel: t(definitions.openOnGitHub.title),
       };
     case 'neverRan':
       return {
@@ -138,7 +150,7 @@ const message = computed((): LogMessage | null => {
         title: t(l.neverRanTitle, { job: pane.job.name }),
         text: t(l.neverRanText),
         detail: t(l.neverRanDetail, { conclusion: getConclusion(pane) }),
-        gitHubLabel: t(l.openOnGitHub),
+        gitHubLabel: t(definitions.openOnGitHub.title),
       };
     default:
       return assertNever(pane);
@@ -146,24 +158,32 @@ const message = computed((): LogMessage | null => {
 });
 
 const canRetry = computed(() => props.pane.kind === 'failed' || props.pane.kind === 'refused');
+/** The job showing, when "Re-run job" is offered for it. */
+const rerunnableJob = computed(() => {
+  const { job } = props.pane;
+  return props.canRerunJob && job?.status === 'completed' ? job : null;
+});
 const hints = computed((): readonly KeyHint[] => {
   const { pane } = props;
-  const job = { keys: ['Alt+J', 'Alt+K'], label: t(l.job) };
-  const gitHub = { keys: ['O'], label: t(l.gitHub) };
+  const job = { keys: [keyOf(definitions.nextJob), keyOf(definitions.previousJob)], label: t(l.job) };
+  const gitHub = { keys: [keyOf(definitions.openOnGitHub)], label: t(l.gitHub) };
   if (pane.kind !== 'ready') {
-    return canRetry.value ? [{ keys: ['Enter'], label: t(l.tryAgain) }, job, gitHub] : [job, gitHub];
+    return canRetry.value
+      ? [{ keys: [keyOf(definitions.tryAgain)], label: t(l.tryAgain) }, job, gitHub]
+      : [job, gitHub];
   }
 
-  const step = { keys: ['Shift+J', 'Shift+K'], label: t(l.step) };
-  const errors = pane.log.errors.length > 0 ? [{ keys: ['E'], label: t(l.error) }] : [];
+  const step = { keys: [keyOf(definitions.nextStep), keyOf(definitions.previousStep)], label: t(l.step) };
+  const errors = pane.log.errors.length > 0 ? [{ keys: [keyOf(definitions.nextError)], label: t(l.error) }] : [];
+  const lines = [keyOf(definitions.next), keyOf(definitions.previous)];
   if (query.value === null) {
     return [
-      { keys: ['J', 'K'], label: t(l.line) },
+      { keys: lines, label: t(l.line) },
       step,
       job,
       ...errors,
-      { keys: ['/'], label: t(l.search) },
-      { keys: ['Space'], label: t(l.fold) },
+      { keys: [keyOf(definitions.searchLog)], label: t(l.search) },
+      { keys: [keyOf(definitions.fold)], label: t(l.fold) },
       gitHub,
     ];
   }
@@ -179,21 +199,21 @@ const hints = computed((): readonly KeyHint[] => {
 
   if (inOnlyMatches) {
     return [
-      { keys: ['J', 'K'], label: t(l.match) },
-      { keys: ['Enter'], label: t(l.showInFullLog) },
-      { keys: ['Space'], label: t(l.openGap) },
+      { keys: lines, label: t(l.match) },
+      { keys: [keyOf(definitions.enterMatch)], label: t(l.showInFullLog) },
+      { keys: [keyOf(definitions.fold)], label: t(l.openGap) },
       job,
       gitHub,
     ];
   }
 
   return [
-    { keys: ['N'], label: t(l.nextMatch) },
-    { keys: ['Shift+N'], label: t(l.previousMatch) },
+    { keys: [keyOf(definitions.nextMatch)], label: t(l.nextMatch) },
+    { keys: [keyOf(definitions.previousMatch)], label: t(l.previousMatch) },
     ...errors,
     step,
     job,
-    { keys: ['Y'], label: t(l.copyLineLink) },
+    { keys: [keyOf(definitions.copyLineLink)], label: t(l.copyLineLink) },
     gitHub,
   ];
 });
@@ -237,7 +257,7 @@ function getGoneMessage(pane: Extract<WorkflowLogPane, { kind: 'gone' }>): LogMe
     title: t(l.goneTitle),
     text: failedStep ? `${t(l.goneFailedAt, { step: failedStep.name })} ${retention}` : retention,
     detail: t(l.goneDetail, { days }),
-    gitHubLabel: t(l.openOnGitHub),
+    gitHubLabel: t(definitions.openOnGitHub.title),
   };
 }
 
@@ -252,7 +272,7 @@ function getFailedMessage(pane: Extract<WorkflowLogPane, { kind: 'failed' }>): L
       httpStatus === null
         ? t(l.failedNoAnswerDetail, { id: job.id })
         : t(l.failedDetail, { id: job.id, status: httpStatus }),
-    gitHubLabel: t(l.openOnGitHub),
+    gitHubLabel: t(definitions.openOnGitHub.title),
   };
 }
 </script>
@@ -273,14 +293,49 @@ function getFailedMessage(pane: Extract<WorkflowLogPane, { kind: 'failed' }>): L
       :run-id="runId"
       :size="size"
       :address="lineAddress"
+      :code-typography="codeTypography"
       @matches="matches = $event"
       @search-field-focus="searchFieldFocused = $event"
-    />
-    <WorkflowLogToolbar
-      v-else
-      :job="pane.job?.name ?? null"
-      :size="size"
-    />
+    >
+      <template #tools>
+        <Button
+          v-if="rerunnableJob"
+          variant="ghost"
+          size="sm"
+          :icon="definitions.rerunJob.icon"
+          tid="workflow-log-rerun-job"
+          @click="emit('rerunJob', rerunnableJob)"
+        >
+          {{ t(definitions.rerunJob.title) }}
+        </Button>
+      </template>
+      <template #head>
+        <WorkflowAnnotations :annotations="pane.annotations" />
+      </template>
+    </WorkflowJobLog>
+    <template v-else>
+      <WorkflowLogToolbar
+        :job="pane.job?.name ?? null"
+        :size="size"
+      >
+        <template #tools>
+          <Button
+            v-if="rerunnableJob && pane.kind !== 'neverRan'"
+            variant="ghost"
+            size="sm"
+            :icon="definitions.rerunJob.icon"
+            tid="workflow-log-rerun-job"
+            @click="emit('rerunJob', rerunnableJob)"
+          >
+            {{ t(definitions.rerunJob.title) }}
+          </Button>
+        </template>
+      </WorkflowLogToolbar>
+      <WorkflowAnnotations
+        :key="pane.job?.id"
+        :annotations="pane.annotations"
+      />
+    </template>
     <div
       v-if="pane.kind === 'loading'"
       :class="css.workflowRunLogPane_placeholders"
@@ -315,20 +370,27 @@ function getFailedMessage(pane: Extract<WorkflowLogPane, { kind: 'failed' }>): L
           <Button
             v-if="canRetry"
             variant="secondary"
-            size="sm"
             :icon="RotateCw"
-            kbd="Enter"
-            keyshortcuts="Enter"
+            :kbd="keyOf(definitions.tryAgain)"
+            :keyshortcuts="keyOf(definitions.tryAgain)"
             @click="emit('retry')"
           >
             {{ t(l.tryAgain) }}
           </Button>
           <Button
+            v-if="rerunnableJob && pane.kind === 'neverRan'"
             variant="secondary"
-            size="sm"
+            :icon="definitions.rerunJob.icon"
+            tid="workflow-log-rerun-job"
+            @click="emit('rerunJob', rerunnableJob)"
+          >
+            {{ t(definitions.rerunJob.title) }}
+          </Button>
+          <Button
+            variant="secondary"
             :icon="Github"
-            kbd="O"
-            keyshortcuts="O"
+            :kbd="keyOf(definitions.openOnGitHub)"
+            :keyshortcuts="keyOf(definitions.openOnGitHub)"
             @click="emit('openOnGitHub')"
           >
             {{ message.gitHubLabel }}
@@ -359,7 +421,7 @@ function getFailedMessage(pane: Extract<WorkflowLogPane, { kind: 'failed' }>): L
         v-if="!searchFieldFocused"
         :class="css.workflowRunLogPane_hint"
       >
-        <Kbd keys="?" />
+        <Kbd :keys="keyOf(definitions.help)" />
         {{ t(l.allKeys) }}
       </span>
     </div>

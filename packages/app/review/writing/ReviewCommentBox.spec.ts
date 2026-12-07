@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './ReviewCommentBox.stories.js';
 
-const { DraftOpen, Empty, Reply, ReplyDraftFound, SingleFirst, WithSuggestion } = composeStories(stories);
+const { DraftOpen, Empty, Reply, ReplyDraftFound, SingleFirst, Uploading, WithSuggestion } = composeStories(stories);
 
 test('⌘↵ and ⌘⇧↵ do what the buttons say, and with a draft open neither is a comment on its own', async () => {
     const onSend = vi.fn();
@@ -28,6 +28,19 @@ test('single keys stay in the field, and Escape on an empty box only says so', a
 
     await userEvent.keyboard('jnvJ');
     await expect.element(page.getByRole('textbox')).toHaveValue('jnvJ');
+});
+
+test('while a file uploads, neither way to send goes, by its button or its key', async () => {
+    const onSend = vi.fn();
+    await Uploading.run({ args: { ...Uploading.args, onSend } });
+
+    await expect.element(page.getByRole('button', { name: 'Comment', exact: true })).toBeDisabled();
+    await expect.element(page.getByRole('button', { name: 'Start a review', exact: true })).toBeDisabled();
+    await userEvent.click(page.getByRole('textbox'));
+    await userEvent.keyboard('{ControlOrMeta>}{Enter}{/ControlOrMeta}');
+    await userEvent.keyboard('{ControlOrMeta>}{Shift>}{Enter}{/Shift}{/ControlOrMeta}');
+
+    expect(onSend).not.toHaveBeenCalled();
 });
 
 test('nothing typed sends nothing', async () => {

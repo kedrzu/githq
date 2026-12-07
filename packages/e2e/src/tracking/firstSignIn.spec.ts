@@ -4,7 +4,7 @@ import { expect, test } from '../fixtures.js';
 import { SAMPLE_TOKEN, SAMPLE_VIEWER } from '../github/sampleViewer.js';
 import { AppShellHarness } from '../harnesses/AppShell.harness.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
-import { LandingHarness } from '../harnesses/Landing.harness.js';
+import { SignInPageHarness } from '../harnesses/SignInPage.harness.js';
 import { SavingScreenHarness } from '../harnesses/SavingScreen.harness.js';
 import { E2E_CLIENT_ID } from '../localApp.js';
 import { answerSettingsRepository, getSettingsWrites } from '../settings/answerSettingsRepository.js';
@@ -35,8 +35,8 @@ test('a first sign-in chooses what to track: the own repositories chosen, not th
         body: "githq's OAuth App on GitHub",
     }));
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
 
     const choice = new FirstSignInHarness(page);
     await expect(page).toHaveURL('/settings/tracking/new');
@@ -78,8 +78,8 @@ test('"Track these" lands on My work at once, before any of the work is in, and 
         organizations: [{ login: 'acme', repositories: [{ nameWithOwner: 'acme/api' }] }],
     });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await expect(firstSignIn.repository(`${LOGIN}/app`)).toBeChecked();
     await page.keyboard.press('ControlOrMeta+Enter');
@@ -111,8 +111,8 @@ test('the first sign-in tracks the own repositories and projects it chose: on My
     sample.world.install(github);
     github.graphql('Viewer', SAMPLE_VIEWER);
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await expect(firstSignIn.repository(SAMPLE_REPOSITORY)).toBeChecked();
     await expect(firstSignIn.project(SAMPLE_PROJECT)).toBeChecked();
@@ -139,8 +139,8 @@ test("the choice's filter also searches GitHub: someone else's repository found 
     sample.world.install(github);
     github.graphql('Viewer', SAMPLE_VIEWER);
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await expect(firstSignIn.repository(SAMPLE_REPOSITORY)).toBeChecked();
 
@@ -179,8 +179,8 @@ test('settings saved on another device are offered instead of the choice: loaded
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerSettingsRepository(github, { exists: true, file: SAVED_ELSEWHERE });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await expect(firstSignIn.root.getByRole('heading', { name: 'Load your saved settings?' })).toBeVisible();
     await expect(firstSignIn.root).toContainText(`in the private repository ${LOGIN}/githq-settings`);
@@ -213,8 +213,8 @@ test('declining the saved settings leads to the choice, with no saving offered, 
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerSettingsRepository(github, { exists: true, file: SAVED_ELSEWHERE });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await firstSignIn.root.getByRole('button', { name: "No, I'll choose here" }).click();
 
@@ -236,8 +236,8 @@ test('a repository named githq-settings that isn’t githq’s says why nothing 
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerSettingsRepository(github, { exists: true, file: null, foreign: true });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await expect(firstSignIn.root).toContainText(
         "You have a repository named githq-settings, but it doesn't hold githq's settings, so nothing was loaded and saving stays off.",
@@ -256,8 +256,8 @@ test('saving is offered unticked; ticked, "Track these" creates the private repo
     github.graphql('Viewer', SAMPLE_VIEWER);
     const repository = answerSettingsRepository(github, { exists: false, file: null });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await expect(firstSignIn.savingChoice).not.toBeChecked();
     await firstSignIn.savingChoice.click();
@@ -280,8 +280,8 @@ test('left unticked, "Track these" creates nothing on GitHub', async ({ page, gi
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerSettingsRepository(github, { exists: false, file: null });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await expect(firstSignIn.savingChoice).not.toBeChecked();
     await firstSignIn.trackButton.click();
@@ -297,8 +297,8 @@ test('"Track these" goes on once: pressed again while it does, nothing happens, 
     github.graphql('Viewer', SAMPLE_VIEWER);
     const repository = answerSettingsRepository(github, { exists: false, file: null });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await firstSignIn.savingChoice.click();
     await expect(firstSignIn.root).toContainText(`then creates ${LOGIN}/githq-settings`);
@@ -343,8 +343,8 @@ test('"Only my repositories" does nothing while "Track these" looks at GitHub: w
     github.graphql('Viewer', SAMPLE_VIEWER);
     const repository = answerSettingsRepository(github, { exists: false, file: null });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await firstSignIn.savingChoice.click();
     await expect(firstSignIn.root).toContainText(`then creates ${LOGIN}/githq-settings`);
@@ -382,8 +382,8 @@ test('with the box ticked and GitHub out of reach, "Track these" stays and says 
     github.graphql('Viewer', SAMPLE_VIEWER);
     answerSettingsRepository(github, { exists: false, file: null });
 
-    await page.goto('/');
-    await new LandingHarness(page).signInWithToken(SAMPLE_TOKEN);
+    await page.goto('/login');
+    await new SignInPageHarness(page).signInWithToken(SAMPLE_TOKEN);
     const firstSignIn = new FirstSignInHarness(page);
     await firstSignIn.savingChoice.focus();
     await page.keyboard.press('Space');

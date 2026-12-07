@@ -24,6 +24,7 @@ test('reads the status, the proposed texts, what the viewer may do and the check
                     {
                         __typename: 'CheckRun',
                         id: 'CR_1',
+                        databaseId: 1,
                         name: 'test',
                         status: 'IN_PROGRESS',
                         conclusion: null,
@@ -69,6 +70,7 @@ test('reads the status, the proposed texts, what the viewer may do and the check
                 kind: 'checkRun',
                 name: 'test',
                 workflow: 'CI',
+                jobId: 1,
                 state: 'pending',
                 cancelled: false,
                 url: 'https://github.com/acme/web/actions/runs/77/job/1',
@@ -83,6 +85,7 @@ test('reads the status, the proposed texts, what the viewer may do and the check
                 kind: 'status',
                 name: 'deploy/preview',
                 workflow: null,
+                jobId: null,
                 state: 'passing',
                 cancelled: false,
                 url: null,

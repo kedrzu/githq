@@ -1,10 +1,2 @@
 checks:
   en: Checks
-failingCount:
-  en: '{count} failing'
-runningCount:
-  en: '{count} running'
-passedCount:
-  en: '{count} passed'
-skippedCount:
-  en: '{count} skipped'

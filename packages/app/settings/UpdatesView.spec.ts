@@ -30,6 +30,7 @@ const {
     ToDevelopmentNothingNewer,
     Installing,
     InstallFailed,
+    WithChangelog,
 } = composeStories(stories);
 
 const STILL_STABLE = "It's older than the build you're on, as expected.";
@@ -171,25 +172,25 @@ for (const [name, story, action] of [
     ['U8: Restart', Ready, 'Restart'],
     ['a failed install: Try again', InstallFailed, 'Try again'],
 ] as const) {
-    test(`${name}, by button and by \`R\`, restarts`, async () => {
+    test(`${name}, by button and by \`⌥R\`, restarts`, async () => {
         const onRestart = vi.fn();
         await story.run({ args: { ...story.args, onRestart } });
 
         await userEvent.click(page.getByRole('button', { name: action }));
         expect(onRestart).toHaveBeenCalledTimes(1);
 
-        await userEvent.keyboard('r');
+        await userEvent.keyboard('{Alt>}r{/Alt}');
         expect(onRestart).toHaveBeenCalledTimes(2);
     });
 }
 
-test('with nothing to restart into there is no button and `R` does nothing', async () => {
+test('with nothing to restart into there is no button and `⌥R` does nothing', async () => {
     const onRestart = vi.fn();
     await Installing.run({ args: { ...Installing.args, onRestart } });
 
     await expect.element(page.getByRole('button', { name: 'Restart' })).not.toBeInTheDocument();
     await expect.element(page.getByText(matchText('Installing githq 0.2.1…'))).toBeVisible();
-    await userEvent.keyboard('r');
+    await userEvent.keyboard('{Alt>}r{/Alt}');
     expect(onRestart).not.toHaveBeenCalled();
 });
 
@@ -294,4 +295,17 @@ test('a Development build already on Stable goes back to Development with no dia
 
     expect(onSetStream).toHaveBeenCalledExactlyOnceWith('development');
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+});
+
+test("U41: ↑↓ on the stream's choice move that choice, not the changelog's folds below it", async () => {
+    await WithChangelog.run();
+    const latest = page.getByRole('button', { name: /^githq 0\.2\.0/ });
+
+    await userEvent.click(page.getByRole('radio', { name: /^Stable/ }));
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(latest).not.toHaveFocus();
+
+    await userEvent.click(page.getByRole('heading', { name: 'Changelog' }));
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(latest).toHaveFocus();
 });

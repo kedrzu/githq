@@ -13,9 +13,10 @@ import StackPlaces from './StackPlaces.vue';
 
 test('a square opened while the row stays mounted (`J`, `K` in the panel) is brought into view', async () => {
     const currentId = ref(SYNC_ENGINE_STACK[0]!.id);
+    const { name, pips } = sampleStackDescription(SYNC_ENGINE_STACK);
     mount(() =>
         h('div', { style: 'display: flex; width: 160px; height: 36px' }, [
-            h(StackPlaces, { pips: sampleStackDescription(SYNC_ENGINE_STACK).pips, currentId: currentId.value }),
+            h(StackPlaces, { name, pips, currentId: currentId.value }),
         ]),
     );
     const places = page.getByRole('list').element();

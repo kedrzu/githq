@@ -16,6 +16,9 @@ than one owner, so classic would be required). App type: [D3](#d3).
 Consistent with the AGENTS.md principle "no server of our own for task data": the service never sees task data.
 Update 2026-11-13: GitHub's OAuth App tokens expire after 8 hours (on by default for apps created after 2026-08-14),
 so the service also trades the refresh token for new ones, for the web and the desktop app alike ([#273](https://github.com/kedrzu/githq/issues/273)).
+Update 2026-12-01: on the web the service also passes on the two Device Flow requests of a sign-in through an
+organization's own OAuth App ([D50](#d50)), which GitHub answers with no CORS. It has no secret for them, stores nothing
+and logs no code or token; the token passes through it once, as with githq's own app's code exchange.
 
 ### D2
 
@@ -45,6 +48,8 @@ new orgs) hide their private resources until an owner approves githq.
 
 Rejected: GitHub App. Would win if users mostly worked inside orgs that install apps anyway and cared more
 about least privilege than about a complete view. Could return later as an optional least-privilege mode.
+Update 2026-12-01: for an org with OAuth app access restrictions that won't approve githq, its own OAuth App is the
+second way in: everyone signs in through it with its client ID, by Device Flow ([D50](#d50)).
 
 ### D4
 
@@ -329,6 +334,10 @@ sign-in has no download step.
 
 ### D21
 
+Superseded 2026-12-01 by [D50](#d50): every "Sign in" on the landing page opens the Sign in page at `/login` (G32), and a
+cancelled or failed sign-in comes back there (G33), not to the landing page. The line under the buttons was already gone
+([D35](#d35)).
+
 There is no sign-in screen of our own on the web: "Sign in with GitHub" on the landing page (githq.dev) goes
 straight to GitHub's consent screen. Supersedes G1b in [D20](#d20) (user, 2026-10-31: the landing page now
 says what githq is, so a screen between it and GitHub only adds a click). What G1b explained moves:
@@ -341,8 +350,7 @@ says what githq is, so a screen between it and GitHub only adds a click). What G
   dismissible banner and "Try again" (screen G1, formerly G1c);
 - a visitor who already holds a token goes from githq.dev straight into the app.
 
-The desktop app keeps its own screen before signing in (S1): it has no landing page in front of the Device
-Flow.
+The desktop app keeps its own screen before signing in (S1): it has no landing page in front of its sign-in.
 
 ### D22
 
@@ -379,23 +387,36 @@ the installable PWA with extra steps. Would win if releasing the shell became a 
   app (the token passes through our server); a loopback web flow (needs the client secret embedded in the app);
   reusing `gh auth token` (gh's default token lacks `project` and carries broader scopes such as `gist` and
   `workflow`).
-- **Its own screen before signing in (S1).** The desktop app has no landing page in front of the Device Flow
+  Update 2026-12-01: the native Device Flow takes the client ID per attempt, the compiled-in one or an organization's
+  own OAuth App's ([D50](#d50)); Rust talks to GitHub directly and githq.dev plays no part in the sign-in.
+  Update 2026-12-02: through githq's own app the desktop signs in in the system browser over a loopback redirect
+  (RFC 8252): GitHub sends the browser back to `http://127.0.0.1:<random port>/auth/callback`, where Rust listens for
+  that attempt only, and the Worker's `POST /api/auth/desktop/token` trades the code with the secret and a PKCE
+  verifier the app kept. The browser tab lands on `githq.dev/auth/desktop` (G36–G38); the window shows S10–S12 in
+  place of S2 and S3. Why: since [#274](https://github.com/kedrzu/githq/issues/274) the app renews its token through the
+  Worker, which holds the secret, so the reasons above for Device Flow (no secret in the app, githq.dev plays no part,
+  the token never passes our server) no longer held and Device Flow only cost clicks. The loopback flow rejected above
+  needed the secret in the app; the Worker's exchange doesn't. The token passes through the Worker once, as on the web,
+  and is kept in the keychain and renewed as before. Device Flow stays only for an organization's own OAuth App
+  ([D50](#d50)), and the native one takes no compiled-in client ID. Rejected: a deep link back into the app through a
+  githq.dev page (the browser asks "Open githq?", unreliable on Linux, another app can register `githq://`).
+  [The decision record](../../decisions/desktop-signs-in-in-the-browser-over-a-loopback-redirect.md).
+- **Its own screen before signing in (S1, drawn as S5 since [D50](#d50)).** The desktop app has no landing page in front of its sign-in
   ([D21](#d21)), so S1 stands on its own rather than reusing a web screen, which no longer exists: its explanation,
   layout and copy live in `desktop/DesktopSignIn.vue`. The desktop build prerenders nothing, so `/` in its window is
   `index.html`, the app shell, and signed out home shows S1 at `/`, with `/login` and every other address of the
   app leading there as on the web.
 - **Architecture "A — minimal interface"** (owner, at planning). The SPA builds for a third target,
-  `GITHQ_TARGET=desktop` (define `__DESKTOP__`, output `.output-desktop`), and the web builds drop the desktop
-  code entirely (`checkProductionBuild.ts` asserts it). All desktop code lives in `packages/app/desktop/` and comes
-  in through one gate, `installDesktop` from `plugins/iocPlugin.ts`, plus five `__DESKTOP__` choices (the signed-out
-  home page, the status bar's update segment, the organisation-approval URL, the GitHub hand-off page and the macOS
-  window controls). The native
-  bridge (`desktop/NativeBridge.ts`) talks to `window.__TAURI_INTERNALS__` directly, with no `@tauri-apps/*`
-  packages in the SPA. The Device Flow, the keychain, opening links and the updater are Rust commands in
-  `packages/desktop/src-tauri`. The token reaches `AuthStore` through a `TokenVault` seam: `localStorage` on the
-  web, as before, and the native store on desktop. Rejected: a flexible "host contributions" design, where the
-  shell registers services and UI into the app (more surface than four choices need); and a shim shaped like
-  `Storage` for the token (it would hide that the desktop store is asynchronous and may be unavailable).
+  `GITHQ_TARGET=desktop` (define `__DESKTOP__`, output `.output-desktop`), and the web builds drop the desktop code
+  entirely (`checkProductionBuild.ts` asserts it). All desktop code lives in `packages/app/desktop/` and comes in
+  through one gate, `installDesktop` from `plugins/iocPlugin.ts`, plus five `__DESKTOP__` choices (the signed-out home
+  page, the status bar's update segment, the organisation-approval URL, the GitHub hand-off page and the macOS window
+  controls). The native bridge (`desktop/NativeBridge.ts`) talks to `window.__TAURI_INTERNALS__` directly, with no
+  `@tauri-apps/*` packages in the SPA. The Device Flow, the sign-in's loopback listener, the keychain, opening links and
+  the updater are Rust commands in `packages/desktop/src-tauri`. The token reaches `AuthStore` through a `TokenVault`
+  seam: `localStorage` on the web, as before, and the native store on desktop. Rejected: a flexible "host contributions"
+  design, where the shell registers services and UI into the app (more surface than four choices need); and a shim
+  shaped like `Storage` for the token (it would hide that the desktop store is asynchronous and may be unavailable).
 - **macOS window controls over the sidebar.** On a Mac the window has no title bar of its own: the controls sit in a
   36px strip along the top of the sidebar, and the rail is 80px there, not 56px, to hold them (owner, 2026-11-01).
   With no title bar the page says what moves the window (`shell/windowControls.ts`): that strip, each screen's top
@@ -408,7 +429,8 @@ the installable PWA with extra steps. Would win if releasing the shell became a 
 - **The window stays on the app.** Every address outside the app opens in the system browser: the page
   intercepts links and the `Browser` service, and the window's `on_navigation`/`on_new_window` handlers back it
   up. The content security policy allows `connect-src` only to `api.github.com` and to githq.dev, whose Worker
-  revokes the token on signing out (it alone holds the OAuth App's secret), and images only from GitHub's hosts.
+  trades the sign-in's code, renews the token and revokes it on signing out (it alone holds the OAuth App's secret),
+  and images only from GitHub's hosts.
 - **Links open in the app** (owner, 2026-11-06). The app registers `githq://`, where `githq://<path>` is the app's
   `/<path>`, and runs as a single instance. A signed macOS build also takes `https://githq.dev/...` as a Universal Link,
   and a githq.dev link inside the window stays in it. Every other browser hands off through an opt-in on the web.
@@ -445,6 +467,12 @@ the installable PWA with extra steps. Would win if releasing the shell became a 
 
 > **Checked 2026-10-12:** the Device Flow needs no client secret, and its endpoints answer no CORS, so it runs
 > from the native side, not the webview. Evidence under [Q1](#q1).
+
+> **Checked 2026-12-01 (GitHub Docs, "Creating an OAuth app" and "Authorizing OAuth apps"):** an OAuth App takes up
+> to 10 callback URLs; for a loopback address "The `redirect_uri` does not need to match the port specified in the
+> callback URL for the app", while the same page's section on wildcards says the port must match. Checked 2026-12-02 against
+> the development OAuth App: a random port (53211) was redirected to, so it need not match; PKCE is S256 only, `code_verifier` is required when a challenge was sent, and the
+> exchange still requires `client_secret`.
 
 > **Checked 2026-10-31 (live, Task 1 of the plan, macOS):** the built desktop app opened a deep path directly,
 > so Tauri v2 serves `index.html` for unknown asset paths (the fallback added in tauri commit 8a7921e, 2021), and
@@ -515,9 +543,9 @@ Settled while building it (PR #82, 2026-11-02):
 ### D25
 
 Settings lists **only what is tracked**, and adding is a **separate picker** (owner, 2026-11-02). Repositories and
-Projects each show the tracked ones grouped by owner, without ticks or an owner filter (the list is short), and a row
+Projects each show the tracked ones grouped by owner (since 2026-11-19 flat, in the user's order: [D44](#d44)), without ticks or an owner filter (the list is short), and a row
 opens that repository's or project's settings page (T16), because each now has settings of its own. Each row untracks
-with one button (⌫). "Track repositories" / "Track projects", or a group's "Track more", opens a picker with search,
+with one button (⌫). "Track repositories" / "Track projects", or a group's "Track more" (gone with the groups, D44), opens a picker with search,
 owner filter and multi-select; it commits on its own button, so the staged save and the Pending changes bar of D24 are
 gone from Settings. First sign-in keeps its chooser (G2). Replaces the Settings half of D24. Screens G8, T17.
 The picker is **the first sign-in chooser in a modal of its own** (owner, 2026-11-02), not a palette shaped like the
@@ -666,8 +694,9 @@ took that Enter and made the app's screen harder to reach.
 ### D33
 
 **The desktop app's update screens are drawn in `githq.pen`, frame "Desktop · Updates" (U1–U48), following
-[desktop releases](../desktop-releases/DECISIONS.md).** (design agent, 2026-11-04, for the owner to overrule.) What changed is the section
-Changelog, the owner's choice ([D17](../desktop-releases/DECISIONS.md#d17)).
+[desktop releases](../desktop-releases/DECISIONS.md).** (design agent, 2026-11-04, for the owner to overrule.) What changed is the changelog,
+the owner's choice ([D17](../desktop-releases/DECISIONS.md#d17)), a block of the Updates section
+([D20](../desktop-releases/DECISIONS.md#d20)).
 
 - **The outcome of a check started from the palette appears at the right end of the status bar, not in a toast.** That's where
   U1 already speaks and the palette has just closed. Up to date goes away by itself; a failure stays until Try again or
@@ -759,7 +788,7 @@ Lines under the buttons that change with the system: more than the page needs.
 
 ### D36
 
-**The command menu is a tree with a rule for its top** (owner, 2026-11-05). The top holds the current context (the
+**The command menu is a tree with a rule for its top** (owner, 2026-11-05). What the top lists with nothing typed: [D42](#d42). The top holds the current context (the
 actions of the subject, the screen and the screen's repository), what the sidebar shows and what the app proposes now.
 Everything else hangs under a parent.
 
@@ -907,15 +936,270 @@ the dim reference on line 2.
 **Rejected.** The age and avatars ending line 2 after the status (Variant A): one line of facts read left to right, but
 a narrow list cuts the status text to make room for them.
 
+### D42
+
+**The empty command menu holds the context, Recent and Go to** (owner, 2026-11-18). Amends [D36](#d36)'s top. With
+nothing typed the menu lists, in this order: the context's actions (the subject's, the screen's, the screen's
+repository's), unchanged; **Recent**, up to five tracked projects, tracked repositories, issues and pull requests
+opened lately, newest first, never the screen shown or the item opened; and **Go to**, which ends with
+**Repositories** and **Projects**, each with its count, whose levels list the tracked ones alphabetically. The
+tracked repositories, the projects and the app's own actions are found by typing; only what the app proposes now
+(an update to restart into, Update later, What changed) stays listed. Typing finds everything as before. The menu is
+at most 600 px tall on a desktop, a scrolling list keeping its rows clear of the scrollbar. Drawn in `githq.pen`
+(E12–E15 in App · Command menu).
+
+- **Recent is kept in the browser, per user** (`RecentVisitsStore`), forgotten on sign-out: a rebuildable record of
+  what was opened, nothing from GitHub. A project's saved view counts as its project.
+- **The open item's actions stay complete** at the top, however many: acting on what is open is why ⌘K was pressed
+  there; Recent and Go to are a scroll or a word away.
+
+**Why.** Every tracked repository and project listed under the context buried the few rows that fit the moment, and
+a tall menu over the whole window distracted more than it helped.
+
+**Rejected.** Recent with places only (items found by `#` or typing): returning to the issue just read is the common
+case. Capping each group at five rows with "more…": arbitrary cuts. Repositories grouped by owner inside the level: a
+filter-as-you-type list needs no headings.
+
+### D43
+
+**An opened item's page has code review's reading cursor over its thread.** (owner, 2026-11-18.) Drawn in `githq.pen`,
+App · Pull request, F24, F27, F30, F31; the design log is `changelog/reading-cursor.md`. How ↓ ↑ move it, what is marked
+and the linked comment: amended by [D46](#d46).
+
+- **Keys.** ↓ ↑ move the cursor a line (about two), further a repeat the longer the key is held; PageDown PageUp a
+  screen; `[` `]` from comment to comment, `]` unfolding the folded middle before the next one. The actions act on the
+  stop under the cursor: `R` replies in its code thread, else goes to the composer; `.` opens the card's menu; `Q`
+  quotes it; `H` resolves or unresolves its code thread; `W` edits it. Each only where the card's menu or the thread
+  offers it. `?` shows "The thread" first, then the item's other keys and the app's (F30); the card's menu shows `W`
+  beside Edit and `Q` beside Quote reply (F31).
+- **Stops.** The description, each comment and review, each comment of a code thread, the viewer's draft review — the
+  comments `[` `]` step between — and each commit of a push, event line, resolved thread's row and the fold, rows only
+  ↓ ↑ reach. The innermost stop holds the cursor: a review's own card holds it again in its tail after its threads.
+- **The look is Variant A, without an edge mark.** The stop under the cursor takes the current file's look in code
+  review (border and head in the current tones); a comment inside a code thread gets only a tint on its part of the
+  thread card. No mark on the left edge, anywhere.
+- **The cursor itself is invisible.** No caret for where it is inside a tall comment; the stop is marked, the place in
+  it is not.
+- **Only on the page, not on a phone.** In the panel the list beside it keeps ↓ ↑ and `[` `]`, and nothing is marked;
+  a phone has no keys.
+- **One mechanism for every scrolling screen** (`packages/app/reading/`): a screen marks its stops and hooks in, the
+  held-key speed-up shared with code review's line cursor. The commit page and a workflow run's overview use it without
+  stops, ↓ ↑ only scrolling. The other scrolling screens, Settings and the rest, wait for
+  [#367](https://github.com/kedrzu/githq/issues/367): their forms own the arrow keys.
+- **`W` edits, not `E`.** `E` is code review's (expand the hidden lines), and an item can be open over a review, so the
+  two screens share their keys. The free keys checked on the item and every screen sharing its keys were B G H Q W Y Z .
+  ;.
+
+**Why.** On an item's page the thread is what is read, and with no cursor the keys could only scroll it: a reply, a
+quote or a resolve needed the mouse to say which comment. Code review's cursor already answered that for a diff, and
+the same rules on both screens are one thing to learn.
+
+**Rejected** (the owner's pick of Variant A, round 2 of the log). Variant B: a lit segment beside the comment on the
+rail and a faint tint. Variant C: Variant A plus a caret in the gutter for the cursor's place in a tall comment. A 2 px
+mark on the left edge of a code thread's current comment, drawn in round 1.
+
+### D44
+
+**The user orders their tracked projects and repositories by dragging, and Settings lists them in that order.** (owner,
+2026-11-19.) Drawn in `githq.pen`, App · Settings: G8, T17, T20, and the docs figures DOC2, DOC4; the design log is `changelog/reorder-tracked.md`.
+
+- **In the sidebar,** expanded on a computer, a project is dragged among the projects and a repository among the
+  repositories, never across. The row itself moves with the pointer and the others make room, live, as in a sortable
+  list; nothing marks a drop place, so dragging is not drawn. The rail and a phone don't reorder.
+- **In Settings,** Repositories (G8) and Projects (T17) are one flat list each, in the sidebar's order, not grouped by
+  owner: the owner stands in grey before the name. A row is dragged as in the sidebar, or the selected one moved with
+  ⌥↑ ⌥↓. The owner headers go, with their "Track more" and "N of M tracked"; the list's "Track repositories" stays. A
+  phone shows the flat list without reordering. Settings has no owner filter; the pickers (T18, T22) keep theirs and
+  stay grouped by owner, as they list what can be tracked, not the user's order.
+- **One order everywhere.** It is the settings file's order, so it reaches the other tabs and devices, and it is D12's
+  precedence. A reorder on this device survives a sync unless the file was reordered meanwhile, when the file's wins
+  (settings-sync D11).
+
+**Why.** "In the user's order" meant the order things were tracked in, with no way to change it; the sidebar is where
+the order is seen, so that is where it is set. Grouping Settings by owner would show a second order beside it.
+
+**Rejected.** A drop line between rows with the dragged row's place dimmed (round 1, T26 and T27): the owner wants the
+row to move live. Keyboard reordering in the sidebar (the owner: the mouse is enough there; Settings has the keys). A
+separate "order" block in Settings beside the owner groups: two lists of the same things.
+
+### D45
+
+**Buttons follow one guideline, `buttons.md`: four heights, 24 / 32 / 40 / 48 (`sm`, `md`, `lg`, `xl`), chosen by
+what a place is for, and nine variants with one meaning each.** (owner, 2026-11-20.) A place whose purpose is an action
+— a card's, a composer's, a dialog's, the merge panel's, an empty state's — is `md`; dense chrome — toolbars, headers,
+rows, toasts — stays `sm`; a page's single call to action is `lg`. Icon-only buttons share the scale (`sm` 24, `md` 32;
+the rail 38 × 34). One row holds one size and one variant besides its single primary. `compact` (30 px) and `framed`
+are gone; the main action is `primary` everywhere but a sign-in page (`light`). Drawn in `githq.pen`, App ·
+Components (`Button / …`, `Buttons — guideline`); the design log is `changelog/button-system.md`.
+
+**Why.** Sizes had grown screen by screen: five in the code (24, 30, 32, 38, 48), six in the design (22 to 31), and the
+actions clicked most with a mouse — merge, comment, reply — were 24 and 30 px. Primer's 32 for a default control and 40
+for a large one are proven; 24 keeps dense chrome dense.
+
+**Rejected.** 28 / 32 / 40: lists and toolbars lose density for buttons mostly pressed by key. 24 / 36 / 40: an action
+taller than the 32 px fields and dialogs around it. Toasts' actions at `md`: a toast stays light, and its actions are
+pressed by key (⌘Z, Esc); D40's small secondary buttons stand.
+
+### D46
+
+**The reading cursor moves by part of the thread and marks everything around it.** (owner, 2026-11-18.) Amends
+[D43](#d43)'s keys, stops and look; no new drawing, the marks reuse the current-edge, current-header and cursor-tint
+tokens. The design log is `changelog/reading-cursor.md`, round 5.
+
+- **Segments.** The content is cut where the innermost stop changes: a review's head and summary, a code thread's
+  excerpt, each comment, the thread's reply and resolve bands, a commit, an event, the fold. A stretch under 40 px (a
+  card's padding) belongs to the one before it.
+- **A press of ↓ ↑** goes to the next or previous segment when its start is already in the upper (↓) or below the
+  upper (↑) two thirds of what shows, scrolling at most a step to show it; otherwise it scrolls a step and the cursor
+  stays. A step is a quarter of what shows (the docked composer left out), at least 40 px. A short comment takes one
+  press, one taller than the screen several; every press moves the cursor or scrolls, except at the content's end.
+- **Held ↓ ↑** scroll smoothly at 500 px/s from the first repeat to the release. A reading line starts at the cursor's
+  segment (its start going down, its end going up, kept in what shows) and travels with the scroll; the cursor takes
+  each segment the line reaches, so it moves relative to where it was, never to a fixed line on the screen. Nothing
+  snaps on release. Where the content can scroll no further the line goes on at the same pace, so the cursor still
+  reaches the last stops. The pointer does not move the cursor while a key is held.
+- **The whole chain is marked.** A code thread is a stop of its own (`thread:<id>`, a row, so `[` `]` skip it). The
+  cursor on a comment of a code thread marks the comment (tint), its thread (current-edge border) and its review
+  (current-edge border and current-header head); on the thread, the thread and its review. Each is `aria-current`.
+- **The linked comment is only where the cursor starts.** The page opens with the cursor on it, marked as any stop
+  under the cursor, with no accent border; the first move by key, pointer or focus leaves it unmarked. The accent
+  border stays only where no cursor is shown: the panel, a phone, code review.
+- **Key hints.** With the cursor on a code thread or inside it, "Reply…" shows `R` and "Resolve thread" or "Unresolve"
+  `H`; focus inside the thread still shows `R`, as before.
+- **Unchanged:** PageDown PageUp, `[` `]`, the pointer, a wheel scroll's following and the actions; code review's diff
+  cursor and its held-key speed-up; the commit page and a workflow run, where ↓ ↑ only scroll.
+
+**Why.** D43's cursor was an invisible line moved 40 px a press, so most presses showed nothing until a stop's edge
+was crossed; only the innermost stop was marked; the linked comment's border stayed whatever the cursor did; and `R`
+`H` were not shown anywhere.
+
+**Rejected.** Snapping a held key's cursor to a fixed line on the screen: the cursor would jump away from where the
+reader was as the hold begins.
+
+### D47
+
+**Where you are is marked quietly and the same way everywhere.** (owner, 2026-11-21.) Amends [D46](#d46)'s comment tint
+and the accent borders of D44 and D46. The design log is `changelog/focus-highlight.md`; screens F37, F38, CR124.
+
+- **One edge.** A file, a code thread or a comment card under the cursor, focused, or named by the address shows its own
+  border in `current-edge`, the current file's edge. The full accent is no longer a border for any of them, and no edge
+  is drawn that the element doesn't already have.
+- **A code thread's comment reads as on GitHub.** A header row — avatar, author, age, notes, ⋯ — and what it says under
+  it from the same left edge, no indent; a thread's comments are divided by a line in `border`.
+- **The comment under the reading cursor** is tinted `current-tint`, the accent at 6.5 %, over its whole part of the card,
+  divider to divider and edge to edge; the first comment's code excerpt is tinted with it (F37, F38).
+- **Code review's focused thread** shows `H` on Resolve thread or Unresolve as it shows `R` on Reply…, and `H` does it,
+  on a thread shown whole where GitHub lets the viewer.
+
+**Why.** The focused thread's accent border was much brighter than the current file's edge; the old tint (10.2 %)
+behind a comment's text lowered its contrast; the indented body read worse than GitHub's.
+
+**Rejected.** The header row alone tinted (cut the header off from its comment); the dividers around the comment lit,
+or only the thread's border (could not be seen); the tint at 5 % (invisible); 8 % was built first, then made fainter (owner, 2026-11-21).
+
+### D48
+
+**Every app icon sizes "/hq" by one rule, `app-icons.md`: the smaller the icon is shown, the larger the type on its
+tile.** (owner, 2026-11-21.) 54 % of the side up to 32 px, then 4 points less with every doubling: 46 % at 128 px,
+38 % at 512 px. The size it is shown at counts, not its pixels; `icon.icns` and `icon.ico` draw each size for itself.
+A reference set in SVG and PNG is in `docs/assets/app-icons/`.
+
+**Why.** The desktop app's icon was scaled from one 512 px image at 38 %, so "/hq" read small in the Dock and the
+taskbar. The web icons already grew as they shrank (54 %, 44 %, 38 %), by hand; the rule passes through those three
+points, so they don't change.
+
+**Rejected.** Growing the type further below 32 px: at 54 % it already spans 85 % of the tile and would touch its edge.
+
+### D50
+
+**githq also signs in through an OAuth App the user's organization owns, by GitHub's Device Flow with the client ID the
+user gives, on the web and the desktop.** (owner, 2026-11-30; spec `.context/specs/2026-11-30-own-oauth-app.md`, design
+`changelog/own-oauth-app.md`, G20–G35, S5–S9, T31, MB273; why and the options:
+[the decision record](../../decisions/sign-in-through-the-organizations-own-oauth-app.md).)
+
+- **Why.** An organization with OAuth app access restrictions hides its private data from githq until an owner approves
+  it ([D3](#d3)), and people are wary of approving a third-party app. An app the organization owns gets in without
+  approval; one owned by a member's personal account does not.
+- **How.** An owner or app manager creates the app once (`github.com/organizations/<org>/settings/applications/new`),
+  with Device Flow on and expiring user tokens off. Everyone signs in at `/auth/organization-app` with its client ID
+  (`Ov23…` or 20 hex characters), enters the code at github.com/login/device and approves on GitHub's screen, which
+  shows the app's real name and logo. githq never has the app's secret. On the web the Worker passes the two Device
+  Flow requests on ([D1](#d1)); on the desktop Rust asks GitHub directly ([D23](#d23)), for an organization's app only:
+  githq's own app signs in there in the browser, through the Worker (D23's update of 2026-12-02). The session records
+  which app it came through (`clientId`, `null` for githq's own).
+- **Tokens.** Same scopes, `repo project read:org`; a narrower grant is refused. Without the secret githq can't renew
+  or revoke: a grant with a refresh token or an expiry is refused, and signing out doesn't revoke. Settings · Account
+  says so and links to `github.com/settings/connections/applications/<client id>`, as do approval links for such a
+  session. A token GitHub stops accepting ends the session on the organization-app page with the client ID filled in.
+- **Remembered apps.** The device keeps the apps it signed in through (client ID, organization login if given), also
+  after sign-out, for one-click sign-in from the Sign in page; each can be forgotten.
+- **A Sign in page on the web** at `/login`, the same as the desktop's first screen, which every landing "Sign in" opens
+  and failures come back to. Supersedes [D21](#d21).
+- **Accepted costs.** A token stays valid on GitHub after sign-out until revoked there; GitHub keeps 10 tokens per user
+  and app and the 11th sign-in revokes the oldest. githq can't show the app's name before GitHub's screen.
+
+> **Checked 2026-11-30 (GitHub Docs, "About OAuth app access restrictions"):** "Applications that are owned by the
+> organization are automatically given access to the organization's resources."
+
+Rejected: asking for the organization app's client secret (githq would hold an organization's secret, and the point
+is not to need trust in githq); a GitHub App ([D3](#d3): installation still needs an owner, user tokens reach only
+installations, no REST for user-owned Projects); classic PATs in production ([D1](#d1): organizations can restrict
+them, and a long-lived broad credential would sit in the browser); reading the app's name and logo off GitHub's public
+sign-in page (owner: fragile).
+
+### D51
+
+**The Markdown editor attaches images and videos as github.com does, uploading each to GitHub's user attachments:
+through the Worker on the web, from Rust on the desktop.** (owner, 2026-12-01; spec
+`.context/specs/2026-12-01-markdown-editor-attachments.md`, design `changelog/markdown-editor-attachments.md`,
+F39–F44, MB274; why and the options:
+[the decision record](../../decisions/attachments-through-the-worker-and-rust.md).)
+
+- **Endpoint.** `POST https://uploads.github.com/user-attachments/assets?name&content_type&repository_id` with the raw
+  bytes and `Authorization: token <t>` answers `201 {"url": "https://github.com/user-attachments/assets/<uuid>"}`, the
+  URL the Markdown links. It needs write access to the repository; `Bearer` gets a 404.
+- **Web.** GitHub sends no CORS there, so the browser posts to the Worker's `/api/attachments`, which streams the
+  request to GitHub and GitHub's answer back. The user's token passes through githq's server, the first time outside
+  the OAuth exchange ([D1](#d1)); nothing is stored or logged. The Worker checks only the method, a `token` header, a
+  numeric repository id and Content-Length; the file's type is GitHub's to refuse.
+- **Desktop.** Rust uploads straight to GitHub; githq.dev takes no part ([D23](#d23), [D50](#d50)).
+- **Images and video only**, as GitHub accepts (other types answer 422).
+- **Editor.** Closing an editor aborts its uploads; placeholders a closed editor left are removed when one opens. While
+  an upload runs, whatever posts the text waits, including the item view's `⇧X`, which posts the draft before closing.
+  Below WRITE the control is off; a permission GitHub hasn't told allows it.
+
+> **Checked 2026-12-01 (curl):** an upload as above → 201 with the URL; `text/plain` and `application/pdf` → 422
+> "content_type is not included in the list of allowed content types"; `OPTIONS` with an `Origin` → 400, no
+> `Access-Control-*` headers.
+
+Rejected: the Worker for the desktop too (its token would pass through githq.dev); upload on the desktop only;
+committing files to the repository (writes commits, and private repositories' raw URLs don't render); full validation
+in the Worker with a shared type table (owner, 2026-12-01: GitHub refuses a bad type itself).
+
 ## Open questions
+
+### D49
+
+**Text reads in three roles the user sets in Settings › Display: Reading, Code and Interface.** (owner, 2026-11-26.) Drawn in
+`githq.pen`, T28–T30. Reading is what people wrote (descriptions, comments, review threads, the editor), Code is diffs, code in
+comments and job logs, Interface is everything else. Each role takes a font from a short list of self-hosted reading fonts
+(Monaspace among the code ones); Reading and Code also take a size and a line height, Code's in whole pixels. Presets set both
+sizes at once: Compact 13 / 1.5 and 12 / 18 px, Default 14 / 1.5 and 12 / 20 px (GitHub's sizes), Spaced 15 / 1.65 and
+13 / 22 px; a value changed by hand makes it Custom, and a preset drops the hand-made values but keeps the fonts. The job log
+runs 2 px denser than the diff. Interface monospace (SHAs, keys, counts) stays JetBrains Mono whatever the Code font (owner,
+2026-12-02: in another font a key hint drifted off its chip's centre). Saved in
+`settings.json`, applied only in the desktop layout; the phone keeps its fixed type.
+
+**Rejected.** Scaling the interface's sizes: its rows have fixed heights across the app. A setting per screen: too many
+knobs; sizes beside a role's text follow its base instead. Presets only: the owner wanted each value adjustable.
 
 ### D26
 
-Settings is **a column of sections**, as the repository's column layout, rather than tabs along the top (owner,
+Settings is **a column of sections** rather than tabs along the top (owner,
 2026-11-03): Repositories, Projects, Display, Code review, Sync settings, Account, on `1`–`6`, the rows roomy enough to click
 comfortably, with no descriptions (tried, and they looked poor). The page's header holds
 only the section's name, and with a column there is room for more sections, so a setting goes where it belongs: the
-repository layout in Display, what a comment does by default in Code review. Where settings are saved is no longer a
+repository layout in Display (gone since, [git-client D25](../git-client/DECISIONS.md#d25)), what a comment does by default in Code review. Where settings are saved is no longer a
 line on the page but part of the status bar ("Up to date · settings saved in …"). Screens: App · Settings, all of
 them, and the component `Settings / Sections column`.
 

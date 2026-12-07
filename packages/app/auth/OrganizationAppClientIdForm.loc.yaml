@@ -1,0 +1,14 @@
+label:
+  en: Client ID
+hint:
+  en: "An OAuth App's client ID, like Ov23li… Not the client secret: githq never asks for it."
+continue:
+  en: Continue
+empty:
+  en: Paste the client ID from the app's page on GitHub.
+gitHubAppClientId:
+  en: This is a GitHub App's client ID. githq signs in through an OAuth App, whose client ID looks like Ov23li… Create one in step 1.
+clientSecret:
+  en: "This is the client secret. githq doesn't need it: paste the client ID."
+notAClientId:
+  en: This isn't an OAuth App's client ID, which looks like Ov23li… (20 hexadecimal characters for older apps). Copy it from the app's page on GitHub.

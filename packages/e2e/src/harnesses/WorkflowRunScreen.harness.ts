@@ -1,8 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 
 /**
- * Playwright harness for a workflow's run on its own page (`WorkflowRunView.vue`, actions W4a), at
- * `/owner/name/actions/runs/123`: its title, what the run is, its jobs and steps, and the log's pane.
+ * Playwright harness for a workflow's run (`WorkflowRunView.vue`, actions W4a, W66) on its own page, at
+ * `/owner/name/actions/runs/123`, or in the panel beside the Workflows section (`?pane=run&run=…`): which run it is, its
+ * column — the head, the facts, the actions, the jobs and steps — and the log's pane with the job's annotations.
  */
 export class WorkflowRunScreenHarness {
     readonly page: Page;
@@ -10,17 +11,50 @@ export class WorkflowRunScreenHarness {
 
     constructor(page: Page) {
         this.page = page;
-        this.root = page.getByRole('main').getByRole('article');
+        this.root = page
+            .getByRole('main')
+            .getByRole('article')
+            .or(page.getByRole('complementary', { name: 'Opened item' }).getByRole('article'));
     }
 
-    /** The page's title: "Deploy #12". */
-    heading(name: string): Locator {
-        return this.root.getByRole('heading', { name, level: 1 });
+    /** The run, named as its workflow and number: "Deploy #12". */
+    named(name: string): Locator {
+        return this.root.and(this.page.getByRole('article', { name, exact: true }));
     }
 
-    /** What the run is: its state, ref, event, commit and when. */
-    get summary(): Locator {
-        return this.root.getByTestId('workflow-run-summary');
+    /** "Open full screen" (`⇧Enter`), in the panel. */
+    get openFullScreen(): Locator {
+        return this.root.getByRole('button', { name: 'Open full screen', exact: true });
+    }
+
+    /** "Back to the panel" (also in ⌘K), on the run's page while the panel fits. */
+    get backToPanel(): Locator {
+        return this.root.getByRole('button', { name: 'Back to the panel', exact: true });
+    }
+
+    /** What the run is: its title, workflow and number, its state and how long it took. */
+    get head(): Locator {
+        return this.root.getByTestId('workflow-run-head');
+    }
+
+    /** What it ran and why: its workflow, event, branch, pull request, commit, who started it, the attempt. */
+    get facts(): Locator {
+        return this.root.getByTestId('workflow-run-facts');
+    }
+
+    /** The Pull request fact's link, `#N` and the title githq holds: it opens the pull request in githq. */
+    get pullRequest(): Locator {
+        return this.root.getByTestId('workflow-run-pull-request');
+    }
+
+    /** The run's actions under its facts — "Re-run failed jobs", "Re-run all jobs" or "Cancel run" — if offered. */
+    get actions(): Locator {
+        return this.root.getByRole('group', { name: 'Run actions', exact: true });
+    }
+
+    /** The run action named `name`, in the actions under the facts. */
+    action(name: 'Re-run failed jobs' | 'Re-run all jobs' | 'Cancel run'): Locator {
+        return this.actions.getByRole('button', { name, exact: true });
     }
 
     /** The run's overview, where a run with nothing failed opens (W34). */
@@ -51,6 +85,16 @@ export class WorkflowRunScreenHarness {
     /** The button a running job's pane offers to follow it on GitHub. */
     get watchOnGitHub(): Locator {
         return this.root.getByRole('button', { name: /Watch on GitHub/u });
+    }
+
+    /** The selected job's failures and warnings, above its log or what stands in for it. */
+    get annotations(): Locator {
+        return this.root.getByTestId('workflow-annotation');
+    }
+
+    /** "Re-run job" in the selected job's pane, if offered. */
+    get rerunJob(): Locator {
+        return this.root.getByTestId('workflow-log-rerun-job');
     }
 
     /** The scrolling log; none while something stands in for it. */

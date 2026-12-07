@@ -1,5 +1,6 @@
 import type { PullRequestBranchUpdateMethod, PullRequestStatusFieldsFragment } from '@githq/github/generated.gen.js';
 import { rerunFailedJobs } from '@githq/github/rest/rerunFailedJobs.js';
+import { rerunWorkflowJob } from '@githq/github/rest/rerunWorkflowJob.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 
 import { toMergeOptions } from '@/merge/toMergeOptions.js';
@@ -160,6 +161,8 @@ export function createItemEdits(params: CreateItemEditsParams): Edit[] {
             ];
         case 'rerunFailedChecks':
             return item.kind === 'pullRequest' ? [createRerunChecksEdit(item)] : [];
+        case 'rerunJob':
+            return item.kind === 'pullRequest' ? [createRerunJobEdit(item, request)] : [];
         default:
             return assertNever(request);
     }
@@ -397,6 +400,7 @@ function createCommentEdit(params: CreateItemEditsParams, body: string, keptInTh
                     // Read again since it was written: the comment is in what was read.
                     supersededBy: stored => stored.updatedAt >= comment.createdAt,
                     confirmedAt: comment.createdAt,
+                    firstIds: new Map([[comment.id, pending.id]]),
                 },
             };
         },
@@ -735,7 +739,7 @@ interface CreateEnableAutoMergeEditParams {
  */
 function createEnableAutoMergeEdit(params: CreateEnableAutoMergeEditParams): Edit {
     const { item, viewer, now } = params;
-    const { method, title, body } = params.request;
+    const { method, title, body, authorEmail } = params.request;
     const autoMerge: PullRequestAutoMerge = {
         mergeMethod: method,
         enabledAt: now,
@@ -752,6 +756,7 @@ function createEnableAutoMergeEdit(params: CreateEnableAutoMergeEditParams): Edi
                 expectedHeadOid: item.headRefOid,
                 ...(title === undefined ? {} : { commitHeadline: title }),
                 ...(body === undefined ? {} : { commitBody: body }),
+                ...(authorEmail === undefined ? {} : { authorEmail }),
             });
             const answer = enablePullRequestAutoMerge?.pullRequest;
             return answer?.autoMergeRequest ? confirmedAutoMerge(answer) : toDroppedVerdict();
@@ -933,6 +938,21 @@ function createRerunChecksEdit(item: PullRequestItem): Edit {
                           }
                         : undefined,
             };
+        },
+    };
+}
+
+/**
+ * Re-runs one check's job (W64), and the jobs depending on it. Nothing is drawn: the row stays as it is until the checks
+ * are read again. GitHub refusing it — a job still going, a run too old — fails the edit with its reason.
+ */
+function createRerunJobEdit(item: PullRequestItem, request: Extract<ItemEditRequest, { kind: 'rerunJob' }>): Edit {
+    return {
+        ...getEditIdentity(item, { kind: 'jobRerun', name: request.name }),
+        optimistic: UNCHANGED,
+        send: async ({ rest }) => {
+            await rerunWorkflowJob(rest, { nameWithOwner: item.repository.nameWithOwner, jobId: request.jobId });
+            return { kind: 'confirmed', layer: UNCHANGED };
         },
     };
 }

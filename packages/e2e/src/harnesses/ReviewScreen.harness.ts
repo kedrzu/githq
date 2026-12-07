@@ -112,14 +112,14 @@ export class ReviewScreenHarness {
         return this.page.getByRole('region', { name: 'Your draft review' });
     }
 
-    /** The toolbar's "Submit review…". */
+    /** The toolbar's "Submit review". */
     get submitReviewButton(): Locator {
-        return this.pendingToolbar.getByRole('button', { name: 'Submit review…' });
+        return this.pendingToolbar.getByRole('button', { name: 'Submit review' });
     }
 
-    /** The toolbar's "Discard review…". */
+    /** The toolbar's "Discard review". */
     get discardReviewButton(): Locator {
-        return this.pendingToolbar.getByRole('button', { name: 'Discard review…' });
+        return this.pendingToolbar.getByRole('button', { name: 'Discard review' });
     }
 
     /** The toast of a comment box just discarded (D40), in the review's own notifications at the foot of the diff. */
@@ -338,6 +338,18 @@ export class ReviewScreenHarness {
     /** The thread holding that text, in the diff. */
     thread(text: string): Locator {
         return this.diff.getByRole('group', { name: /^Thread/ }).filter({ hasText: text });
+    }
+
+    /**
+     * The comment holding `text` in a thread of the diff (`ReviewComment`), by its ⋯: the box beside its avatar, its meta
+     * line on top. While edited or on its way to GitHub it has no ⋯, and this finds nothing.
+     */
+    comment(text: string): Locator {
+        return this.diff
+            .locator('div')
+            .filter({ hasText: text })
+            .filter({ has: this.page.getByRole('button', { name: 'Comment actions' }) })
+            .last();
     }
 
     /** The thread N and ⇧N are at. */

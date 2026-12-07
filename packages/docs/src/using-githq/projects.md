@@ -19,14 +19,17 @@ A project you don't track shows only the items that concern you, and points you 
 A project's saved views from GitHub are tabs at the top. Each brings what it has on GitHub: its filter, its grouping, its
 order, its layout and the fields it shows. A roadmap view, which githq doesn't have, shows as a list.
 
+The first nine views are on <kbd>1</kbd> to <kbd>9</kbd>, in the order of the tabs. <kbd>[</kbd> and <kbd>]</kbd> go to
+the previous and next tab, from the last back to the first.
+
 You can change a view's layout, grouping, order and fields in githq. The tab is then marked **modified locally**, and
 **Reset** puts back GitHub's version. These changes stay on this device: githq never writes them back, so the view your
 team shares on GitHub stays as it is.
 
 ### List and board
 
-**List** shows the items in groups, one under another. **Board** shows a column per group. <kbd>Shift</kbd> <kbd>V</kbd>
-switches between them.
+**List** shows the items in groups, one under another. **Board** shows a column per group. The command menu
+switches between them too.
 
 A board needs a field to make its columns from: a single-select field, such as Status, or an iteration field. A project
 with neither shows as a list and says so.
@@ -75,7 +78,7 @@ the field the columns stand for.
 ### Row field
 
 A project can show one field next to its items everywhere else in githq, in My work and in repositories, such as
-`In progress`. Choose it in the view's display options, or with **Row field…** in the command menu. It is kept on this
+`In progress`. Choose it in the view's display options, or with **Row field** in the command menu. It is kept on this
 device.
 
 ## Add to a project
@@ -88,7 +91,7 @@ Where you may update the project:
   <kbd>Enter</kbd> adds the draft with that group's value and leaves the line open for the next; <kbd>Esc</kbd> closes it.
 - **Existing issues.** **Add existing issues to…** in the command menu lists the issues on your device. Pick several in
   a row.
-- **From an item.** **Add to project…** in an item's menu, or **Add to project** on an opened item.
+- **From an item.** **Add to project** in an item's menu, or **Add to project** on an opened item.
 
 ::: info
 githq shows a draft issue, but doesn't edit it. Editing a draft and turning it into an issue happen on GitHub for now.

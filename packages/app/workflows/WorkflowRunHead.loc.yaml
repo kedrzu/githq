@@ -1,0 +1,12 @@
+failed:
+  en: Failed
+passed:
+  en: Succeeded
+running:
+  en: Running
+number:
+  en: '#{number}'
+took:
+  en: 'took {duration} · {when}'
+going:
+  en: for {duration}

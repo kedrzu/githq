@@ -60,3 +60,14 @@ Append-only; one line per turn that settled something.
   tab, so the list becomes a combobox with a grid popup (D15). The CI mark opens the details, which list the checks, with
   the app's run page for Actions, a new tab for anything else or an untracked repository, read on opening alone, and the
   place remembered across a run's page (D18, D24).
+- 2026-11-16 — Owner: githq has to work on smaller screens; the repository's column goes with its setting, and the open
+  repository's sections, or a tracked project's saved views, show under its row in the sidebar; the header keeps the
+  tabs while they fit, one bordered group (CH67) with tooltips naming the keys, giving way in steps as room runs out; the
+  visibility an icon inside the title; the repository menu without Open, with keys on the open repository's menu (D25).
+  D14, D15 and D22 retired in part to history; D18 no longer mentions the column. CH72–CH80 drawn.
+- 2026-11-16 — Owner: the keys proposed for a place are fine and the sidebar collapses on ⌘B; a project's first nine
+  saved views on `1`–`9`, `[` `]` to the previous and next section or view, wrapping around, the open place's alone
+  (D26). The project's D14–D17, CH82–CH84 and R5 drawn.
+- 2026-11-16 — Owner, after trying it: the open place no longer expands in the computer's sidebar, its row is current
+  and the header's tabs move between its sections; only the phone's places panel expands a place (D27). D25's sidebar
+  part retired to history; CH71 deleted, CH72–CH74, R4, D12 and D13 redrawn.

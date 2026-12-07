@@ -5,19 +5,31 @@ import {
     OAUTH_APPROVAL_PATH,
     OAUTH_AUTHORIZE_PATH,
     OAUTH_CALLBACK_PATH,
+    OAUTH_DESKTOP_TOKEN_PATH,
+    OAUTH_DEVICE_CODE_PATH,
+    OAUTH_DEVICE_TOKEN_PATH,
     OAUTH_REFRESH_PATH,
     OAUTH_REVOKE_PATH,
     OAUTH_SCOPES,
     OAUTH_TOKEN_PATH,
 } from '@githq/github/oauth.js';
-import type { OAuthErrorBody, OAuthTokenExchangeResult } from '@githq/github/oauth.js';
+import type {
+    OAuthDeviceCode,
+    OAuthDevicePending,
+    OAuthErrorBody,
+    OAuthTokenExchangeResult,
+} from '@githq/github/oauth.js';
+import { GITHUB_CLIENT_SECRET } from '@githq/secrets/secrets.js';
+import { RuntimeConfig } from '@nzyme/config/RuntimeConfig.js';
 
 import worker from './worker.js';
+import { getWorkerContainer } from './workerContainer.js';
 import type { AnalyticsEngineDataPoint, WorkerEnv } from './WorkerEnv.js';
 
 // GitHub is the system boundary: its token endpoint is a stubbed global `fetch`. Every console call and
 // every answer the Worker gives is captured, so each test also proves that the client secret never leaves
-// the Worker and that no code, token or refresh token ever reaches a log.
+// the Worker, that no code or PKCE verifier is ever answered back, and that no code, verifier, device code, user code,
+// token or refresh token ever reaches a log.
 
 const ORIGIN = 'https://githq.test';
 const CALLBACK = `${ORIGIN}${OAUTH_CALLBACK_PATH}`;
@@ -27,12 +39,21 @@ const TOKEN = 'gho_TheAccessToken0123456789';
 const REFRESH_TOKEN = 'ghr_TheRefreshToken0123456789';
 const NEW_TOKEN = 'gho_TheRefreshedAccessToken0123';
 const NEW_REFRESH_TOKEN = 'ghr_TheNewRefreshToken0123456789';
+const CLIENT_SECRET = 'the-client-secret-value';
+/** The desktop app's loopback callback and the PKCE verifier of its browser sign-in. */
+const DESKTOP_CALLBACK = 'http://127.0.0.1:53682/auth/callback';
+const CODE_VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk.~';
+/** An organisation's own OAuth App, which the user names in the Device Flow. */
+const ORG_CLIENT_ID = 'Ov23liOrgApp0123456A';
+const DEVICE_CODE = '3584d83530557fdd1f46af8289938c8ef79f9dc5';
+const USER_CODE = 'WDJB-MJHT';
+const DEVICE_TOKEN = 'gho_TheDeviceAccessToken01234567';
 /** `e2e-client:the-client-secret-value`, as GitHub's Basic auth wants it. */
-const CLIENT_BASIC_AUTH = `Basic ${btoa('e2e-client:the-client-secret-value')}`;
+const CLIENT_BASIC_AUTH = `Basic ${btoa(`e2e-client:${CLIENT_SECRET}`)}`;
 const ENV: WorkerEnv = {
     ASSETS: { fetch: () => Promise.resolve(new Response('asset')) },
     GITHQ_ENV: 'e2e',
-    GITHUB_CLIENT_SECRET: 'the-client-secret-value',
+    GITHUB_CLIENT_SECRET: CLIENT_SECRET,
 };
 
 let github: Mock<typeof fetch>;
@@ -51,12 +72,23 @@ beforeEach(() => {
 afterEach(() => {
     mock.restore();
     for (const answer of answered) {
-        expect(answer).not.toContain(ENV.GITHUB_CLIENT_SECRET);
+        expect(answer).not.toContain(CLIENT_SECRET);
+        expect(answer).not.toContain(CODE);
+        expect(answer).not.toContain(CODE_VERIFIER);
     }
     for (const line of logged) {
-        expect(line).not.toContain(ENV.GITHUB_CLIENT_SECRET);
+        expect(line).not.toContain(CLIENT_SECRET);
         expect(line).not.toContain(CODE);
-        for (const token of [TOKEN, REFRESH_TOKEN, NEW_TOKEN, NEW_REFRESH_TOKEN]) {
+        expect(line).not.toContain(CODE_VERIFIER);
+        for (const token of [
+            TOKEN,
+            REFRESH_TOKEN,
+            NEW_TOKEN,
+            NEW_REFRESH_TOKEN,
+            DEVICE_CODE,
+            USER_CODE,
+            DEVICE_TOKEN,
+        ]) {
             expect(line).not.toContain(token);
         }
     }
@@ -247,6 +279,147 @@ describe('POST /api/auth/token', () => {
             const response = await call(request);
 
             expect(response.status).toBe(status);
+            expect(response.headers.get('cache-control')).toBe('no-store');
+        }
+        expect(github).not.toHaveBeenCalled();
+    });
+});
+
+function desktopTokenRequest(body: unknown, init?: RequestInit) {
+    return new Request(`${ORIGIN}${OAUTH_DESKTOP_TOKEN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'tauri://localhost' },
+        body: JSON.stringify(body),
+        ...init,
+    });
+}
+
+describe('POST /api/auth/desktop/token', () => {
+    const exchange = { code: CODE, redirectUri: DESKTOP_CALLBACK, codeVerifier: CODE_VERIFIER };
+
+    test('trades the code for a token with the client secret and the PKCE verifier, answering CORS', async () => {
+        githubAnswers(
+            JSON.stringify({
+                access_token: TOKEN,
+                expires_in: 28800,
+                refresh_token: REFRESH_TOKEN,
+                refresh_token_expires_in: 15811200,
+                token_type: 'bearer',
+                scope: 'project,read:org,repo',
+            }),
+        );
+
+        const response = await call(desktopTokenRequest(exchange));
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get('access-control-allow-origin')).toBe('*');
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(await response.json()).toEqual({
+            accessToken: TOKEN,
+            refreshToken: REFRESH_TOKEN,
+            expiresIn: 28800,
+            scopes: ['project', 'read:org', 'repo'],
+        } satisfies OAuthTokenExchangeResult);
+        expect(sentToGitHub()).toEqual({
+            url: 'https://github.com/login/oauth/access_token',
+            accept: 'application/json',
+            form: {
+                client_id: 'e2e-client',
+                client_secret: CLIENT_SECRET,
+                code: CODE,
+                redirect_uri: DESKTOP_CALLBACK,
+                code_verifier: CODE_VERIFIER,
+            },
+        });
+    });
+
+    test('accepts the lowest and highest unprivileged ports and the shortest and longest verifiers', async () => {
+        for (const body of [
+            { ...exchange, redirectUri: 'http://127.0.0.1:1024/auth/callback', codeVerifier: 'a'.repeat(43) },
+            { ...exchange, redirectUri: 'http://127.0.0.1:65535/auth/callback', codeVerifier: 'a'.repeat(128) },
+        ]) {
+            githubAnswers(JSON.stringify({ access_token: TOKEN, scope: 'repo' }));
+
+            const response = await call(desktopTokenRequest(body));
+
+            expect({ body, status: response.status }).toEqual({ body, status: 200 });
+        }
+        expect(github).toHaveBeenCalledTimes(2);
+    });
+
+    test('turns GitHub’s refusal of the code or verifier into a 400 with CORS, never a token', async () => {
+        githubAnswers(
+            JSON.stringify({
+                error: 'bad_verification_code',
+                error_description: 'The code passed is incorrect or expired.',
+            }),
+        );
+
+        const response = await call(desktopTokenRequest(exchange));
+
+        expect(response.status).toBe(400);
+        expect(response.headers.get('access-control-allow-origin')).toBe('*');
+        expect(await response.json()).toEqual({
+            error: 'bad_verification_code',
+            description: 'The code passed is incorrect or expired.',
+        } satisfies OAuthErrorBody);
+    });
+
+    test('exchanges a code only for a loopback callback on an unprivileged port', async () => {
+        for (const redirectUri of [
+            undefined,
+            42,
+            CALLBACK,
+            'http://localhost:53682/auth/callback',
+            'http://[::1]:53682/auth/callback',
+            'https://127.0.0.1:53682/auth/callback',
+            'http://127.0.0.1/auth/callback',
+            'http://127.0.0.1:80/auth/callback',
+            'http://127.0.0.1:1023/auth/callback',
+            'http://127.0.0.1:01024/auth/callback',
+            'http://127.0.0.1:65536/auth/callback',
+            'http://127.0.0.1:99999/auth/callback',
+            'http://127.0.0.1:53682/auth/other',
+            'http://127.0.0.1:53682/auth/callback/',
+            'http://127.0.0.1:53682/',
+            `${DESKTOP_CALLBACK}?next=https://evil.test`,
+            `${DESKTOP_CALLBACK}#fragment`,
+            'http://127.0.0.1:53682@evil.test/auth/callback',
+        ]) {
+            const response = await call(desktopTokenRequest({ ...exchange, redirectUri }));
+
+            expect({ redirectUri, status: response.status }).toEqual({ redirectUri, status: 400 });
+            expect(response.headers.get('access-control-allow-origin')).toBe('*');
+            expect(await response.json()).toMatchObject({ error: 'invalid_redirect_uri' } satisfies OAuthErrorBody);
+        }
+        expect(github).not.toHaveBeenCalled();
+    });
+
+    test('refuses a missing, short, long or odd verifier, a missing code and anything but JSON, without asking GitHub', async () => {
+        const requests: [Request, number][] = [
+            [desktopTokenRequest({ ...exchange, codeVerifier: undefined }), 400],
+            [desktopTokenRequest({ ...exchange, codeVerifier: '' }), 400],
+            [desktopTokenRequest({ ...exchange, codeVerifier: 'a'.repeat(42) }), 400],
+            [desktopTokenRequest({ ...exchange, codeVerifier: 'a'.repeat(129) }), 400],
+            [desktopTokenRequest({ ...exchange, codeVerifier: `${'a'.repeat(42)}+` }), 400],
+            [desktopTokenRequest({ ...exchange, codeVerifier: `${'a'.repeat(42)}/` }), 400],
+            [desktopTokenRequest({ ...exchange, codeVerifier: `${'a'.repeat(42)} ` }), 400],
+            [desktopTokenRequest({ ...exchange, codeVerifier: `${'a'.repeat(42)}=` }), 400],
+            [desktopTokenRequest({ ...exchange, codeVerifier: 42 }), 400],
+            [desktopTokenRequest({ ...exchange, code: undefined }), 400],
+            [desktopTokenRequest({ ...exchange, code: '' }), 400],
+            [desktopTokenRequest({ ...exchange, code: 'c'.repeat(257) }), 400],
+            [desktopTokenRequest(null), 400],
+            [desktopTokenRequest(undefined, { body: '{"code":' }), 400],
+            [desktopTokenRequest(exchange, { headers: { 'content-type': 'text/plain' } }), 415],
+            [new Request(`${ORIGIN}${OAUTH_DESKTOP_TOKEN_PATH}`), 405],
+        ];
+
+        for (const [index, [request, status]] of requests.entries()) {
+            const response = await call(request);
+
+            expect({ index, status: response.status }).toEqual({ index, status });
+            expect(response.headers.get('access-control-allow-origin')).toBe('*');
             expect(response.headers.get('cache-control')).toBe('no-store');
         }
         expect(github).not.toHaveBeenCalled();
@@ -470,26 +643,274 @@ describe('POST /api/auth/revoke', () => {
     });
 });
 
-test('the token exchange answers no CORS, unlike the revocation', async () => {
-    const response = await call(
-        new Request(`${ORIGIN}${OAUTH_TOKEN_PATH}`, {
-            method: 'OPTIONS',
-            headers: { origin: 'https://evil.test', 'access-control-request-method': 'POST' },
-        }),
-    );
+describe('POST /api/auth/device/code', () => {
+    test('starts the Device Flow for the organisation’s app with githq’s scopes and no secret, even unconfigured', async () => {
+        for (const env of [ENV, { ASSETS: ENV.ASSETS }]) {
+            github.mockReset();
+            githubAnswers(
+                JSON.stringify({
+                    device_code: DEVICE_CODE,
+                    user_code: USER_CODE,
+                    verification_uri: 'https://github.com/login/device',
+                    expires_in: 899,
+                    interval: 5,
+                }),
+            );
 
-    expect(response.headers.get('access-control-allow-origin')).toBeNull();
+            const response = await call(deviceCodeRequest({ clientId: ORG_CLIENT_ID }), env);
+
+            expect(response.status).toBe(200);
+            expect(response.headers.get('cache-control')).toBe('no-store');
+            expect(await response.json()).toEqual({
+                deviceCode: DEVICE_CODE,
+                userCode: USER_CODE,
+                verificationUri: 'https://github.com/login/device',
+                expiresIn: 899,
+                interval: 5,
+            } satisfies OAuthDeviceCode);
+            expect(sentToGitHub()).toEqual({
+                url: 'https://github.com/login/device/code',
+                accept: 'application/json',
+                form: { client_id: ORG_CLIENT_ID, scope: OAUTH_SCOPES.join(' ') },
+            });
+        }
+    });
+
+    test('forwards nothing but an OAuth App’s client ID', async () => {
+        for (const clientId of [
+            undefined,
+            42,
+            '',
+            'e2e-client',
+            'Iv1.0123456789abcdef',
+            `${ORG_CLIENT_ID}x`,
+            'Ov23li/../../evil00',
+            CLIENT_SECRET,
+        ]) {
+            const response = await call(deviceCodeRequest({ clientId }));
+
+            expect({ clientId, status: response.status }).toEqual({ clientId, status: 400 });
+            expect(await response.json()).toMatchObject({ error: 'invalid_request' } satisfies OAuthErrorBody);
+        }
+        expect((await call(new Request(`${ORIGIN}${OAUTH_DEVICE_CODE_PATH}`))).status).toBe(405);
+        const form = new Request(`${ORIGIN}${OAUTH_DEVICE_CODE_PATH}`, {
+            method: 'POST',
+            body: new URLSearchParams({ clientId: ORG_CLIENT_ID }),
+        });
+        expect((await call(form)).status).toBe(415);
+        expect(github).not.toHaveBeenCalled();
+    });
+
+    test('answers unknown_app for an app GitHub does not know or that has the Device Flow off', async () => {
+        const answers: [string, ResponseInit?][] = [
+            ['{"error":"Not Found"}', { status: 404 }],
+            [JSON.stringify({ error: 'device_flow_disabled', error_description: 'Device Flow must be enabled' })],
+            [JSON.stringify({ error: 'incorrect_client_credentials' })],
+        ];
+
+        for (const [body, init] of answers) {
+            githubAnswers(body, init);
+            const response = await call(deviceCodeRequest({ clientId: ORG_CLIENT_ID }));
+
+            expect({ body, status: response.status }).toEqual({ body, status: 400 });
+            expect(await response.json()).toEqual({ error: 'unknown_app' } satisfies OAuthErrorBody);
+        }
+    });
+
+    test('answers 502 when GitHub is unreachable or its answer is unusable, never a code to a foreign page', async () => {
+        const usable = {
+            device_code: DEVICE_CODE,
+            user_code: USER_CODE,
+            verification_uri: 'https://github.com/login/device',
+            expires_in: 899,
+            interval: 5,
+        };
+        const failures: (() => void)[] = [
+            () => github.mockRejectedValue(new TypeError('fetch failed')),
+            () => githubAnswers('<html>Unicorn!</html>', { status: 503, headers: { 'content-type': 'text/html' } }),
+            () => githubAnswers('not json'),
+            () => githubAnswers(JSON.stringify({ ...usable, verification_uri: 'https://evil.test/login/device' })),
+            () => githubAnswers(JSON.stringify({ ...usable, device_code: 'a b' })),
+            () => githubAnswers(JSON.stringify({ ...usable, interval: undefined })),
+        ];
+
+        for (const [index, fail] of failures.entries()) {
+            fail();
+            const response = await call(deviceCodeRequest({ clientId: ORG_CLIENT_ID }));
+
+            expect({ index, status: response.status }).toEqual({ index, status: 502 });
+            expect(await response.json()).not.toHaveProperty('userCode');
+        }
+    });
+});
+
+describe('POST /api/auth/device/token', () => {
+    test('trades an approved device code for the token and the scopes GitHub granted, with no secret', async () => {
+        githubAnswers(
+            JSON.stringify({ access_token: DEVICE_TOKEN, token_type: 'bearer', scope: 'project,read:org,repo' }),
+        );
+
+        const response = await call(deviceTokenRequest({ clientId: ORG_CLIENT_ID, deviceCode: DEVICE_CODE }));
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(await response.json()).toEqual({
+            accessToken: DEVICE_TOKEN,
+            refreshToken: null,
+            expiresIn: null,
+            scopes: ['project', 'read:org', 'repo'],
+        } satisfies OAuthTokenExchangeResult);
+        expect(sentToGitHub()).toEqual({
+            url: 'https://github.com/login/oauth/access_token',
+            accept: 'application/json',
+            form: {
+                client_id: ORG_CLIENT_ID,
+                device_code: DEVICE_CODE,
+                grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+            },
+        });
+    });
+
+    test('answers pending while the user has not approved, and slowDown with GitHub’s new interval', async () => {
+        githubAnswers(JSON.stringify({ error: 'authorization_pending', error_description: 'pending' }));
+        const pending = await call(deviceTokenRequest({ clientId: ORG_CLIENT_ID, deviceCode: DEVICE_CODE }));
+        githubAnswers(JSON.stringify({ error: 'slow_down', error_description: 'Too many requests', interval: 10 }));
+        const slowDown = await call(deviceTokenRequest({ clientId: ORG_CLIENT_ID, deviceCode: DEVICE_CODE }));
+
+        expect(pending.status).toBe(200);
+        expect(await pending.json()).toEqual({ status: 'pending' } satisfies OAuthDevicePending);
+        expect(slowDown.status).toBe(200);
+        expect(await slowDown.json()).toEqual({ status: 'slowDown', interval: 10 } satisfies OAuthDevicePending);
+    });
+
+    test('passes GitHub’s expiry and denial on as failures', async () => {
+        const cases: [string, ResponseInit | undefined, string][] = [
+            [JSON.stringify({ error: 'expired_token' }), undefined, 'expired_token'],
+            [JSON.stringify({ error: 'access_denied' }), undefined, 'access_denied'],
+        ];
+
+        for (const [body, init, error] of cases) {
+            githubAnswers(body, init);
+            const response = await call(deviceTokenRequest({ clientId: ORG_CLIENT_ID, deviceCode: DEVICE_CODE }));
+
+            expect({ body, status: response.status }).toEqual({ body, status: 400 });
+            expect(await response.json()).toMatchObject({ error } satisfies OAuthErrorBody);
+        }
+    });
+
+    test('forwards nothing but an OAuth App’s client ID and a device code of sane shape', async () => {
+        for (const body of [
+            { deviceCode: DEVICE_CODE },
+            { clientId: 'Iv1.0123456789abcdef', deviceCode: DEVICE_CODE },
+            { clientId: ORG_CLIENT_ID },
+            { clientId: ORG_CLIENT_ID, deviceCode: 'short' },
+            { clientId: ORG_CLIENT_ID, deviceCode: 'a'.repeat(129) },
+            { clientId: ORG_CLIENT_ID, deviceCode: `${DEVICE_CODE}&client_secret=x` },
+        ]) {
+            const response = await call(deviceTokenRequest(body));
+
+            expect({ body, status: response.status }).toEqual({ body, status: 400 });
+            expect(await response.json()).toMatchObject({ error: 'invalid_request' } satisfies OAuthErrorBody);
+        }
+        expect(github).not.toHaveBeenCalled();
+    });
+
+    test('counts a created token, but no pending, refused or opted-out poll', async () => {
+        const usage = usageBinding();
+        const env = { ...ENV, USAGE: usage.binding };
+        const poll = { clientId: ORG_CLIENT_ID, deviceCode: DEVICE_CODE };
+
+        githubAnswers(JSON.stringify({ error: 'authorization_pending' }));
+        await call(deviceTokenRequest(poll), env);
+        githubAnswers(JSON.stringify({ error: 'slow_down', interval: 10 }));
+        await call(deviceTokenRequest(poll), env);
+        githubAnswers(JSON.stringify({ error: 'access_denied' }));
+        await call(deviceTokenRequest(poll), env);
+        githubAnswers(JSON.stringify({ access_token: DEVICE_TOKEN, scope: 'repo' }));
+        await call(deviceTokenRequest({ ...poll, telemetry: false }), env);
+        githubAnswers(JSON.stringify({ access_token: DEVICE_TOKEN, scope: 'repo' }));
+        await call(deviceTokenRequest(poll), env);
+
+        const expected: AnalyticsEngineDataPoint[] = [
+            { blobs: ['token_created', 'web', ''], doubles: [1], indexes: ['token_created'] },
+        ];
+        expect(usage.points).toEqual(expected);
+    });
+});
+
+function deviceCodeRequest(body: unknown) {
+    return new Request(`${ORIGIN}${OAUTH_DEVICE_CODE_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+}
+
+function deviceTokenRequest(body: unknown) {
+    return new Request(`${ORIGIN}${OAUTH_DEVICE_TOKEN_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+}
+
+/** The one request the Worker sent GitHub: where, what it accepts and its whole form, so no extra field slips in. */
+function sentToGitHub() {
+    expect(github).toHaveBeenCalledTimes(1);
+    const [url, init] = github.mock.calls[0] ?? [];
+    const body = init?.body;
+    return {
+        url,
+        accept: new Headers(init?.headers).get('accept'),
+        form: Object.fromEntries(body instanceof URLSearchParams ? body : []),
+    };
+}
+
+test('the token exchange and the Device Flow answer no CORS, unlike the revocation', async () => {
+    for (const path of [OAUTH_TOKEN_PATH, OAUTH_DEVICE_CODE_PATH, OAUTH_DEVICE_TOKEN_PATH]) {
+        const response = await call(
+            new Request(`${ORIGIN}${path}`, {
+                method: 'OPTIONS',
+                headers: { origin: 'https://evil.test', 'access-control-request-method': 'POST' },
+            }),
+        );
+
+        expect({ path, cors: response.headers.get('access-control-allow-origin') }).toEqual({ path, cors: null });
+    }
+});
+
+test('the desktop exchange, the refresh and the revocation answer the desktop app’s CORS preflight', async () => {
+    for (const path of [OAUTH_DESKTOP_TOKEN_PATH, OAUTH_REFRESH_PATH, OAUTH_REVOKE_PATH]) {
+        const response = await call(
+            new Request(`${ORIGIN}${path}`, {
+                method: 'OPTIONS',
+                headers: {
+                    origin: 'tauri://localhost',
+                    'access-control-request-method': 'POST',
+                    'access-control-request-headers': 'content-type',
+                },
+            }),
+        );
+
+        expect({ path, status: response.status }).toEqual({ path, status: 204 });
+        expect(response.headers.get('access-control-allow-origin')).toBe('*');
+        expect(response.headers.get('access-control-allow-methods')).toContain('POST');
+        expect(response.headers.get('access-control-allow-headers')).toContain('content-type');
+    }
+    expect(github).not.toHaveBeenCalled();
 });
 
 test('without the OAuth App’s credentials the auth endpoints answer 500 not_configured', async () => {
     for (const env of [
         { ASSETS: ENV.ASSETS },
         { ASSETS: ENV.ASSETS, GITHQ_ENV: 'e2e' },
+        { ASSETS: ENV.ASSETS, GITHQ_ENV: 'e2e', GITHUB_CLIENT_SECRET: '' },
         { ASSETS: ENV.ASSETS, GITHUB_CLIENT_SECRET: 'x', GITHQ_ENV: 'unknown' },
     ]) {
         for (const request of [
             new Request(`${ORIGIN}${OAUTH_AUTHORIZE_PATH}?state=${STATE}`),
             tokenRequest({ code: CODE, redirectUri: CALLBACK }),
+            desktopTokenRequest({ code: CODE, redirectUri: DESKTOP_CALLBACK, codeVerifier: CODE_VERIFIER }),
             refreshRequest({ refreshToken: REFRESH_TOKEN }),
             revokeRequest({ token: TOKEN }),
         ]) {
@@ -500,6 +921,14 @@ test('without the OAuth App’s credentials the auth endpoints answer 500 not_co
         }
     }
     expect(github).not.toHaveBeenCalled();
+});
+
+test('resolves the client secret from the bindings through the Worker’s container, text bindings only', async () => {
+    const container = await getWorkerContainer(ENV);
+
+    expect(container.resolve(GITHUB_CLIENT_SECRET)).toBe(CLIENT_SECRET);
+    expect(Object.keys(container.resolve(RuntimeConfig)).toSorted()).toEqual(['GITHQ_ENV', 'GITHUB_CLIENT_SECRET']);
+    expect(await getWorkerContainer(ENV)).toBe(container);
 });
 
 test('answers an unknown API path with a JSON 404', async () => {
@@ -531,6 +960,24 @@ describe('usage statistics', () => {
 
         const expected: AnalyticsEngineDataPoint[] = [
             { blobs: ['token_created', 'web', ''], doubles: [1], indexes: ['token_created'] },
+        ];
+        expect(usage.points).toEqual(expected);
+    });
+
+    test('counts a token created by the desktop app’s browser sign-in as the desktop’s', async () => {
+        const usage = usageBinding();
+        githubAnswers(JSON.stringify({ access_token: TOKEN, scope: 'repo' }));
+
+        await call(
+            desktopTokenRequest(
+                { code: CODE, redirectUri: DESKTOP_CALLBACK, codeVerifier: CODE_VERIFIER },
+                { headers: { 'content-type': 'application/json', origin: 'tauri://localhost', ...VISITOR_HEADERS } },
+            ),
+            { ...ENV, USAGE: usage.binding },
+        );
+
+        const expected: AnalyticsEngineDataPoint[] = [
+            { blobs: ['token_created', 'desktop', ''], doubles: [1], indexes: ['token_created'] },
         ];
         expect(usage.points).toEqual(expected);
     });
@@ -599,12 +1046,24 @@ describe('usage statistics', () => {
         const env = { ...ENV, USAGE: usage.binding };
 
         const exchanged = await call(tokenRequest({ code: CODE, redirectUri: CALLBACK, telemetry: false }), env);
+        githubAnswers(JSON.stringify({ access_token: TOKEN, scope: 'repo' }));
+        const desktopExchanged = await call(
+            desktopTokenRequest({
+                code: CODE,
+                redirectUri: DESKTOP_CALLBACK,
+                codeVerifier: CODE_VERIFIER,
+                telemetry: false,
+            }),
+            env,
+        );
         github.mockResolvedValue(new Response(null, { status: 204 }));
         const revoked = await call(revokeRequest({ token: TOKEN, telemetry: false }), env);
         githubAnswers(JSON.stringify({ access_token: NEW_TOKEN, refresh_token: NEW_REFRESH_TOKEN, scope: 'repo' }));
         const refreshed = await call(refreshRequest({ refreshToken: REFRESH_TOKEN, telemetry: false }), env);
 
-        expect([exchanged.status, revoked.status, refreshed.status]).toEqual([200, 204, 200]);
+        expect([exchanged.status, desktopExchanged.status, revoked.status, refreshed.status]).toEqual([
+            200, 200, 204, 200,
+        ]);
         expect(usage.points).toEqual([]);
     });
 
@@ -617,6 +1076,13 @@ describe('usage statistics', () => {
         github.mockRejectedValueOnce(new TypeError('fetch failed'));
         await call(tokenRequest({ code: CODE, redirectUri: CALLBACK }), env);
         await call(tokenRequest({ code: CODE, redirectUri: 'https://evil.test/auth/callback' }), env);
+        const desktopExchange = { code: CODE, redirectUri: DESKTOP_CALLBACK, codeVerifier: CODE_VERIFIER };
+        githubAnswers(JSON.stringify({ error: 'bad_verification_code' }));
+        await call(desktopTokenRequest(desktopExchange), env);
+        github.mockRejectedValueOnce(new TypeError('fetch failed'));
+        await call(desktopTokenRequest(desktopExchange), env);
+        await call(desktopTokenRequest({ ...desktopExchange, codeVerifier: 'short' }), env);
+        await call(new Request(`${ORIGIN}${OAUTH_DESKTOP_TOKEN_PATH}`, { method: 'OPTIONS' }), env);
         github.mockResolvedValueOnce(new Response('{"message":"Validation Failed"}', { status: 422 }));
         await call(revokeRequest({ token: TOKEN }), env);
         github.mockRejectedValueOnce(new TypeError('network down'));

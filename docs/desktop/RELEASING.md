@@ -95,33 +95,36 @@ and the draft it left is removed by the next run. A run never publishes a commit
 
 ## Local development
 
-- `bun run dev:desktop` — the app in a desktop window, against `nuxt dev` (http://localhost:8787, hot reload).
-  Sign-in uses the OAuth App "githq (dev)" (`GITHQ_ENV` defaults to `dev`), with Device Flow enabled (below). The updater is off in dev.
+- `bun run dev:desktop` — the app in a desktop window, against `nuxt dev` (http://localhost:8787, hot reload), with
+  the Worker on 8788 behind it (both started by Nx). Sign-in uses the OAuth App "githq (dev)" (`GITHQ_ENV` defaults
+  to `dev`) in the browser; trading its code needs `GITHUB_CLIENT_SECRET` (`secrets` skill). The updater is off in dev.
 - `bun run build:desktop` — a local installer for this machine, under
-  `packages/desktop/src-tauri/target/release/bundle/`. It needs no signing key: the signed updater bundles are
-  switched on only in CI and in `bun run build:desktop:signed`.
+  `packages/desktop/src-tauri/target/release/bundle/`. It signs in through the development Worker, so `bun run dev`
+  has to run (`src-tauri/tauri.local.conf.json` lets the window reach http://localhost:8787). It needs no signing
+  key: the signed updater bundles are switched on only in CI and in `bun run build:desktop:signed`.
 
 Both need Rust (`rustup`) and, on Linux, Tauri's
 [prerequisites](https://v2.tauri.app/start/prerequisites/#linux).
 
 ## One-time setup
 
-### Device Flow on both OAuth Apps
+### The loopback callback URL on both OAuth Apps
 
-On GitHub → Settings → Developer settings → OAuth Apps, open **githq** and **githq (dev)** and tick **Enable
-Device Flow**. Without it, sign-in fails (GitHub answers `device_flow_disabled`). The desktop app uses the same
-OAuth Apps as the web, but needs only their public client ID and never the secret.
+On GitHub → Settings → Developer settings → OAuth Apps, open **githq** and **githq (dev)** and add
+`http://127.0.0.1/auth/callback` as a callback URL beside the web's. The desktop app signs in in the browser and has
+GitHub send it back to a port on `127.0.0.1` (any port); without the URL GitHub refuses the `redirect_uri`. The desktop
+app holds only the public client ID; the Worker trades the code with the secret.
 
 ### Updater key
 
 The updater bundles are signed with a minisign key. Its public half is `plugins.updater.pubkey` in
 `packages/desktop/src-tauri/tauri.conf.json`. The private key and its password live in the secret store (the `secrets`
-skill), as `GITHQ_TAURI_SIGNING_PRIVATE_KEY_PROD` and `GITHQ_TAURI_SIGNING_PRIVATE_KEY_PASSWORD_PROD`, mapped only with
+skill), as `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (keys `GITHQ_PROD_…`), enabled only with
 `GITHQ_ENV=prod`, so that `bun run dev` never holds them. The store is the only readable copy: GitHub secrets can't be read
 back. If the key is lost, installed apps can never update again: they accept only updates signed by this key, so every
 user would have to reinstall by hand from a build with a new key.
 
-On any machine, once logged in with `bun nzyme secrets login`:
+On any machine, once logged in with `bun secrets login`:
 
 - `bun run build:desktop:signed` builds the app with signed updater bundles, as a release does, reading the key from the
   store.
@@ -129,7 +132,7 @@ On any machine, once logged in with `bun nzyme secrets login`:
   Release action signs with:
 
   ```sh
-  GITHQ_ENV=prod bun nzyme secrets run -- sh -c '
+  GITHQ_ENV=prod bun secrets run -- sh -c '
     printf %s "$TAURI_SIGNING_PRIVATE_KEY" | gh secret set TAURI_SIGNING_PRIVATE_KEY
     printf %s "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" | gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD'
   ```
@@ -148,12 +151,12 @@ from an unidentified developer. With them, the build signs and notarizes. Follow
 3. Put everything in the secret store, under `GITHQ_ENV=prod`, the only place it can be read back from:
 
    ```sh
-   base64 -i certificate.p12 | GITHQ_ENV=prod bun nzyme secrets set APPLE_CERTIFICATE --no-prompt
-   GITHQ_ENV=prod bun nzyme secrets set APPLE_CERTIFICATE_PASSWORD --prompt="The .p12's export password"
-   GITHQ_ENV=prod bun nzyme secrets set APPLE_SIGNING_IDENTITY --prompt="Developer ID Application: Name (TEAMID)"
-   GITHQ_ENV=prod bun nzyme secrets set APPLE_ID --prompt="The Apple Account's email"
-   GITHQ_ENV=prod bun nzyme secrets set APPLE_PASSWORD --prompt="An app-specific password from account.apple.com"
-   GITHQ_ENV=prod bun nzyme secrets set APPLE_TEAM_ID --prompt="The team ID, developer.apple.com → Membership"
+   base64 -i certificate.p12 | GITHQ_ENV=prod bun secrets set APPLE_CERTIFICATE --no-prompt
+   GITHQ_ENV=prod bun secrets set APPLE_CERTIFICATE_PASSWORD --prompt="The .p12's export password"
+   GITHQ_ENV=prod bun secrets set APPLE_SIGNING_IDENTITY --prompt="Developer ID Application: Name (TEAMID)"
+   GITHQ_ENV=prod bun secrets set APPLE_ID --prompt="The Apple Account's email"
+   GITHQ_ENV=prod bun secrets set APPLE_PASSWORD --prompt="An app-specific password from account.apple.com"
+   GITHQ_ENV=prod bun secrets set APPLE_TEAM_ID --prompt="The team ID, developer.apple.com → Membership"
    ```
 
    `bun run build:desktop:signed` then signs and notarizes on any machine, with no certificate in its keychain.
@@ -161,7 +164,7 @@ from an unidentified developer. With them, the build signs and notarizes. Follow
 4. Set the repository secrets from the store, which is what the workflows read:
 
    ```sh
-   GITHQ_ENV=prod bun nzyme secrets run -- sh -c '
+   GITHQ_ENV=prod bun secrets run -- sh -c '
      printf %s "$APPLE_CERTIFICATE" | gh secret set APPLE_CERTIFICATE
      printf %s "$APPLE_CERTIFICATE_PASSWORD" | gh secret set APPLE_CERTIFICATE_PASSWORD
      printf %s "$APPLE_SIGNING_IDENTITY" | gh secret set APPLE_SIGNING_IDENTITY
@@ -193,8 +196,8 @@ Links and everything else works. Only the workflows use it: `bun run build:deskt
 3. Put it in the secret store and in the repository secrets:
 
    ```sh
-   base64 -i githq.provisionprofile | GITHQ_ENV=prod bun nzyme secrets set APPLE_PROVISIONING_PROFILE --no-prompt
-   GITHQ_ENV=prod bun nzyme secrets run -- sh -c \
+   base64 -i githq.provisionprofile | GITHQ_ENV=prod bun secrets set APPLE_PROVISIONING_PROFILE --no-prompt
+   GITHQ_ENV=prod bun secrets run -- sh -c \
      'printf %s "$APPLE_PROVISIONING_PROFILE" | gh secret set APPLE_PROVISIONING_PROFILE'
    ```
 
@@ -220,7 +223,8 @@ conditions are at [signpath.org/terms](https://signpath.org/terms.html), summari
 2. Publish the first public (unsigned) release: SignPath signs only software already released in that form.
 3. Make sure the root README's **Code signing policy** is current: the team roles, the privacy statement, and how
    to uninstall.
-4. Apply at [signpath.org](https://signpath.org). MFA is required on GitHub and on SignPath.
+4. Apply at [signpath.org](https://signpath.org), with the answers in [SIGNPATH-APPLICATION.md](SIGNPATH-APPLICATION.md).
+   MFA is required on GitHub and on SignPath.
 5. Once accepted, a follow-up PR wires
    [`signpath/github-action-submit-signing-request`](https://github.com/signpath/github-action-submit-signing-request)
    into the Windows `bundle` job, and adds "Free code signing provided by SignPath.io, certificate by SignPath

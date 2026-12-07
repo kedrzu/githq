@@ -343,8 +343,8 @@ decides where, not this design ([D5](#d5)). How the file takes a new field, and 
 
 **A workflow is an item, like an issue or a pull request. Enter on a workflow in the Workflows tab opens the workflow
 in the item panel (or full screen): what it is and a flat list of its runs with filters. Enter on a run opens the run.
-Starting runs (dispatch with inputs, re-runs, cancel) is in the command menu only, as re-running already is
-([D10](#d10)).** (2026-11-14, owner for the direction and against a cross-repository feed, agent for extending D10 to
+Starting runs (dispatch with inputs, re-runs, cancel) is in the command menu, as re-running already is
+([D10](#d10)); re-runs and cancel also have buttons on every surface that shows a run ([D17](#d17)).** (2026-11-14, owner for the direction and against a cross-repository feed, agent for extending D10 to
 dispatch and cancel, which the owner left as proposed)
 
 **Why.** The tab was built only around broken workflows: Enter jumped to the latest failure, a passing workflow had
@@ -361,6 +361,13 @@ repository among its workflows, elsewhere after picking the repository first, si
 repositories. The form for the inputs opens inside the command menu. The Run workflow button has no key. Moving in and out follows
 [the app's navigation](../githq/navigation.md): `↵` on the open workflow goes full screen, `Esc` from a run returns to
 the workflow, `Esc` again to the list.
+
+**A run opened from its workflow in the panel opens in the panel, in the workflow's place, and so does `F` from the
+Workflows section while the panel fits.** (2026-11-15, owner) It moves full screen and back as an item does (`⇧↵`,
+"Open full screen", "Back to the panel"); `Esc` goes back to the workflow in the panel on that run, or for a run opened
+by its address up to it; its address is the list's with `?pane=run&run=owner|name|<run>[|<job>]`. Until then a run was
+always a full page ([navigation](../githq/navigation.md), level 4), and opening one threw the user out of the list and
+the panel. A workflow full screen, Broken workflows, checks and ⌘K still open the run's page.
 
 **Rejected.**
 
@@ -396,3 +403,61 @@ the workflow, `Esc` again to the list.
 - Grouping per workflow, as lists keep their options per list: every workflow would start at None.
 - Keeping the grouping only in this browser (`ListViewOptionsStore`): the owner wants it synced.
 - `⇧F` to keep `F` for a filter: the app's filters are in toolbars, not on letters.
+
+## D17
+
+**Re-running and cancelling a run have buttons on every surface that shows a specific run or job, beside the command
+menu; still no single key starts one.** (2026-11-30, owner) Supersedes [D15](#d15)'s "in the command menu only" for
+re-runs and cancel, and refines [D10](#d10): dispatch keeps its place in the command menu and the workflow's "Run
+workflow" button.
+
+- The run's view: "Re-run failed jobs" with "Re-run all jobs" in its menu once it finished with failures, "Re-run all
+  jobs" once it passed, "Cancel run" while it goes, in the run's left column under its facts (actions W59–W62, W66).
+- The selected job: "Re-run job" in its log's toolbar, and in the state of a job GitHub never started (W57, W58).
+- A workflow's runs: an icon button on the hovered and the selected run (W63).
+- A pull request's and a commit's checks: "Re-run job" on a failing GitHub Actions check (W64, commits CH85).
+- Each is the same command as in the command menu, offered to the same users (write access, not archived), and goes
+  with no question asked, as D10 had it.
+
+**Why.** The owner, on a run GitHub failed itself (no runner acquired): the only way to re-run it was the command menu,
+and "I can't do it from any interface, on any of the screens about a specific run". A button is an explicit act, which
+is what D10 asked of starting something; a single key is still one stray keystroke away.
+
+**Rejected.**
+
+- The command menu only (D15): the action is invisible where the user looks at the failure.
+- A single-key shortcut: unchanged from D10.
+
+## D18
+
+**A run's view puts everything about the run in one column beside the selected job: its head (title, workflow and
+number, state), its facts one per line with each value right after its label (workflow, event, branch, pull request,
+commit, who started it, attempt), its actions, then its jobs and the selected job's steps. The header across it is
+navigation only.** (2026-12-01, owner, variant A of round 2 in `docs/design/githq/changelog/run-failure-and-actions.md`)
+
+**Why.** The owner: the jobs' column was underused, the one-line summary above the columns didn't tell the event from
+the branch or the pull request and had no link to the pull request, and the facts read as a table made the eye travel
+between a label and its value.
+
+**Rejected.**
+
+- Jobs only in the column, steps as the log's folds (variant B): a fact told by its icon alone is the same ambiguity.
+- A run sidebar with the jobs as tabs over the log (variant C): tabs don't fit seven jobs, and three leave the sidebar
+  empty.
+- Facts as a two-column table: the owner, the distance between the label and the value.
+
+## D19
+
+**A job GitHub failed itself, before it started, says why: the failures and warnings GitHub annotated its check run with
+are read with the run's jobs and shown at the top of the job's pane. In a run that failed, a job cancelled with no steps
+counts as failed, so "Re-run failed jobs" takes it.** (2026-11-30, owner, on a job "not acquired by Runner of type
+hosted")
+
+**Why.** Such a job has no steps and no log; the annotation is GitHub's only word on it. GitHub's own re-run of the
+failed jobs re-runs cancelled ones too.
+
+> **Checked 2026-11-30:** `CheckRun.annotations` over GraphQL, by the job's REST `node_id`, returns FAILURE "The job was
+> not acquired by Runner of type hosted even after multiple attempts" for job 141880213216 of kedrzu/leukocyte.
+
+- Read on demand with the jobs, in one request for up to 100 jobs, nothing kept on disk ([D12](#d12)); notices are left
+  out; a read that fails shows none and blocks nothing.

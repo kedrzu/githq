@@ -18,13 +18,12 @@ export type SettingsSection =
     | 'review'
     | 'privacy'
     | 'sync'
-    | 'updates'
-    | 'changelog';
+    | 'updates';
 
 /**
- * The sections of Settings, in the order of its column, each one's key following from its place; each one's `?tab=`, but the first, which has none. Updates and
- * Changelog are the desktop app's (`__DESKTOP__`): on the web they aren't, so nothing offers them and their `?tab=` is
- * not known.
+ * The sections of Settings, in the order of its column, each one's key following from its place; each one's `?tab=`, but the first, which has none. Updates,
+ * with the changelog under it, is the desktop app's (`__DESKTOP__`): on the web it isn't, so nothing offers it and its
+ * `?tab=` is not known.
  */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     'repositories',
@@ -34,11 +33,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     'privacy',
     'sync',
     'account',
-    ...(__DESKTOP__ ? (['updates', 'changelog'] as const) : []),
+    ...(__DESKTOP__ ? (['updates'] as const) : []),
 ];
 
 /** Sections about the settings' saving, or the app itself: the status bar doesn't say there where settings are saved. */
-const SECTIONS_NOT_SAYING_WHERE_SAVED: readonly SettingsSection[] = ['sync', 'account', 'updates', 'changelog'];
+const SECTIONS_NOT_SAYING_WHERE_SAVED: readonly SettingsSection[] = ['sync', 'account', 'updates'];
 
 /** The screens of Settings that aren't `/settings` itself: a tracked repository's and a tracked project's settings. */
 const TRACKED_SETTINGS_ROUTES: readonly unknown[] = [
@@ -54,6 +53,33 @@ const TRACKED_SETTINGS_ROUTES: readonly unknown[] = [
  */
 export function readSettingsSection(tab: LocationQuery[string] | undefined): SettingsSection {
     return SETTINGS_SECTIONS.find(section => section === tab) ?? 'repositories';
+}
+
+/**
+ * The section an address's `?tab=` names on a phone (mobile D33), where `/settings` with none, or one not known, is the
+ * list of the sections: `null`.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function readPhoneSettingsSection(tab: LocationQuery[string] | undefined): SettingsSection | null {
+    return SETTINGS_SECTIONS.find(section => section === tab) ?? null;
+}
+
+/**
+ * The address of a section of Settings on a phone (mobile D33): each its own `?tab=`, the first included, `/settings`
+ * alone being the list of the sections.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function getPhoneSettingsPath(section: SettingsSection) {
+    return `${SETTINGS_PATH}?tab=${section}`;
+}
+
+/**
+ * The address of a section of Settings in the layout shown: on a phone its own `?tab=` (`getPhoneSettingsPath`), else
+ * `getSettingsPath`'s.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function getLayoutSettingsPath(section: SettingsSection, phone: boolean) {
+    return phone ? getPhoneSettingsPath(section) : getSettingsPath(section);
 }
 
 /**

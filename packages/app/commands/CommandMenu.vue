@@ -1,4 +1,9 @@
-<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and Tab or → enter what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow…" and New issue, then start from neither; Esc steps back one level, or closes. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
+<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and Tab or → enter what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. ⌘K closes it at the top and starts it over from a level. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, or closes it when it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
+<script lang="ts">
+/** The most options a submenu draws: one may offer every item of the local copy; typing finds the rest. */
+export const SUBMENU_LIMIT = 100;
+</script>
+
 <script lang="ts" setup>
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { assert } from '@nzyme/utils/assert.js';
@@ -13,7 +18,6 @@ import {
   ChevronRight,
   CircleDot,
   Command as CommandIcon,
-  GitPullRequest,
   Inbox,
   Layers,
   PencilLine,
@@ -26,6 +30,7 @@ import {
 } from 'lucide-vue-next';
 import type { AcceptableValue } from 'reka-ui';
 import { computed, ref, shallowRef, watch } from 'vue';
+import type { VNodeChild } from 'vue';
 
 import Avatar from '@/components/Avatar.vue';
 import Dialog from '@/components/Dialog.vue';
@@ -37,9 +42,9 @@ import IconButton from '@/components/IconButton.vue';
 import Kbd from '@/components/Kbd.vue';
 import MatchedText from '@/components/MatchedText.vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
-import { formatShortReference } from '@/item/itemRoutes.js';
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
 import PhonePartChip from '@/shell/PhonePartChip.vue';
+import type { Item } from '@/store/ItemTypes.js';
 
 import { buildCommandMenu, resolveMenuPath } from './buildCommandMenu.js';
 import type { CommandMenuAncestor, CommandMenuEntry, CommandMenuGroupKey } from './buildCommandMenu.js';
@@ -47,14 +52,9 @@ import CommandCrumbs from './CommandCrumbs.vue';
 import type { CommandCrumb } from './CommandCrumbs.vue';
 import CommandForm from './CommandForm.vue';
 import * as l from './CommandMenu.loc.js';
-import type {
-  Command,
-  CommandFormValues,
-  CommandMarks,
-  CommandOption,
-  CommandParts,
-  CommandSubject,
-} from './CommandTypes.js';
+import CommandMenuItem from './CommandMenuItem.vue';
+import type { CommandMenuRequest } from './CommandRegistry.js';
+import type { Command, CommandFormValues, CommandMarks, CommandOption, CommandSubject } from './CommandTypes.js';
 import type { CommandMenuMatch } from './findMenuRows.js';
 import type { NavigationData, NavigationPlace, NavigationResult } from './searchNavigation.js';
 
@@ -68,12 +68,14 @@ const props = withDefaults(
     repository?: string | null;
     /** Where places and items are found. */
     navigation: NavigationData;
-    /** Opens in this action's submenu (its key was pressed, and it has no other way to run). */
-    startCommandId?: string | null;
-    /** The place's parts, listed first under their own heading (the phone's command line, mobile D17). */
-    parts?: (() => CommandParts) | null;
+    /**
+     * How it was asked to open: in an action's submenu (its key was pressed, and it has no other way to run), or with
+     * the place's parts first under their own heading (the phone's command line, mobile D17). A new request while
+     * open moves it to that action's level, the top for none, or closes it when that level is shown (commands D15).
+     */
+    request?: CommandMenuRequest | null;
   }>(),
-  { subject: null, repository: null, startCommandId: null, parts: null },
+  { subject: null, repository: null, request: null },
 );
 
 const emit = defineEmits<{
@@ -90,19 +92,21 @@ const repositoryRemoved = defineModel<boolean>('repositoryRemoved', { default: f
 /** A line of the list as drawn. */
 interface Row extends FilterListRow {
   readonly icon: LucideIcon | null;
+  /** Drawn in the icon's place when there is none: a search's option's own mark. */
+  readonly lead?: () => VNodeChild;
   readonly title: string;
   /** In a line found deeper: the levels above it ("Set status"), each before an arrow. */
   readonly ancestors?: readonly CommandMenuAncestor[];
   readonly detail?: string;
   /** Dim text at the line's end. */
   readonly aside?: string;
-  /** Monospaced dim text: an item's reference. */
-  readonly reference?: string;
+  /** An issue or pull request found: drawn in two lines of its own (`CommandMenuItem`), in place of the rest. */
+  readonly item?: Item;
   /** Quiet text at the footer's end while it is highlighted. */
   readonly hint?: string;
   readonly color?: string;
   readonly avatarUrl?: string;
-  readonly keys?: readonly string[];
+  readonly keys?: string;
   readonly chosen?: boolean;
   /** A part's (mobile D17): its count, a dot when changed on this device, ↗ when it leaves, a check when shown. */
   readonly marks?: CommandMarks;
@@ -119,12 +123,11 @@ const PLACE_ICONS: Readonly<Record<NavigationPlace['kind'], LucideIcon>> = {
   myWork: Inbox,
   workflows: Workflow,
   project: SquareKanban,
+  projects: SquareKanban,
   repository: BookMarked,
+  repositories: BookMarked,
   settings: Settings,
 };
-
-/** The most options a submenu draws: one may offer every item of the local copy; typing finds the rest. */
-const SUBMENU_LIMIT = 100;
 
 const t = useTranslate();
 const phoneLayout = useService(PhoneLayout);
@@ -137,7 +140,7 @@ const highlighted = shallowRef<string | null>(null);
 const formValues = shallowRef<Readonly<Record<string, CommandFormValues>>>({});
 
 /** The place's parts while the menu is open: read as it draws, a count is worked out only then. */
-const parts = computed(() => (open.value ? (props.parts?.() ?? null) : null));
+const parts = computed(() => (open.value ? (props.request?.parts?.() ?? null) : null));
 /** What the actions act on: `null` once the user took it out (⌫). */
 const subject = computed(() => (subjectRemoved.value ? null : props.subject));
 /** The repository the actions belong to: `null` once the user took it out (⌫). */
@@ -160,7 +163,7 @@ const chip = computed(() => {
   return repository.value ? { icon: BookMarked, label: repository.value } : null;
 });
 /** On a phone, opened from the command line on a list: that line's chip, the part shown, at the top level. */
-const partChip = computed(() => (phoneLayout.active && props.parts && !step.value ? phoneLayout.part : null));
+const partChip = computed(() => (phoneLayout.active && props.request?.parts && !step.value ? phoneLayout.part : null));
 /** The action whose picker is shown; a level of rows has none. */
 const submenu = computed(() => {
   const command = step.value?.command;
@@ -180,7 +183,7 @@ const crumbs = computed((): CommandCrumb[] => {
 
   for (const [index, crumb] of steps.value.entries()) {
     const label = withoutEllipsis(crumb.title);
-    // A level named already — the repository in the chip that "Run workflow…" starts in (W36) — is not named again.
+    // A level named already — the repository in the chip that "Run workflow" starts in (W36) — is not named again.
     if (shown.some(candidate => candidate.label === label)) {
       continue;
     }
@@ -207,8 +210,10 @@ const groups = computed((): FilterListGroup<Row>[] => {
   const command = submenu.value;
   const options = submenuOptions.value;
   if (command && options) {
-    // What a search offers is what it answered, whether or not the typed letters are in it (`org:acme`).
-    const found = filterOptions(command.search ? '' : query.value, options.options).slice(0, SUBMENU_LIMIT);
+    // What a search offers is what it answered, whether or not the typed letters are in it (`org:acme`), marked by it.
+    const found = command.search
+      ? options.options.slice(0, SUBMENU_LIMIT).map(toFoundAnswer)
+      : filterOptions(query.value, options.options).slice(0, SUBMENU_LIMIT);
     return groupOptions(command, found, options.heading ?? null);
   }
 
@@ -244,7 +249,7 @@ const highlightedRow = computed(() => rows.value.find(row => row.value === highl
 const placeholder = computed(() =>
   submenu.value
     ? (submenuOptions.value?.placeholder ?? t(l.filterOptions))
-    : (step.value?.command?.placeholder ?? (phoneLayout.active ? t(l.doOrFind) : t(l.placeholder))),
+    : (step.value?.placeholder ?? (phoneLayout.active ? t(l.doOrFind) : t(l.placeholder))),
 );
 /** Quiet text at the footer's end: where a picker's options come from, the highlighted line's, a listed line's that can't run, its level's. */
 const footerHint = computed(() => {
@@ -299,17 +304,30 @@ watch(
   open,
   isOpen => {
     if (isOpen) {
-      query.value = '';
-      subjectRemoved.value = false;
-      repositoryRemoved.value = false;
-      path.value = [];
-      formValues.value = {};
-      if (props.startCommandId) {
-        enterLevel([props.startCommandId]);
-      }
+      startAt(props.request?.commandId ?? null);
     }
   },
   { immediate: true },
+);
+
+// ⌘K or an action's key pressed while open (commands D15): the key of the level shown closes the menu, the way it
+// opened it; ⌘K below the top starts the menu over, and an action's key enters its level.
+watch(
+  () => props.request,
+  (request, before) => {
+    if (!open.value || !before || !request) {
+      return;
+    }
+
+    const start = request.commandId;
+    if (start === null ? path.value.length === 0 : path.value.length === 1 && path.value[0] === start) {
+      open.value = false;
+    } else if (start === null) {
+      startAt(null);
+    } else {
+      enterLevel([start]);
+    }
+  },
 );
 
 // What a level offers may still have to be read, coming back to it too; a registration recomputing is no new level.
@@ -342,6 +360,8 @@ function getHeading(key: CommandMenuGroupKey): string | null {
       return t(l.view);
     case 'repository':
       return repository.value;
+    case 'recent':
+      return t(l.recent);
     case 'goTo':
       return t(l.goTo);
     case 'projects':
@@ -383,7 +403,7 @@ function toRow(entry: CommandMenuEntry): Row {
         icon: command.icon ?? Zap,
         title: command.title,
         detail: command.detail,
-        keys: command.key?.split('+'),
+        keys: command.key,
         marks: command,
         hint: command.hint,
         ancestors: entry.ancestors,
@@ -408,11 +428,13 @@ function toRow(entry: CommandMenuEntry): Row {
         activate: () => pick(option),
       };
     }
-    case 'navigation':
-      return {
-        ...toNavigationRow(entry.id, entry.result),
-        enter: entry.path.length > 0 ? () => enterLevel(entry.path) : undefined,
-      };
+    case 'navigation': {
+      const enter = entry.path.length > 0 ? () => enterLevel(entry.path) : undefined;
+      const row = toNavigationRow(entry.id, entry.result);
+      // A place that is only a level (Repositories) has nowhere to go: Enter opens it.
+      const levelOnly = entry.result.kind === 'place' && entry.result.place.path === undefined;
+      return { ...row, activate: levelOnly && enter ? enter : row.activate, enter };
+    }
     default:
       return assertNever(entry);
   }
@@ -431,7 +453,7 @@ function toNavigationRow(value: string, result: NavigationResult): Row {
         icon: PLACE_ICONS[place.kind],
         title: place.title,
         detail: place.detail,
-        keys: place.key?.split('+'),
+        keys: place.key,
         marks: place,
         match: result.match,
         activate: go,
@@ -441,9 +463,9 @@ function toNavigationRow(value: string, result: NavigationResult): Row {
       const { item } = result;
       return {
         value,
-        icon: item.kind === 'issue' ? CircleDot : GitPullRequest,
+        icon: null,
         title: item.title,
-        reference: formatShortReference(item),
+        item,
         match: result.match,
         activate: go,
       };
@@ -485,6 +507,7 @@ function groupOptions(
       value: `option:${option.value}`,
       // A repository's visibility; another action's options stay without theirs, as they always were here.
       icon: command.search ? (option.icon ?? null) : null,
+      lead: command.search ? option.lead : undefined,
       title: option.label,
       detail: option.detail,
       aside: option.aside,
@@ -503,6 +526,10 @@ function groupOptions(
   }
 
   return grouped;
+}
+
+function toFoundAnswer(option: CommandOption): FoundOption<CommandOption> {
+  return { option, score: 0, field: option.match?.field ?? null, ranges: option.match?.ranges ?? null };
 }
 
 function toOptionMatch({ option, field, ranges }: FoundOption<CommandOption>): CommandMenuMatch | null {
@@ -555,6 +582,18 @@ function submitForm(values: CommandFormValues) {
   const shown = form.value;
   open.value = false;
   shown?.submit(values);
+}
+
+/** The menu as just opened: nothing typed or taken out, at the top or in the action's level. */
+function startAt(commandId: string | null) {
+  query.value = '';
+  subjectRemoved.value = false;
+  repositoryRemoved.value = false;
+  path.value = [];
+  formValues.value = {};
+  if (commandId) {
+    enterLevel([commandId]);
+  }
 }
 
 function enterLevel(target: readonly string[]) {
@@ -636,6 +675,7 @@ function onEscape(event: KeyboardEvent) {
     v-model:open="open"
     :title="t(l.title)"
     :width="680"
+    :max-height="600"
     :edge="phoneLayout.active ? 'bottom' : undefined"
     bare
     fit-content
@@ -669,7 +709,7 @@ function onEscape(event: KeyboardEvent) {
       :from-below="phoneLayout.active"
       :class="phoneLayout.active && css.commandMenu_phone"
       size="lg"
-      data-layer
+      data-layer="command-menu"
       @update:model-value="activate"
       @filter-keydown="onFilterKeydown"
     >
@@ -727,108 +767,111 @@ function onEscape(event: KeyboardEvent) {
         />
       </template>
       <template #row="{ row }">
-        <component
-          :is="row.icon"
-          v-if="row.icon"
-          :class="css.commandMenu_icon"
-          aria-hidden="true"
+        <CommandMenuItem
+          v-if="row.item"
+          :item="row.item"
+          :match="row.match ?? null"
         />
-        <span
-          v-if="row.color"
-          :class="css.commandMenu_dot"
-          :style="{ background: `#${row.color}` }"
-          aria-hidden="true"
-        />
-        <Avatar
-          v-if="row.avatarUrl"
-          :name="row.title"
-          :src="row.avatarUrl"
-          size="xs"
-          decorative
-        />
-        <span :class="css.commandMenu_title">
-          <template
-            v-for="(ancestor, index) in row.ancestors ?? []"
-            :key="index"
+        <template v-else>
+          <component
+            :is="row.icon"
+            v-if="row.icon"
+            :class="css.commandMenu_icon"
+            aria-hidden="true"
+          />
+          <span
+            v-else-if="row.lead"
+            :class="css.commandMenu_lead"
+          >
+            <component :is="row.lead" />
+          </span>
+          <span
+            v-if="row.color"
+            :class="css.commandMenu_dot"
+            :style="{ background: `#${row.color}` }"
+            aria-hidden="true"
+          />
+          <Avatar
+            v-if="row.avatarUrl"
+            :name="row.title"
+            :src="row.avatarUrl"
+            size="xs"
+            decorative
+          />
+          <span :class="css.commandMenu_title">
+            <template
+              v-for="(ancestor, index) in row.ancestors ?? []"
+              :key="index"
+              ><MatchedText
+                :text="withoutEllipsis(ancestor.title)"
+                :ranges="ancestor.ranges"
+              />
+              → </template
             ><MatchedText
-              :text="withoutEllipsis(ancestor.title)"
-              :ranges="ancestor.ranges"
+              :text="row.title"
+              :ranges="getRanges(row, 'title')"
             />
-            → </template
-          ><MatchedText
-            :text="row.title"
-            :ranges="getRanges(row, 'title')"
+          </span>
+          <span
+            v-if="row.marks?.count != null"
+            :class="css.commandMenu_count"
+            >{{ numbers.format(row.marks.count) }}</span
+          >
+          <ChevronRight
+            v-if="row.enter"
+            :class="css.commandMenu_more"
+            aria-hidden="true"
           />
-        </span>
-        <span
-          v-if="row.marks?.changed"
-          :class="css.commandMenu_changed"
-          role="img"
-          :aria-label="t(l.changed)"
-        />
-        <span
-          v-if="row.match?.field === 'hidden'"
-          :class="css.commandMenu_detail"
-        >
-          <MatchedText
-            :text="row.match.text"
-            :ranges="row.match.ranges"
+          <span
+            v-if="row.marks?.changed"
+            :class="css.commandMenu_changed"
+            role="img"
+            :aria-label="t(l.changed)"
           />
-        </span>
-        <span
-          v-if="row.reference"
-          :class="css.commandMenu_reference"
-        >
-          <MatchedText
-            :text="row.reference"
-            :ranges="getRanges(row, 'reference')"
+          <span
+            v-if="row.match?.field === 'hidden'"
+            :class="css.commandMenu_detail"
+          >
+            <MatchedText
+              :text="row.match.text"
+              :ranges="row.match.ranges"
+            />
+          </span>
+          <span
+            v-if="row.detail"
+            :class="css.commandMenu_detail"
+          >
+            <MatchedText
+              :text="row.detail"
+              :ranges="getRanges(row, 'detail')"
+            />
+          </span>
+          <Check
+            v-if="row.chosen"
+            :class="css.commandMenu_check"
+            :aria-label="t(l.chosen)"
           />
-        </span>
-        <span
-          v-if="row.detail"
-          :class="css.commandMenu_detail"
-        >
-          <MatchedText
-            :text="row.detail"
-            :ranges="getRanges(row, 'detail')"
+          <span :class="css.commandMenu_spacer" />
+          <span
+            v-if="row.aside"
+            :class="css.commandMenu_aside"
+            >{{ row.aside }}</span
+          >
+          <ArrowUpRight
+            v-if="row.marks?.external"
+            :class="css.commandMenu_external"
+            :aria-label="t(l.external)"
           />
-        </span>
-        <Check
-          v-if="row.chosen"
-          :class="css.commandMenu_check"
-          :aria-label="t(l.chosen)"
-        />
-        <span :class="css.commandMenu_spacer" />
-        <span
-          v-if="row.aside"
-          :class="css.commandMenu_aside"
-          >{{ row.aside }}</span
-        >
-        <span
-          v-if="row.marks?.count != null"
-          :class="css.commandMenu_aside"
-          >{{ numbers.format(row.marks.count) }}</span
-        >
-        <ArrowUpRight
-          v-if="row.marks?.external"
-          :class="css.commandMenu_external"
-          :aria-label="t(l.external)"
-        />
-        <Check
-          v-if="row.marks?.current"
-          :class="css.commandMenu_current"
-          :aria-label="t(l.chosen)"
-        />
-        <Kbd
-          v-for="(key, index) in phoneLayout.active ? [] : (row.keys ?? [])"
-          :key="index"
-          :keys="key"
-        />
-        <ChevronRight
-          v-if="row.enter"
-          :class="css.commandMenu_more"
-          aria-hidden="true"
-        />
+          <Check
+            v-if="row.marks?.current"
+            :class="css.commandMenu_current"
+            :aria-label="t(l.chosen)"
+          />
+          <Kbd
+            v-if="row.keys && !phoneLayout.active"
+            :keys="row.keys"
+          />
+        </template>
       </template>
       <template
         v-if="submenu && submenuOptions?.note"
@@ -903,6 +946,13 @@ function onEscape(event: KeyboardEvent) {
   color: $color-fg-2;
 }
 
+.commandMenu_lead {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 14px;
+}
+
 .commandMenu_dot {
   flex: none;
   width: 8px;
@@ -917,13 +967,6 @@ function onEscape(event: KeyboardEvent) {
   white-space: nowrap;
 }
 
-.commandMenu_reference {
-  flex: none;
-  font-family: $font-family-mono;
-  font-size: $font-size-xs;
-  color: $color-fg-dim;
-}
-
 .commandMenu_detail {
   min-width: 0;
   overflow: hidden;
@@ -931,6 +974,13 @@ function onEscape(event: KeyboardEvent) {
   font-size: $font-size-sm;
   color: $color-fg-dim;
   white-space: nowrap;
+}
+
+// A place's count follows its title (D41).
+.commandMenu_count {
+  flex: none;
+  font-size: $font-size-sm;
+  color: $color-fg-dim;
 }
 
 .commandMenu_aside {

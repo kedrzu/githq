@@ -1,10 +1,12 @@
-<!-- A tracked repository's or project's row in Settings (G8 `CqvD4`, T17 `L5sxR`; selected `Dht0d`, `jbKD6`): its icon, name (a project's with its mono `#number`) and visibility tag, then, each after the one before, where its items come from (a project's), how many it holds and how it stands (`TrackedRowNote`); at the row's edge Untrack ⌫ — shown on the hovered and on the selected row — and the chevron saying the row opens its settings. The list (`TrackedListView`) opens it and runs the keys. -->
+<!-- A tracked repository's or project's row in Settings (G8 `CqvD4`, T17 `L5sxR`; selected `Dht0d`, `jbKD6`; D44): its icon, its owner in grey before its name — `mlaine/tasklet` a repository's, `fitloop / Platform Q4` a project's, with its mono `#number` — and visibility tag, then, each after the one before, where its items come from (a project's), how many it holds and how it stands (`TrackedRowNote`); at the row's edge Untrack ⌫ — shown on the hovered and on the selected row — and the chevron saying the row opens its settings. The list (`TrackedListView`) opens it, orders it and runs the keys. On a phone (`phone`, mobile MB151, MB154) two lines a finger's height — the owner and name as on a computer, then what it says in one grey line — and the chevron, with no Untrack: the row only drills into its settings, where Stop tracking is. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import type { LucideIcon } from 'lucide-vue-next';
 import { ChevronRight } from 'lucide-vue-next';
 
+import { remove } from '@/commands/definitions/index.js';
 import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 
 import * as l from './TrackedRow.loc.js';
@@ -12,12 +14,16 @@ import TrackedRowNote from './TrackedRowNote.vue';
 import type { TrackedStatus } from './TrackingTypes.js';
 
 /** The key of Untrack, on the selected row. */
-const UNTRACK_KEY = 'Backspace';
+const UNTRACK_KEY = keyOf(remove);
 
 defineProps<{
   icon: LucideIcon;
-  /** A repository's name (its owner is the group's), a project's title. */
+  /** A repository's name without its owner, a project's title. */
   title: string;
+  /** The owner, in grey before the title. */
+  owner: string;
+  /** A project's owner stands apart from its title (`fitloop / Platform Q4`); a repository's joins it (`mlaine/tasklet`). */
+  spacedOwner?: boolean;
   /** A project's number, after its title. */
   number?: number;
   /** "public", "private"; none while not known. */
@@ -30,6 +36,8 @@ defineProps<{
   /** What "synced 14s ago" is counted from. */
   now: number;
   selected?: boolean;
+  /** On a phone: two lines, no Untrack. */
+  phone?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -40,13 +48,52 @@ const t = useTranslate();
 </script>
 
 <template>
-  <div :class="[css.trackedRow, selected && css.trackedRow_selected]">
+  <span
+    v-if="phone"
+    :class="css.trackedRow_phone"
+  >
+    <component
+      :is="icon"
+      :class="css.trackedRow_phoneIcon"
+      aria-hidden="true"
+    />
+    <span :class="css.trackedRow_phoneText">
+      <span :class="css.trackedRow_phoneTitle">
+        <span :class="css.trackedRow_owner">{{ spacedOwner ? `${owner} / ` : `${owner}/` }}</span>{{ title
+        }}<span
+          v-if="number !== undefined"
+          :class="css.trackedRow_number"
+        >
+          #{{ number }}</span
+        >
+      </span>
+      <span :class="css.trackedRow_phoneMeta">
+        <template v-if="badge">{{ badge }} · </template>
+        <template v-if="source">{{ source }} · </template>
+        {{ count }} ·
+        <TrackedRowNote
+          :status="status"
+          :now="now"
+        />
+      </span>
+    </span>
+    <ChevronRight
+      :class="css.trackedRow_chevron"
+      aria-hidden="true"
+    />
+  </span>
+  <div
+    v-else
+    :class="[css.trackedRow, selected && css.trackedRow_selected]"
+  >
     <component
       :is="icon"
       :class="css.trackedRow_icon"
       aria-hidden="true"
     />
-    <span :class="css.trackedRow_title">{{ title }}</span>
+    <span :class="css.trackedRow_title"
+      ><span :class="css.trackedRow_owner">{{ spacedOwner ? `${owner} / ` : `${owner}/` }}</span>{{ title }}</span
+    >
     <span
       v-if="number !== undefined"
       :class="css.trackedRow_number"
@@ -72,7 +119,7 @@ const t = useTranslate();
     <span :class="css.trackedRow_spacer" />
     <span :class="css.trackedRow_actions">
       <Button
-        variant="outline"
+        variant="secondary"
         size="sm"
         :kbd="UNTRACK_KEY"
         :keyshortcuts="selected ? formatAriaKeyShortcuts(UNTRACK_KEY) : undefined"
@@ -90,6 +137,51 @@ const t = useTranslate();
 </template>
 
 <style lang="scss" module="css">
+.trackedRow_phone {
+  display: flex;
+  gap: $spacing-12;
+  align-items: center;
+  min-height: 52px;
+  padding: $spacing-6 $spacing-16;
+}
+
+.trackedRow_phoneIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: $color-fg-3;
+}
+
+.trackedRow_phoneText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: $spacing-2;
+  min-width: 0;
+}
+
+.trackedRow_phoneTitle {
+  overflow: hidden;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-medium;
+  color: $color-fg;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackedRow_owner {
+  font-weight: $font-weight-normal;
+  color: $color-fg-dim;
+}
+
+.trackedRow_phoneMeta {
+  overflow: hidden;
+  font-size: $font-size-md;
+  color: $color-fg-dim;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .trackedRow {
   display: flex;
   gap: $spacing-10;

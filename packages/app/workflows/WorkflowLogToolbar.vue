@@ -1,8 +1,11 @@
-<!-- The log pane's head (actions W4a): the job and how far its log is, whatever the log viewer puts next to them, and the toggles of how a log shows, in every state of the pane as they stay on for the next log (W4e, W4g, W4i, W4j): W wraps, T shows times. -->
+<!-- The log pane's head (actions W4a, W57, W58): the job and how far its log is (or how it ended and on what runner, for a job with no log), the job's tools right after them ("Re-run job"), whatever the log viewer puts next to them, and the toggles of how a log shows, in every state of the pane as they stay on for the next log (W4e, W4g, W4i, W4j): W wraps, T shows times. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 
+import { bindCommand } from '@/commands/bindCommand.js';
+import { showTimes as showTimesCommand, wrapLines } from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import { useCommands } from '@/commands/useCommands.js';
 import Kbd from '@/components/Kbd.vue';
 import { LocalPreferences } from '@/services/LocalPreferences.js';
@@ -26,6 +29,8 @@ const emit = defineEmits<{
 defineSlots<{
   /** Before the toggles. */
   default?(): unknown;
+  /** The job's tools, right after its size: "Re-run job". */
+  tools?(): unknown;
 }>();
 
 const t = useTranslate();
@@ -35,20 +40,8 @@ const wrap = preferences.logWrap;
 const showTimes = preferences.logTimes;
 
 useCommands(() => [
-  {
-    id: 'workflowLog.wrap',
-    title: t(l.wrapLines),
-    section: 'view',
-    key: 'W',
-    run: toggleWrap,
-  },
-  {
-    id: 'workflowLog.times',
-    title: t(l.showTimes),
-    section: 'view',
-    key: 'T',
-    run: toggleTimes,
-  },
+  bindCommand(wrapLines, { section: 'view', run: toggleWrap }, t),
+  bindCommand(showTimesCommand, { section: 'view', run: toggleTimes }, t),
 ]);
 
 function toggleWrap() {
@@ -81,13 +74,14 @@ function giveKeysBack(event: MouseEvent) {
       tid="workflow-log-size"
       >{{ size }}</span
     >
+    <slot name="tools" />
     <span :class="css.workflowLogToolbar_spacer" />
     <slot />
     <button
       type="button"
       :class="[css.workflowLogToolbar_toggle, wrap && css.workflowLogToolbar_toggle_on]"
       :aria-pressed="wrap"
-      aria-keyshortcuts="W"
+      :aria-keyshortcuts="keyOf(wrapLines)"
       tid="workflow-log-wrap"
       @click="
         toggleWrap();
@@ -95,13 +89,13 @@ function giveKeysBack(event: MouseEvent) {
       "
     >
       {{ t(l.wrap) }}
-      <Kbd keys="W" />
+      <Kbd :keys="keyOf(wrapLines)" />
     </button>
     <button
       type="button"
       :class="[css.workflowLogToolbar_toggle, showTimes && css.workflowLogToolbar_toggle_on]"
       :aria-pressed="showTimes"
-      aria-keyshortcuts="T"
+      :aria-keyshortcuts="keyOf(showTimesCommand)"
       tid="workflow-log-times"
       @click="
         toggleTimes();
@@ -109,7 +103,7 @@ function giveKeysBack(event: MouseEvent) {
       "
     >
       {{ t(l.times) }}
-      <Kbd keys="T" />
+      <Kbd :keys="keyOf(showTimesCommand)" />
     </button>
   </div>
 </template>

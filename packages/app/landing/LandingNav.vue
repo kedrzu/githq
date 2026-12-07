@@ -1,8 +1,9 @@
-<!-- The landing page's top bar (githq.pen "Landing — githq.dev"), pinned to the top as the page scrolls: the wordmark, links to the page's sections and to the docs (`/docs/`, a full page load), the GitHub mark, "Sign in" and a small "Download", which opens `/download` because no warning can sit beside it on Windows. On a narrow page the links fold into a menu behind a button, on a phone the mark and "Download" too. `/download` shows it too (`elsewhere`), without its own link. -->
+<!-- The landing page's top bar (githq.pen "Landing — githq.dev"), pinned to the top as the page scrolls: the wordmark, links to the page's sections and to the docs (`/docs/`, a full page load), the GitHub mark, "Sign in" (unless the page gives it nowhere to lead) and a small "Download", which opens `/download` because no warning can sit beside it on Windows. On a narrow page the links fold into a menu behind a button, on a phone the mark and "Download" too. `/download` shows it too (`elsewhere`), without its own link. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { Download, Github, Menu, X } from 'lucide-vue-next';
 import { computed, ref, useId } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
 
 import { HOME_PATH } from '@/auth/routeAccess.js';
 import Button from '@/components/Button.vue';
@@ -19,11 +20,11 @@ const props = defineProps<{
   elsewhere?: boolean;
   /** Holds a session, so "Sign in" opens the app instead. */
   signedIn?: boolean;
-}>();
-
-const emit = defineEmits<{
-  /** "Sign in". */
-  signIn: [];
+  /**
+   * Where every "Sign in" leads: the Sign in page (`/login`), keeping where the sign-in is heading. Without it the bar
+   * offers no "Sign in" (where the desktop app's sign-in sends the browser, which must not sign in itself).
+   */
+  signInLink?: RouteLocationRaw;
 }>();
 
 const t = useTranslate();
@@ -85,10 +86,10 @@ const links = computed(() => [
           {{ t(l.openGithq) }}
         </Button>
         <Button
-          v-else
+          v-else-if="signInLink"
           variant="ghost"
           size="lg"
-          @click="emit('signIn')"
+          :link="signInLink"
         >
           {{ t(l.signIn) }}
         </Button>
@@ -111,7 +112,7 @@ const links = computed(() => [
           <IconButton
             :icon="menuOpen ? X : Menu"
             :label="t(l.menu)"
-            size="md"
+            size="rail"
             :aria-expanded="menuOpen"
             :aria-controls="menuId"
             @click="menuOpen = !menuOpen"

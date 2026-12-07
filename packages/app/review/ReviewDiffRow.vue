@@ -1,4 +1,4 @@
-<!-- One row of the review's diff, of whichever kind: a file's header, a line split or unified, a thread, with the viewer's replies inside it, and the mark above code shown for one, a comment being written, a line's number starting one, the lines left out with the arrows that show them (D42, `DiffGap`), a quiet bar for each line of a file on its way, where its code will start in the layout being read and as long as the line might be (D38; one fetched ahead of the rest says so), guessed from its line counts or, once its patch is in, in the patch's lines and gaps with their numbers (D45, `DiffRowPlaceholder`), or what the file says in place of a diff (D35): binary with its sizes, renamed with no changes, too large with its size or empty, each with a link to the file on github.com, a submodule's pointer change with what lies between the two commits (`ReviewSubmoduleBlock`), failed with GitHub's words and Try again, which touches no other file, waiting for GitHub's allowance with when it comes. Rows of a file are drawn as one block with an edge along both sides. A line's code has find's matches marked (D47). The row holding the line cursor shows it (D44), and every row names the cursor stop it is part of (`data-cursor-key`), the cursor's own also `data-cursor`. -->
+<!-- One row of the review's diff, of whichever kind: a file's header, a line split or unified, a thread, with the viewer's replies inside it and its comments' ⋯ (`commentActions`), and the mark above code shown for one, a comment being written, a line's number starting one, the lines left out with the arrows that show them (D42, `DiffGap`), a quiet bar for each line of a file on its way, where its code will start in the layout being read and as long as the line might be (D38; one fetched ahead of the rest says so), guessed from its line counts or, once its patch is in, in the patch's lines and gaps with their numbers (D45, `DiffRowPlaceholder`), or what the file says in place of a diff (D35): binary with its sizes, renamed with no changes, too large with its size or empty, each with a link to the file on github.com, a submodule's pointer change with what lies between the two commits (`ReviewSubmoduleBlock`), failed with GitHub's words and Try again, which touches no other file, waiting for GitHub's allowance with when it comes. Rows of a file are drawn as one block with an edge along both sides. A line's code has find's matches marked (D47). The row holding the line cursor shows it (D44), and every row names the cursor stop it is part of (`data-cursor-key`), the cursor's own also `data-cursor`. -->
 <script lang="ts">
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 
@@ -19,7 +19,7 @@ import type { ItemUser } from '@/store/ItemTypes.js';
 import { formatBytes } from '@/utils/formatBytes.js';
 import { formatTime } from '@/utils/formatTime.js';
 
-import { getPlaceholderHeight, getReviewHeaderKey, getReviewRowPath, LINE_HEIGHT } from './buildReviewRows.js';
+import { getPlaceholderLines, getReviewHeaderKey, getReviewRowPath } from './buildReviewRows.js';
 import type {
   ReviewDistanceRow as DistanceRow,
   ReviewFileEndRow,
@@ -40,6 +40,7 @@ import DiffRowUnified from './DiffRowUnified.vue';
 import * as l from './ReviewDiffRow.loc.js';
 import type { RowMarks } from './find/RowMarks.js';
 import type { ReviewFile, ReviewFileSizes } from './ReviewFiles.js';
+import type { ReviewCommentActions } from './threads/ReviewCommentActions.js';
 import type { ReviewThreadReplies } from './threads/ReviewThreadBox.vue';
 import ReviewDistanceRow from './threads/ReviewDistanceRow.vue';
 import ReviewRowInset from './threads/ReviewRowInset.vue';
@@ -57,6 +58,10 @@ const props = withDefaults(
     row: Exclude<ReviewRow, ReviewAllViewedRow>;
     /** Where the pull request's files are on github.com. */
     githubUrl: string;
+    /** The Code role's size in pixels (`TypographyStore`): a file still on its way draws its bars in it. */
+    codeSize: number;
+    /** The Code role's line height in pixels: a line's height, a file still on its way that many per line. */
+    codeLineHeight: number;
     /** A submodule's row's change, by which its history is read; `null` while the head isn't known. */
     submodule?: ReviewSubmoduleChange | null;
     /** GitHub took the file's viewed mark off since the last visit (D35). */
@@ -69,6 +74,10 @@ const props = withDefaults(
     viewer?: ItemUser | null;
     /** Why resolving the thread on this row or opening it again didn't go through. */
     threadFailure?: ReviewWriteFailure | null;
+    /** Why deleting a comment of the thread on this row didn't go through. */
+    threadDeleteFailure?: ReviewWriteFailure | null;
+    /** What the view does with the comments of the thread on this row, from their ⋯. */
+    commentActions?: ReviewCommentActions | null;
     /** The lines of the file a comment is being written on. */
     commented?: CommentedLines;
     /** The layout being read, which a file still on its way with no patch is drawn in. */
@@ -80,10 +89,15 @@ const props = withDefaults(
      * hovering it leaves the cursor where it is (D44).
      */
     pinned?: boolean;
-    /** The row holds the line cursor (D44): a line tinted with its comment buttons, a thread focused, a gap lit. */
+    /**
+     * The row holds the line cursor (D44): a line tinted with its comment buttons, a thread focused with the comment it
+     * is on tinted, a gap lit.
+     */
     cursor?: boolean;
     /** The keys are in a text field, not on the cursor: only a line's comment buttons show it, for the pointer. */
     quiet?: boolean;
+    /** The id of the comment the line cursor is on, in the thread on this row shown whole (D44). */
+    cursorComment?: string;
     /** The row is of the file V, Space and C act on, whose block is edged in accent (D44). */
     current?: boolean;
     /** The hunk a click on a gap's row shows lines toward, the one on the reading line's side (D42). */
@@ -183,14 +197,16 @@ watch(
 );
 
 function getPlaceholderStyle(file: ReviewFile) {
-  const height = getPlaceholderHeight(file);
+  const rows = getPlaceholderLines(file);
   const mask = getPlaceholderMask({
     path: file.path,
     changeType: file.changeType,
-    rows: height / LINE_HEIGHT,
+    rows,
     layout: props.layout,
+    codeSize: props.codeSize,
+    codeLineHeight: props.codeLineHeight,
   });
-  return { height: `${height}px`, '--placeholder-mask': mask };
+  return { height: `${rows * props.codeLineHeight}px`, '--placeholder-mask': mask };
 }
 
 function getBinaryText(sizes: ReviewFileSizes, changeType: string) {
@@ -282,6 +298,9 @@ function getBinaryText(sizes: ReviewFileSizes, changeType: string) {
         :replies="threadReplies"
         :viewer="viewer"
         :resolve-failure="threadFailure"
+        :delete-failure="threadDeleteFailure"
+        :comment-actions="commentActions"
+        :current-comment="cursor && !quiet ? cursorComment : undefined"
         @toggle="emit('toggleThread', row.placement.thread.id)"
         @reply="emit('replyInThread', row)"
         @set-resolved="emit('setThreadResolved', row, $event)"
@@ -377,8 +396,8 @@ function getBinaryText(sizes: ReviewFileSizes, changeType: string) {
         </div>
         <Button
           v-if="row.notice !== 'empty'"
-          size="sm"
-          variant="outline"
+          size="md"
+          variant="secondary"
           :link="fileUrl"
           target="_blank"
           rel="noopener noreferrer"
@@ -416,8 +435,8 @@ function getBinaryText(sizes: ReviewFileSizes, changeType: string) {
           </p>
         </div>
         <Button
-          size="sm"
-          variant="outline"
+          size="md"
+          variant="secondary"
           :link="fileUrl"
           target="_blank"
           rel="noopener noreferrer"
@@ -438,15 +457,15 @@ function getBinaryText(sizes: ReviewFileSizes, changeType: string) {
           <p :class="css.reviewDiffRow_noticeDetail">{{ getFailureText(row.error) }}</p>
         </div>
         <Button
-          size="sm"
-          variant="outline"
+          size="md"
+          variant="secondary"
           @click="emit('retry', row.file.path)"
         >
           {{ t(l.tryAgain) }}
         </Button>
         <Button
-          size="sm"
-          variant="outline"
+          size="md"
+          variant="secondary"
           :link="fileUrl"
           target="_blank"
           rel="noopener noreferrer"

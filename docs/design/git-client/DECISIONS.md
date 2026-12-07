@@ -268,42 +268,32 @@ the panel simple, and a failing check is visible without a click.
 
 ## D14
 
-**The repository view becomes a set of sections, Issues, Pull requests, Commits and Workflows, on `1`–`4`, each with
-its own tools, in two layouts the user chooses between in Settings · Display: tabs beside the repository's name, each
-with its toolbar on the same line (CH1–CH3), or a column of the repository's own beside the sidebar holding its
-sections, its projects and, on Commits, the branch and tag list (CH4–CH6, CH42). In both, All is removed; Issues and
-Pull requests are two lists with their own state, grouping, List or Board and Display; the open count beside the title
-and grouping by kind go too. The choice is saved with the synced settings. Both are built; after trying them the owner
-keeps the switch or one layout.** (2026-11-02, owner: "a very hard decision, both are potentially good, so let's use
-both… a setting in our settings… synced… we'll test which is better and either keep the switch or pick one"; the
-details are the design agent's)
+**The repository view is a set of sections, Issues, Pull requests, Commits and Workflows, on `1`–`4`, each with its own
+tools. All is removed; Issues and Pull requests are two lists with their own state, grouping, List or Board and Display;
+the open count beside the title and grouping by kind go too. Where the sections show is [D25](#d25).** (2026-11-02,
+owner; the details are the design agent's. The two layouts and their setting were retired 2026-11-16 by D25,
+[history](history/DECISIONS.md#d14))
 
-**Why.** Neither shape wins on paper: tabs keep the full width for the list and the graph, the column gives the
-repository a place of its own and keeps the branch list beside the graph without taking its width. Trying both in use
-decides it. The layout is a preference of the user, not of a view, so it travels with the settings
-([settings-sync D4](../settings-sync/DECISIONS.md#d4)). This adds the first synced setting beyond what is tracked, which
-[settings-sync D7](../settings-sync/DECISIONS.md#d7) lists.
+**Why.** Issues and pull requests are grouped and viewed differently, so each keeps its own list.
 
 **Rejected.**
 
 - Two sections, Work (issues and pull requests in one list, kind as a switch) and Code (commits, workflows) — keeps All
   but shares one grouping between issues and pull requests, and puts the branch list behind a key (owner, 2026-11-02;
   the screens were CH7–CH9 and CH21, deleted).
-- Picking one layout now — owner: test both first.
 
 ## D15
 
-**The branch and tag list sits on the left of the graph, in both layouts. In the tabs layout it is under the header,
-always there on a wide window; below about 1,200 px it folds away and `B` opens it over the graph from the left (CH47). In the
-column layout it is the column's lower part on Commits (CH6). The default branch is first, then branches, then tags, each
-newest first unless the user sorts it by name (below), with the pull request and CI of each branch's tip, and names
-nested into folders by `/` (below).
+**The branch and tag list sits on the left of the graph, under the header, always there on a wide window; below about
+1,200 px it folds away and `B` opens it over the graph from the left (CH47). The default branch is first, then
+branches, then tags, each newest first unless the user sorts it by name (below), with the pull request and CI of each
+branch's tip, and names nested into folders by `/` (below).
 `B` puts the cursor in its filter, typing narrows both groups, every letter typed, and `↑`/`↓` move through the matches.
-This left column and the repository's column are one column with one width: 280 px by default, dragged or moved with
-`←`/`→` on its edge from 200 to 480 px, on every section, kept on the device. The pane keeps 400 px on a small window, the
-column giving way down to 200 px; the width chosen comes back with the room (CH46).** (2026-11-02, design agent's proposal;
-CH3, CH15–CH17, CH6; the keys settled by the owner 2026-11-03; the left, the one width and its resizing by the owner
-2026-11-03, the numbers the agent's)
+Its column is 280 px wide by default, dragged or moved with `←`/`→` on its edge from 200 to 480 px, kept on the device. The
+pane keeps 400 px on a small window, the column giving way down to 200 px; the width chosen comes back with the room
+(CH46).** (2026-11-02, design agent's proposal; CH3, CH15–CH17; the keys settled by the owner 2026-11-03; the left and
+the resizing by the owner 2026-11-03, the numbers the agent's; the column layout's part retired 2026-11-16 with
+[D14](#d14)'s layouts, [history](history/DECISIONS.md#d15))
 
 **Names nest into folders by `/` at every level, separately in Branches and in Tags.** A prefix holding one ref is no
 folder: that ref stays one row under its full remaining name. Folders start folded (CH53). The unfolded ones are kept on the
@@ -322,9 +312,8 @@ keys stay in the filter, the selection is the row's name cell with the whole row
 the tab order.** (2026-11-04, owner: the link must be copyable and open in a new tab; the keyboard's target is the title,
 the highlight the whole row)
 
-**Why.** Where the branches stand is half of what the view answers, so it should not wait behind a key. Two layouts
-placing the same list on opposite sides made one of them feel wrong to the owner, and the list is the same column in
-both, so it has one place and one width. Panel widths are local ([settings-sync D7](../settings-sync/DECISIONS.md#d7)).
+**Why.** Where the branches stand is half of what the view answers, so it should not wait behind a key. Panel widths
+are local ([settings-sync D7](../settings-sync/DECISIONS.md#d7)).
 
 > **Checked 2026-11-02:** GitHub's `RefOrderField` has only `TAG_COMMIT_DATE` (tags only) and `ALPHABETICAL`
 > (`gh api graphql`, `__type(name: "RefOrderField")`). "Newest first" for branches needs each tip's
@@ -340,8 +329,6 @@ both, so it has one place and one width. Panel widths are local ([settings-sync 
 - An arrow icon for the sort direction — the button's words say the order better (owner, 2026-11-14).
 - Building the list on `FilterList` — it always highlights its first row, has one message per list and a plain heading;
   extending it for this one list costs more than the keys it would share (owner, 2026-11-03).
-- In the column, judging the threshold on the window less the column — a threshold nobody can tell from the window's
-  width, for little more graph (owner, 2026-11-03).
 - The list only on demand, as a picker over the graph (CH21, deleted with the Work and Code layout) — nothing on
   screen says where branches stand.
 
@@ -354,14 +341,14 @@ a window with no room for the panel opens it on its page, and the panel's width 
 behaves like a list: entering it opens nothing, a click, `↵`, a chosen ref or `P`/`⇧P` (to the first parent, `⇧P` the
 second of a merge) opens the commit, in place of any item open there, a workflow included; while a commit is open `J`/`K`
 move the graph's cursor and the panel follows, with no room for the panel they only move the cursor. An item opened
-elsewhere stays in the panel as the user moves between the repository's sections. `⇧↵` opens the commit's pull request
-as any item opens and `O` opens it on GitHub; "Open full screen" has no key for a commit, only the header's button and
-the command menu. On its page `K`/`J` step through the loaded commits. The details' content keeps the item view's reading
+elsewhere stays in the panel as the user moves between the repository's sections. `⇧O` opens the commit's pull request
+as any item opens and `O` opens it on GitHub; `⇧↵` opens the commit full screen, as on every opened item. On its page `K`/`J` step through the loaded commits. The details' content keeps the item view's reading
 width, aligned left, however wide the panel.** (2026-11-15, owner: a click on a commit showed nothing while a workflow
 was open in the panel — "commits should work by the same mechanism as the other item details"; the narrow window, `⇧↵`
-and the list behaviour by the owner the same day, on the agent's recommendation)
+and the list behaviour by the owner the same day, on the agent's recommendation; `⇧↵` full screen and `⇧O` the pull
+request 2026-11-17, owner, in the commands design)
 
-**The keys footer of the details goes: each key sits on the row it acts on** (`⇧↵` on the pull request, `P`/`⇧P` on the
+**The keys footer of the details goes: each key sits on the row it acts on** (`⇧O` on the pull request, `P`/`⇧P` on the
 parents). (2026-11-14, owner's layout CH55, [D13](#d13))
 
 **Why.** Two panels on one screen — the commit's beside the graph and the shared one — hid each other: a workflow left
@@ -414,7 +401,7 @@ pull request's state and number, the number a link to it that opens it as any it
 right edge. Rows alternate with a very faint stripe. A failing commit keeps its lane-coloured ring with a red centre, 1 px of the row's
 background between them, and a red ✕ after its pull request, and its text is never red; running is amber in both places
 (CH61). A merge is a hollow dot, in its lane's colour, with a dimmed headline. Pull request
-and CI not known yet are an empty bar, never a blank. Where the rows are narrow (details open, the column layout) the
+and CI not known yet are an empty bar, never a blank. Where the rows are narrow (details open) the
 headline is cut first and the author's name gives way to the avatar.** (2026-11-02, owner: pull request and checks to
 the right of the headline, "not somewhere far right in a separate column"; the author as avatar and name, the avatar a
 little smaller; failing as a red dot and a red ✕ "but no red text"; "a very gentle zebra" to tie a dot to its row;
@@ -487,9 +474,10 @@ actions can grow without crowding the row.
 ## D22
 
 **Settings gains a Display section, between Projects and Code review (`3`; Settings is now a column of sections,
-[githq D26](../githq/DECISIONS.md)). Its first setting is the repository layout of [D14](#d14), two cards with a sketch of each; the change applies at
-once; where it is saved shows in the status bar.** (2026-11-02, owner asked for the setting in "a
-tab like General or Display"; the section's name and place are the design agent's; CH43)
+[githq D26](../githq/DECISIONS.md)). It holds whether things animate ([githq D38](../githq/DECISIONS.md#d38)); the change applies at once; where it
+is saved shows in the status bar.** (2026-11-02, owner asked for the setting in "a tab like General or Display"; the
+section's name and place are the design agent's; CH43. The repository layout, its first setting, went with
+[D14](#d14)'s layouts on 2026-11-16, [D25](#d25); CH80)
 
 **Why.** Display is where a layout is looked for, and it leaves room for later preferences of the same kind; General
 would collect anything.
@@ -531,3 +519,70 @@ nothing: only the opened commit reads the list.
   with the details open, and without polling it would still miss a check finishing (owner).
 - The Log links of an opened pull request's checks and the merge panel moving to the run page too — left as they are, on
   GitHub, for now (owner).
+
+## D25
+
+**The repository's own column and the setting that chose it go. The header keeps the tabs while they fit, drawn as one
+bordered group with the current tab filled (CH67), each with a tooltip naming where it goes and its key ("Go to issues"
+`1`). As room runs out the header gives way in steps: the view options move into Display, Display drops its label for
+its icon, the tabs fold into one menu showing the current section, last the title is cut. The repository's visibility
+is a book or a lock inside the title's button, read out as public or private, no longer a word beside the name (CH72).
+The repository's menu, its title's and the sidebar's, drops Open and lists Issues, Pull requests, Commits and
+Workflows, their keys `1`–`4` shown on the open repository's menu only. A tracked project's saved views follow the same
+model: in the same tab group, folding the same way, with no counts. In the sidebar the open place's row is the current
+one ([D27](#d27)).** (2026-11-16, owner: the column takes a third of a small screen and repeats the repository's name,
+the tabs neither read as tabs nor hint at their keys, a narrow header has nowhere to go; picked CH67; the title's icon
+"isn't clickable, is a bit too big and too far from the repository's name"; a project's views without counts, "as its
+tabs have none". CH72–CH80; the sections under the place's row retired the same day by [D27](#d27),
+[history](history/DECISIONS.md#d25))
+
+**Why.** The list and the graph keep the window, as the tabs take no width of their own. Tooltips teach the keys the
+tabs never showed. Giving way in steps keeps every control reachable at any width; the header's left part paints over
+the controls, so one that doesn't fit is covered, never drawn under the title. On another repository's menu the keys
+would do nothing, so they would lie.
+
+**Rejected.**
+
+- Keeping the column beside the tabs behind a setting ([D14](#d14)'s two layouts,
+  [history](history/DECISIONS.md#d14)) — it takes a third of a small screen and repeats the repository's name (owner).
+- The current tab underlined inside a bordered strip (CH68), or a filled pill on a track with no border (CH69) — owner
+  picked CH67, the List / Board switch's look.
+
+## D26
+
+**A project's first nine saved views are on `1`–`9`, in the order of its tabs, as a repository's sections are on
+`1`–`4`; each view's tab names its key in its tooltip, as do the folded views menu and the open project's menu. `[` and
+`]` go to the previous and next section of the open repository, or saved view of the open project, as the tabs show
+them, wrapping around from the last to the first; the folded tabs menu ends in a hint saying so. These keys belong to the
+open place alone. Collapsing the sidebar moves from `[` to `⌘B`.** (2026-11-16, owner, on the keys as proposed,
+wrapping around like a browser's tabs: "These keyboard shortcuts are fine too. Collapsing the sidebar can go on
+Command+B". Screens D14–D17 of a project, CH82–CH84, R5)
+
+**Why.** A project's views are its sections, so the same keys reach them. One pair of keys steps through any place,
+however many tabs it has. `[` was the sidebar's, and a place's tabs are used far more often than the sidebar is
+collapsed; `⌘B` is the sidebar's key in VS Code and other editors, and code review already hides its file list with it,
+where the rail is forced and the sidebar's command stands down.
+
+**Rejected.**
+
+- `[` `]` stopping at the first and last section — a key at the end would do nothing, and the user has to know where
+  they are to know what it does.
+- Keys for a tenth view and later, or for "All items" — no single key is left, and "All items" is a tab only while it
+  shows.
+
+## D27
+
+**On a computer the open place does not expand in the sidebar: its row is the current one, also while one of its items
+is open in the panel or full screen, with nothing under it, and the header's tabs move between its sections or saved
+views. Only the phone's places panel expands a place into its rows ([mobile D53](../mobile/DECISIONS.md#d53)).**
+(2026-11-16, owner, after trying D25's sections under the row: "I don't like the expanding on the desktop — make it only
+for the sidebar on mobile". CH71 deleted; CH72–CH74, R4, D12 and D13 redrawn)
+
+**Why.** On a computer the header's tabs already show the place's sections, with their counts and keys, so the rows
+under the place said the same thing twice and pushed the other places down. The phone has no header tabs, so the panel
+is where the place's parts are one tap away.
+
+**Rejected.**
+
+- The sections under the open place's row on a computer too (D25 as first decided, CH71–CH74,
+  [history](history/DECISIONS.md#d25)) — the owner disliked it in use.

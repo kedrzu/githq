@@ -8,8 +8,7 @@ The command menu finds any action, place, issue or pull request in githq, and ru
 Press <kbd>⌘</kbd> <kbd>K</kbd>, or click **Search or jump to…** at the top of the sidebar. Press it again, or
 <kbd>Esc</kbd>, to close it.
 
-In a comment box or another field where you write text, <kbd>⌘</kbd> <kbd>K</kbd> belongs to the field. Leave the field
-first.
+It opens from a comment box or another field where you write text too, and what you wrote stays as it was.
 
 ## What's at the top
 
@@ -18,12 +17,12 @@ Before you type, the menu lists what you can do here, under these headings:
 - **What you're on.** The opened item, or the items you selected together. A chip at the left of the field names it,
   such as `portal#1187` or `3 items`, and its actions come first: assign, label, set a status, close and more, each with
   its current value and its key.
-- **This view**: the actions of the screen, such as its filters, its layout or **Group by…**.
+- **This view**: the actions of the screen, such as its filters, its layout or **Group by**.
 - **The repository**, under its name, on any screen that belongs to one: its sections, **Open on GitHub**, **Copy link**,
   **Repository settings**, and **Track repository** while you don't track it.
 - **Go to**: My work and each of its groups, **Draft reviews** while you have any, **Broken workflows** and **Settings**.
 - **Projects** and **Repositories**: the ones you track.
-- **App**: **New issue**, **Keyboard shortcuts**, **Search repositories…** and the like.
+- **App**: **New issue**, **Keyboard shortcuts**, **Search repositories** and the like.
 
 With the field empty, <kbd>⌫</kbd> takes out the chip, so the menu stops acting on that item. The repository's chip goes
 next.
@@ -37,7 +36,7 @@ device, so results are instant and ask nothing of GitHub. It also finds what lie
 - **Issues and pull requests** by title, or by number: `#123`, `portal#123` or `acme/portal#123`. Typing `#123` alone
   finds items only. The menu lists up to eight.
 - **A repository you don't track**: type `owner/name`, and the menu offers to open it.
-- **Any repository on GitHub**: choose **Search repositories…**. This one asks GitHub as you type, at least two
+- **Any repository on GitHub**: choose **Search repositories**. This one asks GitHub as you type, at least two
   characters; `org:` and `stars:` work as on GitHub.
 - **Actions only**: start with `>`, and places and items are left out.
 
@@ -49,7 +48,7 @@ An item you choose opens as it would from a list: over the screen, or on its own
 ## Levels and pickers
 
 Some lines hold more. **Settings** holds its sections, a project its saved views and actions, a repository its sections
-and actions. An action such as **Assign to…** or **Set status…** holds a picker of its values.
+and actions. An action such as **Assign** or **Set status** holds a picker of its values.
 
 |Key|What it does|
 |-|-|
@@ -58,6 +57,10 @@ and actions. An action such as **Assign to…** or **Set status…** holds a pic
 |<kbd>Tab</kbd> or <kbd>→</kbd>|Enter the line's level or picker|
 |<kbd>←</kbd> or <kbd>⌫</kbd>|Step back a level, with the field empty|
 |<kbd>Esc</kbd>|Step back a level, or close|
+
+Some actions open the menu straight at their level with their key: in a code review, **Go to file** (<kbd>⌘</kbd>
+<kbd>P</kbd>) lists the pull request's files. Pressed while the menu is open, such a key moves the menu to that level,
+and the key of any other action closes the menu and runs it.
 
 In a picker, the current values are checked. A value only some of the selected items have is marked half, and picking
 it gives it to all of them. Typing filters the options.
@@ -77,12 +80,13 @@ right-clicking a row.
 |-|-|
 |<kbd>⌘</kbd> <kbd>K</kbd>|Open the command menu|
 |<kbd>?</kbd>|Keyboard shortcuts|
-|<kbd>C</kbd>|New issue, in the repository or project you are in|
 |<kbd>,</kbd>|Settings|
-|<kbd>[</kbd>|Collapse or expand the sidebar|
+|<kbd>⌘</kbd> <kbd>B</kbd>|Collapse or expand the sidebar|
 
 Letter keys work without <kbd>Shift</kbd> unless <kbd>Shift</kbd> is shown. Single keys don't act while you type in a
-field.
+field, and neither do the editing keys there, such as <kbd>⌘</kbd> <kbd>A</kbd>, <kbd>⌘</kbd> <kbd>C</kbd>,
+<kbd>⌘</kbd> <kbd>V</kbd> or <kbd>⌘</kbd> <kbd>Z</kbd>. Any other key with <kbd>⌘</kbd> works from a field as it does
+anywhere else.
 
 The keys of lists, items and reviews are on the pages about them: [My work](./my-work.md#act-from-the-list),
 [Repositories](./repositories.md#commits) and [Pull requests and reviews](./pull-requests-and-reviews.md).

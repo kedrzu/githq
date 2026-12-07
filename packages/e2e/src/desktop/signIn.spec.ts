@@ -1,19 +1,29 @@
+import { createHash } from 'node:crypto';
+
 import type { Page } from '@playwright/test';
 
 import { parseOAuthCredentials } from '@githq/app/auth/utils/parseOAuthCredentials.js';
+import { assert } from '@nzyme/utils/assert.js';
+import { isPlainObject } from '@nzyme/utils/isPlainObject.js';
 
 import { SAMPLE_REFRESH_TOKEN, SAMPLE_TOKEN, SAMPLE_VIEWER } from '../github/sampleViewer.js';
+import { E2E_CLIENT_ID } from '../localApp.js';
 import { AppShellHarness } from '../harnesses/AppShell.harness.js';
 import { DesktopSignInScreenHarness } from '../harnesses/DesktopSignInScreen.harness.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
+import { OrganizationAppPageHarness } from '../harnesses/OrganizationAppPage.harness.js';
 import { answerTrackingCandidates } from '../tracking/answerTracking.js';
 
 import { expect, test } from './desktopFixtures.js';
-import { readWebStorage, signInOnDesktop } from './desktopSession.js';
+import { FAKE_LOOPBACK_PORT } from './FakeNativeBridge.js';
+import { readWebStorage, signInInTheBrowser, signInOnDesktop } from './desktopSession.js';
 
 const LOGIN = SAMPLE_VIEWER.viewer.login;
 
-test("signing in shows a device code, opens GitHub's device page in the system browser, and lands in the app once GitHub approves it — asking githq's servers nothing", async ({
+/** Where GitHub sends the browser back to: the port the fake listener opened. */
+const REDIRECT_URI = `http://127.0.0.1:${FAKE_LOOPBACK_PORT}/auth/callback`;
+
+test("signing in opens GitHub's consent screen in the system browser with a PKCE challenge, waits for it to come back, and lands in the app once the Worker traded the code with the verifier", async ({
     page,
     github,
     native,
@@ -23,25 +33,117 @@ test("signing in shows a device code, opens GitHub's device page in the system b
     answerTrackingCandidates(github, { login: LOGIN });
 
     await page.goto('/');
-    const signIn = new DesktopSignInScreenHarness(page);
-    await signIn.signInButton.click();
-    await expect(signIn.deviceCode).toHaveText('WDJB-MJHT');
+    await signInInTheBrowser({ page, github, native });
+    expect(native.opened).toEqual([]);
+    expect(native.consentScreens).toHaveLength(1);
+    const consent = new URL(native.consentScreens[0]!);
+    const state = consent.searchParams.get('state');
+    expect(consent.origin + consent.pathname).toBe('https://github.com/login/oauth/authorize');
+    expect(state).toMatch(/^[\w-]{43}$/);
+    expect(native.loopbackStarts).toEqual([{ state, doneUrl: 'https://githq.dev/auth/desktop' }]);
 
-    await signIn.copyAndOpenButton.click();
-    await expect.poll(() => native.opened).toEqual(['https://github.com/login/device']);
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('WDJB-MJHT');
-    // The window stays on the code, waiting for GitHub.
-    await expect(page).toHaveURL('/');
-    await expect(signIn.deviceCode).toBeVisible();
+    await expect.poll(() => github.desktopTokenExchangeBodies).toHaveLength(1);
+    const exchange = github.desktopTokenExchangeBodies[0];
+    assert(isPlainObject(exchange) && typeof exchange.codeVerifier === 'string');
+    expect(exchange).toEqual({ code: 'sample-code', redirectUri: REDIRECT_URI, codeVerifier: exchange.codeVerifier });
+    expect(github.tokenExchangeBodies).toEqual([]);
+    expect(Object.fromEntries(consent.searchParams)).toEqual({
+        client_id: E2E_CLIENT_ID,
+        redirect_uri: REDIRECT_URI,
+        scope: 'repo project read:org',
+        state,
+        code_challenge: createHash('sha256').update(exchange.codeVerifier).digest('base64url'),
+        code_challenge_method: 'S256',
+    });
 
-    native.approveDeviceSignIn(SAMPLE_TOKEN);
     await expect(page).toHaveURL('/settings/tracking/new');
     await new FirstSignInHarness(page).continueButton.click();
     await expect(new AppShellHarness(page).account(LOGIN)).toBeVisible();
     await expect(page).toHaveURL('/');
-
-    expect(githqRequests).toEqual([]);
     expect(page.context().pages()).toHaveLength(1);
+    // Only the exchange of the code went to the build's own stand-in for githq.dev.
+    expect(githqRequests).toEqual([]);
+});
+
+test('declined on GitHub, or not finished within 10 minutes, the sign-in says so and offers to sign in again, trading nothing', async ({
+    page,
+    github,
+    native,
+}) => {
+    const signIn = new DesktopSignInScreenHarness(page);
+    await page.goto('/');
+
+    await signIn.startSignIn();
+    await expect(signIn.waitingHeading).toBeVisible();
+    native.failBrowserSignIn('denied');
+    await expect(signIn.root.getByText('You cancelled the sign-in on GitHub.')).toBeVisible();
+    await expect(signIn.waitingHeading).toBeHidden();
+
+    await signIn.signInButton.click();
+    await expect(signIn.waitingHeading).toBeVisible();
+    native.failBrowserSignIn('timedOut');
+    await expect(signIn.root.getByText("The sign-in wasn't finished on GitHub within 10 minutes.")).toBeVisible();
+    await expect(signIn.signInButton).toBeVisible();
+    expect(native.loopbackStarts).toHaveLength(2);
+    expect(github.desktopTokenExchangeBodies).toEqual([]);
+});
+
+test('while it waits for the browser, "Open GitHub again" opens the same consent screen once more, and Esc stops listening and goes back to the sign-in', async ({
+    page,
+    github,
+    native,
+}) => {
+    const signIn = new DesktopSignInScreenHarness(page);
+    await page.goto('/');
+
+    await signIn.startSignIn();
+    await expect(signIn.waitingHeading).toBeVisible();
+    await signIn.openAgainButton.click();
+    await expect.poll(() => native.consentScreens).toHaveLength(2);
+    expect(native.consentScreens[1]).toBe(native.consentScreens[0]);
+    expect(native.loopbackStarts).toHaveLength(1);
+
+    await page.keyboard.press('Escape');
+    await expect(signIn.signInButton).toBeVisible();
+    await expect(signIn.waitingHeading).toBeHidden();
+    await expect.poll(() => native.loopbackCancelCount).toBe(1);
+    expect(github.desktopTokenExchangeBodies).toEqual([]);
+});
+
+test("signing in through the organization's own app hands its client ID to the native device flow, and neither the sign-in nor signing out asks githq's servers anything", async ({
+    page,
+    github,
+    native,
+    githqRequests,
+}) => {
+    const clientId = 'Ov23liZ9y8X7w6V5u4T3';
+    github.graphql('Viewer', SAMPLE_VIEWER);
+    answerTrackingCandidates(github, { login: LOGIN });
+
+    await page.goto('/');
+    await new DesktopSignInScreenHarness(page).organizationAppLink.click();
+    const appPage = new OrganizationAppPageHarness(page);
+    await appPage.enterClientId(clientId);
+    await expect(appPage.deviceCode).toHaveText(native.deviceCode.userCode);
+    expect(native.deviceStartClientIds).toEqual([clientId]);
+
+    native.approveDeviceSignIn(SAMPLE_TOKEN);
+    await new FirstSignInHarness(page).continueButton.click();
+    const shell = new AppShellHarness(page);
+    await expect(shell.account(LOGIN)).toBeVisible();
+    expect(parseOAuthCredentials(native.keychain)).toEqual({
+        accessToken: SAMPLE_TOKEN,
+        refreshToken: null,
+        expiresAt: null,
+        clientId,
+    });
+
+    await shell.signOut(LOGIN);
+    await expect(new DesktopSignInScreenHarness(page).signInButton).toBeVisible();
+    await expect.poll(() => native.keychain).toBeNull();
+    // Revoking takes the app's secret: no request to githq.dev, nor to the build's own stand-in for it.
+    expect(github.revokedTokens).toEqual([]);
+    expect(githqRequests).toEqual([]);
 });
 
 test('signed out, the app opens on its own sign-in, never on the landing page: at home, at a deep link and at `/login` after GitHub rejected the token', async ({

@@ -2,12 +2,23 @@ import { composeStories } from '@storybook/vue3';
 import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
+import { formatCommandKey } from '@/commands/formatCommandKey.js';
 import { trackTabFocus } from '@/testing/trackTabFocus.js';
 
 import * as stories from './RepositoryWorkflowsView.stories.js';
 
-const { ActionsOff, AlertsOff, Default, NoWorkflows, NotKnownYet, NotReadYet, Opened, Refused, WithPatterns } =
-    composeStories(stories);
+const {
+    ActionsOff,
+    AlertsOff,
+    Default,
+    NoWorkflows,
+    NotKnownYet,
+    NotReadYet,
+    Opened,
+    Refused,
+    RunOpened,
+    WithPatterns,
+} = composeStories(stories);
 
 const group = (name: string) => page.getByRole('region', { name, exact: true });
 const bar = () => page.getByTestId('workflow-alerts-bar');
@@ -31,7 +42,9 @@ test('W13: every workflow is a row, in Broken, Pull requests only, No alerts, Pa
         .toHaveTextContent(like('never counts.*CLA.*pull requests.*1 of the last 3 failed'));
     await expect
         .element(group('No alerts'))
-        .toHaveTextContent(like('failing only on branches and tags without alerts · P to change that'));
+        .toHaveTextContent(
+            `failing only on branches and tags without alerts · ${formatCommandKey('Shift+P')} to change that`,
+        );
     await expect
         .element(group('No alerts'))
         .toHaveTextContent(like('Release.*v0\\.1\\.0-rc\\.3.*Failed on v0\\.1\\.0-rc\\.3, a tag without alerts'));
@@ -76,7 +89,7 @@ test('W3c: rows not read yet have no verdict and no green, and what is known is 
     );
 });
 
-test('J/K move from the first row; Enter and a click open the workflow, ⇧Enter full screen, F its latest failure on any ref — nothing without one; "Alert settings" and P ask for the settings — on the add field from a row without alerts', async () => {
+test('J/K move from the first row; Enter and a click open the workflow, ⇧Enter full screen, F its latest failure on any ref — nothing without one; "Alert settings" and ⇧P ask for the settings — on the add field from a row without alerts —, P being an opened item’s priority', async () => {
     const open = vi.fn();
     const fullScreen = vi.fn();
     const openRun = vi.fn();
@@ -110,12 +123,16 @@ test('J/K move from the first row; Enter and a click open the workflow, ⇧Enter
 
     await userEvent.click(bar().getByRole('button', { name: /Alert settings/ }));
     expect(settings).toHaveBeenLastCalledWith(false);
+    // P is left to an item open beside the section (its priority).
     await userEvent.keyboard('p');
+    expect(settings).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard('{Shift>}p{/Shift}');
+    expect(settings).toHaveBeenCalledTimes(2);
     expect(settings).toHaveBeenLastCalledWith(false);
 
     // Release fails only on a tag without alerts (W13).
     await userEvent.click(page.getByRole('button', { name: 'Release', exact: true }));
-    await userEvent.keyboard('p');
+    await userEvent.keyboard('{Shift>}p{/Shift}');
     expect(settings).toHaveBeenLastCalledWith(true);
 });
 
@@ -138,6 +155,34 @@ test('D15: with a workflow open in the panel its row is selected: Enter or a cli
     await vi.waitFor(() => expect(open).toHaveBeenLastCalledWith('1'));
     expect(open).toHaveBeenCalledTimes(2);
     expect(expand).toHaveBeenCalledTimes(1);
+});
+
+test('with a run open in the panel its workflow’s row is selected and stays: J/K, Enter, ⇧Enter and F are the run’s; a click on a row opens that workflow in the run’s place', async () => {
+    const open = vi.fn();
+    const expand = vi.fn();
+    const fullScreen = vi.fn();
+    const openRun = vi.fn();
+    await RunOpened.run({
+        args: { ...RunOpened.args, onOpen: open, onExpand: expand, onFullScreen: fullScreen, onOpenRun: openRun },
+    });
+
+    expect(selected()).toBe('Deploy');
+    await userEvent.keyboard('jj{ArrowDown}k');
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+    await userEvent.keyboard('f');
+    expect(selected()).toBe('Deploy');
+    expect(open).not.toHaveBeenCalled();
+    expect(expand).not.toHaveBeenCalled();
+    expect(fullScreen).not.toHaveBeenCalled();
+    expect(openRun).not.toHaveBeenCalled();
+
+    await userEvent.click(page.getByRole('button', { name: 'Deploy', exact: true }));
+    expect(open).toHaveBeenLastCalledWith('1');
+    await userEvent.click(page.getByRole('button', { name: 'Probe', exact: true }));
+    expect(open).toHaveBeenLastCalledWith('5');
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(expand).not.toHaveBeenCalled();
 });
 
 test('after a click, J/K take the keys back: Enter acts on the selected row, not on the button clicked', async () => {

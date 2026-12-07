@@ -1,11 +1,13 @@
 import type { RepositoryBrowseSearchQuery } from '@githq/github/generated.gen.js';
+import type { Translator } from '@nzyme/i18n/Translator.js';
+import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useContainer } from '@nzyme/vue-ioc/useContainer.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import type { LucideIcon } from 'lucide-vue-next';
 import { CircleDot, Eye, GitCommitHorizontal, GitPullRequest, Link, Play, Workflow } from 'lucide-vue-next';
-import { userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { defineComponent, ref } from 'vue';
 import type { PropType } from 'vue';
 
@@ -13,15 +15,17 @@ import type { EditRequest } from '@/edits/EditTypes.js';
 import { getEditPermissions } from '@/edits/getEditPermissions.js';
 import type { ItemEditing } from '@/item/ItemEditing.js';
 import ItemView from '@/item/ItemView.vue';
+import type { ReviewFile } from '@/review/ReviewFiles.js';
+import { useGoToFileCommand } from '@/review/useGoToFileCommand.js';
 import type { RepositoryMetadata } from '@/repos/RepositoryTypes.js';
 import { Browser } from '@/services/Browser.js';
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
 import type { PhonePart } from '@/shell/PhoneLayout.js';
-import type { Item } from '@/store/ItemTypes.js';
+import type { Item, ItemRepository } from '@/store/ItemTypes.js';
 import { createSignedInBrowser } from '@/testing/createSignedInBrowser.js';
 import { D1_ISSUE, D1_ISSUE_DETAIL } from '@/testing/sampleItemDetails.js';
-import { sampleIssue } from '@/testing/sampleItems.js';
-import { D1_ITEMS, SAMPLE_NOW } from '@/testing/sampleMyWork.js';
+import { sampleIssue, samplePullRequest } from '@/testing/sampleItems.js';
+import { D1_ITEMS, SAMPLE_NOW, sampleUser } from '@/testing/sampleMyWork.js';
 import {
     SAMPLE_CONTRIBUTOR_EDITING,
     SAMPLE_MAINTAINER_EDITING,
@@ -32,12 +36,70 @@ import { setIndexedDbPersistence } from '@/testing/setIndexedDbPersistence.js';
 import { withPhoneLayout } from '@/testing/withPhoneLayout.js';
 
 import CommandMenu from './CommandMenu.vue';
-import { APP_KEYS, CommandRegistry } from './CommandRegistry.js';
-import type { Command, CommandFormField, CommandParts } from './CommandTypes.js';
+import { CommandRegistry } from './CommandRegistry.js';
+import { bindCommand } from './bindCommand.js';
+import type { CommandBinding } from './bindCommand.js';
+import type { BoundCommand, Command, CommandFormField, CommandParts, CommandPlace } from './CommandTypes.js';
+import { defineAppCommand } from './defineAppCommand.js';
+import { commandMenu, sidebar as sidebarCommand } from './definitions/index.js';
 import type { NavigationData, NavigationPlace, NavigationResult } from './searchNavigation.js';
 import { useCommands } from './useCommands.js';
 import { useEditCommands } from './useEditCommands.js';
 import { useRepositorySearchCommand } from './useRepositorySearchCommand.js';
+
+const PORTAL: ItemRepository = {
+    nameWithOwner: 'skyline-labs/portal',
+    owner: 'skyline-labs',
+    isPrivate: false,
+    viewerPermission: 'WRITE',
+};
+
+/**
+ * E11, MB272: found by "cal" beside D1's portal#1187 (in Platform Q4 "In progress" and Bug triage): an open pull request
+ * approved with its checks passed (behind its base), a draft with a check failing, a merged one and an issue closed as not planned.
+ */
+const FOUND_ITEMS: readonly Item[] = [
+    {
+        ...samplePullRequest('PR_1198'),
+        repository: PORTAL,
+        number: 1198,
+        title: 'Calendar export to iCal feeds',
+        author: sampleUser('tw', '#c3a6f2'),
+        reviewDecision: 'APPROVED',
+        checks: { state: 'SUCCESS', passing: 12, failing: 0, pending: 0 },
+        // Behind its base, so approved with its checks passed but not ready to merge.
+        mergeStateStatus: 'BEHIND',
+        behindBase: true,
+    },
+    {
+        ...samplePullRequest('PR_1212'),
+        repository: PORTAL,
+        number: 1212,
+        title: 'Calendar sync with Google Workspace',
+        author: sampleUser('olam', '#7fb3d5'),
+        isDraft: true,
+        checks: { state: 'FAILURE', passing: 8, failing: 1, pending: 0 },
+    },
+    {
+        ...samplePullRequest('PR_1150'),
+        repository: PORTAL,
+        number: 1150,
+        title: 'Calendar view for weekly bookings',
+        author: sampleUser('pnowak', '#81c995'),
+        state: 'MERGED',
+        merged: true,
+        closedAt: '2026-10-21T10:00:00Z',
+    },
+    {
+        ...sampleIssue('I_1102'),
+        repository: PORTAL,
+        number: 1102,
+        title: 'Calendar invites in Outlook format',
+        state: 'CLOSED',
+        stateReason: 'NOT_PLANNED',
+        closedAt: '2026-10-21T10:00:00Z',
+    },
+];
 
 /** What the menu finds while nothing is opened (E3): projects, repositories, items of the local copy. */
 const NAVIGATION: NavigationData = {
@@ -75,6 +137,19 @@ const NAVIGATION: NavigationData = {
         ...D1_ITEMS,
         { ...sampleIssue('I_77'), number: 77, title: 'Keep reactivity when the sidebar collapses' },
         { ...sampleIssue('I_78'), number: 78, title: 'Żółty label is unreadable on the dark theme' },
+        ...FOUND_ITEMS,
+    ],
+};
+
+/** E13: what was opened lately, newest first — the first item no longer in the local copy, so left out. */
+const RECENT_NAVIGATION: NavigationData = {
+    ...NAVIGATION,
+    recent: [
+        { kind: 'place', id: 'project:q4' },
+        { kind: 'item', id: 'I_gone' },
+        { kind: 'item', id: 'I_77' },
+        { kind: 'place', id: 'repository:portal' },
+        { kind: 'item', id: 'PR_1198' },
     ],
 };
 
@@ -84,6 +159,17 @@ const MOBILE_METADATA: RepositoryMetadata = {
     id: 'R_mobile',
     viewerPermission: 'READ',
 };
+
+/** A pull request's files for Go to file (CR144–CR147), in the file list's order. */
+const REVIEW_FILES: readonly ReviewFile[] = [
+    reviewFile('README.md', 'MODIFIED', 'VIEWED'),
+    reviewFile('docs/sync.md', 'ADDED', 'UNVIEWED'),
+    reviewFile('packages/app/review/ReviewFileList.vue', 'MODIFIED', 'UNVIEWED'),
+    reviewFile('packages/app/review/ReviewFileRow.vue', 'RENAMED', 'VIEWED'),
+    reviewFile('src/components/SyncBadge.tsx', 'MODIFIED', 'UNVIEWED'),
+    reviewFile('src/sync/engine.ts', 'DELETED', 'UNVIEWED'),
+    reviewFile('src/sync/index.ts', 'MODIFIED', 'UNVIEWED'),
+];
 
 /** What GitHub's search answers in E8. */
 const FOUND_REPOSITORIES: RepositoryBrowseSearchQuery = {
@@ -129,7 +215,7 @@ const Harness = defineComponent({
         editing: { type: Object as PropType<ItemEditing>, default: () => SAMPLE_MAINTAINER_EDITING },
         startCommandId: { type: String as PropType<string | null>, default: null },
         startOpen: { type: Boolean, default: true },
-        /** "Search repositories…" as the app has it, with GitHub answering this; left out it is not offered. */
+        /** "Search repositories" as the app has it, with GitHub answering this; left out it is not offered. */
         github: { type: Function as PropType<() => Promise<RepositoryBrowseSearchQuery>>, default: undefined },
         repository: { type: String as PropType<string | null>, default: null },
         /** Levels to walk into, under places, repositories and actions; what their rows do is written in `asked`. */
@@ -137,12 +223,16 @@ const Harness = defineComponent({
         /** "Run workflow" with two workflows to run through a form: Deploy, and Release that can't run. */
         workflows: { type: Boolean, default: false },
         /**
-         * On a workflow nobody can run by hand (W48): "Run workflow · CLA", disabled, and "Run workflow…" starting at the
+         * On a workflow nobody can run by hand (W48): "Run workflow · CLA", disabled, and "Run workflow" starting at the
          * screen's repository (W36), whose workflows are still being read; fitloop/api beside it has Deploy.
          */
         repositoryWorkflows: { type: Boolean, default: false },
         /** Opened from the phone's command line on a list (mobile D17): the place's parts first. */
         parts: { type: String as PropType<PhonePlace | null>, default: null },
+        /** A project, an issue, a repository and a pull request opened lately, as kept (`RecentVisitsStore`). */
+        recent: { type: Boolean, default: false },
+        /** A review's Go to file (⌘P) over {@link REVIEW_FILES}, all listed or 3 of 7 arrived; what it reveals is in `asked`. */
+        reviewFiles: { type: String as PropType<'listed' | 'arriving' | null>, default: null },
     },
     setup(props) {
         // The open item keeps what the user chose in their settings, which are kept in the local copy.
@@ -157,55 +247,68 @@ const Harness = defineComponent({
         const asked = ref('Nothing asked');
         const went = ref('Nowhere');
         const sidebar = ref('expanded');
-        const navigation = props.levels ? createLevelNavigation(say) : NAVIGATION;
+        const t = useTranslate();
+        const navigation = props.levels ? createLevelNavigation(say) : props.recent ? RECENT_NAVIGATION : NAVIGATION;
 
         if (props.levels) {
-            useCommands(() => createLevelCommands(say));
+            useCommands(() => createLevelCommands(say, t));
         }
 
         if (props.workflows) {
-            useCommands(() => [createRunWorkflowCommand(say)]);
+            useCommands(() => [createRunWorkflowCommand(say, t)]);
         }
 
         if (props.repositoryWorkflows) {
-            useCommands(() => createRepositoryWorkflowCommands(say));
+            useCommands(() => createRepositoryWorkflowCommands(say, t));
+        }
+
+        if (props.reviewFiles !== null) {
+            const arriving = props.reviewFiles === 'arriving';
+            const goToFile = useGoToFileCommand({
+                files: arriving ? REVIEW_FILES.slice(0, 3) : REVIEW_FILES,
+                currentPath: 'docs/sync.md',
+                listComplete: !arriving,
+                total: REVIEW_FILES.length,
+                reveal: path => say(`Revealed ${path}`),
+            });
+            useCommands(() => [goToFile()]);
         }
 
         useCommands(() => [
-            {
-                id: 'app.commandMenu',
-                title: 'Open the command menu',
-                section: 'app',
-                key: APP_KEYS.commandMenu,
-                menu: false,
-                run: () => registry.openMenu(),
-            },
-            {
-                id: 'app.sidebar',
-                title: 'Collapse sidebar',
-                section: 'app',
-                key: APP_KEYS.sidebar,
-                run: () => {
-                    sidebar.value = sidebar.value === 'expanded' ? 'collapsed' : 'expanded';
+            bindCommand(commandMenu, { section: 'app', menu: false, once: true, run: () => registry.openMenu() }, t),
+            bindCommand(
+                sidebarCommand,
+                {
+                    title: 'Collapse sidebar',
+                    section: 'app',
+                    run: () => {
+                        sidebar.value = sidebar.value === 'expanded' ? 'collapsed' : 'expanded';
+                    },
                 },
-            },
+                t,
+            ),
         ]);
         if (props.repository !== null) {
             useCommands(() => [
-                {
-                    id: 'repository.pullRequests',
-                    title: 'Pull requests',
-                    section: 'repository',
-                    run: () => {
-                        went.value = `/${props.repository}/pulls`;
+                bindStory(
+                    'pullRequests',
+                    'repository',
+                    {
+                        title: 'Pull requests',
+                        section: 'repository',
+                        run: () => {
+                            went.value = `/${props.repository}/pulls`;
+                        },
                     },
-                },
+                    t,
+                ),
             ]);
         }
         if (props.subject === 'selection') {
             useCommands(
                 () =>
                     editCommands({
+                        place: 'list',
                         section: 'selection',
                         items: SELECTED,
                         metadata: [SAMPLE_PORTAL_METADATA, MOBILE_METADATA],
@@ -219,19 +322,6 @@ const Harness = defineComponent({
                             }),
                         places: D1_ISSUE_DETAIL.projects.slice(0, 1),
                         now: SAMPLE_NOW,
-                        stateOptions: [
-                            {
-                                key: 'completed',
-                                text: 'Close as completed',
-                                request: { kind: 'close', reason: 'COMPLETED' },
-                            },
-                            {
-                                key: 'notPlanned',
-                                text: 'Close as not planned',
-                                request: { kind: 'close', reason: 'NOT_PLANNED' },
-                            },
-                        ],
-                        stateTitle: 'Close 3 items…',
                         edit: edit,
                         setField: (place, field, value) =>
                             edit({
@@ -247,9 +337,13 @@ const Harness = defineComponent({
 
         const { parts } = props;
         if (parts !== null) {
-            const shown = createParts(parts, path => {
-                went.value = path;
-            });
+            const shown = createParts(
+                parts,
+                path => {
+                    went.value = path;
+                },
+                t,
+            );
             useCommands(() => shown.registered);
             // What the list's screen gives the command line, whose chip the menu shows on a phone.
             phoneLayout.setPart(PHONE_PARTS[parts]);
@@ -284,8 +378,7 @@ const Harness = defineComponent({
                     subject={registry.subject}
                     repository={props.repository}
                     navigation={navigation}
-                    startCommandId={registry.menu?.commandId ?? null}
-                    parts={registry.menu?.parts ?? null}
+                    request={registry.menu}
                     onNavigate={navigate}
                 />
             </div>
@@ -302,7 +395,7 @@ const Harness = defineComponent({
         function navigate(result: NavigationResult) {
             switch (result.kind) {
                 case 'place':
-                    went.value = result.place.path;
+                    went.value = result.place.path ?? result.place.title;
                     break;
                 case 'item':
                     went.value = `${result.item.repository.nameWithOwner}#${result.item.number}`;
@@ -331,7 +424,7 @@ export const OnOpenItem: Story = {};
 /** K1b: a contributor — what they can't edit is not offered; commenting and adding to a project are. */
 export const OnOpenItemAsContributor: Story = { args: { editing: SAMPLE_CONTRIBUTOR_EDITING } };
 
-/** E2: "Set status…" opened — the status of both projects the item is in, the current one checked. */
+/** E2: "Set status" opened — the status of both projects the item is in, the current one checked. */
 export const StatusInTwoProjects: Story = { args: { startCommandId: 'item.status' } };
 
 /** E3: nothing opened — typing finds projects, repositories and items of the local copy, and any `owner/name`. */
@@ -355,7 +448,34 @@ export const MatchInHiddenWord: Story = {
     },
 };
 
-/** E7: "Search repositories…" opened, before typing. */
+/**
+ * E11: issues and pull requests found in two lines — the kind icon in its state's tone, the title marked and its age;
+ * under it the reference, the checks and standing, the first project's row field with "+1", the author.
+ */
+export const FoundItems: Story = {
+    args: { subject: 'none' },
+    play: async () => {
+        await userEvent.keyboard('cal');
+    },
+};
+
+/** CR144: Go to file (⌘P) on a review, nothing typed: every file in the list's order, the cursor's checked. */
+export const GoToFile: Story = { args: { subject: 'none', reviewFiles: 'listed', startCommandId: 'review.goToFile' } };
+
+/** CR145: matches in a name first, then those in a folder alone, the letters marked. */
+export const GoToFileTyped: Story = {
+    args: { ...GoToFile.args },
+    play: async () => {
+        await userEvent.keyboard('snc');
+        // Marked once the search has answered.
+        await waitFor(() => expect(document.querySelector('[role="option"] mark')).not.toBeNull());
+    },
+};
+
+/** CR147: the list of files still arriving: what has arrived, and the footer says how far. */
+export const GoToFileArriving: Story = { args: { ...GoToFile.args, reviewFiles: 'arriving' } };
+
+/** E7: "Search repositories" opened, before typing. */
 export const SearchBeforeTyping: Story = {
     args: {
         subject: 'none',
@@ -452,13 +572,13 @@ export const FormCantRun: Story = {
 };
 
 /**
- * W48 → W36: on CLA, which has no workflow_dispatch: its own line disabled, and "Run workflow…" at the repository, its hint
+ * W48 → W36: on CLA, which has no workflow_dispatch: its own line disabled, and "Run workflow" at the repository, its hint
  * at the footer's end.
  */
 export const RunWorkflowInRepository: Story = { args: { subject: 'none', repositoryWorkflows: true } };
 
 /**
- * W46: "Run workflow…"'s level — the repositories under "Tracked repositories" and "Nothing to run", its own placeholder
+ * W46: "Run workflow"'s level — the repositories under "Tracked repositories" and "Nothing to run", its own placeholder
  * and its step at the footer's end.
  */
 export const RunWorkflowRepositories: Story = {
@@ -519,6 +639,24 @@ export const PhoneTyping: Story = {
     },
 };
 
+/**
+ * Mobile MB272: the same found on a phone — the title on one line, then the reference, the checks as a count and the
+ * standing in a word, the project field, the avatar and the age.
+ */
+export const PhoneFoundItems: Story = {
+    ...FoundItems,
+    decorators: [withPhoneLayout(true)],
+};
+
+/** E13, E15: nothing typed — "Recent" before "Go to": a project, an issue, a repository and a pull request opened lately. */
+export const Recent: Story = { args: { subject: 'none', recent: true } };
+
+/** The same on a phone over My work: its parts nearest the field, "Recent" above them. */
+export const PhoneRecent: Story = {
+    args: { subject: 'none', parts: 'myWork', recent: true },
+    decorators: [withPhoneLayout(true)],
+};
+
 /** The list a phone's command line is on, for its parts. */
 type PhonePlace = 'repository' | 'project' | 'myWork';
 
@@ -530,19 +668,19 @@ const PHONE_PARTS: Readonly<Record<PhonePlace, PhonePart>> = {
 };
 
 /** The parts of a place as its screen gives them, and what the screen registers of them (a repository's sections). */
-function createParts(place: PhonePlace, go: (path: string) => void): { parts: CommandParts; registered: Command[] } {
+function createParts(place: PhonePlace, go: (path: string) => void, t: Translator): StoryParts {
     switch (place) {
         case 'repository': {
-            const issues = sectionCommand('issues', 'Issues', CircleDot, go);
-            const pullRequests = sectionCommand('pullRequests', 'Pull requests', GitPullRequest, go);
-            const commits = sectionCommand('commits', 'Commits', GitCommitHorizontal, go);
-            const workflows = sectionCommand('workflows', 'Workflows', Workflow, go);
-            const copyLink: Command = {
-                id: 'repository.copyLink',
-                title: 'Copy link',
-                section: 'repository',
-                icon: Link,
-            };
+            const issues = sectionCommand('issues', 'Issues', CircleDot, go, t);
+            const pullRequests = sectionCommand('pullRequests', 'Pull requests', GitPullRequest, go, t);
+            const commits = sectionCommand('commits', 'Commits', GitCommitHorizontal, go, t);
+            const workflows = sectionCommand('workflows', 'Workflows', Workflow, go, t);
+            const copyLink = bindStory(
+                'copyLink',
+                'repository',
+                { title: 'Copy link', section: 'repository', icon: Link },
+                t,
+            );
             return {
                 registered: [issues, pullRequests, commits, workflows, copyLink],
                 parts: {
@@ -610,19 +748,24 @@ function createParts(place: PhonePlace, go: (path: string) => void): { parts: Co
     }
 }
 
-function sectionCommand(id: string, title: string, icon: LucideIcon, go: (path: string) => void): Command {
-    return {
-        id: `repository.section.${id}`,
-        title,
-        section: 'repository',
-        icon,
-        run: () => go(`/fitloop/webapp/${id}`),
-    };
+function sectionCommand(
+    id: string,
+    title: string,
+    icon: LucideIcon,
+    go: (path: string) => void,
+    t: Translator,
+): BoundCommand {
+    return bindStory(
+        `section.${id}`,
+        'repository',
+        { title, section: 'repository', icon, run: () => go(`/fitloop/webapp/${id}`) },
+        t,
+    );
 }
 
 function viewCommand(id: string, title: string, count: number | null, go: (path: string) => void): Command {
     return {
-        id: `view:${id}`,
+        id: `project.goToView.${id}`,
         title,
         section: 'view',
         icon: Eye,
@@ -668,83 +811,104 @@ function selectedIssue(
 function createLevelNavigation(say: (text: string) => void): NavigationData {
     return {
         ...NAVIGATION,
-        places: NAVIGATION.places.map(place => {
-            switch (place.id) {
-                case 'repository:portal':
-                    return {
-                        ...place,
-                        children: () => [
-                            levelRow('pulls', 'Pull requests', say),
-                            {
-                                ...levelRow('workflows', 'Workflows', say),
-                                children: () => [
-                                    levelRow('deploy', 'Deploy', say),
-                                    levelRow('nightly', 'Nightly', say),
-                                ],
-                            },
-                        ],
-                        foundAlone: () => [],
-                    };
-                case 'project:q4':
-                    return {
-                        ...place,
-                        children: () => [
-                            levelRow('board', 'Board', say),
-                            {
-                                id: 'iterations',
-                                title: 'Iterations',
-                                section: 'app',
-                                children: () => [levelRow('current', 'Current iteration', say)],
-                            },
-                        ],
-                    };
-                default:
-                    return place;
-            }
-        }),
+        places: [
+            ...NAVIGATION.places.map((place): NavigationPlace => {
+                switch (place.id) {
+                    case 'repository:portal':
+                        return {
+                            ...place,
+                            children: () => [
+                                levelRow('pulls', 'Pull requests', say),
+                                {
+                                    ...levelRow('workflows', 'Workflows', say),
+                                    children: () => [
+                                        levelRow('deploy', 'Deploy', say),
+                                        levelRow('nightly', 'Nightly', say),
+                                    ],
+                                },
+                            ],
+                            foundAlone: () => [],
+                        };
+                    case 'project:q4':
+                        return {
+                            ...place,
+                            children: () => [
+                                levelRow('board', 'Board', say),
+                                {
+                                    id: 'iterations',
+                                    title: 'Iterations',
+                                    section: 'app',
+                                    children: () => [levelRow('current', 'Current iteration', say)],
+                                },
+                            ],
+                        };
+                    default:
+                        return place;
+                }
+            }),
+            // E13: a place that is only a level, Enter opening it.
+            {
+                id: 'repositories',
+                group: 'goTo',
+                kind: 'repositories',
+                title: 'Repositories',
+                count: 1,
+                placeholder: 'Filter repositories…',
+                children: () => [levelRow('repository:portal', 'skyline-labs/portal', say)],
+                foundAlone: () => [],
+            },
+        ],
         repositoryChildren: nameWithOwner => [levelRow('pulls', `Pull requests of ${nameWithOwner}`, say)],
     };
 }
 
-function createLevelCommands(say: (text: string) => void): Command[] {
+function createLevelCommands(say: (text: string) => void, t: Translator): BoundCommand[] {
     return [
-        {
-            id: 'app.appearance',
-            title: 'Appearance',
-            section: 'app',
-            children: () => [
-                {
-                    id: 'theme',
-                    title: 'Theme…',
-                    section: 'app',
-                    options: () => ({
-                        options: [
-                            { value: 'graphite', label: 'Graphite', pick: () => say('Graphite') },
-                            { value: 'paper', label: 'Paper', pick: () => say('Paper') },
-                        ],
-                    }),
-                },
-                {
-                    id: 'find',
-                    title: 'Find a theme…',
-                    section: 'app',
-                    search: text => say(`Searched "${text}"`),
-                    options: () => ({ options: [] }),
-                },
-            ],
-        },
-        {
-            id: 'app.follow',
-            title: 'Follow people…',
-            section: 'app',
-            options: () => ({
-                several: true,
-                options: [
-                    { value: 'ada', label: 'Ada', pick: () => say('Ada') },
-                    { value: 'grace', label: 'Grace', pick: () => say('Grace') },
+        bindStory(
+            'appearance',
+            'app',
+            {
+                title: 'Appearance',
+                section: 'app',
+                children: () => [
+                    {
+                        id: 'theme',
+                        title: 'Theme…',
+                        section: 'app',
+                        options: () => ({
+                            options: [
+                                { value: 'graphite', label: 'Graphite', pick: () => say('Graphite') },
+                                { value: 'paper', label: 'Paper', pick: () => say('Paper') },
+                            ],
+                        }),
+                    },
+                    {
+                        id: 'find',
+                        title: 'Find a theme…',
+                        section: 'app',
+                        search: text => say(`Searched "${text}"`),
+                        options: () => ({ options: [] }),
+                    },
                 ],
-            }),
-        },
+            },
+            t,
+        ),
+        // A screen's action with a key and a level of its own, as the review's Go to file (commands D15).
+        bindCommand(
+            defineAppCommand({ id: 'follow', title: () => 'Follow people…', key: 'Mod+P', places: ['review'] }),
+            {
+                title: 'Follow people…',
+                section: 'app',
+                options: () => ({
+                    several: true,
+                    options: [
+                        { value: 'ada', label: 'Ada', pick: () => say('Ada') },
+                        { value: 'grace', label: 'Grace', pick: () => say('Grace') },
+                    ],
+                }),
+            },
+            t,
+        ),
     ];
 }
 
@@ -756,7 +920,7 @@ function levelRow(id: string, title: string, say: (text: string) => void): Comma
  * "Run workflow" (W36, W37) with Deploy — whose `version` input a `v1` ref doesn't have — and Release, which has no
  * `workflow_dispatch` trigger. Running says what it was given.
  */
-function createRunWorkflowCommand(say: (text: string) => void): Command {
+function createRunWorkflowCommand(say: (text: string) => void, t: Translator): BoundCommand {
     const hint = `Runs on GitHub as ${SAMPLE_VIEWER.login}`;
     const refField: CommandFormField = {
         kind: 'text',
@@ -767,109 +931,145 @@ function createRunWorkflowCommand(say: (text: string) => void): Command {
         required: true,
     };
     const version: CommandFormField = { kind: 'text', name: 'version', detail: 'string', hint: 'optional' };
-    return {
-        id: 'app.runWorkflow',
-        title: 'Run workflow',
-        section: 'app',
-        icon: Play,
-        children: () => [
-            {
-                id: 'deploy',
-                title: 'Deploy',
-                section: 'app',
-                form: values => ({
-                    heading: 'Ref and inputs',
-                    context: 'fitloop/webapp',
-                    submitLabel: 'Run',
-                    hint,
-                    fields: [
-                        refField,
-                        {
-                            kind: 'choice',
-                            name: 'environment',
-                            detail: 'choice',
-                            hint: 'default: staging',
-                            options: ['staging', 'production'],
-                            default: 'staging',
-                        },
-                        ...(values.ref === 'v1' ? [] : [version]),
-                        { kind: 'boolean', name: 'dry_run', detail: 'boolean', hint: 'default: true', default: true },
-                    ],
-                    submit: entered => say(`Deploy ${JSON.stringify(entered)}`),
-                }),
-            },
-            {
-                id: 'release',
-                title: 'Release',
-                section: 'app',
-                form: () => ({
-                    heading: 'Ref and inputs',
-                    context: 'fitloop/webapp',
-                    submitLabel: 'Run',
-                    hint,
-                    fields: [refField],
-                    message: 'This ref has no workflow_dispatch trigger',
-                    submit: entered => say(`Release ${JSON.stringify(entered)}`),
-                }),
-            },
-        ],
-    };
-}
-
-/** W48 and W36 (`repositoryWorkflows`): running says which workflow ran. */
-function createRepositoryWorkflowCommands(say: (text: string) => void): Command[] {
-    return [
+    return bindStory(
+        'runWorkflow',
+        'app',
         {
-            id: 'workflows.run',
-            title: 'Run workflow · CLA',
-            section: 'view',
-            icon: Play,
-            unavailable: 'CLA has no workflow_dispatch trigger',
-            hint: 'Enter picks another workflow',
-            run: () => say('CLA ran'),
-        },
-        {
-            id: 'app.runWorkflow',
-            title: 'Run workflow…',
+            title: 'Run workflow',
             section: 'app',
             icon: Play,
-            start: 'webapp',
-            placeholder: 'Pick a repository…',
-            levelHint: 'Run workflow · step 1 of 3',
             children: () => [
                 {
-                    id: 'webapp',
-                    title: 'fitloop/webapp',
+                    id: 'deploy',
+                    title: 'Deploy',
                     section: 'app',
-                    group: 'Tracked repositories',
-                    message: 'Reading the workflow files…',
-                    children: () => [],
+                    form: values => ({
+                        heading: 'Ref and inputs',
+                        context: 'fitloop/webapp',
+                        submitLabel: 'Run',
+                        hint,
+                        fields: [
+                            refField,
+                            {
+                                kind: 'choice',
+                                name: 'environment',
+                                detail: 'choice',
+                                hint: 'default: staging',
+                                options: ['staging', 'production'],
+                                default: 'staging',
+                            },
+                            ...(values.ref === 'v1' ? [] : [version]),
+                            {
+                                kind: 'boolean',
+                                name: 'dry_run',
+                                detail: 'boolean',
+                                hint: 'default: true',
+                                default: true,
+                            },
+                        ],
+                        submit: entered => say(`Deploy ${JSON.stringify(entered)}`),
+                    }),
                 },
                 {
-                    id: 'docs',
-                    title: 'fitloop/docs',
+                    id: 'release',
+                    title: 'Release',
                     section: 'app',
-                    group: 'Nothing to run',
-                    unavailable: 'no workflow with workflow_dispatch',
-                },
-                {
-                    id: 'api',
-                    title: 'fitloop/api',
-                    section: 'app',
-                    group: 'Tracked repositories',
-                    placeholder: 'Pick a workflow…',
-                    levelHint: 'Only workflows with workflow_dispatch · 1 of 2',
-                    children: () => [
-                        {
-                            id: 'deploy',
-                            title: 'Deploy',
-                            section: 'app',
-                            group: 'Workflows in fitloop/api you can run',
-                            run: () => say('api Deploy ran'),
-                        },
-                    ],
+                    form: () => ({
+                        heading: 'Ref and inputs',
+                        context: 'fitloop/webapp',
+                        submitLabel: 'Run',
+                        hint,
+                        fields: [refField],
+                        message: 'This ref has no workflow_dispatch trigger',
+                        submit: entered => say(`Release ${JSON.stringify(entered)}`),
+                    }),
                 },
             ],
         },
+        t,
+    );
+}
+
+/** W48 and W36 (`repositoryWorkflows`): running says which workflow ran. */
+function createRepositoryWorkflowCommands(say: (text: string) => void, t: Translator): BoundCommand[] {
+    return [
+        bindStory(
+            'runWorkflow',
+            'workflows',
+            {
+                title: 'Run workflow · CLA',
+                section: 'view',
+                icon: Play,
+                unavailable: 'CLA has no workflow_dispatch trigger',
+                hint: 'Enter picks another workflow',
+                run: () => say('CLA ran'),
+            },
+            t,
+        ),
+        bindStory(
+            'runWorkflow',
+            'app',
+            {
+                title: 'Run workflow',
+                section: 'app',
+                icon: Play,
+                start: 'webapp',
+                placeholder: 'Pick a repository…',
+                levelHint: 'Run workflow · step 1 of 3',
+                children: () => [
+                    {
+                        id: 'webapp',
+                        title: 'fitloop/webapp',
+                        section: 'app',
+                        group: 'Tracked repositories',
+                        message: 'Reading the workflow files…',
+                        children: () => [],
+                    },
+                    {
+                        id: 'docs',
+                        title: 'fitloop/docs',
+                        section: 'app',
+                        group: 'Nothing to run',
+                        unavailable: 'no workflow with workflow_dispatch',
+                    },
+                    {
+                        id: 'api',
+                        title: 'fitloop/api',
+                        section: 'app',
+                        group: 'Tracked repositories',
+                        placeholder: 'Pick a workflow…',
+                        levelHint: 'Only workflows with workflow_dispatch · 1 of 2',
+                        children: () => [
+                            {
+                                id: 'deploy',
+                                title: 'Deploy',
+                                section: 'app',
+                                group: 'Workflows in fitloop/api you can run',
+                                run: () => say('api Deploy ran'),
+                            },
+                        ],
+                    },
+                ],
+            },
+            t,
+        ),
     ];
+}
+
+/** A binding of the story's own command: its title is the definition's too. */
+type StoryBinding = CommandBinding<readonly [CommandPlace]> & { readonly title: string };
+
+/** The parts of a place as its screen gives them, and what the screen registers of them. */
+interface StoryParts {
+    readonly parts: CommandParts;
+    readonly registered: readonly BoundCommand[];
+}
+
+/** A command of the story, on a definition of its own made for it: the registry takes only bound commands. */
+function bindStory(id: string, place: CommandPlace, binding: StoryBinding, t: Translator): BoundCommand {
+    return bindCommand(defineAppCommand({ id, title: () => binding.title, places: [place] }), binding, t);
+}
+
+function reviewFile(path: string, changeType: ReviewFile['changeType'], viewed: ReviewFile['viewed']): ReviewFile {
+    return { path, previousPath: null, changeType, additions: 1, deletions: 1, viewed };
 }

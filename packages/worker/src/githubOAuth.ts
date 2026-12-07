@@ -1,6 +1,9 @@
 import { getOAuthClientId, OAUTH_CALLBACK_PATH, OAUTH_SCOPES, OAUTH_STATE_PATTERN } from '@githq/github/oauth.js';
 import type { OAuthErrorBody, OAuthTokenExchangeResult } from '@githq/github/oauth.js';
 import { parseJson } from '@githq/github/utils/parseJson.js';
+import { GITHUB_CLIENT_SECRET } from '@githq/secrets/secrets.js';
+import type { Container } from '@nzyme/ioc/Container.js';
+import { resolveOptionalSecret } from '@nzyme/secrets/resolveOptionalSecret.js';
 
 import { getUsageClient, isUsageOptedOut, recordUsage } from './usage.js';
 import type { WorkerEnv } from './WorkerEnv.js';
@@ -16,6 +19,15 @@ import type { WorkerEnv } from './WorkerEnv.js';
  *    token it gets back, with its refresh token and expiry. The Worker stores nothing.
  * 4. GitHub's access tokens expire after 8 hours: the app trades the refresh token for new ones at
  *    `POST /api/auth/refresh` ({@link refreshAccessToken}), which needs the client secret as well.
+ *
+ * The desktop app signs in in the system browser over a loopback redirect (RFC 8252) with PKCE (S256):
+ *
+ * 1. The app listens on `127.0.0.1:<a random port>` and opens GitHub's consent screen itself, with the client ID,
+ *    `redirect_uri=http://127.0.0.1:<port>/auth/callback`, `state` and the `code_challenge` of a verifier it keeps.
+ * 2. GitHub sends the browser to the listener with `code` and `state`; the app checks the state.
+ * 3. The webview calls `POST /api/auth/desktop/token` with `{ code, redirectUri, codeVerifier }`
+ *    ({@link exchangeDesktopToken}); the Worker adds the client secret, and GitHub checks the verifier against the
+ *    challenge. Refresh and revocation then work as for the web app.
  *
  * A token created, refreshed or revoked is counted (`usage.ts`) unless the body carries `telemetry: false`; a refused
  * or failed request is not.
@@ -47,11 +59,25 @@ const MAX_CODE_LENGTH = 256;
  */
 const OAUTH_APP_TOKEN_PATTERN = /^gh[ou]_[A-Za-z0-9]{1,251}$/;
 
+/**
+ * The desktop app's loopback callback (RFC 8252): `127.0.0.1` only (not `localhost`, which a hosts file may point
+ * elsewhere), a port without a leading zero, and {@link OAUTH_CALLBACK_PATH} with nothing after it. The port's range is
+ * checked apart.
+ */
+const DESKTOP_REDIRECT_URI_PATTERN = /^http:\/\/127\.0\.0\.1:([1-9]\d{3,4})\/auth\/callback$/;
+
+/** The ports a desktop callback may use: unprivileged ones only. */
+const MIN_DESKTOP_PORT = 1024;
+const MAX_DESKTOP_PORT = 65_535;
+
+/** A PKCE `code_verifier` (RFC 7636): 43–128 unreserved characters. */
+const CODE_VERIFIER_PATTERN = /^[A-Za-z0-9._~-]{43,128}$/;
+
 /** A refresh token: `ghr_` and base62 (the prefix GitHub Apps' refresh tokens carry; unverified for OAuth Apps). */
 const REFRESH_TOKEN_PATTERN = /^ghr_[A-Za-z0-9]{1,251}$/;
 
 /**
- * What {@link refreshAccessToken} and {@link revokeToken} answer every origin with: a plain JSON `POST`, no
+ * What {@link exchangeDesktopToken}, {@link refreshAccessToken} and {@link revokeToken} answer every origin with: a plain JSON `POST`, no
  * credentials.
  */
 const OPEN_CORS_HEADERS = {
@@ -62,13 +88,13 @@ const OPEN_CORS_HEADERS = {
 };
 
 /** `GET /api/auth/authorize?state=…`: redirects the browser to GitHub's consent screen. */
-export function authorize(request: Request, env: WorkerEnv): Response {
+export function authorize(request: Request, env: WorkerEnv, container: Container): Response {
     if (request.method !== 'GET') {
         return methodNotAllowed('GET');
     }
 
-    const clientId = getOAuthClientId(env.GITHQ_ENV);
-    if (!clientId || !env.GITHUB_CLIENT_SECRET) {
+    const app = getOAuthApp(env, container);
+    if (!app) {
         return notConfigured();
     }
 
@@ -81,7 +107,7 @@ export function authorize(request: Request, env: WorkerEnv): Response {
     }
 
     const location = new URL(GITHUB_AUTHORIZE_URL);
-    location.searchParams.set('client_id', clientId);
+    location.searchParams.set('client_id', app.clientId);
     location.searchParams.set('redirect_uri', callbackUrl(request));
     location.searchParams.set('scope', OAUTH_SCOPES.join(' '));
     location.searchParams.set('state', state);
@@ -120,26 +146,19 @@ export function openApproval(request: Request, env: WorkerEnv): Response {
  * other site can read a token out of this endpoint. `redirectUri` must be this origin's callback (the one
  * {@link authorize} sent to GitHub), so a code issued for some other site is never exchanged here.
  */
-export async function exchangeToken(request: Request, env: WorkerEnv): Promise<Response> {
+export async function exchangeToken(request: Request, env: WorkerEnv, container: Container): Promise<Response> {
     if (request.method !== 'POST') {
         return methodNotAllowed('POST');
     }
 
-    const clientId = getOAuthClientId(env.GITHQ_ENV);
-    const clientSecret = env.GITHUB_CLIENT_SECRET;
-    if (!clientId || !clientSecret) {
+    const app = getOAuthApp(env, container);
+    if (!app) {
         return notConfigured();
     }
 
-    const contentType = request.headers.get('content-type') ?? '';
-    if (!/^application\/json\s*(;|$)/i.test(contentType)) {
-        return authError(415, { error: 'unsupported_media_type', description: 'Send application/json' });
-    }
-
-    // A body the client stopped sending reads as none.
-    const body = parseJson(await request.text().catch(() => null));
-    if (typeof body !== 'object' || body === null) {
-        return authError(400, { error: 'invalid_request', description: 'The body is not a JSON object' });
+    const body = await readJsonObject(request);
+    if (body instanceof Response) {
+        return body;
     }
 
     const code = 'code' in body ? body.code : undefined;
@@ -155,12 +174,75 @@ export async function exchangeToken(request: Request, env: WorkerEnv): Promise<R
         });
     }
 
-    const response = await requestToken({ clientId, clientSecret, grant: { code, redirect_uri: redirectUri } });
+    const response = await requestToken({ app, grant: { code, redirect_uri: redirectUri } });
     // 200 is only ever the answer with the token; every refusal and failure has an error status.
     if (response.ok && !isUsageOptedOut(body)) {
         recordUsage(env, 'token_created', { client: getUsageClient(request), platform: '' });
     }
     return response;
+}
+
+/**
+ * `POST /api/auth/desktop/token` with JSON `{ code, redirectUri, codeVerifier }`: trades the code of the desktop app's
+ * browser sign-in for an access token at GitHub, forwarding the PKCE verifier. Answers like {@link exchangeToken}.
+ *
+ * It answers CORS for any origin, like {@link refreshAccessToken}: the desktop app's webview calls it, and a code
+ * caught on its way to the loopback listener is useless without the verifier only the app holds. `redirectUri` must
+ * be a loopback callback and `codeVerifier` well-formed, or the request is refused before GitHub is asked.
+ */
+export async function exchangeDesktopToken(request: Request, env: WorkerEnv, container: Container): Promise<Response> {
+    if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: OPEN_CORS_HEADERS });
+    }
+
+    if (request.method !== 'POST') {
+        return withOpenCors(methodNotAllowed('POST, OPTIONS'));
+    }
+
+    const app = getOAuthApp(env, container);
+    if (!app) {
+        return withOpenCors(notConfigured());
+    }
+
+    const body = await readJsonObject(request);
+    if (body instanceof Response) {
+        return withOpenCors(body);
+    }
+
+    const code = 'code' in body ? body.code : undefined;
+    if (typeof code !== 'string' || code === '' || code.length > MAX_CODE_LENGTH) {
+        return withOpenCors(authError(400, { error: 'invalid_request', description: 'code is missing or malformed' }));
+    }
+
+    const redirectUri = 'redirectUri' in body ? body.redirectUri : undefined;
+    if (typeof redirectUri !== 'string' || !isDesktopRedirectUri(redirectUri)) {
+        return withOpenCors(
+            authError(400, {
+                error: 'invalid_redirect_uri',
+                description: `redirectUri must be http://127.0.0.1:<${MIN_DESKTOP_PORT}–${MAX_DESKTOP_PORT}>${OAUTH_CALLBACK_PATH}`,
+            }),
+        );
+    }
+
+    const codeVerifier = 'codeVerifier' in body ? body.codeVerifier : undefined;
+    if (typeof codeVerifier !== 'string' || !CODE_VERIFIER_PATTERN.test(codeVerifier)) {
+        return withOpenCors(
+            authError(400, {
+                error: 'invalid_request',
+                description: 'codeVerifier must be 43–128 characters of A–Z, a–z, 0–9, ., _, ~ and -',
+            }),
+        );
+    }
+
+    const response = await requestToken({
+        app,
+        grant: { code, redirect_uri: redirectUri, code_verifier: codeVerifier },
+    });
+    // As with the web app's exchange, only a 200 carries the token: a refused or failed exchange is not counted.
+    if (response.ok && !isUsageOptedOut(body)) {
+        recordUsage(env, 'token_created', { client: getUsageClient(request), platform: '' });
+    }
+    return withOpenCors(response);
 }
 
 /**
@@ -172,7 +254,7 @@ export async function exchangeToken(request: Request, env: WorkerEnv): Promise<R
  * it, only a refresh token the caller holds can be used, the token travels in the body only, and anything not shaped
  * like a refresh token is refused before GitHub is asked.
  */
-export async function refreshAccessToken(request: Request, env: WorkerEnv): Promise<Response> {
+export async function refreshAccessToken(request: Request, env: WorkerEnv, container: Container): Promise<Response> {
     if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: OPEN_CORS_HEADERS });
     }
@@ -181,9 +263,8 @@ export async function refreshAccessToken(request: Request, env: WorkerEnv): Prom
         return withOpenCors(methodNotAllowed('POST, OPTIONS'));
     }
 
-    const clientId = getOAuthClientId(env.GITHQ_ENV);
-    const clientSecret = env.GITHUB_CLIENT_SECRET;
-    if (!clientId || !clientSecret) {
+    const app = getOAuthApp(env, container);
+    if (!app) {
         return withOpenCors(notConfigured());
     }
 
@@ -200,11 +281,7 @@ export async function refreshAccessToken(request: Request, env: WorkerEnv): Prom
         );
     }
 
-    const response = await requestToken({
-        clientId,
-        clientSecret,
-        grant: { grant_type: 'refresh_token', refresh_token: token },
-    });
+    const response = await requestToken({ app, grant: { grant_type: 'refresh_token', refresh_token: token } });
     // As with the exchange, only a 200 carries new tokens: a refused or failed renewal is not counted.
     if (response.ok && !isUsageOptedOut(body)) {
         recordUsage(env, 'token_refreshed', { client: getUsageClient(request), platform: '' });
@@ -222,7 +299,7 @@ export async function refreshAccessToken(request: Request, env: WorkerEnv): Prom
  * the URL that the Worker's logs record, and anything not shaped like an OAuth App token is refused before GitHub is
  * asked, so the open endpoint cannot spend githq's credentials on junk.
  */
-export async function revokeToken(request: Request, env: WorkerEnv): Promise<Response> {
+export async function revokeToken(request: Request, env: WorkerEnv, container: Container): Promise<Response> {
     if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: OPEN_CORS_HEADERS });
     }
@@ -231,9 +308,8 @@ export async function revokeToken(request: Request, env: WorkerEnv): Promise<Res
         return withOpenCors(methodNotAllowed('POST, OPTIONS'));
     }
 
-    const clientId = getOAuthClientId(env.GITHQ_ENV);
-    const clientSecret = env.GITHUB_CLIENT_SECRET;
-    if (!clientId || !clientSecret) {
+    const app = getOAuthApp(env, container);
+    if (!app) {
         return withOpenCors(notConfigured());
     }
 
@@ -252,11 +328,11 @@ export async function revokeToken(request: Request, env: WorkerEnv): Promise<Res
 
     let response: Response;
     try {
-        response = await fetch(`${GITHUB_API_URL}/applications/${encodeURIComponent(clientId)}/token`, {
+        response = await fetch(`${GITHUB_API_URL}/applications/${encodeURIComponent(app.clientId)}/token`, {
             method: 'DELETE',
             headers: {
                 accept: 'application/vnd.github+json',
-                authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
+                authorization: `Basic ${btoa(`${app.clientId}:${app.clientSecret}`)}`,
                 'content-type': 'application/json',
                 'user-agent': 'githq',
             },
@@ -285,9 +361,25 @@ export async function revokeToken(request: Request, env: WorkerEnv): Promise<Res
     );
 }
 
-interface RequestTokenParams {
+/** The OAuth App the Worker signs in with. */
+interface OAuthApp {
     clientId: string;
+    /** Used only in the Worker's own requests to GitHub (the token exchange and revocation), never in a response or log. */
     clientSecret: string;
+}
+
+/**
+ * The OAuth App of the Worker's environment, or `undefined` when it lacks the client ID (`GITHQ_ENV` names no OAuth
+ * App) or the client secret, which a checkout without the secret store runs without.
+ */
+function getOAuthApp(env: WorkerEnv, container: Container): OAuthApp | undefined {
+    const clientId = getOAuthClientId(env.GITHQ_ENV);
+    const clientSecret = resolveOptionalSecret(container, GITHUB_CLIENT_SECRET);
+    return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+}
+
+interface RequestTokenParams {
+    app: OAuthApp;
     /** The form fields of the grant: the code and its redirect URI, or the refresh grant and its refresh token. */
     grant: Record<string, string>;
 }
@@ -306,8 +398,8 @@ async function requestToken(params: RequestTokenParams): Promise<Response> {
             method: 'POST',
             headers: { accept: 'application/json' },
             body: new URLSearchParams({
-                client_id: params.clientId,
-                client_secret: params.clientSecret,
+                client_id: params.app.clientId,
+                client_secret: params.app.clientSecret,
                 ...params.grant,
             }),
         });
@@ -340,10 +432,42 @@ async function requestToken(params: RequestTokenParams): Promise<Response> {
         });
     }
 
-    const accessToken = 'access_token' in answer ? answer.access_token : undefined;
-    if (typeof accessToken !== 'string' || accessToken === '') {
+    const result = readTokenGrant(answer);
+    if (!result) {
         console.error('GitHub token endpoint answered without an access token');
         return authError(502, { error: 'github_bad_response' });
+    }
+
+    return Response.json(result, { headers: { 'cache-control': 'no-store' } });
+}
+
+/**
+ * The JSON object a request's body carries, or the answer refusing it: `415` for anything but JSON (which makes a
+ * cross-site call a CORS preflight the Worker never approves), `400` for a body that is not a JSON object.
+ */
+export async function readJsonObject(request: Request): Promise<object | Response> {
+    const contentType = request.headers.get('content-type') ?? '';
+    if (!/^application\/json\s*(;|$)/i.test(contentType)) {
+        return authError(415, { error: 'unsupported_media_type', description: 'Send application/json' });
+    }
+
+    // A body the client stopped sending reads as none.
+    const body = parseJson(await request.text().catch(() => null));
+    if (typeof body !== 'object' || body === null) {
+        return authError(400, { error: 'invalid_request', description: 'The body is not a JSON object' });
+    }
+    return body;
+}
+
+/**
+ * The token in GitHub's answer granting one, with its refresh token, expiry and the scopes GitHub granted (GitHub
+ * lists them comma-separated), or `undefined` when the answer carries no access token.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function readTokenGrant(answer: object): OAuthTokenExchangeResult | undefined {
+    const accessToken = 'access_token' in answer ? answer.access_token : undefined;
+    if (typeof accessToken !== 'string' || accessToken === '') {
+        return undefined;
     }
 
     const scope = 'scope' in answer && typeof answer.scope === 'string' ? answer.scope : '';
@@ -361,9 +485,12 @@ async function requestToken(params: RequestTokenParams): Promise<Response> {
             ? answer.expires_in
             : null;
 
-    return Response.json({ accessToken, refreshToken, expiresIn, scopes } satisfies OAuthTokenExchangeResult, {
-        headers: { 'cache-control': 'no-store' },
-    });
+    return { accessToken, refreshToken, expiresIn, scopes };
+}
+
+function isDesktopRedirectUri(redirectUri: string): boolean {
+    const port = DESKTOP_REDIRECT_URI_PATTERN.exec(redirectUri)?.[1];
+    return port != null && Number(port) >= MIN_DESKTOP_PORT && Number(port) <= MAX_DESKTOP_PORT;
 }
 
 function callbackUrl(request: Request): string {
@@ -377,7 +504,8 @@ function notConfigured(): Response {
     });
 }
 
-function methodNotAllowed(allow: string): Response {
+/** The `405` answer of an auth endpoint, naming the methods it allows. */
+export function methodNotAllowed(allow: string): Response {
     return Response.json({ error: 'method_not_allowed' } satisfies OAuthErrorBody, {
         status: 405,
         headers: { allow, 'cache-control': 'no-store' },
@@ -391,6 +519,7 @@ function withOpenCors(response: Response): Response {
     return response;
 }
 
-function authError(status: number, body: OAuthErrorBody): Response {
+/** An auth endpoint's failure: an {@link OAuthErrorBody} the browser never caches. */
+export function authError(status: number, body: OAuthErrorBody): Response {
     return Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 }

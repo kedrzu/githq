@@ -31,7 +31,11 @@ test('the name is the title of the first issue in the copy that the stack closes
         { items: [issue, later, otherPr] },
     );
 
-    expect(description.name).toEqual({ title: 'Offline queue for booking edits', issueId: 'I_named' });
+    expect(description.name).toEqual({
+        title: 'Offline queue for booking edits',
+        issueId: 'I_named',
+        convention: false,
+    });
 });
 
 test('with no closed issue in the copy, the name is the first pull request title, a merged one included', () => {
@@ -43,7 +47,46 @@ test('with no closed issue in the copy, the name is the first pull request title
         { size: 2 },
     );
 
-    expect(description.name).toEqual({ title: 'Draw the key glyphs', issueId: null });
+    expect(description.name).toEqual({ title: 'Draw the key glyphs', issueId: null, convention: false });
+});
+
+test('the name is the stack part of the titles "Stack — Part", em or en dash, with or without spaces', () => {
+    const description = describeMembers([
+        pr(1, { title: 'Offline queue — Store edits locally' }),
+        pr(2, { title: 'Offline queue – Replay on reconnect' }),
+        pr(3, { title: 'Offline queue—Drop stale edits' }),
+    ]);
+
+    expect(description.name).toEqual({ title: 'Offline queue', issueId: null, convention: true });
+});
+
+test('the convention beats the title of the issue the stack closes', () => {
+    const issue = { ...sampleIssue('I_named'), title: 'Offline queue for booking edits' };
+
+    const description = describeMembers(
+        [pr(1, { title: 'Offline queue — Store', closingIssueIds: ['I_named'] }), pr(2)],
+        { items: [issue] },
+    );
+
+    expect(description.name).toEqual({ title: 'Offline queue', issueId: null, convention: true });
+});
+
+test('the most frequent stack part names the stack, a tie going to the earliest member', () => {
+    const majority = describeMembers([
+        pr(1, { title: 'Sync — One' }),
+        pr(2, { title: 'Queue — Two' }),
+        pr(3, { title: 'Queue — Three' }),
+    ]);
+    const tie = describeMembers([
+        pr(1, { title: 'No convention here' }),
+        pr(2, { title: 'Queue — Two' }),
+        pr(3, { title: 'Sync — Three' }),
+        pr(4, { title: 'Sync — Four' }),
+        pr(5, { title: 'Queue — Five' }),
+    ]);
+
+    expect(majority.name.title).toBe('Queue');
+    expect(tie.name.title).toBe('Queue');
 });
 
 test('every open pull request able to merge reads ready', () => {

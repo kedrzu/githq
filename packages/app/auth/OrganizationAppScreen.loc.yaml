@@ -1,0 +1,104 @@
+otherWays:
+  en: Other ways to sign in
+back:
+  en: Back
+headline:
+  en: Sign in through your organization's app
+lead:
+  en: GitHub lets an OAuth App your organization owns reach its data, with no approval request. githq never has the app's client secret. Its sign-in service only passes the code and your token between GitHub and this browser, and keeps nothing.
+leadDesktop:
+  en: GitHub lets an OAuth App your organization owns reach its data, with no approval request. githq never has the app's client secret, and your token goes from GitHub straight to this computer, into the system keychain.
+appStep:
+  en: Your organization's app
+appStepDone:
+  en: Created once, by an owner
+showSteps:
+  en: Show the steps
+clientIdStep:
+  en: Client ID
+clientIdStepLead:
+  en: On the app's page on GitHub, right under its name.
+change:
+  en: Change
+codeStep:
+  en: The code
+codeStepLater:
+  en: to enter on GitHub
+codeLead:
+  en: Enter it at github.com/login/device. GitHub then asks you to authorize your organization's app, under the name its owners gave it. Approve it, and this page carries on by itself.
+codeLeadDesktop:
+  en: Enter it at github.com/login/device. GitHub then asks you to authorize your organization's app, under the name its owners gave it. Approve it, and githq carries on by itself.
+copyAndOpen:
+  en: Copy code and open GitHub
+newCode:
+  en: Get a new code
+tryAgain:
+  en: Try again
+revokeNote:
+  en: Your organization can revoke access at any time by deleting the app.
+howItWorks:
+  en: How it works
+lastClientId:
+  en: The client ID you signed in with last time.
+rejectedTitle:
+  en: Your organization's app stopped working.
+rejectedDetail:
+  en: GitHub no longer accepts githq's access through it. The organization may have deleted the app or revoked its access, or someone revoked it in their GitHub settings. Sign in again, or ask an owner whether the app still exists.
+unknownAppTitle:
+  en: GitHub didn't accept this client ID.
+unknownAppDetail:
+  en: Either no OAuth App has it, or the app has Device Flow off. Check the client ID on the app's page, and that Enable Device Flow is ticked there (step 1).
+expiredTitle:
+  en: The code expired before it was used on GitHub.
+expiredDetail:
+  en: Codes work for 15 minutes. Get a new one and enter it on GitHub.
+deniedTitle:
+  en: Access was cancelled on GitHub's screen.
+deniedDetail:
+  en: Nothing was shared with githq. If that was a mistake, get a new code and authorize your organization's app.
+offlineTitle:
+  en: githq can't reach GitHub.
+offlineDetail:
+  en: Check your connection, then get a new code.
+offlineBeforeCodeDetail:
+  en: Check your connection, then continue again.
+failedTitle:
+  en: Something went wrong with GitHub, so githq isn't signed in.
+failedDetail:
+  en: Get a new code to try again.
+failedBeforeCodeDetail:
+  en: Continue to try again.
+missingScopesTitle:
+  en: GitHub gave githq less access than it needs.
+missingScopesDetail:
+  en: githq needs repo, project and read:org to read and edit your issues, pull requests and Projects. Get a new code and authorize the app with all of them.
+expiringTokenTitle:
+  en: Your organization's app gives tokens that expire.
+expiringTokenDetail:
+  en: githq can't renew them without the app's secret. On the app's page, in Optional features, opt out of expiring user tokens, then try again.
+signedInHeadline:
+  en: You're signed in through your organization's app
+signedInLead:
+  en: This browser is signed in through the OAuth App below. githq reaches your organization's data through it.
+signedInLeadDesktop:
+  en: This computer is signed in through the OAuth App below. githq reaches your organization's data through it.
+signedInOwnHeadline:
+  en: You're signed in through githq's own app
+signedInOwnLead:
+  en: This browser is signed in through githq's own OAuth App, not an app of your organization's.
+signedInOwnLeadDesktop:
+  en: This computer is signed in through githq's own OAuth App, not an app of your organization's.
+account:
+  en: Account
+app:
+  en: App
+githqApp:
+  en: githq's own
+openGithq:
+  en: Open githq
+signOutFirst:
+  en: To sign in through another app or with githq's own, sign out first in Settings · Account.
+footerOpenSource:
+  en: Free and open source
+footerStaysOnGitHub:
+  en: Your work stays on GitHub

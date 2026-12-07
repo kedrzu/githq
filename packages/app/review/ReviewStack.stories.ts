@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { expect, within } from 'storybook/test';
 
-import { GLYPHS_STACK, sampleStackDescription, SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
+import { CONVENTION_STACK, GLYPHS_STACK, sampleStackDescription, SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
 
 import ReviewStack from './ReviewStack.vue';
 
@@ -38,5 +39,16 @@ export const WithDraft: Story = {
             ),
         ),
         currentId: GLYPHS_STACK[1]!.id,
+    },
+};
+
+/** A stack named by the title convention: a row shows its pull request's own part, the one without a stack part its full title. */
+export const Convention: Story = {
+    args: { stack: sampleStackDescription(CONVENTION_STACK), currentId: CONVENTION_STACK[1]!.id },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByText('Store edits locally')).toBeVisible();
+        await expect(canvas.getByText('Fix a typo in the queue docs')).toBeVisible();
+        await expect(canvas.queryByText(/Offline queue —/u)).toBeNull();
     },
 };

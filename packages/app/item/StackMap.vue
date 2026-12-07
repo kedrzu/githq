@@ -1,4 +1,4 @@
-<!-- The map of a stack beside an opened pull request of it (stacked PRs D9, D25, SP30, SP35–SP36), read from the local copy: its pull requests first to last — merged ones too, none folded — each with its number and title, `K`/`J` right after the titles of the rows those keys open, its state after them, this one highlighted; then a line saying what stops the stack — being merged, every one going says so and the line that stacks take longer, none merged until GitHub confirms (SP7). A click on a row opens that pull request in this one's place. With `arrangement` `panel` it is the rows alone, each saying its state in words: the item in one column, whose stack bar above the content (`StackBar`) names the stack, shows the map at the top of its content, or dropped over it from the bar (D27). With `page` it carries the stack's name and this one's place, the icons carrying each state: the head of the item's summary in two columns, where there is no bar. No merge here: `⇧M` merges. -->
+<!-- The map of a stack beside an opened pull request of it (stacked PRs D9, D25, SP30, SP35–SP36), read from the local copy: its pull requests first to last — merged ones too, none folded — each with its number and title (its own part when the stack's name is the shared part of the titles), `K`/`J` right after the titles of the rows those keys open, its state after them, this one highlighted; then a line saying what stops the stack — being merged, every one going says so and the line that stacks take longer, none merged until GitHub confirms (SP7). A click on a row opens that pull request in this one's place. With `arrangement` `panel` it is the rows alone, each saying its state in words: the item in one column, whose stack bar above the content (`StackBar`) names the stack, shows the map at the top of its content, or dropped over it from the bar (D27). With `page` it carries the stack's name and this one's place, the icons carrying each state: the head of the item's summary in two columns, where there is no bar. No merge here: `⇧M` merges. -->
 <script lang="ts">
 /** The items `K` and `J` open from the opened one, by id; `null` at either end of the list or outside one. */
 export interface StackNeighbours {
@@ -13,6 +13,8 @@ import { assertNever } from '@nzyme/utils/assertNever.js';
 import { Layers, Loader } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+import { next, previous } from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Kbd from '@/components/Kbd.vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import DraftDot from '@/lists/DraftDot.vue';
@@ -31,6 +33,7 @@ import type {
   StackPullRequestPip,
   StackState,
 } from '@/store/stacks/describeStack.js';
+import { getStackMemberTitle } from '@/store/stacks/getStackMemberTitle.js';
 import { getStackMembers } from '@/store/stacks/getStackMembers.js';
 import { getStackPlace } from '@/store/stacks/getStackPlace.js';
 
@@ -57,11 +60,13 @@ const emit = defineEmits<{
 /** A pull request of the stack as its row shows it. */
 interface StackMapRow extends StackLook {
   readonly pullRequest: PullRequestItem;
+  /** Its title inside the stack: its own part when the stack is named by the title convention. */
+  readonly title: string;
   /** Its state in words, in a panel; `null` when its icon says it all. */
   readonly text: string | null;
   readonly current: boolean;
   /** The key that opens it from the opened one. */
-  readonly key: 'J' | 'K' | null;
+  readonly key: string | null;
 }
 
 const t = useTranslate();
@@ -80,6 +85,7 @@ function getRow(pip: StackPullRequestPip): StackMapRow {
   const kind = getStackMemberKind(pip);
   return {
     pullRequest,
+    title: getStackMemberTitle(props.stack.name, pullRequest),
     ...getPullRequestLook(kind),
     text: props.arrangement === 'panel' ? getStackRowText({ kind, pullRequest, lang: APP_LANGUAGE }) : null,
     current: id === props.currentId,
@@ -87,16 +93,16 @@ function getRow(pip: StackPullRequestPip): StackMapRow {
   };
 }
 
-function getKey(id: string): 'J' | 'K' | null {
+function getKey(id: string) {
   if (id === props.currentId) {
     return null;
   }
 
   if (id === props.neighbours?.previous) {
-    return 'K';
+    return keyOf(previous);
   }
 
-  return id === props.neighbours?.next ? 'J' : null;
+  return id === props.neighbours?.next ? keyOf(next) : null;
 }
 
 /**
@@ -190,7 +196,7 @@ function openRow(row: StackMapRow) {
             :class="css.stackMap_rowIcon"
           />
           <span :class="css.stackMap_number">#{{ row.pullRequest.number }}</span>
-          <span :class="css.stackMap_title">{{ row.pullRequest.title }}</span>
+          <span :class="css.stackMap_title">{{ row.title }}</span>
           <DraftDot v-if="row.pullRequest.pendingReview" />
           <!-- Right after the title, the key and then the state (D25). -->
           <Kbd

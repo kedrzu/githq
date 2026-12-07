@@ -7,13 +7,17 @@ import { ArrowRight, ArrowUpRight, GitBranch, GitMerge, Undo2 } from 'lucide-vue
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import type { Command } from '@/commands/CommandTypes.js';
+import { bindCommand } from '@/commands/bindCommand.js';
+import type { BoundCommand } from '@/commands/CommandTypes.js';
+import { backToMerge as backToMergeCommand, mergedBranch } from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 import Toast from '@/components/Toast.vue';
 import type { EditFailure } from '@/edits/EditQueue.js';
 import { EditQueue } from '@/edits/EditQueue.js';
 import { useEditTexts } from '@/edits/useEditTexts.js';
 import { getItemPagePath, parseItemUrl } from '@/item/itemRoutes.js';
+import { AuthStore } from '@/auth/AuthStore.js';
 import { Browser } from '@/services/Browser.js';
 import { ItemDetailStore } from '@/store/ItemDetailStore.js';
 import { getApprovalUrl } from '@/tracking/utils/getApprovalUrl.js';
@@ -25,15 +29,11 @@ import { MergePanelStore } from './MergePanelStore.js';
 import * as l from './MergeToasts.loc.js';
 import type { PullRequestCommand } from './MergeTypes.js';
 
-/** The key back to the merge panel of a refused merge: the toast's own, as `⇧M` is the selected row's (D15). */
-const BACK_KEY = 'Alt+M';
-/** The key deleting or restoring the branch of a merge confirmed: the toast's own, as `⇧D` is the selected row's (D15). */
-const BRANCH_KEY = 'Alt+D';
-
 const queue = useService(EditQueue);
 const store = useService(MergePanelStore);
 const details = useService(ItemDetailStore);
 const browser = useService(Browser);
+const auth = useService(AuthStore);
 const merging = injectContext(MergeContext, { optional: true });
 const texts = useEditTexts();
 const t = useTranslate();
@@ -47,33 +47,15 @@ const refusals = computed(() =>
   }),
 );
 
-function getRefusalCommands(failure: EditFailure, itemId: string): Command[] {
+function getRefusalCommands(failure: EditFailure, itemId: string): BoundCommand[] {
   return canGoBack(itemId)
-    ? [
-        {
-          id: 'merge.backToMerge',
-          title: t(l.backToMergeCommand),
-          section: 'app',
-          key: BACK_KEY,
-          menu: false,
-          run: () => backToMerge(failure, itemId),
-        },
-      ]
+    ? [bindCommand(backToMergeCommand, { section: 'app', menu: false, run: () => backToMerge(failure, itemId) }, t)]
     : [];
 }
 
-function getConfirmationCommands(confirmation: MergeConfirmation): Command[] {
+function getConfirmationCommands(confirmation: MergeConfirmation): BoundCommand[] {
   return getBranchCommand(confirmation)
-    ? [
-        {
-          id: 'merge.mergedBranch',
-          title: t(l.mergedBranchCommand),
-          section: 'app',
-          key: BRANCH_KEY,
-          menu: false,
-          run: () => runBranch(confirmation),
-        },
-      ]
+    ? [bindCommand(mergedBranch, { section: 'app', menu: false, run: () => runBranch(confirmation) }, t)]
     : [];
 }
 
@@ -134,7 +116,7 @@ function getConfirmationTitle({ reference, base, stack }: MergeConfirmation) {
 /** The pull request on GitHub — or, refused by an organisation that has not approved githq, where to request it (G5). */
 function getLink(failure: EditFailure, itemId: string) {
   if (failure.failed[0]?.reason.kind === 'organizationRestricted') {
-    return { url: getApprovalUrl(browser.origin), text: t(l.requestAccess) };
+    return { url: getApprovalUrl(browser.origin, auth.clientId), text: t(l.requestAccess) };
   }
 
   const url = details.getItem(itemId)?.url;
@@ -156,14 +138,14 @@ function getLink(failure: EditFailure, itemId: string) {
       @dismiss="queue.dismiss(failure.id)"
     >
       {{ texts.failureDetail(failure) }}
-      <template #actions="{ active }">
+      <template #actions="{ active, size }">
         <Button
           v-if="canGoBack(itemId)"
           variant="secondary"
-          size="sm"
+          :size="size"
           :icon="GitMerge"
-          :kbd="active ? BACK_KEY : undefined"
-          :keyshortcuts="active ? BACK_KEY : undefined"
+          :kbd="active ? keyOf(backToMergeCommand) : undefined"
+          :keyshortcuts="active ? keyOf(backToMergeCommand) : undefined"
           @click="backToMerge(failure, itemId)"
         >
           {{ t(l.backToMerge) }}
@@ -171,7 +153,7 @@ function getLink(failure: EditFailure, itemId: string) {
         <Button
           v-if="getLink(failure, itemId)"
           variant="secondary"
-          size="sm"
+          :size="size"
           :icon="ArrowUpRight"
           :link="getLink(failure, itemId)?.url"
           target="_blank"
@@ -193,15 +175,15 @@ function getLink(failure: EditFailure, itemId: string) {
   >
     <template
       v-if="getBranchCommand(confirmation) || getRevertCommand(confirmation)"
-      #actions="{ active }"
+      #actions="{ active, size }"
     >
       <Button
         v-if="getBranchCommand(confirmation)"
         variant="secondary"
-        size="sm"
+        :size="size"
         :icon="GitBranch"
-        :kbd="active ? BRANCH_KEY : undefined"
-        :keyshortcuts="active ? BRANCH_KEY : undefined"
+        :kbd="active ? keyOf(mergedBranch) : undefined"
+        :keyshortcuts="active ? keyOf(mergedBranch) : undefined"
         @click="runBranch(confirmation)"
       >
         {{ getBranchCommand(confirmation)?.kind === 'deleteBranch' ? t(l.deleteBranch) : t(l.restoreBranch) }}
@@ -209,7 +191,7 @@ function getLink(failure: EditFailure, itemId: string) {
       <Button
         v-if="getRevertCommand(confirmation)"
         variant="secondary"
-        size="sm"
+        :size="size"
         :icon="Undo2"
         @click="runFollowUp(confirmation, { kind: 'revert' })"
       >
@@ -225,10 +207,10 @@ function getLink(failure: EditFailure, itemId: string) {
     lasts="brief"
     @update:open="!$event && store.dismissRevert(revert.id)"
   >
-    <template #actions>
+    <template #actions="{ size }">
       <Button
         variant="secondary"
-        size="sm"
+        :size="size"
         :icon="ArrowRight"
         @click="openRevert(revert)"
       >
@@ -236,7 +218,7 @@ function getLink(failure: EditFailure, itemId: string) {
       </Button>
       <Button
         variant="secondary"
-        size="sm"
+        :size="size"
         :icon="ArrowUpRight"
         :link="revert.opened.url"
         target="_blank"

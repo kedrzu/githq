@@ -12,7 +12,7 @@ import {
 } from '@/testing/sampleItemDetails.js';
 import { CHANGES_REQUESTED_REVIEW, DB_THREAD, SCHEMA_THREAD } from '@/testing/sampleReviews.js';
 import { SYNC_ENGINE_STACK } from '@/testing/sampleStacks.js';
-import { SAMPLE_MAINTAINER_EDITING } from '@/testing/sampleRepositories.js';
+import { SAMPLE_CONTRIBUTOR_EDITING, SAMPLE_MAINTAINER_EDITING } from '@/testing/sampleRepositories.js';
 import { createSignedInBrowser } from '@/testing/createSignedInBrowser.js';
 import { pressWidthHandle } from '@/testing/pressWidthHandle.js';
 import { trackTabFocus } from '@/testing/trackTabFocus.js';
@@ -23,6 +23,7 @@ import * as stories from './ItemView.stories.js';
 const {
     ContributorView,
     IssueInPanel,
+    IssueInPanelUploading,
     IssueLongThreadOnPage,
     IssueOnNarrowPage,
     IssueOnPage,
@@ -185,16 +186,16 @@ test('mobile MB62: on a phone, opened from a link, back names the repository and
     await expect.element(page.getByRole('button', { name: 'Next item' })).not.toBeInTheDocument();
 });
 
-test('mobile MB260: on a phone "Merge…" and "Review files" leave for github.com, marked ↗, and no key hint is drawn anywhere in the item', async () => {
+test('mobile MB260: on a phone "Merge" and "Review files" leave for github.com, marked ↗, and no key hint is drawn anywhere in the item', async () => {
     await PhonePullRequestFailing.run();
     const { item, onMerge } = PhonePullRequestFailing.args;
     const url = assertValue(item).url;
 
-    // The pull request on github.com, not the merge panel.
-    const merge = page.getByRole('link', { name: /^Merge…/ });
-    await expect.element(merge).toHaveAccessibleName(/^Merge…\sopens on\sgithub\.com$/u);
+    // The pull request on github.com, not the merge panel; "Merge pull request" leaves the other two no room (#354).
+    const merge = page.getByRole('link', { name: /^Merge/ });
+    await expect.element(merge).toHaveAccessibleName(/^Merge\sopens on\sgithub\.com$/u);
     await expect.element(merge).toHaveAttribute('href', url);
-    await expect.element(page.getByRole('button', { name: /^Merge…/ })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: /^Merge/ })).not.toBeInTheDocument();
     // Its review's address, which the phone hands off to github.com's changed files (mobile D3).
     const review = page.getByRole('link', { name: /^Review files/ });
     await expect.element(review).toHaveAccessibleName(/^Review files\sopens on\sgithub\.com$/u);
@@ -214,8 +215,8 @@ test('mobile MB260: on a phone "Merge…" and "Review files" leave for github.co
     await userEvent.click(page.getByRole('button', { name: /^Actions of / }));
     const sheet = page.getByRole('dialog', { name: 'Item actions' });
     await expect
-        .element(sheet.getByRole('menuitem', { name: /^Merge…/ }))
-        .toHaveAccessibleName(/^Merge…\sopens on\sgithub\.com$/u);
+        .element(sheet.getByRole('menuitem', { name: /^Merge pull request/ }))
+        .toHaveAccessibleName(/^Merge pull request\sopens on\sgithub\.com$/u);
     await expect
         .element(sheet.getByRole('menuitem', { name: /^Review files/ }))
         .toHaveAccessibleName(/^Review files\sopens on\sgithub\.com$/u);
@@ -318,13 +319,42 @@ test('mobile D29: on a phone a stacked pull request has the strip under the top 
     await expect.element(page.getByRole('region', { name: 'The stack' })).toBeVisible();
 });
 
-test('"Back to the panel" on a page and Shift+Enter ask for the panel', async () => {
+test('on a page not expanded from the panel, "Back to the panel" asks for it by click alone: Shift+Enter does nothing and Escape closes', async () => {
     await IssueOnPage.run();
+    const { onArrange, onClose } = IssueOnPage.args;
 
-    await userEvent.click(page.getByRole('button', { name: 'Back to the panel' }));
-    expect(IssueOnPage.args.onArrange).toHaveBeenLastCalledWith('panel');
+    const back = page.getByRole('button', { name: 'Back to the panel' });
+    await expect.element(back).not.toHaveAttribute('aria-keyshortcuts');
     await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
-    expect(IssueOnPage.args.onArrange).toHaveBeenCalledTimes(2);
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onArrange).not.toHaveBeenCalled();
+    await userEvent.click(back);
+    expect(onArrange).toHaveBeenLastCalledWith('panel');
+});
+
+test('on a page expanded from the panel, Escape closes full screen — after the dropped stack rows — and never closes the item', async () => {
+    // A page in one column, where the stack's bar drops the rows.
+    const args = { ...StackOfTenInPanel.args, arrangement: 'page', closesToPanel: true } as const;
+    await IssueOnNarrowPage.run({ args });
+    const { onArrange, onClose } = args;
+
+    await expect
+        .element(page.getByRole('button', { name: 'Back to the panel' }))
+        .toHaveAttribute('aria-keyshortcuts', 'Escape');
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+    expect(onArrange).not.toHaveBeenCalled();
+
+    await scrollRowsAway(getContentScroll());
+    await stackBarToggle().click();
+    await expect.element(stackBarToggle()).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
+    await expect.element(stackBarToggle()).toHaveAttribute('aria-expanded', 'false');
+    expect(onArrange).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    expect(onArrange).toHaveBeenLastCalledWith('panel');
+    expect(onClose).not.toHaveBeenCalled();
 });
 
 test('on a page in a window with no room for the panel, neither its button nor Shift+Enter is offered', async () => {
@@ -435,12 +465,12 @@ test('M1: the reference opens the item menu — the actions grouped, each with i
     await expect.element(menu).toBeVisible();
     const entries = [...menu.element().querySelectorAll('[role="menuitem"]')].map(entry => entry.textContent);
     expect(entries.findIndex(text => text?.startsWith('Set status'))).toBeLessThan(
-        entries.findIndex(text => text?.startsWith('Assign to')),
+        entries.findIndex(text => text?.startsWith('Assign')),
     );
     expect(entries.findIndex(text => text?.startsWith('Comment'))).toBeLessThan(
         entries.findIndex(text => text?.startsWith('Close issue')),
     );
-    await expect.element(page.getByRole('menuitem', { name: /^Assign to/ })).toHaveAttribute('aria-keyshortcuts', 'A');
+    await expect.element(page.getByRole('menuitem', { name: /^Assign/ })).toHaveAttribute('aria-keyshortcuts', 'A');
     // Not from a list: the item is open already.
     await expect.element(page.getByRole('menuitem', { name: 'Open', exact: true })).not.toBeInTheDocument();
 
@@ -480,6 +510,15 @@ test("⇧X closes an open issue as completed at once, as the composer's button d
 
     expect(IssueInPanel.args.onEdit).toHaveBeenCalledExactlyOnceWith({ kind: 'close', reason: 'COMPLETED' });
     await expect.element(page.getByRole('menu')).not.toBeInTheDocument();
+});
+
+test('⇧X waits while a file uploads into the comment box: it would post the placeholder', async () => {
+    await IssueInPanelUploading.run();
+
+    await userEvent.click(page.getByRole('heading', { level: 1 }));
+    await userEvent.keyboard('{Shift>}X{/Shift}');
+
+    expect(IssueInPanelUploading.args.onEdit).not.toHaveBeenCalled();
 });
 
 test('the item menu still closes an issue as not planned', async () => {
@@ -916,7 +955,7 @@ test("K1b: edits a contributor can't make are not offered — no keys, no picker
     await expect.element(page.getByRole('note')).toHaveTextContent("set by skyline-labs/portal's maintainers");
     await expect.element(page.getByRole('button', { name: /^Labels:/ })).not.toBeInTheDocument();
     await userEvent.keyboard('{ControlOrMeta>}.{/ControlOrMeta}');
-    await expect.element(page.getByRole('menuitem', { name: /^Assign to/ })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('menuitem', { name: /^Assign/ })).not.toBeInTheDocument();
     await expect.element(page.getByRole('menuitem', { name: /^Close issue/ })).not.toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
 
@@ -1234,11 +1273,11 @@ test('the stack map shows only for a pull request in a stack: in two columns at 
     expect(page.getByRole('region', { name: 'The stack' }).query()).toBeNull();
 });
 
-test('F3: a ready pull request leads with "Merge…" — ⇧M, its button and the first entry of the item menu ask for the merge panel; M still sets the milestone, Open on GitHub stays beside it', async () => {
+test('F3: a ready pull request leads with "Merge pull request" — ⇧M, its button and the first entry of the item menu ask for the merge panel; M still sets the milestone, Open on GitHub stays beside it', async () => {
     await PullRequestReady.run();
     const { onMerge } = PullRequestReady.args;
 
-    const merge = page.getByRole('button', { name: 'Merge…' });
+    const merge = page.getByRole('button', { name: 'Merge pull request' });
     await expect.element(merge).toHaveAttribute('aria-keyshortcuts', 'Shift+M');
     // Beside it, by their text: the header has its own GitHub button, an icon alone.
     const gitHub = page.getByRole('link', { name: 'Open on GitHub' }).filter({ hasText: 'Open on GitHub' });
@@ -1254,10 +1293,10 @@ test('F3: a ready pull request leads with "Merge…" — ⇧M, its button and th
     await userEvent.keyboard('{ControlOrMeta>}.{/ControlOrMeta}');
     const menu = page.getByRole('menu');
     const entries = [...menu.element().querySelectorAll('[role="menuitem"]')].map(entry => entry.textContent ?? '');
-    const mergeAt = entries.findIndex(text => text.startsWith('Merge…'));
+    const mergeAt = entries.findIndex(text => text.startsWith('Merge pull request'));
     expect(mergeAt).toBeGreaterThanOrEqual(0);
     expect(mergeAt).toBeLessThan(entries.findIndex(text => text.startsWith('Request review')));
-    await userEvent.click(page.getByRole('menuitem', { name: /^Merge…/ }));
+    await userEvent.click(page.getByRole('menuitem', { name: /^Merge pull request/ }));
     expect(onMerge).toHaveBeenCalledTimes(3);
 
     // `M` is the milestone's, as before.
@@ -1269,7 +1308,7 @@ test('F3: a ready pull request leads with "Merge…" — ⇧M, its button and th
 test.each([
     ['behind its base', () => PullRequestBehind, 'Update branch'],
     ['conflicts', () => PullRequestConflicts, 'Resolve on GitHub'],
-    ['a draft', () => PullRequestDraft, 'Mark ready…'],
+    ['a draft', () => PullRequestDraft, 'Mark ready'],
 ])(
     'PM38: %s — ⇧M in the item menu says the way forward its button says, and still opens the panel',
     async (_, story, title) => {
@@ -1280,7 +1319,7 @@ test.each([
         await userEvent.keyboard('{ControlOrMeta>}.{/ControlOrMeta}');
         const entry = page.getByRole('menuitem', { name: new RegExp(`^${title}`) });
         await expect.element(entry).toHaveAttribute('aria-keyshortcuts', 'Shift+M');
-        await expect.element(page.getByRole('menuitem', { name: /^Merge…/ })).not.toBeInTheDocument();
+        await expect.element(page.getByRole('menuitem', { name: /^Merge pull request/ })).not.toBeInTheDocument();
         await userEvent.click(entry);
         expect(shown.args.onMerge).toHaveBeenCalledOnce();
     },
@@ -1312,20 +1351,20 @@ test('PM39: ⇧E names a failed check it re-runs, not one from outside GitHub Ac
     await expect.element(page.getByRole('menuitem', { name: /^Re-run failed checks/ })).toHaveTextContent('docs');
 });
 
-test('K1b: without write access there is no "Merge…" — no button, no key, no menu entry — and one line says so', async () => {
+test('K1b: without write access there is no "Merge pull request" — no button, no key, no menu entry — and one line says so', async () => {
     await PullRequestContributorView.run();
     const { onMerge } = PullRequestContributorView.args;
 
     await expect.element(page.getByText("You can't merge in this repository")).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Merge…' })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Merge pull request' })).not.toBeInTheDocument();
     await userEvent.keyboard('{Shift>}M{/Shift}');
     await userEvent.keyboard('{ControlOrMeta>}.{/ControlOrMeta}');
     await expect.element(page.getByRole('menu')).toBeVisible();
-    await expect.element(page.getByRole('menuitem', { name: /^Merge…/ })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('menuitem', { name: /^Merge pull request/ })).not.toBeInTheDocument();
     expect(onMerge).not.toHaveBeenCalled();
 });
 
-test('PM33: being merged never reads merged — the pill stays Open, the verdict says "Being merged" and "Merge…" waits for GitHub', async () => {
+test('PM33: being merged never reads merged — the pill stays Open, the verdict says "Being merged" and "Merge pull request" waits for GitHub', async () => {
     await PullRequestBeingMerged.run();
     const { onMerge } = PullRequestBeingMerged.args;
 
@@ -1336,7 +1375,7 @@ test('PM33: being merged never reads merged — the pill stays Open, the verdict
     await expect.element(page.getByText('Merged', { exact: true })).not.toBeInTheDocument();
     await expect.element(page.getByText('Waiting for GitHub')).toBeVisible();
     await expect.element(page.getByText("You can't merge in this repository")).not.toBeInTheDocument();
-    await expect.element(page.getByRole('button', { name: 'Merge…' })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Merge pull request' })).not.toBeInTheDocument();
     // PM24: ⇧M still opens the panel, which says it is being merged.
     await userEvent.keyboard('{Shift>}M{/Shift}');
     expect(onMerge).toHaveBeenCalledOnce();
@@ -1368,37 +1407,37 @@ test('PM38: checks still running — the standing draws its Checks line with the
     expect(label?.querySelector('svg')?.classList.contains('lucide-loader')).toBe(true);
 });
 
-test('PM38: in the queue the standing says what the panel says, and "Queue…" opens it', async () => {
+test('PM38: in the queue the standing says what the panel says, and "Queue" opens it', async () => {
     await PullRequestInQueue.run();
     const { onMerge } = PullRequestInQueue.args;
 
     await expect
         .element(page.getByRole('heading', { name: /^In the queue/ }))
         .toHaveTextContent('In the queue3rd · waiting for checks · about 12 min');
-    await userEvent.click(page.getByRole('button', { name: 'Queue…' }));
+    await userEvent.click(page.getByRole('button', { name: 'Queue' }));
     expect(onMerge).toHaveBeenCalledOnce();
 });
 
-test('PM38: ready on a queue branch, "Queue…" and the same verdict as the panel', async () => {
+test('PM38: ready on a queue branch, "Queue" and the same verdict as the panel', async () => {
     await PullRequestQueueReady.run();
 
     await expect.element(page.getByRole('heading', { name: /^Ready for the queue/ })).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Queue…' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Queue' })).toBeVisible();
 });
 
-test('PM38: auto-merge on, "Auto-merge…" and the same verdict as the panel', async () => {
+test('PM38: auto-merge on, "Auto-merge" and the same verdict as the panel', async () => {
     await PullRequestAutoMergeOn.run();
 
     await expect
         .element(page.getByRole('heading', { name: /^Auto-merge is on/ }))
         .toHaveTextContent('Auto-merge is onSquash · enabled by mlaine 12 minutes ago');
-    await expect.element(page.getByRole('button', { name: 'Auto-merge…' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Auto-merge' })).toBeVisible();
 });
 
-test('PM38: not met where auto-merge may wait for it, "Auto-merge…" leads to the panel offering it', async () => {
+test('PM38: not met where auto-merge may wait for it, "Auto-merge" leads to the panel offering it', async () => {
     await PullRequestAutoMergeOffered.run();
 
-    await expect.element(page.getByRole('button', { name: 'Auto-merge…' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Auto-merge' })).toBeVisible();
 });
 
 test('PM38: before the merge options are read, GitHub saying only checks not required fail reads ready', async () => {
@@ -1433,7 +1472,7 @@ test('PM38: before the merge options are read, a failing check GitHub holds it f
         .toHaveTextContent("Can't merge yet1 check failing");
 });
 
-test('PM38: conflicts — the verdict the panel says, and "Merge…" names the way forward it leads to and opens the panel', async () => {
+test('PM38: conflicts — the verdict the panel says, and "Merge pull request" names the way forward it leads to and opens the panel', async () => {
     await PullRequestConflicts.run();
     const { onMerge } = PullRequestConflicts.args;
 
@@ -1454,7 +1493,7 @@ test('PM22, PM38: a merge state GitHub has not worked out yet reads as not known
     await expect.element(page.getByText('None with main')).not.toBeInTheDocument();
 });
 
-test('PM38: behind its base — "Update branch" in place of "Merge…", the conditions still shown', async () => {
+test('PM38: behind its base — "Update branch" in place of "Merge pull request", the conditions still shown', async () => {
     await PullRequestBehind.run();
 
     await expect
@@ -1464,13 +1503,13 @@ test('PM38: behind its base — "Update branch" in place of "Merge…", the cond
     await expect.element(page.getByText('Approved by olam and pnowak')).toBeVisible();
 });
 
-test('PM38: a draft — the conditions fold, and "Mark ready…" in place of "Merge…"', async () => {
+test('PM38: a draft — the conditions fold, and "Mark ready" in place of "Merge pull request"', async () => {
     await PullRequestDraft.run();
 
     await expect
         .element(page.getByRole('heading', { name: /^Draft/ }))
         .toHaveTextContent('DraftMark it ready for review first');
-    await expect.element(page.getByRole('button', { name: 'Mark ready…' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Mark ready' })).toBeVisible();
     await expect.element(page.getByText('Approved by olam and pnowak')).not.toBeInTheDocument();
 });
 
@@ -1513,3 +1552,52 @@ function expectFollowing(line: Element, gap: number) {
 
     expect(last.right, line.getAttribute('class') ?? undefined).toBeLessThan(line.getBoundingClientRect().right - 300);
 }
+
+test('W64: a failing Actions check re-runs its job as an edit, offered only with write access known for the repository', async () => {
+    const onEdit = vi.fn();
+    await PullRequestFailing.run({ args: { ...PullRequestFailing.args, onEdit } });
+    const rerun = page.getByRole('button', { name: 'Re-run job' });
+    // F1's two failing `ci` jobs; not the one still running, nor those that passed.
+    await expect.element(rerun.first()).toBeInTheDocument();
+    expect(rerun.elements()).toHaveLength(2);
+
+    await userEvent.click(
+        page.getByRole('listitem').filter({ hasText: 'e2e (chromium)' }).getByRole('button', { name: 'Re-run job' }),
+    );
+    expect(onEdit).toHaveBeenCalledExactlyOnceWith({ kind: 'rerunJob', jobId: 1, name: 'ci / e2e (chromium)' });
+
+    // A reader (READ) may not change the runs; nor may anyone while the repository's metadata is not read.
+    await PullRequestFailing.run({ args: { ...PullRequestFailing.args, editing: SAMPLE_CONTRIBUTOR_EDITING } });
+    await expect.element(page.getByText('e2e (chromium)').first()).toBeVisible();
+    expect(rerun.elements()).toHaveLength(0);
+
+    await PullRequestFailing.run({
+        args: { ...PullRequestFailing.args, editing: { ...SAMPLE_MAINTAINER_EDITING, metadata: null } },
+    });
+    await expect.element(page.getByText('e2e (chromium)').first()).toBeVisible();
+    expect(rerun.elements()).toHaveLength(0);
+});
+
+test("W64: a pull request's checks are counted as a commit's, and an Actions check opens its run in the app once the repository is tracked", async () => {
+    await PullRequestFailing.run();
+    await expect
+        .element(page.getByRole('heading', { name: /^Checks/ }))
+        .toHaveTextContent('Checks2 failing · 1 running · 6 passed');
+    const check = page.getByRole('link', { name: 'ci / e2e (chromium)' });
+    await expect.element(check).toHaveAttribute('target', '_blank');
+
+    const tracked = Promise.withResolvers<void>();
+    await PullRequestFailing.run({
+        parameters: {
+            ...PullRequestFailing.parameters,
+            onTracking: (tracking: TrackingStore) => {
+                const { nameWithOwner } = F1_PULL_REQUEST.repository;
+                tracking.choose({ repositories: [{ nameWithOwner, id: 'R_1' }], projects: [] });
+                tracked.resolve();
+            },
+        },
+    });
+    await tracked.promise;
+    await expect.element(check).toHaveAttribute('href', '/acme/web/actions/runs/1');
+    await expect.element(check).not.toHaveAttribute('target');
+});

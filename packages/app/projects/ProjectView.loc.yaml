@@ -8,8 +8,6 @@ savedViews:
   en: Saved views
 answeredByGitHub:
   en: answered by GitHub
-modifiedLocally:
-  en: modified locally
 changedHere:
   en: Changed here
 reset:
@@ -100,9 +98,15 @@ clearFilters:
   en: Clear filters here
 emptyViewDetailNoFilter:
   en: “{view}” is a view defined on GitHub. No items match it right now.
-rowFieldCommand:
-  en: Row field…
 itemsOf:
   en: "{project}'s items"
 phoneViews:
   en: '{project} · views'
+goToView:
+  en: Go to {view}
+stepViews:
+  en: Previous / next view
+previousView:
+  en: Previous saved view
+nextView:
+  en: Next saved view

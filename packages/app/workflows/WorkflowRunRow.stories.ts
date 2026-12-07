@@ -17,7 +17,11 @@ const meta = {
         gitRef: { name: 'main', kind: 'branch' },
         now: SAMPLE_WORKFLOWS_NOW,
         selected: false,
+        canChangeRuns: false,
         onOpen: fn(),
+        onRerun: fn(),
+        onRerunAll: fn(),
+        onCancel: fn(),
     },
     render: renderAt(900),
 } satisfies Meta<typeof WorkflowRunRow>;
@@ -48,6 +52,24 @@ export const Cancelled: Story = {
 /** Waiting to start: "Queued", no time. */
 export const Queued: Story = {
     args: { run: { ...assertValue(RUNS[0]), status: 'queued', runStartedAt: undefined } },
+};
+
+/** W63: a failed run, for a user who may change the runs: "Re-run failed jobs", seen once the row is hovered. */
+export const FailedWithAction: Story = { args: { canChangeRuns: true } };
+
+/** W63: the selected row, a run that goes: "Cancel run", seen while it is selected. */
+export const RunningSelectedWithAction: Story = {
+    args: { run: assertValue(RUNS[0]), selected: true, canChangeRuns: true },
+};
+
+/** W63: a passed run: "Re-run all jobs". */
+export const PassedWithAction: Story = {
+    args: {
+        run: assertValue(RUNS[4]),
+        gitRef: { name: 'sofiab/tokens', kind: 'branch' },
+        selected: true,
+        canChangeRuns: true,
+    },
 };
 
 /** W54: narrow, who started it by their picture alone. */

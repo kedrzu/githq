@@ -1,32 +1,37 @@
-<!-- A commit's details (git-client D13, D16, CH18, CH20, CH55): the commit opened as an item (`OpenedCommit`), filling the shell's panel beside the repository's Commits section or the commit's page. A toolbar the full width — the repository and short sha; previous and next (`K`, `J`), the other arrangement when it is given ("Open full screen", "Back to the panel": a button, its key being the pull request's), GitHub (`O`) and close (`Esc`) — over one scroll, the facts before the message, its content kept to the item's reading width at the left. Its headline; an author line (avatar, name, login, when it was committed, the short sha with a button copying the whole); a card of four titled groups — its pull request (`⇧↵`), its checks (how many fail of how many, the failing ones by name, the passed folded into one row; the CI's rollup until they are read, and a link to them on GitHub when the read fails, D24), its parents (`P`, `⇧P`) and the branches and tags pointing at it; then its message (`CommitMessage`). A group not known yet holds an empty bar (CH58), one known to be empty says so in place (CH57). It draws at once from what the graph knows, the message arriving after; a commit not loaded (D12, CH16) says it is not in the graph's loaded history — with the age of the branch or tag chosen for it — and is quiet until it is read, one gone from the graph says so and stays readable (CH41), and a read that fails says so while the rest stays usable (CH40). It shows and reports: its keys are its host's (`OpenedCommit`; in the panel `K`/`J` are the graph's, moving its cursor), each shown on the row it presses. -->
-<script lang="ts">
-/** The keys of the open details, in the app's notation; `J`/`K` step and `Esc` closes, as every opened item's. */
-export const COMMIT_DETAILS_KEYS = {
-  firstParent: 'P',
-  secondParent: 'Shift+P',
-  pullRequest: 'Shift+Enter',
-  openOnGitHub: 'O',
-} as const;
-</script>
-
+<!-- A commit's details (git-client D13, D16, CH18, CH20, CH55): the commit opened as an item (`OpenedCommit`), filling the shell's panel beside the repository's Commits section or the commit's page. A toolbar the full width — the repository and short sha; previous and next (`K`, `J`), the other arrangement when it is given ("Open full screen" on `⇧Enter`, "Back to the panel"), GitHub (`O`) and close (`Esc`) — over one scroll, the facts before the message, its content kept to the item's reading width at the left. Its headline; an author line (avatar, name, login, when it was committed, the short sha with a button copying the whole); a card of four titled groups — its pull request (`⇧O`), its checks (how many of each beside the title, as for a pull request, and the one check list, `CheckList`, a failing Actions check re-running its job from its row for a user known to have write access (CH85) — nothing drawn until the checks are read again, a refusal the shell's toast (CH86, `WorkflowRunStore.rerunCheck`); the CI's rollup until they are read, and a link to them on GitHub when the read fails, D24), its parents (`P`, `⇧P`) and the branches and tags pointing at it; then its message (`CommitMessage`). A group not known yet holds an empty bar (CH58), one known to be empty says so in place (CH57). It draws at once from what the graph knows, the message arriving after; a commit not loaded (D12, CH16) says it is not in the graph's loaded history — with the age of the branch or tag chosen for it — and is quiet until it is read, one gone from the graph says so and stays readable (CH41), and a read that fails says so while the rest stays usable (CH40). It shows and reports: its keys are its host's (`OpenedCommit`; in the panel `K`/`J` are the graph's, moving its cursor), each shown on the row it presses. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { ArrowUpRight, Copy, GitCommitHorizontal, GitPullRequest, Github, Info, X } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
+import {
+  closeItem,
+  firstParent,
+  next,
+  openCommitPullRequest,
+  openOnGitHub,
+  previous,
+  secondParent,
+} from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Avatar from '@/components/Avatar.vue';
 import Button from '@/components/Button.vue';
 import IconButton from '@/components/IconButton.vue';
 import Kbd from '@/components/Kbd.vue';
 import CheckList from '@/item/CheckList.vue';
+import { useCheckTexts } from '@/item/useCheckTexts.js';
 import type { ItemArrangement } from '@/item/itemRoutes.js';
 import type { OtherArrangement } from '@/item/useItemArrangement.js';
+import { RepositoryStore } from '@/repos/RepositoryStore.js';
+import type { ItemCheck } from '@/store/ItemDetailTypes.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
 import { formatLocalDate } from '@/utils/formatLocalDate.js';
 import { formatTime } from '@/utils/formatTime.js';
 import { formatTimeAgo } from '@/utils/formatTimeAgo.js';
+import { getRepositoryDispatchBlock } from '@/workflows/utils/getRepositoryDispatchBlock.js';
+import { WorkflowRunStore } from '@/workflows/WorkflowRunStore.js';
 
 import * as l from './CommitDetails.loc.js';
 import { CommitGraphStore } from './CommitGraphStore.js';
@@ -68,7 +73,14 @@ const emit = defineEmits<{
 
 const store = useService(CommitGraphStore);
 const tracking = useService(TrackingStore);
+const repositories = useService(RepositoryStore);
+const runs = useService(WorkflowRunStore);
 const t = useTranslate();
+const checkTexts = useCheckTexts();
+/** The one scroll under the toolbar, for the page's reading keys (`OpenedCommit`). */
+const scroll = useTemplateRef('scroll');
+
+defineExpose({ scroll });
 
 const commit = computed(() => store.getCommit(props.nameWithOwner, props.oid));
 const detail = computed(() => store.getDetail(props.nameWithOwner, props.oid));
@@ -77,6 +89,8 @@ const state = computed(() => store.getState(props.nameWithOwner, props.oid));
 const checks = computed(() => store.getChecks(props.nameWithOwner, props.oid));
 /** Only a tracked repository has runs' pages (actions D4): any other's run opens on GitHub. */
 const runsInApp = computed(() => tracking.isTracked({ kind: 'repository', nameWithOwner: props.nameWithOwner }));
+/** A failing Actions check re-runs its job from its row (CH85) for a user known to have write access; unknown, none. */
+const canRerun = computed(() => getRepositoryDispatchBlock(repositories.get(props.nameWithOwner)) === null);
 /** Whole once read: the commit's own headline is cut when it is long. */
 const headline = computed(() => (detail.value?.kind === 'read' ? detail.value.headline : commit.value?.headline));
 const body = computed(() => (detail.value?.kind === 'read' ? detail.value.body : ''));
@@ -116,20 +130,8 @@ const parents = computed(() =>
 const checkList = computed(() =>
   checks.value?.kind === 'read' && checks.value.checks.length > 0 ? checks.value : null,
 );
-/** Beside the title: how many fail of how many, or that some still run; nothing when all passed, as the folded row says it. */
-const checksSummary = computed(() => {
-  const list = checkList.value;
-  if (!list) {
-    return null;
-  }
-
-  const failing = list.checks.filter(check => check.state === 'failing').length;
-  if (failing > 0) {
-    return { kind: 'failing' as const, failing, of: list.checkCount };
-  }
-
-  return list.checks.some(check => check.state === 'pending') ? { kind: 'running' as const } : null;
-});
+/** Beside the title, as for a pull request: "3 failing · 6 passed · 3 skipped". */
+const checksSummary = computed(() => (checkList.value ? checkTexts.count(checkList.value.checks) : null));
 const ci = computed(() => {
   const rollup = state.value?.ci;
   if (!rollup) {
@@ -149,6 +151,17 @@ const ci = computed(() => {
   }
 });
 
+function rerun(check: ItemCheck) {
+  if (check.jobId !== null) {
+    runs.rerunCheck({
+      nameWithOwner: props.nameWithOwner,
+      jobId: check.jobId,
+      name: checkTexts.name(check),
+      url: check.url ?? `${props.url}/checks`,
+    });
+  }
+}
+
 function copySha() {
   return navigator.clipboard.writeText(props.oid);
 }
@@ -156,9 +169,9 @@ function copySha() {
 function getParentKey(index: number) {
   switch (index) {
     case 0:
-      return COMMIT_DETAILS_KEYS.firstParent;
+      return keyOf(firstParent);
     case 1:
-      return COMMIT_DETAILS_KEYS.secondParent;
+      return keyOf(secondParent);
     default:
       return null;
   }
@@ -193,45 +206,50 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
       <span :class="css.commitDetails_spacer" />
       <IconButton
         :label="t(l.previous)"
-        kbd="K"
-        keyshortcuts="K"
+        :kbd="keyOf(previous)"
+        :keyshortcuts="keyOf(previous)"
         @click="emit('step', -1)"
       >
-        <Kbd keys="K" />
+        <Kbd :keys="keyOf(previous)" />
       </IconButton>
       <IconButton
         :label="t(l.next)"
-        kbd="J"
-        keyshortcuts="J"
+        :kbd="keyOf(next)"
+        :keyshortcuts="keyOf(next)"
         @click="emit('step', 1)"
       >
-        <Kbd keys="J" />
+        <Kbd :keys="keyOf(next)" />
       </IconButton>
       <IconButton
         v-if="otherArrangement"
         :icon="otherArrangement.icon"
         :label="otherArrangement.title"
+        :kbd="otherArrangement.key"
+        :keyshortcuts="otherArrangement.key"
         @click="emit('arrange', otherArrangement.arrangement)"
       />
       <IconButton
         :icon="Github"
-        :label="t(l.openOnGitHub)"
-        :kbd="COMMIT_DETAILS_KEYS.openOnGitHub"
+        :label="t(openOnGitHub.title)"
+        :kbd="keyOf(openOnGitHub)"
         :link="url"
         target="_blank"
         rel="noopener noreferrer"
-        :keyshortcuts="COMMIT_DETAILS_KEYS.openOnGitHub"
+        :keyshortcuts="keyOf(openOnGitHub)"
       />
       <IconButton
         :icon="X"
         :label="t(l.close)"
-        kbd="Escape"
-        keyshortcuts="Escape"
+        :kbd="keyOf(closeItem)"
+        :keyshortcuts="keyOf(closeItem)"
         @click="emit('close')"
       />
     </header>
 
-    <div :class="css.commitDetails_scroll">
+    <div
+      ref="scroll"
+      :class="css.commitDetails_scroll"
+    >
       <div :class="css.commitDetails_content">
         <p
           v-if="notice"
@@ -293,7 +311,7 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
               <h3 :class="css.commitDetails_title">{{ t(l.pullRequest) }}</h3>
               <Kbd
                 v-if="state?.pullRequest"
-                :keys="COMMIT_DETAILS_KEYS.pullRequest"
+                :keys="keyOf(openCommitPullRequest)"
               />
             </div>
             <span
@@ -306,7 +324,7 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
               v-else-if="state.pullRequest"
               type="button"
               :class="css.commitDetails_row"
-              :aria-keyshortcuts="COMMIT_DETAILS_KEYS.pullRequest"
+              :aria-keyshortcuts="keyOf(openCommitPullRequest)"
               @click="emit('openPullRequest')"
             >
               <span :class="css.commitDetails_number"
@@ -331,21 +349,12 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
             <div :class="css.commitDetails_groupHead">
               <h3 :class="css.commitDetails_title">{{ t(l.checks) }}</h3>
               <span
-                v-if="checksSummary?.kind === 'failing'"
+                v-if="checksSummary"
                 :class="css.commitDetails_summary"
-              >
-                <span :class="css.commitDetails_ci_danger">{{
-                  t(l.failingCount, { count: checksSummary.failing })
-                }}</span>
-                <span :class="css.commitDetails_dim">{{ t(l.ofCount, { count: checksSummary.of }) }}</span>
-              </span>
-              <span
-                v-else-if="checksSummary?.kind === 'running'"
-                :class="[css.commitDetails_summary, css.commitDetails_ci_warning]"
-                >{{ t(l.ciRunning) }}</span
+                >{{ checksSummary }}</span
               >
             </div>
-            <!-- Keyed: the next commit's list starts folded, read before or not. -->
+            <!-- Keyed: the next commit's skipped checks start folded, read before or not. -->
             <CheckList
               v-if="checkList"
               :key="oid"
@@ -354,6 +363,8 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
               :more-url="`${url}/checks`"
               :now="now"
               :runs-in-app="runsInApp"
+              :can-rerun="canRerun"
+              @rerun="rerun"
             />
             <span
               v-else-if="state === undefined"
@@ -469,12 +480,13 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
   min-height: 0;
 }
 
+// 38 px and the border: 7 px above and below the `sm` 24 px icon buttons.
 .commitDetails_toolbar {
   display: flex;
   flex: none;
   gap: $spacing-6;
   align-items: center;
-  padding: $spacing-8 $spacing-12 $spacing-8 $spacing-20;
+  padding: $spacing-7 $spacing-12 $spacing-7 $spacing-20;
   border-bottom: 1px solid $color-border;
 }
 
@@ -564,7 +576,6 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
 }
 
 .commitDetails_copy {
-  --icon-button-glyph-size: 13px;
   --icon-button-color: #{$color-fg-dim};
 }
 
@@ -624,9 +635,8 @@ function getPullRequestWord(pullRequest: CommitPullRequest) {
 }
 
 .commitDetails_summary {
-  display: inline-flex;
-  gap: $spacing-4;
   font-size: $font-size-xs;
+  color: $color-fg-dim;
 }
 
 // Not known yet (CH58): an empty bar where the answer goes, so it never reads as "has none".

@@ -1,12 +1,15 @@
-<!-- The app was updated (desktop releases D7, U23, U24): a toast in the corner saying from which version to which, and "What changed" (⌥W on the newest toast; in the command menu while it shows) to Settings: Changelog. Going back to an older version (U25) says which one runs and offers nothing to read (D10). It comes once for each update — remembered as told at once, so not again on reload — and goes by itself after a few seconds; no window opens by itself. Never at the first ever run, which has nothing before it (`VersionRecord.ts`). -->
+<!-- The app was updated (desktop releases D7, U23, U24): a toast in the corner saying from which version to which, and "What changed" (⌥W on the newest toast; in the command menu while it shows) to Settings: Updates, where the changelog is. Going back to an older version (U25) says which one runs and offers nothing to read (D10). It comes once for each update — remembered as told at once, so not again on reload — and goes by itself after a few seconds; no window opens by itself. Never at the first ever run, which has nothing before it (`VersionRecord.ts`). -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
-import { CircleArrowDown, CircleArrowUp, ScrollText } from 'lucide-vue-next';
+import { CircleArrowDown, CircleArrowUp } from 'lucide-vue-next';
 import { computed, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import type { Command } from '@/commands/CommandTypes.js';
+import { bindCommand } from '@/commands/bindCommand.js';
+import type { BoundCommand } from '@/commands/CommandTypes.js';
+import { whatChanged } from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 import Toast from '@/components/Toast.vue';
 import { AppUpdate, isOlderVersion } from '@/services/AppUpdate.js';
@@ -14,9 +17,6 @@ import type { VersionChange } from '@/services/AppUpdate.js';
 import { getSettingsPath } from '@/settings/settingsRoutes.js';
 
 import * as l from './UpdatedToast.loc.js';
-
-/** The key of "What changed", while the toast offers it. */
-const WHAT_CHANGED_KEY = 'Alt+W';
 
 const update = useService(AppUpdate);
 const router = useRouter();
@@ -38,24 +38,13 @@ watch(
   { immediate: true },
 );
 
-const commands = computed((): Command[] =>
-  older.value
-    ? []
-    : [
-        {
-          id: 'updates.whatChanged',
-          title: t(l.whatChanged),
-          section: 'app',
-          key: WHAT_CHANGED_KEY,
-          icon: ScrollText,
-          run: openChangelog,
-        },
-      ],
+const commands = computed((): BoundCommand[] =>
+  older.value ? [] : [bindCommand(whatChanged, { section: 'app', proposed: true, run: openChangelog }, t)],
 );
 
 function openChangelog() {
   shown.value = null;
-  void router.push(getSettingsPath('changelog'));
+  void router.push(getSettingsPath('updates'));
 }
 
 function onOpenChange(open: boolean) {
@@ -78,13 +67,13 @@ function onOpenChange(open: boolean) {
     {{ older ? t(l.olderDetail) : t(l.updatedDetail, { previousVersion: shown.previousVersion }) }}
     <template
       v-if="!older"
-      #actions="{ active }"
+      #actions="{ active, size }"
     >
       <Button
         variant="secondary"
-        size="sm"
-        :kbd="active ? WHAT_CHANGED_KEY : undefined"
-        :keyshortcuts="active ? WHAT_CHANGED_KEY : undefined"
+        :size="size"
+        :kbd="active ? keyOf(whatChanged) : undefined"
+        :keyshortcuts="active ? keyOf(whatChanged) : undefined"
         @click="openChangelog"
       >
         {{ t(l.whatChanged) }}

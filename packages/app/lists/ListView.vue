@@ -1,20 +1,23 @@
-<!-- The body of every list (D9) — my work, a repository, a project — as List or Board, over groups its owner built. List: each group a section with its header (collapsible) and rows; a group still on its way shows its header with "…" and three ghost rows where its rows will land, and with no group arrived at all a full screen of ghosts stands instead (`StillArriving`, first run and loading D8, G16, G17). Board: each group a column with its head and count, cards top to bottom; a column still on its way has its head without a count over ghost cards (D17, ES30). With nothing listed and not even the groups known (`groupsArriving`), a full screen of ghost rows, or on the board ghost columns (D17, ES29). Rows arriving fade in over their ghosts (D9). Rows and cards are the owner's (`row`, `card` slots), and so is what follows a group (`groupFooter`), what stands in place of a group's ghosts when it can't arrive now (`arriving`, D6) and, in the list, all of them (`end`, told how many rows are on screen); the list draws them, their selection and the keys, and says whether a group is collapsed (`someCollapsed`). The selected entry is kept by key: when the list changes under it (a sync, an edit) it stays on its entry, follows its item into another group, or moves to the neighbour when its item leaves. `j`/`k` or ↓/↑ move it — on the board within the column, ←/→ to the next column — Enter or a click opens it (an opened item follows the selection), Enter again on the opened one's row expands it (`expand`), `⇧Enter` on any other opens it straight full screen (`fullScreen`) — on the opened one's row it is the opened item's own —, `o` opens it on GitHub, `⇧M` the merge panel for a pull request the viewer may merge, the selected one while nothing is checked or the one checked alone, never several (merging D9) — as its row's "Merge" and its context menu do — and once the merge is sent it is unchecked and the selection moves on to the next row (PM32a). `x` adds it to the items edited together (or takes it out), `⇧↓`/`⇧↑` (`⇧J`/`⇧K`) move on adding, Escape empties them. Right-clicking an entry opens its owner's context menu (`contextMenu`, L1–L4) for the items edited together when it is one of them, else for it alone, which it selects; elsewhere the browser's own menu shows. On a phone, a row of a list with a context menu swipes left — by touch or a pen, never from the screen's left edge — to reveal its Status, Assign and Close at its right end (`RowSwipeActions`, `useRowSwipe`, mobile D27), one row at a time, a stack's entry not; a tap elsewhere closes it, opening nothing. Selecting several there (`PhoneLayout.selecting`, mobile D28, MB117) each row has a checkbox at its left, named by the row, and a checked row is a rounded surface in the accent's outline; a tap toggles a row — a stack's entry all its pull requests — opening nothing, and no row swipes. Items checked there any other way (a hardware keyboard's `x`, a toast's request for the failed ones) start it; it publishes how many are checked, Escape leaves it, leaving empties them, and the list going leaves it. On the board an entry its owner lets move is dragged to another column or moved with `⇧←`/`⇧→`: `move` asks the owner to set the column's value of each item it moves — a stack's card all its pull requests, and only when each may move (D3). A stack's entry (a row with `stack`, D2, D3) stands for its pull requests in its group — a share of the stack's open ones when they are spread over groups (D16), never the others: collapsed until expanded — a chevron in its gutter, `→`/`←`, `←` on one of its rows selecting it — for the session and in every list (`ExpandedStacks`, D10); Enter opens the pull request it names (D9), and `j`/`k` walk the same steps with an item open or not (D26): a collapsed entry is one step, an expanded one a step and each of its rows another; `x` and the context menu take all its pull requests (D20), and `⇧J`/`⇧K` cross it in one step adding them all — an expanded one row by row — the entry half marked while only some of them are taken (`halfChecked`). Under a filter its rows not matching are de-emphasised (`ListStack.unmatched`, SP25). Stacks' entries may be nested under a row (`ListRow.stacks`, my work's stacks closing an assigned issue: D12, D23): in the list a lone one makes the row its header — the row takes the stack's chevron, `→`/`←` and expanded state, its pull requests are the row's rows, on a rail; Enter and `x` are the row's own item's — while two or more are entries one step in, each with its pull requests on a rail below it; on the board each is a nested card. On the board it is one card (SP26, SP27), `j`/`k` stepping over it as over any: expanded — its chevron, or Space, as ←/→ step between columns there — it lists its pull requests inside it (the owner's card draws them, from `expanded`, `selectedMember`, `toggleStack` and `openMember`), each a step after the card. The list hands over what it shows as `listed` — all its items, a stack's pull requests one by one, collapsed or not, and the steps an opened item takes — and an item opened inside a collapsed entry keeps the entry selected. An opened item leaving the list through the user's own edit moves the selection on, and the next one opens in its place; leaving any other way (a sync, a filter) it stays open with no row selected, and the next step goes to where it stood. With nothing checked and no item open, the command menu and the keys act on the selected row, with the actions of its context menu. While an item is open over the list, an entry that can't open there (`canOpenOver`, a project's draft) is passed over by the keys and by every move of the list's own, as if it weren't there, and a click still opens it. An Undo of a close brings the cursor, and an open panel, back to the undone item (`useItemList`, D29). -->
+<!-- The body of every list (D9) — my work, a repository, a project — as List or Board, over groups its owner built. List: each group a section with its header (collapsible) and rows; a group still on its way shows its header with "…" and three ghost rows where its rows will land, and with no group arrived at all a full screen of ghosts stands instead (`StillArriving`, first run and loading D8, G16, G17). Board: each group a column with its head and count, cards top to bottom; a column still on its way has its head without a count over ghost cards (D17, ES30). With nothing listed and not even the groups known (`groupsArriving`), a full screen of ghost rows, or on the board ghost columns (D17, ES29). Rows arriving fade in over their ghosts (D9); later a row or card that comes or goes (a sync, an edit, more loaded) fades in or out and the rest slide into place, while the app's animations play (`MotionList`); another place (`scrollKey`) shows at once. Rows and cards are the owner's (`row`, `card` slots), and so is what follows a group (`groupFooter`), what stands in place of a group's ghosts when it can't arrive now (`arriving`, D6) and, in the list, all of them (`end`, told how many rows are on screen); the list draws them, their selection and the keys, and says whether a group is collapsed (`someCollapsed`). The selected entry is kept by key: when the list changes under it (a sync, an edit) it stays on its entry, follows its item into another group, or moves to the neighbour when its item leaves. `j`/`k` or ↓/↑ move it — on the board within the column, ←/→ to the next column — Enter or a click opens it (an opened item follows the selection), Enter again on the opened one's row expands it (`expand`), `⇧Enter` on any other opens it straight full screen (`fullScreen`) — on the opened one's row it is the opened item's own —, `o` opens it on GitHub, `⇧M` the merge panel for a pull request the viewer may merge, the selected one while nothing is checked or the one checked alone, never several (merging D9) — as its row's "Merge" and its context menu do — and once the merge is sent it is unchecked and the selection moves on to the next row (PM32a). `x` adds it to the items edited together (or takes it out), `⇧↓`/`⇧↑` (`⇧J`/`⇧K`) move on adding, Escape empties them. Right-clicking an entry opens its owner's context menu (`contextMenu`, L1–L4) for the items edited together when it is one of them, else for it alone, which it selects; elsewhere the browser's own menu shows. On a phone, a row of a list with a context menu swipes left — by touch or a pen, never from the screen's left edge — to reveal its Status, Assign and Close at its right end (`RowSwipeActions`, `useRowSwipe`, mobile D27), one row at a time, a stack's entry not; a tap elsewhere closes it, opening nothing. Selecting several there (`PhoneLayout.selecting`, mobile D28, MB117) each row has a checkbox at its left, named by the row, and a checked row is a rounded surface in the accent's outline; a tap toggles a row — a stack's entry all its pull requests — opening nothing, and no row swipes. Items checked there any other way (a hardware keyboard's `x`, a toast's request for the failed ones) start it; it publishes how many are checked, Escape leaves it, leaving empties them, and the list going leaves it. On the board an entry its owner lets move is dragged to another column or moved with `⇧←`/`⇧→`: `move` asks the owner to set the column's value of each item it moves — a stack's card all its pull requests, and only when each may move (D3). A stack's entry (a row with `stack`, D2, D3) stands for its pull requests in its group — a share of the stack's open ones when they are spread over groups (D16), never the others: collapsed until expanded — a chevron in its gutter, `→`/`←`, `←` on one of its rows selecting it — for the session and in every list (`ExpandedStacks`, D10); Enter opens the pull request it names (D9), and `j`/`k` walk the same steps with an item open or not (D26): a collapsed entry is one step, an expanded one a step and each of its rows another; `x` and the context menu take all its pull requests (D20), and `⇧J`/`⇧K` cross it in one step adding them all — an expanded one row by row — the entry half marked while only some of them are taken (`halfChecked`). Under a filter its rows not matching are de-emphasised (`ListStack.unmatched`, SP25). Stacks' entries may be nested under a row (`ListRow.stacks`, my work's stacks closing an assigned issue: D12, D23): in the list a lone one makes the row its header — the row takes the stack's chevron, `→`/`←` and expanded state, its pull requests are the row's rows, on a rail; Enter and `x` are the row's own item's — while two or more are entries one step in, each with its pull requests on a rail below it; on the board each is a nested card. On the board it is one card (SP26, SP27), `j`/`k` stepping over it as over any: expanded — its chevron, or Space, as ←/→ step between columns there — it lists its pull requests inside it (the owner's card draws them, from `expanded`, `selectedMember`, `toggleStack` and `openMember`), each a step after the card. The list hands over what it shows as `listed` — all its items, a stack's pull requests one by one, collapsed or not, and the steps an opened item takes — and an item opened inside a collapsed entry keeps the entry selected. An opened item leaving the list through the user's own edit moves the selection on, and the next one opens in its place; leaving any other way (a sync, a filter) it stays open with no row selected, and the next step goes to where it stood. With nothing checked and no item open, the command menu and the keys act on the selected row, with the actions of its context menu. While an item is open over the list, an entry that can't open there (`canOpenOver`, a project's draft) is passed over by the keys and by every move of the list's own, as if it weren't there, and a click still opens it. An Undo of a close brings the cursor, and an open panel, back to the undone item (`useItemList`, D29). -->
 <script lang="ts" setup generic="T">
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { injectContext, provideContext } from '@nzyme/vue-utils/context.js';
-import { onWindowEvent } from '@nzyme/vue-utils/onWindowEvent.js';
-import { ChevronDown, ChevronRight, GitMerge } from 'lucide-vue-next';
+import { ChevronDown, ChevronRight } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue';
 
-import type { Command, CommandSubject } from '@/commands/CommandTypes.js';
+import { bindCommand } from '@/commands/bindCommand.js';
+import type { BoundCommand, CommandSubject } from '@/commands/CommandTypes.js';
+import * as definitions from '@/commands/definitions/index.js';
+import type { AnyAppCommand } from '@/commands/defineAppCommand.js';
+import { keyOf } from '@/commands/keyOf.js';
 import { useCommands } from '@/commands/useCommands.js';
-import { EDIT_KEYS } from '@/commands/useEditCommands.js';
-import { PULL_REQUEST_COMMAND_KEYS, usePullRequestCommands } from '@/commands/usePullRequestCommands.js';
+import { PULL_REQUEST_COMMANDS, usePullRequestCommands } from '@/commands/usePullRequestCommands.js';
 import Button from '@/components/Button.vue';
 import Checkbox from '@/components/Checkbox.vue';
 import ContextMenu from '@/components/ContextMenu.vue';
+import MotionList from '@/components/MotionList.vue';
 import NothingThere from '@/components/NothingThere.vue';
 import StillArriving from '@/components/StillArriving.vue';
 import { usePullRequestVerdicts } from '@/item/usePullRequestVerdict.js';
@@ -27,12 +30,10 @@ import { getStackMerge } from '@/merge/stack/getStackMerge.js';
 import { getStackMergeEnd } from '@/merge/stack/getStackMergeEnd.js';
 import { Browser } from '@/services/Browser.js';
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
+import { ItemOverlay } from '@/store/ItemOverlay.js';
 import { ItemStore } from '@/store/ItemStore.js';
 import type { StackDescription } from '@/store/stacks/describeStack.js';
 import { followSelection } from '@/utils/followSelection.js';
-import { isActivatableTarget } from '@/utils/isActivatableTarget.js';
-import { isLayerOpen } from '@/utils/isLayerOpen.js';
-import { isScreenKey } from '@/utils/isScreenKey.js';
 import { takeFocusOffControl } from '@/utils/takeFocusOffControl.js';
 
 import { ExpandedStacks } from './ExpandedStacks.js';
@@ -54,11 +55,19 @@ import RowSwipeActions from './RowSwipeActions.vue';
 import { useItemCommands } from './useItemCommands.js';
 import { useRowSwipe } from './useRowSwipe.js';
 
-/** A row's action keys the list handles itself, below: a context menu draws them, the registry must not run them. */
-const OWN_KEYS: ReadonlySet<string> = new Set(['Enter', 'O']);
+/**
+ * A row's action keys the list has itself — its "Open", "Open full screen" and "Open on GitHub". The list's own outrank
+ * the row's by place, but decline at times (`⇧Enter` on the opened item's row is the opened item's own): the row's must
+ * not run then, so the row's are registered without them. The context menu builds its own, keys and all.
+ */
+const OWN_KEYS: ReadonlySet<string> = new Set([
+  keyOf(definitions.open),
+  keyOf(definitions.openFullScreen),
+  keyOf(definitions.openOnGitHub),
+]);
 
-/** The keys of a pull request's ordinary commands, which a stack's entry doesn't take (D11). */
-const ORDINARY_KEYS: ReadonlySet<string> = new Set(Object.values(PULL_REQUEST_COMMAND_KEYS));
+/** A pull request's ordinary commands, which a stack's entry doesn't take (D11). */
+const ORDINARY: ReadonlySet<AnyAppCommand> = new Set(PULL_REQUEST_COMMANDS);
 
 const props = withDefaults(
   defineProps<{
@@ -158,6 +167,8 @@ interface ListSlotProps<TValue> {
   halfChecked: boolean;
   /** Set on a stack's entry: draw it as one. */
   stack: ListStack | null;
+  /** Set on a stack's pull request shown inside its stack: the stack, so the row shows its own part of the title. */
+  readonly memberOf: ListStack | null;
   /** Set on an entry serving as a stack's header (`ListRow.stacks`, D12): draw the stack's pips and state on it. */
   header: ListStack | null;
   /** How deep it is nested: 0 a top-level entry, 2 a pull request of a stack with a header of its own under an issue (D23). */
@@ -267,6 +278,7 @@ const t = useTranslate();
 const browser = useService(Browser);
 const expandedStacks = useService(ExpandedStacks);
 const navigation = useService(ItemNavigation);
+const overlay = useService(ItemOverlay);
 const bodyRef = useTemplateRef<HTMLElement>('body');
 const collapsed = ref<ReadonlySet<string>>(new Set());
 /**
@@ -286,7 +298,7 @@ const menuIds = shallowRef<readonly string[]>([]);
 /** The item the context menu's "Open" opens; `null` when it is for several. */
 const menuOpenId = ref<string | null>(null);
 /** The context menu's merge of a stack's entry right-clicked, whole (stacked PRs D11); `null` otherwise. */
-const menuMerge = shallowRef<Command | null>(null);
+const menuMerge = shallowRef<BoundCommand | null>(null);
 /** Merging, where the screen offers it (merging D9). */
 const merging = injectContext(MergeContext, { optional: true });
 const pullRequestCommands = usePullRequestCommands();
@@ -402,6 +414,7 @@ const cursorRow = computed(() => {
 const rowActions = slots.contextMenu
   ? useItemCommands({
       ids: () => cursorRow.value?.ids ?? [],
+      place: 'item',
       section: () => (cursorRow.value?.stack ? 'selection' : 'item'),
       open: () => {
         const id = currentOpenId();
@@ -609,117 +622,20 @@ if (merging) {
   });
 }
 
-// The list's keys are its own — handled below, before an opened item's — and listed in the help sheet; "Merge…" of
-// the selected row first, as the command menu offers it (PM39).
+// The list's keys, run by the registry before an opened item's own; "Merge pull request" of the selected row first, as the command
+// menu offers it (PM39).
 useCommands(
   () => [...getMergeCommands(), ...getRowCommands(), ...getKeyCommands()],
   () => rowSubject.value,
 );
 
-onWindowEvent('keydown', event => {
-  if (!isScreenKey(event)) {
-    return;
-  }
-
-  const board = props.layout === 'board';
-  if (event.shiftKey) {
-    switch (event.key) {
-      case 'ArrowDown':
-      case 'J':
-        event.preventDefault();
-        extend(1);
-        return;
-      case 'ArrowUp':
-      case 'K':
-        event.preventDefault();
-        extend(-1);
-        return;
-      case 'ArrowLeft':
-      case 'ArrowRight':
-        if (board) {
-          event.preventDefault();
-          moveSelected(event.key === 'ArrowLeft' ? -1 : 1);
-        }
-
-        return;
-    }
-  }
-
-  switch (event.key) {
-    case 'x':
-      if (toggleChecked()) {
-        event.preventDefault();
-      }
-
-      return;
-    case 'Escape':
-      // Before anything else Escape does: an opened item stays open. An open picker or menu takes it first. On a phone
-      // it leaves selecting, which empties the selection.
-      if (selecting.value && !isLayerOpen()) {
-        event.preventDefault();
-        phoneLayout.setSelecting(false);
-      } else if (checkedIds.value.length > 0 && !isLayerOpen()) {
-        event.preventDefault();
-        checkedIds.value = [];
-      }
-
-      return;
-    case 'j':
-    case 'ArrowDown':
-      event.preventDefault();
-      step(1);
-      return;
-    case 'k':
-    case 'ArrowUp':
-      event.preventDefault();
-      step(-1);
-      return;
-    case 'ArrowLeft':
-    case 'ArrowRight':
-      if (board) {
-        event.preventDefault();
-        stepColumn(event.key === 'ArrowLeft' ? -1 : 1);
-      } else if (expandSelected(event.key === 'ArrowRight')) {
-        event.preventDefault();
-      }
-
-      return;
-    case ' ':
-      // On the board ←/→ step between columns: Space expands or collapses the selected stack's card.
-      if (board && !isActivatableTarget(event.target) && toggleSelectedStack()) {
-        event.preventDefault();
-      }
-
-      return;
-    case 'o':
-      if (openSelectedOnGitHub()) {
-        event.preventDefault();
-      }
-
-      return;
-    case 'Enter':
-      // `⇧Enter` is never the list's Enter: it opens full screen (`list.fullScreen`), or is the opened item's own.
-      if (!event.shiftKey && !isActivatableTarget(event.target)) {
-        const id = currentOpenId();
-        if (id !== null) {
-          event.preventDefault();
-          if (id === props.openedId) {
-            emit('expand', id);
-          } else {
-            emit('open', id);
-          }
-        }
-      }
-  }
-});
-
 /**
- * `⇧M` "Merge…" (merging D9): of the selected row while nothing is checked, or of one pull request checked alone — the
+ * `⇧M` "Merge pull request" (merging D9): of the selected row while nothing is checked, or of one pull request checked alone — the
  * selection's, ahead of an opened item's — never of several, which are never merged together; on a stack's entry, its
  * whole stack (stacked PRs D11). The list owns both: once the merge is sent, the merged ones are unchecked and the
  * selection moves past them (PM32a, SP7).
  */
-function getMergeCommands(): Command[] {
+function getMergeCommands(): BoundCommand[] {
   if (!merging) {
     return [];
   }
@@ -727,21 +643,23 @@ function getMergeCommands(): Command[] {
   const selection = checkedIds.value.length > 0;
   const target = getMergeTarget();
   return [
-    {
-      id: selection ? 'selection.merge' : 'list.merge',
-      title: target ? getMergeTitle(target) : t(l.merge),
-      section: selection ? 'selection' : (rowSubject.value?.kind ?? 'view'),
-      key: EDIT_KEYS.merge,
-      icon: GitMerge,
-      actsOnRow: true,
-      when: () => getMergeTarget() !== null,
-      run: () => {
-        const current = getMergeTarget();
-        if (current) {
-          mergeFromList(current);
-        }
+    bindCommand(
+      definitions.merge,
+      {
+        place: 'list',
+        title: target ? getMergeTitle(target) : undefined,
+        section: selection ? 'selection' : (rowSubject.value?.kind ?? 'view'),
+        actsOnRow: true,
+        when: () => getMergeTarget() !== null,
+        run: () => {
+          const current = getMergeTarget();
+          if (current) {
+            mergeFromList(current);
+          }
+        },
       },
-    },
+      t,
+    ),
   ];
 }
 
@@ -749,7 +667,7 @@ function getMergeCommands(): Command[] {
  * What the cursor row's context menu offers, by the keys it draws but those the list handles itself; on a stack's entry
  * of a pull request's ordinary commands only `⇧Q`, which takes the stack out whole through its first one (D11).
  */
-function getRowCommands(): Command[] {
+function getRowCommands(): BoundCommand[] {
   if (!rowActions || !rowSubject.value) {
     return [];
   }
@@ -758,16 +676,16 @@ function getRowCommands(): Command[] {
     command.key !== undefined && OWN_KEYS.has(command.key) ? { ...command, key: undefined } : command,
   );
   return cursorRow.value?.stack
-    ? [...commands.filter(command => !ORDINARY_KEYS.has(command.key ?? '')), ...getStackDequeue()]
+    ? [...commands.filter(command => !ORDINARY.has(command.definition)), ...getStackDequeue()]
     : commands;
 }
 
 /** `⇧Q` of a stack's entry, through the first of its pull requests in the queue. */
-function getStackDequeue(): Command[] {
+function getStackDequeue(): BoundCommand[] {
   const queued = rowActions?.selected.value.find(item => item.kind === 'pullRequest' && item.mergeQueueEntry);
   return merging && queued?.kind === 'pullRequest'
-    ? pullRequestCommands({ section: 'selection', pr: queued, source: merging }).filter(
-        command => command.key === EDIT_KEYS.dequeue,
+    ? pullRequestCommands({ place: 'item', section: 'selection', pr: queued, source: merging }).filter(
+        command => command.definition === definitions.dequeue,
       )
     : [];
 }
@@ -790,7 +708,12 @@ function getMergeTarget(): MergeTarget | null {
     return props.openedId != null && current.walked.includes(props.openedId) ? null : getStackTarget(current);
   }
 
-  const [id] = current?.ids.length === 1 ? current.ids : [];
+  return current ? getRowTarget(current) : null;
+}
+
+/** The entry's one pull request, when the panel opens for it. */
+function getRowTarget(entry: Placed): MergeTarget | null {
+  const [id] = entry.ids.length === 1 ? entry.ids : [];
   return id !== undefined && merging?.canOpen(id) ? { id, entry: null } : null;
 }
 
@@ -807,8 +730,8 @@ function findStackEntry(id: string): Placed | null {
 
 /**
  * The way forward the panel leads to, before its read (PM38): the pull request's, as its standing says it; a stack's,
- * as the panel opening on it would — "Merge all 3", "Merge 2" up to the one holding the rest, "Queue…" on a merge
- * queue's branch, "In the queue" once there, "Rebase on GitHub", "Mark #102 ready…" (stacked PRs D11, SP15, SP45–SP49,
+ * as the panel opening on it would — "Merge all 3", "Merge 2" up to the one holding the rest, "Queue" on a merge
+ * queue's branch, "In the queue" once there, "Rebase on GitHub", "Mark #102 ready" (stacked PRs D11, SP15, SP45–SP49,
  * SP53, SP54).
  */
 function getMergeTitle(target: MergeTarget): string {
@@ -819,7 +742,7 @@ function getMergeTitle(target: MergeTarget): string {
 
   const pr = items?.get(target.id);
   if (pr?.kind !== 'pullRequest') {
-    return t(l.merge);
+    return t(definitions.merge.title);
   }
 
   const autoMergeAllowed = isAutoMergeAllowed(repositories?.get(pr.repository.nameWithOwner) ?? null, null);
@@ -829,7 +752,7 @@ function getMergeTitle(target: MergeTarget): string {
 function getStackMergeTitle(description: StackDescription): string {
   switch (description.state.kind) {
     case 'merging':
-      return t(l.merge);
+      return t(definitions.merge.title);
     case 'queued':
       return t(l.inQueue);
     default:
@@ -845,7 +768,7 @@ function getStackMergeTitle(description: StackDescription): string {
       }
 
       if (going.length <= 1) {
-        return t(l.merge);
+        return t(definitions.merge.title);
       }
 
       return going.length === open.length
@@ -854,10 +777,10 @@ function getStackMergeTitle(description: StackDescription): string {
     case 'needsRebase':
       return t(l.rebaseOnGitHub);
     case 'held':
-      return holder?.kind === 'draft' ? t(l.markReady, { number: holder.number }) : t(l.merge);
+      return holder?.kind === 'draft' ? t(l.markReady, { number: holder.number }) : t(definitions.merge.title);
     case 'incomplete':
     case 'closed':
-      return t(l.merge);
+      return t(definitions.merge.title);
     default:
       return assertNever(block);
   }
@@ -949,76 +872,110 @@ function isAllMerged(key: string, merged: readonly string[]) {
   return placed.value.get(key)?.walked.every(id => merged.includes(id)) ?? false;
 }
 
-/** The list's keys as the help sheet lists them. */
-function getKeyCommands(): Command[] {
-  const commands: Command[] = [
-    { id: 'list.next', title: t(l.next), section: 'view', key: 'J', otherKeys: ['ArrowDown'], menu: false },
-    { id: 'list.previous', title: t(l.previous), section: 'view', key: 'K', otherKeys: ['ArrowUp'], menu: false },
-    { id: 'list.open', title: t(l.open), section: 'view', key: 'Enter', menu: false },
-    // On the opened item's row, `⇧Enter` is the opened item's own (back and forth between the panel and its page).
-    {
-      id: 'list.fullScreen',
-      title: t(l.openFullScreen),
-      section: 'view',
-      key: 'Shift+Enter',
-      actsOnRow: true,
-      when: () => getFullScreenId() !== null,
-      run: () => {
-        const id = getFullScreenId();
-        if (id !== null) {
-          emit('fullScreen', id);
-        }
+/** The list's own keys (`menu: false`), each acting on its row: not from what Tab focused outside the list. */
+function getKeyCommands(): BoundCommand[] {
+  const own = { section: 'view', menu: false, actsOnRow: true } as const;
+  const commands: BoundCommand[] = [
+    bindCommand(definitions.next, { place: 'list', ...own, run: () => step(1) }, t),
+    bindCommand(definitions.previous, { place: 'list', ...own, run: () => step(-1) }, t),
+    bindCommand(
+      definitions.open,
+      {
+        place: 'list',
+        ...own,
+        when: () => currentOpenId() !== null,
+        run: () => {
+          const id = currentOpenId();
+          if (id === null) {
+            return;
+          }
+
+          if (id === props.openedId) {
+            emit('expand', id);
+          } else {
+            emit('open', id);
+          }
+        },
       },
-    },
-    { id: 'list.openOnGitHub', title: t(l.openOnGitHub), section: 'view', key: 'O', menu: false },
-    { id: 'list.check', title: t(l.check), section: 'view', key: 'X', menu: false },
-    {
-      id: 'list.checkNext',
-      title: t(l.checkNext),
-      section: 'view',
-      key: 'Shift+J',
-      otherKeys: ['Shift+ArrowDown'],
-      menu: false,
-    },
-    {
-      id: 'list.checkPrevious',
-      title: t(l.checkPrevious),
-      section: 'view',
-      key: 'Shift+K',
-      otherKeys: ['Shift+ArrowUp'],
-      menu: false,
-    },
-    { id: 'list.uncheck', title: t(l.uncheck), section: 'view', key: 'Escape', menu: false },
+      t,
+    ),
+    // On the opened item's row, `⇧Enter` is the opened item's own (back and forth between the panel and its page).
+    bindCommand(
+      definitions.openFullScreen,
+      {
+        place: 'list',
+        section: 'view',
+        // The row it opens, named in the menu: it may be scrolled out of view.
+        detail: rowSubject.value?.kind === 'item' ? rowSubject.value.title : undefined,
+        actsOnRow: true,
+        when: () => getFullScreenId() !== null,
+        run: () => {
+          const id = getFullScreenId();
+          if (id !== null) {
+            emit('fullScreen', id);
+          }
+        },
+      },
+      t,
+    ),
+    // The row's in the menu is its context menu's (`getRowCommands`).
+    bindCommand(
+      definitions.openOnGitHub,
+      { place: 'list', ...own, when: () => getSelectedUrl() !== null, run: openSelectedOnGitHub },
+      t,
+    ),
+    bindCommand(
+      definitions.check,
+      { place: 'list', ...own, when: () => currentIds().length > 0, run: () => toggleIds(currentIds()) },
+      t,
+    ),
+    bindCommand(definitions.checkNext, { ...own, run: () => extend(1) }, t),
+    bindCommand(definitions.checkPrevious, { ...own, run: () => extend(-1) }, t),
+    // Before the opened item's Escape, which closes it once nothing is left to clear. On a phone it leaves selecting,
+    // which empties the selection.
+    bindCommand(
+      definitions.uncheck,
+      {
+        place: 'list',
+        ...own,
+        when: () => selecting.value || checkedIds.value.length > 0,
+        run: () => {
+          if (selecting.value) {
+            phoneLayout.setSelecting(false);
+          } else {
+            checkedIds.value = [];
+          }
+        },
+      },
+      t,
+    ),
   ];
   if (props.layout === 'board') {
     commands.push(
-      {
-        id: 'list.nextColumn',
-        title: t(l.nextColumn),
-        section: 'view',
-        key: 'ArrowRight',
-        otherKeys: ['ArrowLeft'],
-        menu: false,
-      },
-      {
-        id: 'list.moveToColumn',
-        title: t(l.moveToColumn),
-        section: 'view',
-        key: 'Shift+ArrowRight',
-        otherKeys: ['Shift+ArrowLeft'],
-        menu: false,
-      },
+      bindCommand(definitions.nextColumn, { ...own, run: () => stepColumn(1) }, t),
+      bindCommand(definitions.previousColumn, { ...own, run: () => stepColumn(-1) }, t),
+      bindCommand(definitions.moveToNextColumn, { ...own, run: () => moveSelected(1) }, t),
+      bindCommand(definitions.moveToPreviousColumn, { ...own, run: () => moveSelected(-1) }, t),
+      // ←/→ step between columns there: Space expands or collapses the selected stack's card.
+      bindCommand(
+        definitions.toggleStackCard,
+        { ...own, when: () => getSelectedCardStack() !== null, run: toggleSelectedStack },
+        t,
+      ),
     );
-  }
-
-  if ([...placed.value.values()].some(current => getToggled(current) !== null)) {
-    commands.push({
-      id: 'list.toggleStack',
-      title: t(l.toggleStack),
-      section: 'view',
-      ...(props.layout === 'list' ? { key: 'ArrowRight', otherKeys: ['ArrowLeft'] } : { key: 'Space' }),
-      menu: false,
-    });
+  } else {
+    commands.push(
+      bindCommand(
+        definitions.expandStack,
+        { ...own, when: () => findStackToggle(true) !== null, run: () => findStackToggle(true)?.() },
+        t,
+      ),
+      bindCommand(
+        definitions.collapseStack,
+        { ...own, when: () => findStackToggle(false) !== null, run: () => findStackToggle(false)?.() },
+        t,
+      ),
+    );
   }
 
   return commands;
@@ -1150,20 +1107,6 @@ function moveSelected(by: 1 | -1) {
   }
 }
 
-/**
- * `x`: the selected entry's items in or out of the items edited together — a stack's entry all of them (D20). Whether
- * there were any.
- */
-function toggleChecked() {
-  const ids = currentIds();
-  if (ids.length === 0) {
-    return false;
-  }
-
-  toggleIds(ids);
-  return true;
-}
-
 /** A row tapped, or its checkbox, while selecting on a phone (mobile D28): its items in or out, as `x` on it. */
 function toggleEntry(key: string) {
   const ids = placed.value.get(key)?.ids ?? [];
@@ -1172,7 +1115,7 @@ function toggleEntry(key: string) {
   }
 }
 
-/** The items in, or out when all of them are in already. */
+/** `x`, a tap while selecting: the items in, or out when all of them are in already — a stack's entry all of them (D20). */
 function toggleIds(ids: readonly string[]) {
   const checked = checkedIds.value;
   setChecked(ids.every(id => checked.includes(id)) ? checked.filter(id => !ids.includes(id)) : [...checked, ...ids]);
@@ -1196,41 +1139,46 @@ function extendedIds() {
 }
 
 /**
- * `→` expands the selected stack's entry or header, `←` collapses it — or, on one of its rows, collapses it and selects
- * it. Whether it was a stack's to expand or collapse.
+ * What `→` (`expand`) or `←` does to the selected entry: expands or collapses its stack's entry or header — or, `←` on
+ * one of its rows, collapses it and selects it. `null` when it is no stack's to expand or collapse.
  */
-function expandSelected(expand: boolean) {
+function findStackToggle(expand: boolean): (() => void) | null {
   const key = selectedKey.value;
   const current = key === null ? undefined : placed.value.get(key);
   const toggled = current && getToggled(current);
   if (toggled) {
-    expandedStacks.set(toggled.id, expand);
-    return true;
+    return () => expandedStacks.set(toggled.id, expand);
   }
 
   const parent = current?.parent;
-  if (!expand && parent && current.memberOf) {
-    // Selected before it collapses, so the selection never sees its row go.
-    selectedKey.value = parent.key;
-    expandedStacks.set(current.memberOf.id, false);
-    void nextTick(scrollToSelected);
-    return true;
+  const memberOf = current?.memberOf;
+  if (!expand && parent && memberOf) {
+    return () => {
+      // Selected before it collapses, so the selection never sees its row go.
+      selectedKey.value = parent.key;
+      expandedStacks.set(memberOf.id, false);
+      void nextTick(scrollToSelected);
+    };
   }
 
-  return false;
+  return null;
 }
 
-/** Space on the board: expands or collapses the selected stack's card; whether it was one. */
+/** Space on the board: expands or collapses the selected stack's card. */
 function toggleSelectedStack() {
   const card = selectedCard.value;
-  const stack = card ? getToggled(card) : null;
+  const stack = getSelectedCardStack();
   if (card && stack) {
     // Selected before it collapses, so the selection never sees its pull request go.
     selectedKey.value = card.entry.key;
     toggleStack(stack);
   }
+}
 
-  return stack !== null;
+/** The stack the selected card expands and collapses; `null` when it is none's. */
+function getSelectedCardStack() {
+  const card = selectedCard.value;
+  return (card && getToggled(card)) ?? null;
 }
 
 function toggleStack(stack: ListStack) {
@@ -1330,6 +1278,7 @@ function getSlotProps({ current, row, group }: GetSlotPropsParams): ListSlotProp
     checked: !selecting.value && isChecked(key),
     halfChecked: !selecting.value && isHalfChecked(key),
     stack: current.stack,
+    memberOf: current.memberOf,
     header: current.header,
     depth: current.depth,
     stackMarker: current.parent ? null : (row.stackMarker ?? null),
@@ -1413,20 +1362,17 @@ function select(key: string | null) {
 
 /**
  * The items the selected entry stands for — read from the entry, as the model given by the owner changes only once it
- * re-renders.
+ * re-renders. None while no entry of this list is selected: the model may hold an item this list doesn't show (the one
+ * opened last, from another list), which the keys must not reach.
  */
 function currentIds(): readonly string[] {
-  if (selectedKey.value === null) {
-    return selectedId.value === null ? [] : [selectedId.value];
-  }
-
   return selectedCard.value?.ids ?? [];
 }
 
-/** The item Enter opens for the selected entry. */
+/** The item Enter opens for the selected entry; none while no entry of this list is selected, as {@link currentIds}. */
 function currentOpenId() {
   const key = selectedKey.value;
-  return key === null ? selectedId.value : (placed.value.get(key)?.openId ?? null);
+  return key === null ? null : (placed.value.get(key)?.openId ?? null);
 }
 
 /** What `⇧Enter` opens full screen: the selected entry's item, unless it is the one open over the list. */
@@ -1435,16 +1381,19 @@ function getFullScreenId() {
   return id === props.openedId ? null : id;
 }
 
-/** `o`; whether the selected entry has a page there. */
+/** "Open on GitHub" of the selected entry, when it has a page there. */
 function openSelectedOnGitHub() {
-  const key = selectedKey.value;
-  const current = key === null ? undefined : placed.value.get(key);
-  const url = current ? props.getUrl(current.entry.value) : null;
-  if (url) {
+  const url = getSelectedUrl();
+  if (url !== null) {
     browser.openInNewTab(url);
   }
+}
 
-  return !!url;
+/** The selected entry's page on GitHub; `null` with none, or none yet (an issue still being created has `''`). */
+function getSelectedUrl() {
+  const key = selectedKey.value;
+  const current = key === null ? undefined : placed.value.get(key);
+  return (current && props.getUrl(current.entry.value)) || null;
 }
 
 function scrollToSelected() {
@@ -1544,21 +1493,21 @@ function prepareContextMenu(event: MouseEvent) {
   go(key);
 }
 
-/** "Merge all 3" on a stack's entry: its whole stack, as `⇧M` on it (D11). */
-function getMenuMerge(current: Placed): Command | null {
-  const target = current.stack && merging ? getStackTarget(current) : null;
+/**
+ * The context menu's merge, the list's as `⇧M` is (merging D9): of the entry's one pull request, or "Merge all 3" on a
+ * stack's entry, its whole stack (D11).
+ */
+function getMenuMerge(current: Placed): BoundCommand | null {
+  const target = current.stack ? getStackTarget(current) : getRowTarget(current);
   if (!target) {
     return null;
   }
 
-  return {
-    id: 'menu.merge',
-    title: getMergeTitle(target),
-    section: 'selection',
-    key: EDIT_KEYS.merge,
-    icon: GitMerge,
-    run: () => mergeFromList(target),
-  };
+  return bindCommand(
+    definitions.merge,
+    { place: 'list', title: getMergeTitle(target), section: 'selection', run: () => mergeFromList(target) },
+    t,
+  );
 }
 
 function openFromMenu() {
@@ -1591,6 +1540,15 @@ function dropArriving(key: string) {
   arriving.value = next;
 }
 
+/**
+ * What a row or card is drawn under: its key, with the id the item was first shown under (`ItemOverlay.getFirstId`), so
+ * an issue created here stays the same row when GitHub's issue takes its place rather than fading out into a new one.
+ */
+function getDrawnKey(entry: ListEntry<unknown>) {
+  const firstId = overlay.getFirstId(entry.id);
+  return firstId === entry.id ? entry.key : entry.key.replace(entry.id, firstId);
+}
+
 /** The row of the item nested under the entry `parentKey`. */
 function isNestedRowOf(key: string, parentKey: string, id: string) {
   const current = placed.value.get(key);
@@ -1602,7 +1560,12 @@ function isNestedRowOf(key: string, parentKey: string, id: string) {
   <ContextMenu :disabled="!$slots.contextMenu">
     <div
       ref="body"
-      :class="[css.listView, layout === 'board' && css.listView_board, swipeable && css.listView_swipeable]"
+      :class="[
+        css.listView,
+        layout === 'board' && css.listView_board,
+        !groupsArriving && groups.length === 0 && css.listView_empty,
+        swipeable && css.listView_swipeable,
+      ]"
       :data-route-scroll="scrollKey && `list:${scrollKey}`"
       :tabindex="layout === 'board' ? 0 : undefined"
       data-screen-keys-root
@@ -1687,19 +1650,20 @@ function isNestedRowOf(key: string, parentKey: string, id: string) {
               v-if="group.rows.length === 0 && !group.quietWhenEmpty"
               place="group"
             />
-            <ul
+            <MotionList
               v-else-if="group.rows.length > 0 && !collapsed.has(group.key)"
+              :key="scrollKey"
               :class="[css.listView_rows, arriving.has(group.key) && css.listView_arrived]"
               data-screen-keys
               @animationend.self="dropArriving(group.key)"
             >
               <template
                 v-for="row in group.rows"
-                :key="row.key"
+                :key="getDrawnKey(row)"
               >
                 <li
                   v-for="current in shownByRow.get(row.key)"
-                  :key="current.entry.key"
+                  :key="getDrawnKey(current.entry)"
                   :class="[
                     css.listView_row,
                     current.rail && css[`listView_row_rail${current.depth}`],
@@ -1740,7 +1704,7 @@ function isNestedRowOf(key: string, parentKey: string, id: string) {
                   />
                 </li>
               </template>
-            </ul>
+            </MotionList>
             <slot
               v-if="!collapsed.has(group.key)"
               name="groupFooter"
@@ -1787,8 +1751,9 @@ function isNestedRowOf(key: string, parentKey: string, id: string) {
             place="column"
           />
           <!-- Focusable, as a tall column scrolls on its own: its scroll must be reachable from the keyboard. -->
-          <ul
+          <MotionList
             v-else
+            :key="scrollKey"
             :class="[css.listView_cards, arriving.has(group.key) && css.listView_arrived]"
             :data-route-scroll="scrollKey && `list-column:${scrollKey}:${group.key}`"
             tabindex="0"
@@ -1797,11 +1762,11 @@ function isNestedRowOf(key: string, parentKey: string, id: string) {
           >
             <template
               v-for="row in group.rows"
-              :key="row.key"
+              :key="getDrawnKey(row)"
             >
               <li
                 v-for="current in shownByRow.get(row.key)?.filter(shown => !shown.memberOf)"
-                :key="current.entry.key"
+                :key="getDrawnKey(current.entry)"
                 :class="[
                   css.listView_card,
                   current.parent && css.listView_card_nested,
@@ -1822,7 +1787,7 @@ function isNestedRowOf(key: string, parentKey: string, id: string) {
                 />
               </li>
             </template>
-          </ul>
+          </MotionList>
           <slot
             v-if="group.arrived"
             name="groupFooter"
@@ -1868,6 +1833,14 @@ function isNestedRowOf(key: string, parentKey: string, id: string) {
   align-items: flex-start;
   padding: $spacing-12 $spacing-16 $spacing-16;
   overflow-x: auto;
+}
+
+// Nothing listed: the owner's whole-screen note (`EmptyState`, `flex: 1`) fills the list's area and centres in it, on
+// the board too (first run and loading ES1, D19).
+.listView_empty {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .listView_groupHeader {

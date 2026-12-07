@@ -39,7 +39,12 @@ test('signing in keeps the credentials in the credential store only, read back w
     expect(auth.signedIn).toBe(true);
     await waitUntil(() => native.kept !== null, { intervalMs: 1, timeoutMs: 1000 });
     const kept = vault.read();
-    expect(kept).toEqual({ accessToken: 'gho_new', refreshToken: 'ghr_new', expiresAt: expect.any(Number) });
+    expect(kept).toEqual({
+        accessToken: 'gho_new',
+        refreshToken: 'ghr_new',
+        expiresAt: expect.any(Number),
+        clientId: null,
+    });
     // The next start reads what the credential store kept.
     const restarted = createDesktopTokenVault({
         bridge: native.bridge,
@@ -209,6 +214,11 @@ function createFakeNative(): FakeNative {
             updateStatus: () => Promise.reject(new Error('Not expected')),
             restartToUpdate: () => Promise.reject(new Error('Not expected')),
             readJobLog: () => Promise.reject(new Error('Not expected')),
+            uploadAttachment: () => Promise.reject(new Error('Not expected')),
+            cancelAttachment: () => Promise.reject(new Error('Not expected')),
+            startLoopbackSignIn: () => Promise.reject(new Error('Not expected')),
+            finishLoopbackSignIn: () => Promise.reject(new Error('Not expected')),
+            cancelLoopbackSignIn: () => Promise.reject(new Error('Not expected')),
             onWindowResized: () => Promise.reject(new Error('Not expected')),
             isFullscreen: () => Promise.reject(new Error('Not expected')),
             onScrollPhase: () => Promise.reject(new Error('Not expected')),

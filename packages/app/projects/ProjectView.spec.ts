@@ -1,4 +1,5 @@
 import { LanguageContext } from '@nzyme/i18n/LanguageContext.js';
+import { Translator } from '@nzyme/i18n/Translator.js';
 import { assertValue } from '@nzyme/utils/assert.js';
 import { createContainer } from '@nzyme/vue-ioc/createContainer.js';
 import { IocPlugin } from '@nzyme/vue-ioc/IocPlugin.js';
@@ -7,10 +8,13 @@ import { page, userEvent } from 'vitest/browser';
 import { createApp, h, shallowRef } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
+import { bindCommand } from '@/commands/bindCommand.js';
+import { goToView } from '@/commands/definitions/index.js';
 import type { CantBeReadCause } from '@/components/CantBeReadCause.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
 import { createFixedPhoneLayout } from '@/testing/createFixedPhoneLayout.js';
+import { narrowToolbar } from '@/testing/narrowToolbar.js';
 import type { ListEntry, ListGroup, ListMove } from '@/lists/ListTypes.js';
 import { SAMPLE_NOW } from '@/testing/sampleMyWork.js';
 import {
@@ -28,7 +32,9 @@ import { SAMPLE_VIEWER } from '@/testing/sampleViewer.js';
 
 import type { ProjectEntry, ProjectView as SavedView } from './ProjectTypes.js';
 import ProjectView from './ProjectView.vue';
+import type { ProjectTab } from './ProjectView.vue';
 import type { ProjectViewOptions } from './projectViewOptions.js';
+import type { SavedViewCommand } from './useProjectCommands.js';
 
 test('the saved views are tabs: the one shown is current, one changed here is marked, one GitHub answers has a cloud', async () => {
     mount(SAMPLE_VIEW_SPRINT, { modifiedViews: [2] });
@@ -44,6 +50,94 @@ test('the saved views are tabs: the one shown is current, one changed here is ma
     await expect
         .element(tabs.getByRole('link', { name: /Next sprint/ }).getByRole('img', { name: 'answered by GitHub' }))
         .toBeVisible();
+});
+
+test('a saved view runs on its key while the view is shown, and its tab, still a link to its address, says the key', async () => {
+    const opened: string[] = [];
+    const container = createContainer();
+    container.set(LanguageContext, () => APP_LANGUAGE);
+    const t = container.resolve(Translator);
+    const commands = bindCommand(
+        goToView,
+        SAMPLE_PROJECT.views.map(saved => ({
+            title: saved.name,
+            section: 'view',
+            run: () => void opened.push(saved.name),
+        })),
+        t,
+    );
+    const viewCommands = commands.map((command, index): SavedViewCommand => ({
+        viewId: SAMPLE_PROJECT.views[index]!.id,
+        command,
+    }));
+    mount(SAMPLE_VIEW_SPRINT, { viewCommands });
+    const tabs = page.getByRole('navigation', { name: 'Saved views' });
+
+    await expect.element(tabs.getByRole('link', { name: /Board/ })).toHaveAttribute('aria-keyshortcuts', '2');
+    await expect
+        .element(tabs.getByRole('link', { name: /Board/ }))
+        .toHaveAttribute('href', '/orgs/skyline-labs/projects/2/views/2');
+    await userEvent.keyboard('3');
+    expect(opened).toEqual(['Next sprint']);
+});
+
+test('[ and ] step to the previous and next tab as shown, wrapping around, “All items” among them', async () => {
+    const view = mount(SAMPLE_VIEW_SPRINT);
+    await expect.element(page.getByRole('navigation', { name: 'Saved views' })).toBeVisible();
+
+    // `[[` is how user-event writes a literal `[`.
+    await userEvent.keyboard('[[');
+    await expect.poll(() => view.router.currentRoute.value.path).toBe('/orgs/skyline-labs/projects/2/views/5');
+    await userEvent.keyboard(']');
+    await expect.poll(() => view.router.currentRoute.value.path).toBe('/orgs/skyline-labs/projects/2/views/2');
+});
+
+test('from “All items”, the last tab, ] goes to the first saved view and [ to the last', async () => {
+    const view = mount(SAMPLE_VIEW_SPRINT, { allItems: true });
+    await expect.element(page.getByRole('link', { name: 'All items' })).toHaveAttribute('aria-current', 'page');
+
+    await userEvent.keyboard(']');
+    await expect.poll(() => view.router.currentRoute.value.path).toBe('/orgs/skyline-labs/projects/2/views/1');
+    await userEvent.keyboard('[[');
+    await expect.poll(() => view.router.currentRoute.value.path).toBe('/orgs/skyline-labs/projects/2/views/5');
+});
+
+test('while items are checked their actions take the saved views’ place', async () => {
+    mount(SAMPLE_VIEW_SPRINT, { checkedIds: ['I_470'] });
+
+    await expect.element(page.getByText('Actions of the checked items')).toBeVisible();
+    await expect.element(page.getByRole('navigation', { name: 'Saved views' })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: /Current sprint/, expanded: false })).not.toBeInTheDocument();
+});
+
+test('as it narrows the header gives way in steps — the options into Display, Display an icon, the saved views one menu — never drawing a control over the title, the views or “Changed here”', async () => {
+    const view = mount(SAMPLE_VIEW_SPRINT, { grouping: 'none' });
+    await expect.element(page.getByText('Changed here')).toBeVisible();
+
+    const widths: number[] = [];
+    for (let width = 1400; width >= 480; width -= 10) {
+        widths.push(width);
+    }
+
+    const fits = await narrowToolbar(view.host, widths);
+
+    expect(fits.filter(fit => fit.overlaps.length > 0)).toEqual([]);
+    const steps = fits.map(fit => fit.step);
+    expect(steps).toEqual(steps.toSorted((a, b) => a - b));
+    expect(new Set(steps)).toEqual(new Set([0, 1, 2]));
+    for (const [index, fit] of fits.entries()) {
+        const before = fits[index - 1];
+        if (before && fit.step > before.step) {
+            expect(before.options).toEqual([]);
+        }
+    }
+
+    // Folded, the current view names the menu, which lists every saved view as a way there.
+    await userEvent.click(page.getByRole('button', { name: /Current sprint/, expanded: false }));
+    await expect
+        .element(page.getByRole('menuitem', { name: /Current sprint/ }))
+        .toHaveAttribute('aria-current', 'true');
+    await expect.element(page.getByRole('menuitem', { name: /Board/ })).toBeVisible();
 });
 
 test('changing the grouping marks the view modified locally; Reset goes back to GitHub’s version', async () => {
@@ -232,6 +326,16 @@ test('D15: a stack’s entry shows the field values all its pull requests share,
     await expect.element(entry.getByText('+1', { exact: true })).toBeVisible();
 });
 
+/** "All items" as its tab shows it while it is the one shown. */
+const ALL_ITEMS_TAB: ProjectTab = {
+    key: 'all',
+    name: 'All items',
+    to: '/orgs/skyline-labs/projects/2?all',
+    current: true,
+    modified: false,
+    answered: false,
+};
+
 interface MountOptions {
     readonly modifiedViews?: SampleProjectViewParams['modifiedViews'];
     readonly canMove?: boolean;
@@ -245,6 +349,12 @@ interface MountOptions {
     readonly cantBeRead?: CantBeReadCause | null;
     /** The grouping shown in place of the view's own. */
     readonly grouping?: ProjectViewOptions['grouping'];
+    /** The items checked, whose actions the selection slot draws. */
+    readonly checkedIds?: readonly string[];
+    /** Going to each saved view, as the page passes them. */
+    readonly viewCommands?: readonly SavedViewCommand[];
+    /** "All items" shown, its tab after the saved views (K9). */
+    readonly allItems?: boolean;
 }
 
 /** Mounts the sample project on a saved view, rebuilding the groups from the options it holds, as the page does. */
@@ -258,6 +368,9 @@ function mount(
         arriving = false,
         cantBeRead = null,
         grouping,
+        checkedIds = [],
+        viewCommands = [],
+        allItems = false,
     }: MountOptions = {},
 ) {
     const initial = sampleProjectView({ project: SAMPLE_PROJECT, view: saved, entries });
@@ -275,6 +388,10 @@ function mount(
     container.set(LanguageContext, () => APP_LANGUAGE);
     // The desktop's layout, whatever the frame's width.
     container.set(PhoneLayout, createFixedPhoneLayout(false));
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/:path(.*)*', component: { render: () => null } }],
+    });
     const host = document.createElement('div');
     host.style.height = '100vh';
     host.style.display = 'flex';
@@ -282,50 +399,54 @@ function mount(
     document.body.append(host);
 
     const app = createApp({
-        setup: () => () =>
-            h(ProjectView, {
-                ...sampleProjectView({
-                    project: SAMPLE_PROJECT,
-                    view: saved,
-                    entries,
-                    options: options.value,
-                    modifiedViews,
-                    arriving,
-                }),
-                ...(groups && { groups }),
-                cantBeRead,
-                onClearFilter: () => view.clearedFilter++,
-                modified: options.value !== initial.options,
-                rowFieldId: 'F_status',
-                viewerLogin: SAMPLE_VIEWER.login,
-                now: SAMPLE_NOW,
-                canMove: () => canMove,
-                'onUpdate:options': (value: ProjectViewOptions) => {
-                    options.value = value;
+        setup: () => () => {
+            const sample = sampleProjectView({
+                project: SAMPLE_PROJECT,
+                view: saved,
+                entries,
+                options: options.value,
+                modifiedViews,
+                arriving,
+            });
+            return h(
+                ProjectView,
+                {
+                    ...sample,
+                    ...(allItems && { tabs: [...sample.tabs.map(tab => ({ ...tab, current: false })), ALL_ITEMS_TAB] }),
+                    ...(groups && { groups }),
+                    viewCommands,
+                    cantBeRead,
+                    onClearFilter: () => view.clearedFilter++,
+                    modified: options.value !== initial.options,
+                    rowFieldId: 'F_status',
+                    viewerLogin: SAMPLE_VIEWER.login,
+                    now: SAMPLE_NOW,
+                    canMove: () => canMove,
+                    'onUpdate:options': (value: ProjectViewOptions) => {
+                        options.value = value;
+                    },
+                    'onUpdate:rowFieldId': (value: string | null) => view.rowFields.push(value),
+                    onReset: () => {
+                        view.resets++;
+                        options.value = initial.options;
+                    },
+                    onMove: (move: ListMove) => view.moves.push(move),
+                    onAddDraft: (title: string, group: string | null) => view.drafts.push([title, group]),
+                    checkedIds,
                 },
-                'onUpdate:rowFieldId': (value: string | null) => view.rowFields.push(value),
-                onReset: () => {
-                    view.resets++;
-                    options.value = initial.options;
-                },
-                onMove: (move: ListMove) => view.moves.push(move),
-                onAddDraft: (title: string, group: string | null) => view.drafts.push([title, group]),
-            }),
+                { selection: () => h('span', 'Actions of the checked items') },
+            );
+        },
     });
     app.use(IocPlugin, { container });
-    app.use(
-        createRouter({
-            history: createMemoryHistory(),
-            routes: [{ path: '/:path(.*)*', component: { render: () => null } }],
-        }),
-    );
+    app.use(router);
     app.mount(host);
     onTestFinished(() => {
         app.unmount();
         host.remove();
     });
 
-    return Object.assign(view, { host });
+    return Object.assign(view, { host, router });
 }
 
 /** The groups shown, top to bottom or left to right. */

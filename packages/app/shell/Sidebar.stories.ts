@@ -8,8 +8,10 @@ import MenuLabel from '@/components/MenuLabel.vue';
 import {
     SAMPLE_MY_WORK_COUNTS,
     SAMPLE_TRACKED,
+    sampleGetChildren,
     sampleTrackedProject,
     sampleTrackedRepository,
+    withOpenPlace,
 } from '@/testing/samplePlaces.js';
 import { SAMPLE_VIEWER } from '@/testing/sampleViewer.js';
 import { withPhoneLayout } from '@/testing/withPhoneLayout.js';
@@ -118,14 +120,34 @@ export const LongLogin: Story = {
  */
 export const SyncStopped: Story = { args: { settingsSyncStopped: true }, decorators: [showingRoute()] };
 
+/**
+ * D44: a project dragged among the projects or a repository among the repositories, the row moving under the pointer
+ * and the others making room as it goes. The address a click went to is on the wrapper's `data-route`.
+ */
+export const Reordering: Story = { args: { onMove: fn() }, decorators: [showingRoute()] };
+
 /** The same on the rail. */
 export const CollapsedSyncStopped: Story = {
     args: { collapsed: true, settingsSyncStopped: true },
     decorators: [showingRoute()],
 };
 
-/** On a tracked repository's list of issues (`/kedrzu/githq/issues`): its row is still the current one. */
-export const OnRepositoryIssues: Story = { decorators: [onPage('/kedrzu/githq/issues')] };
+const PORTAL: TrackedTarget = { kind: 'repository', nameWithOwner: 'skyline-labs/portal' };
+
+/**
+ * CH72: in a tracked repository, on its pull requests — its row is the current one, with nothing under it: its sections
+ * are the header's tabs (git-client D27).
+ */
+export const OnRepository: Story = {
+    args: { tracked: withOpenPlace(SAMPLE_TRACKED, 'repository:skyline-labs/portal') },
+    decorators: [onPage('/skyline-labs/portal/pulls')],
+};
+
+/** D12: in a tracked project, on its first saved view — its row is the current one, its views the header's tabs. */
+export const OnProject: Story = {
+    args: { tracked: withOpenPlace(SAMPLE_TRACKED, 'project:1') },
+    decorators: [onPage('/orgs/skyline-labs/projects/1')],
+};
 
 const renderWithTrackedMenu: Story['render'] = args => ({
     setup: () => () =>
@@ -277,10 +299,33 @@ export const Phone: Story = {
     decorators: [onPage('/')],
 };
 
-/** On a phone, in a repository (mobile MB27): its row marked. */
+/**
+ * On a phone, in a repository (MB270): its sections shown under it to begin with, Pull requests current, Commits and
+ * Workflows leaving for github.com.
+ */
 export const PhoneOnRepository: Story = {
-    args: { phone: true },
-    decorators: [onPage('/skyline-labs/portal')],
+    args: {
+        phone: true,
+        tracked: withOpenPlace(SAMPLE_TRACKED, 'repository:skyline-labs/portal'),
+        getChildren: sampleGetChildren({ open: PORTAL, current: 'pullRequests' }),
+    },
+    decorators: [onPage('/skyline-labs/portal/pulls')],
+};
+
+/** The same with the app's animations on: the sections slide open and closed (`Reveal`). */
+export const PhoneOnRepositoryAnimated: Story = {
+    args: { ...PhoneOnRepository.args, animate: true },
+    decorators: [onPage('/skyline-labs/portal/pulls')],
+};
+
+/** On a phone, in a project (MB271): its saved views shown under it to begin with. */
+export const PhoneOnProject: Story = {
+    args: {
+        phone: true,
+        tracked: withOpenPlace(SAMPLE_TRACKED, 'project:1'),
+        getChildren: sampleGetChildren({ open: { kind: 'project', id: 'PVT_1' }, current: 'view-1' }),
+    },
+    decorators: [onPage('/orgs/skyline-labs/projects/1')],
 };
 
 /** In the macOS desktop app, a strip along the top holds the window controls and moves the window; here with more repositories than fit, as the sidebar scrolls. */

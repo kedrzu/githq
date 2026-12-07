@@ -45,7 +45,7 @@ test("a repository's Workflows section lists every workflow — runs on any ref 
 
     // The repository's menu leads there, after Pull requests.
     const menu = await shell.openTrackedMenu(SAMPLE_REPOSITORY);
-    await expect(menu.getByRole('menuitem')).toContainText(['Open', 'Issues', 'Pull requests', 'Workflows']);
+    await expect(menu.getByRole('menuitem')).toContainText(['Issues', 'Pull requests', 'Commits', 'Workflows']);
     await menu.getByRole('menuitem', { name: 'Workflows' }).click();
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/actions`);
 
@@ -66,11 +66,14 @@ test("a repository's Workflows section lists every workflow — runs on any ref 
     await repository.section('Workflows').click();
     // The tab takes the keys as it opens, on its first row.
     await expect(repository.workflow('Deploy')).toHaveAttribute('aria-current', 'true');
+    // In the panel beside the section, which fits.
     await page.keyboard.press('f');
-    await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/actions/runs/2`);
+    await expect(page).toHaveURL(
+        `/${SAMPLE_REPOSITORY}/actions?pane=run&run=${encodeURIComponent(`${SAMPLE_REPOSITORY.replace('/', '|')}|2`)}`,
+    );
     await expect(new WorkflowRunScreenHarness(page).root).toBeVisible();
 
-    // Back in the tab, on the same row.
+    // Back to the tab alone, on the same row.
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/actions`);
     await expect(repository.workflow('Deploy')).toHaveAttribute('aria-current', 'true');
@@ -146,7 +149,7 @@ test('⇧Enter opens a workflow full screen straight, ⇧J steps to the next, an
     await expect(repository.workflow('Lint')).toHaveAttribute('aria-current', 'true');
 });
 
-test('P opens the repository’s settings on Workflow alerts, and Esc there comes back to the same row', async ({
+test('⇧P opens the repository’s settings on Workflow alerts, and Esc there comes back to the same row', async ({
     page,
     github,
 }) => {
@@ -161,7 +164,7 @@ test('P opens the repository’s settings on Workflow alerts, and Esc there come
     await expect(repository.workflow('Probe')).toHaveAttribute('aria-current', 'true');
     await page.keyboard.press('j');
     await expect(repository.workflow('Lint')).toHaveAttribute('aria-current', 'true');
-    await page.keyboard.press('p');
+    await page.keyboard.press('Shift+P');
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/settings#workflow-alerts`);
 
     await page.keyboard.press('Escape');

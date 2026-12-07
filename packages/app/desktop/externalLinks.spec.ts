@@ -108,6 +108,18 @@ test('the docs on githq.dev — navigated to, replaced or opened beside — open
     expect(inApp).toEqual([]);
 });
 
+test("a static file at githq.dev's root, like githq's icon, opens in the system browser; a repository named with a dot stays in the app", () => {
+    const { browser, opened, inApp, inAppLinks } = setupBrowser();
+
+    browser.openInNewTab('https://githq.dev/icon-512.png');
+    browser.navigate('https://www.githq.dev/favicon.svg');
+    browser.navigate('https://githq.dev/vercel/next.js');
+
+    expect(opened).toEqual(['https://githq.dev/icon-512.png', 'https://www.githq.dev/favicon.svg']);
+    expect(inAppLinks).toEqual(['/vercel/next.js']);
+    expect(inApp).toEqual([]);
+});
+
 test('a click on a link to the docs on githq.dev opens it in the system browser and keeps it from the window', () => {
     const { root, opened, clicks, inApp } = setupLinks();
     const link = addLink(root, 'https://githq.dev/docs/using-githq/');

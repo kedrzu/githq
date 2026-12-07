@@ -2,15 +2,22 @@ import type { Resolved } from '@nzyme/ioc/Injectable.js';
 import { defineService } from '@nzyme/ioc/Service.js';
 import { computed, shallowRef } from 'vue';
 
+import { isActivatableTarget } from '@/utils/isActivatableTarget.js';
 import { isEditableTarget } from '@/utils/isEditableTarget.js';
+import { isLayerOpen } from '@/utils/isLayerOpen.js';
+import { isScreenCovered } from '@/utils/isScreenCovered.js';
 
-import type { Command, CommandKeySheet, CommandParts, CommandSubject } from './CommandTypes.js';
-import { COMMAND_SECTIONS } from './CommandTypes.js';
+import type { BoundCommand, Command, CommandKeySheet, CommandParts, CommandSubject } from './CommandTypes.js';
+import type { AnyAppCommand } from './defineAppCommand.js';
+import { couldBeTyped } from './couldBeTyped.js';
+import { commandMenu } from './definitions/index.js';
+import { keyOf } from './keyOf.js';
 import { matchesCommandKey } from './matchesCommandKey.js';
+import { orderByKeyPrecedence } from './orderByKeyPrecedence.js';
 
 /** What a component registers while it is shown: its actions, and what they act on. */
 export interface CommandSource {
-    readonly commands: readonly Command[];
+    readonly commands: readonly BoundCommand[];
     readonly subject: CommandSubject | null;
 }
 
@@ -28,21 +35,13 @@ export interface CommandMenuRequest {
 /** What the command menu names in its chips and the user may take out of it (⌫). */
 export type CommandContextPart = 'subject' | 'repository';
 
-/** The keys of the app's own actions, wherever the app draws them: the command menu, the help sheet, the sidebar. */
-export const APP_KEYS = { commandMenu: 'Mod+K', help: '?', settings: ',', sidebar: '[' } as const;
-
-/** The key of a new issue (H1): the app's, and a project's own where it starts in that project (H5). */
-export const NEW_ISSUE_KEY = 'C';
-
-/** Where writing happens: ⌘K there is the field's (a markdown editor's "insert link"), never the menu's. */
-const WRITING = 'textarea, [contenteditable]:not([contenteditable="false"])';
-
 /**
  * The app's actions (D9): every component registers the ones it offers while it is shown (`useCommands`), and
  * this one registry feeds the command menu (⌘K), the keys and the help sheet (`?`). It runs an action's key
- * itself: outside fields for a single key, also in a one-line field for a `Mod` key; never while the menu or the help
- * is open, except that the menu's own key closes it. Two actions on one key: the one whose section comes first
- * ({@link COMMAND_SECTIONS}) runs.
+ * itself, in a field too unless the key could be the field's ({@link couldBeTyped}, commands D15); never while the help
+ * is open. With the menu open its key asks for the top, an action with a level of its own asks for that level — the
+ * menu closes when that is the level shown (`CommandMenu`) — and any other closes the menu and runs. Two actions on one key: the first by
+ * {@link orderByKeyPrecedence} runs — the one whose place has the keyboard, else whose section comes first.
  */
 export type CommandRegistry = Resolved<typeof CommandRegistry>;
 export const CommandRegistry = defineService({
@@ -51,10 +50,13 @@ export const CommandRegistry = defineService({
         const sourcesRef = shallowRef<readonly CommandSource[]>([]);
         const menuRef = shallowRef<CommandMenuRequest | null>(null);
         const helpRef = shallowRef(false);
-        const keySheetRef = shallowRef<(() => CommandKeySheet) | null>(null);
+        // The screens' own sheets as they came, the last one shown: an item's page over a review shows the item's, and the
+        // review's again once the item goes.
+        const keySheetsRef = shallowRef<readonly (() => CommandKeySheet)[]>([]);
         const removedRef = shallowRef<ReadonlySet<CommandContextPart>>(new Set());
 
         const commands = computed(() => sourcesRef.value.flatMap(source => source.commands));
+        const byPrecedence = computed(() => orderByKeyPrecedence(commands.value));
         const subject = computed(() => {
             const subjects = sourcesRef.value.flatMap(source => (source.subject ? [source.subject] : []));
             return subjects.find(candidate => candidate.kind === 'selection') ?? subjects[0] ?? null;
@@ -62,7 +64,7 @@ export const CommandRegistry = defineService({
 
         return {
             /** Every action registered now; reactive. */
-            get commands(): readonly Command[] {
+            get commands(): readonly BoundCommand[] {
                 return commands.value;
             },
             /** What the actions act on: the selection, else the opened item; reactive. */
@@ -90,12 +92,12 @@ export const CommandRegistry = defineService({
             },
             /** The screen's own help sheet, `null` for the list of what can run now; reactive. */
             get keySheet(): CommandKeySheet | null {
-                return keySheetRef.value?.() ?? null;
+                return keySheetsRef.value.at(-1)?.() ?? null;
             },
             register,
             showKeySheet,
             isEnabled,
-            findByKey,
+            findByDefinition,
             run,
             openMenu,
             openParts,
@@ -122,11 +124,9 @@ export const CommandRegistry = defineService({
 
         /** Has the help sheet show this while the screen is shown; returns what takes it away again. */
         function showKeySheet(sheet: () => CommandKeySheet) {
-            keySheetRef.value = sheet;
+            keySheetsRef.value = [...keySheetsRef.value, sheet];
             return () => {
-                if (keySheetRef.value === sheet) {
-                    keySheetRef.value = null;
-                }
+                keySheetsRef.value = keySheetsRef.value.filter(candidate => candidate !== sheet);
             };
         }
 
@@ -135,11 +135,11 @@ export const CommandRegistry = defineService({
         }
 
         /**
-         * The action a key runs now — what pressing it outside a field would run, the one whose section comes first —
-         * for a button that does the same (the phone's New issue: a project's own in a project, else the app's).
+         * The action bound from `definition` if it can run now, for a button that runs it (the phone's New issue, My
+         * work's); of several places binding it, the first by {@link orderByKeyPrecedence}.
          */
-        function findByKey(key: string) {
-            return findCommand(command => command.key === key);
+        function findByDefinition(definition: AnyAppCommand) {
+            return findCommand(command => command.definition === definition);
         }
 
         /** Runs the action by its key — or, where it does not run itself, opens the menu at its submenu. */
@@ -156,6 +156,7 @@ export const CommandRegistry = defineService({
             }
         }
 
+        /** Opens the menu, or moves the open one to the action's level: a fresh request each time, which the menu watches. */
         function openMenu(commandId: string | null = null) {
             helpRef.value = false;
             menuRef.value = { commandId, parts: null };
@@ -192,75 +193,104 @@ export const CommandRegistry = defineService({
                 return;
             }
 
-            if (menuRef.value && matchesCommandKey(event, APP_KEYS.commandMenu)) {
+            if (menuRef.value && matchesCommandKey(event, keyOf(commandMenu))) {
                 event.preventDefault();
+                // The menu closes at its top and starts over from a level (`CommandMenu`).
                 if (!event.repeat) {
-                    closeMenu();
+                    menuRef.value = { commandId: null, parts: menuRef.value.parts };
                 }
 
                 return;
             }
 
-            if (menuRef.value || helpRef.value) {
+            if (helpRef.value) {
                 return;
             }
 
-            const command = findCommand(
-                candidate =>
-                    candidate.key !== undefined &&
-                    matchesCommandKey(event, candidate.key) &&
-                    isFreeTarget(event.target, candidate),
+            const menuOpen = menuRef.value !== null;
+            const command = findCommand(candidate =>
+                [...(candidate.key === undefined ? [] : [candidate.key]), ...(candidate.otherKeys ?? [])].some(
+                    key =>
+                        matchesCommandKey(event, key) &&
+                        isFreeTarget({ target: event.target, command: candidate, key, menuOpen }),
+                ),
             );
-            if (command) {
-                event.preventDefault();
-                // ⌘K held down opens or closes the menu once, rather than flickering it.
-                if (!event.repeat || command.key !== APP_KEYS.commandMenu) {
-                    run(command);
-                }
+            if (!command) {
+                return;
             }
+
+            event.preventDefault();
+            // Held down, a level's key with the menu open would close it and open it again (`CommandMenu`).
+            if (event.repeat && (command.once || (menuOpen && !command.run))) {
+                return;
+            }
+
+            // An action with a level and nothing to run moves the open menu there (`openMenu`); any other leaves it.
+            if (menuOpen && command.run) {
+                closeMenu();
+            }
+
+            run(command);
         }
 
-        /** The first action, by section, that can run and `matches`. */
-        function findCommand(matches: (command: Command) => boolean) {
-            for (const section of COMMAND_SECTIONS) {
-                for (const command of commands.value) {
-                    if (
-                        command.section === section &&
+        /** The first action, by {@link orderByKeyPrecedence}, that can run and `matches`. */
+        function findCommand(matches: (command: BoundCommand) => boolean) {
+            return (
+                byPrecedence.value.find(
+                    command =>
                         command.unavailable === undefined &&
                         (command.run !== undefined || command.options !== undefined) &&
                         matches(command) &&
-                        isEnabled(command)
-                    ) {
-                        return command;
-                    }
-                }
-            }
-
-            return null;
+                        isEnabled(command),
+                ) ?? null
+            );
         }
     },
 });
 
+/** What {@link isFreeTarget} decides on: a key event's target, a command matching its key, and the menu. */
+interface IsFreeTargetParams {
+    readonly target: EventTarget | null;
+    readonly command: BoundCommand;
+    readonly key: string;
+    /** The command menu is open: its field has the keys, wherever the focus is in it. */
+    readonly menuOpen: boolean;
+}
+
 /**
- * A single key is a field's own; a `Mod` key is a field's only where the user writes. Nothing runs from inside a layer
- * that keeps the keys to itself (`data-no-commands`: the new issue's capture, over a list whose keys would act on
- * the items behind it), nor from an open menu, which would stay open over wherever the key went. A single key acting
- * on a subject doesn't run from what Tab focused outside the list (`data-tab-focus`): the keyboard isn't on the subject.
+ * In a field — a one-line field, a text area, rich text, the open command menu — a key is the field's whenever it could
+ * be typing or editing ({@link couldBeTyped}, commands D15); any other `Mod` key runs from there. Nothing runs from
+ * inside a layer that keeps the keys to itself (`data-no-commands`: the new issue's capture, over a list whose keys
+ * would act on the items behind it), nor from an open dropdown menu, which would stay open over wherever the key went.
+ * Enter and Space are a focused button's, link's or summary's own (commands D4). A single key acting on a subject
+ * doesn't run from what Tab focused outside the list (`data-tab-focus`): the keyboard isn't on the subject. A screen's
+ * key (one with a place but `app`) doesn't run while a layer covers the screen (`isScreenCovered`; the command menu
+ * closes as the key runs, so it does not count), and its Escape not while a picker, menu or tooltip is open
+ * (`isLayerOpen`): that Escape closes it.
  */
-function isFreeTarget(target: EventTarget | null, command: Command) {
+function isFreeTarget({ target, command, key, menuOpen }: IsFreeTargetParams) {
     if (target instanceof Element && target.closest('[data-no-commands], [role="menu"]') !== null) {
         return false;
     }
 
-    if (command.key?.includes('Mod+')) {
-        return !(target instanceof Element && target.closest(WRITING) !== null);
-    }
-
-    if (target instanceof Element && target.closest('[data-tab-focus]') !== null && actsOnSubject(command)) {
+    const screen = command.place !== 'app';
+    if (screen && (isScreenCovered({ exceptCommandMenu: true }) || (key === 'Escape' && isLayerOpen()))) {
         return false;
     }
 
-    return !isEditableTarget(target);
+    if ((key === 'Enter' || key === 'Space') && isActivatableTarget(target)) {
+        return false;
+    }
+
+    if (menuOpen || isEditableTarget(target)) {
+        return !couldBeTyped(key);
+    }
+
+    if (key.includes('Mod+')) {
+        return true;
+    }
+
+    return !(target instanceof Element && target.closest('[data-tab-focus]') !== null && actsOnSubject(command));
 }
 
 /** On the selection, the opened item or a list's selected row; other actions of a view are about the view. */

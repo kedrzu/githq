@@ -13,6 +13,73 @@
 @import '@fontsource/jetbrains-mono/500.css';
 @import '@fontsource/jetbrains-mono/600.css';
 @import '@fontsource/jetbrains-mono/700.css';
+// The fonts a person may pick in Settings (`typography/typographyCatalog.ts`): `latin` and `latin-ext` only, in the
+// weights the Inter and JetBrains Mono imports above have (Monaspace and Commit Mono ship `latin` alone). A browser
+// downloads a face only once text uses it, so the faces of a font nobody picked cost these rules and no file.
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-600.css';
+@import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
+@import '@fontsource/atkinson-hyperlegible-next/latin-ext-400.css';
+@import '@fontsource/atkinson-hyperlegible-next/latin-500.css';
+@import '@fontsource/atkinson-hyperlegible-next/latin-ext-500.css';
+@import '@fontsource/atkinson-hyperlegible-next/latin-600.css';
+@import '@fontsource/atkinson-hyperlegible-next/latin-ext-600.css';
+@import '@fontsource/source-sans-3/latin-400.css';
+@import '@fontsource/source-sans-3/latin-ext-400.css';
+@import '@fontsource/source-sans-3/latin-500.css';
+@import '@fontsource/source-sans-3/latin-ext-500.css';
+@import '@fontsource/source-sans-3/latin-600.css';
+@import '@fontsource/source-sans-3/latin-ext-600.css';
+@import '@fontsource/literata/latin-400.css';
+@import '@fontsource/literata/latin-ext-400.css';
+@import '@fontsource/literata/latin-500.css';
+@import '@fontsource/literata/latin-ext-500.css';
+@import '@fontsource/literata/latin-600.css';
+@import '@fontsource/literata/latin-ext-600.css';
+@import '@fontsource/monaspace-neon/latin-400.css';
+@import '@fontsource/monaspace-neon/latin-500.css';
+@import '@fontsource/monaspace-neon/latin-600.css';
+@import '@fontsource/monaspace-neon/latin-700.css';
+@import '@fontsource/monaspace-argon/latin-400.css';
+@import '@fontsource/monaspace-argon/latin-500.css';
+@import '@fontsource/monaspace-argon/latin-600.css';
+@import '@fontsource/monaspace-argon/latin-700.css';
+@import '@fontsource/monaspace-xenon/latin-400.css';
+@import '@fontsource/monaspace-xenon/latin-500.css';
+@import '@fontsource/monaspace-xenon/latin-600.css';
+@import '@fontsource/monaspace-xenon/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-ext-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-ext-600.css';
+@import '@fontsource/ibm-plex-mono/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-ext-700.css';
+@import '@fontsource/fira-code/latin-400.css';
+@import '@fontsource/fira-code/latin-ext-400.css';
+@import '@fontsource/fira-code/latin-500.css';
+@import '@fontsource/fira-code/latin-ext-500.css';
+@import '@fontsource/fira-code/latin-600.css';
+@import '@fontsource/fira-code/latin-ext-600.css';
+@import '@fontsource/fira-code/latin-700.css';
+@import '@fontsource/fira-code/latin-ext-700.css';
+@import '@fontsource/geist-mono/latin-400.css';
+@import '@fontsource/geist-mono/latin-ext-400.css';
+@import '@fontsource/geist-mono/latin-500.css';
+@import '@fontsource/geist-mono/latin-ext-500.css';
+@import '@fontsource/geist-mono/latin-600.css';
+@import '@fontsource/geist-mono/latin-ext-600.css';
+@import '@fontsource/geist-mono/latin-700.css';
+@import '@fontsource/geist-mono/latin-ext-700.css';
+@import '@fontsource/commit-mono/latin-400.css';
+@import '@fontsource/commit-mono/latin-500.css';
+@import '@fontsource/commit-mono/latin-600.css';
+@import '@fontsource/commit-mono/latin-700.css';
 
 *,
 *::before,
@@ -27,14 +94,36 @@ html {
 
 // `Reveal` (`@nzyme/vue`) animates by this. By hand, not through the `motion` mixin, which can't target `html` itself. Off,
 // it opens at once; on, 100 ms because `Reveal` delays its fade by half its duration, which makes 150 ms in total
-// (`$motion-open`).
+// (`$motion-open`). `MotionList` (`TransitionList` from `@nzyme/vue-transitions`) by the other; off, it isn't a
+// transition at all.
 html {
     --reveal-duration: 0s;
+    --transition-list-duration: 0s;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     html[data-motion='on'] {
         --reveal-duration: 100ms;
+        --transition-list-duration: #{$motion-open};
+    }
+}
+
+// Every colour change fades for `$motion-color` instead of jumping, by the `motion` mixin's gate written by hand (a global
+// sheet has no `:global`). At zero specificity (`:where`; at most (0,0,1) on a pseudo-element), so a component's own
+// `transition` wins, and whatever it lists is all that transitions there. Not the focus ring (`outline`) or a selection's
+// outline (`box-shadow`): where you are shows at once. Nor a field's focus border: gaining focus is instant, losing it
+// fades.
+@media (prefers-reduced-motion: no-preference) {
+    :where(html[data-motion='on'] *),
+    :where(html[data-motion='on'] *)::before,
+    :where(html[data-motion='on'] *)::after {
+        transition-timing-function: ease-out;
+        transition-duration: $motion-color;
+        transition-property: color, background-color, border-color, fill, stroke, text-decoration-color;
+    }
+
+    :where(html[data-motion='on'] :focus-visible) {
+        transition: none;
     }
 }
 
@@ -52,6 +141,27 @@ html {
     from {
         opacity: 0;
         translate: var(--motion-slide-x, 0) var(--motion-slide-y, 0);
+    }
+}
+
+// An overlay leaving: a phone's sheet's dim (`Dialog`).
+@keyframes motion-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+// A phone's sheet sliding in from fully off its edge and back out, named in `--motion-sheet-from` (`Dialog`). Two names,
+// because reka's `Presence` waits for a closing animation only when the name changes.
+@keyframes motion-sheet-in {
+    from {
+        translate: var(--motion-sheet-from);
+    }
+}
+
+@keyframes motion-sheet-out {
+    to {
+        translate: var(--motion-sheet-from);
     }
 }
 

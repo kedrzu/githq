@@ -1,4 +1,4 @@
-<!-- An opened workflow (actions D15, W30–W33, W42): the same view in the panel beside the screen or full screen. The header (`ItemHeader`) names it — its state's icon, the repository and the workflow — and holds the way through the list it was opened from (`⇧K`/`⇧J`), the other arrangement (`⇧Enter`), GitHub (`O`) and close (`Esc`). Under it the workflow's name, how it stands ("Broken on main" for 3h · last passed yesterday in #4812) and, when asked to offer it and the file has `workflow_dispatch`, "Run workflow…" at the heading's right. Its width below the header decides the layout, not the arrangement: from 1000px on a page, 1300px in the panel (as an issue's, `TWO_COLUMNS_WIDTH`), the runs (`WorkflowRuns`) beside the details (`WorkflowDetails`) at the right, their edge dragged or moved by the arrow keys from 320 to 640px, the width kept on this device (`ColumnSplit`); narrower, the tabs Runs and Details, the chosen one kept for the next workflow until the app reloads. The page fills the width: a list, not a text to read. Full screen, `j`/`k` walk the runs and `↵` opens one, `⇧J`/`⇧K` step to the next workflow, `F` opens its latest failure, and a key bar at the bottom says so; in the panel the list beside it keeps `j`/`k`. -->
+<!-- An opened workflow (actions D15, W30–W33, W42): the same view in the panel beside the screen or full screen. The header (`ItemHeader`) names it — its state's icon, the repository and the workflow — and holds the way through the list it was opened from (`⇧K`/`⇧J`), the other arrangement (`⇧Enter`), GitHub (`O`) and close (`Esc`). Under it the workflow's name, how it stands ("Broken on main" for 3h · last passed yesterday in #4812) and, when asked to offer it and the file has `workflow_dispatch`, "Run workflow" at the heading's right. Its width below the header decides the layout, not the arrangement: from 1000px on a page, 1300px in the panel (as an issue's, `TWO_COLUMNS_WIDTH`), the runs (`WorkflowRuns`) beside the details (`WorkflowDetails`) at the right, their edge dragged or moved by the arrow keys from 320 to 640px, the width kept on this device (`ColumnSplit`); narrower, the tabs Runs and Details, the chosen one kept for the next workflow until the app reloads. The page fills the width: a list, not a text to read. Full screen, `j`/`k` walk the runs and `↵` opens one, `⇧J`/`⇧K` step to the next workflow, `F` opens its latest failure, and a key bar at the bottom says so; in the panel the list beside it keeps `j`/`k`. -->
 <script lang="ts">
 import { shallowRef } from 'vue';
 
@@ -18,6 +18,9 @@ import type { LucideIcon } from 'lucide-vue-next';
 import { CircleCheck, CircleDashed, CircleSlash, CircleX, GitPullRequest, Play } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
+import { bindCommand } from '@/commands/bindCommand.js';
+import { closeItem, next, open, openLatestFailure, openOnGitHub, previous } from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import { useCommands } from '@/commands/useCommands.js';
 import Button from '@/components/Button.vue';
 import ColumnSplit from '@/components/ColumnSplit.vue';
@@ -63,11 +66,11 @@ const props = withDefaults(
     latestFailure: GitHubWorkflowRun | null;
     /** Where Escape goes from full screen, for the key bar to say: back to the panel, or to the list. */
     escapeTo?: 'panel' | 'list';
-    /** "Run workflow…" is offered for a workflow whose file has `workflow_dispatch`. */
+    /** "Run workflow" is offered for a workflow whose file has `workflow_dispatch`. */
     offerRun?: boolean;
     /** The command menu offers "Disable workflow" or "Enable workflow", which the details say. */
     offerToggle?: boolean;
-    /** The user may re-run and cancel the repository's runs: the command menu offers it for the run under the cursor. */
+    /** The user may re-run and cancel the repository's runs: each run's row and, for the run under the cursor, the command menu offer it. */
     canChangeRuns?: boolean;
     /** Epoch ms the ages are counted to. */
     now: number;
@@ -88,14 +91,13 @@ const emit = defineEmits<{
   readMore: [];
   groupBy: [groupBy: WorkflowRunsGroupBy];
   runWorkflow: [];
+  rerun: [run: GitHubWorkflowRun];
   rerunAll: [run: GitHubWorkflowRun];
   cancel: [run: GitHubWorkflowRun];
 }>();
 
 /** The details' column: 400 px by default, dragged from 320 to 640 px. */
 const DETAILS_WIDTH = { key: 'workflowDetails', default: 400, min: 320, max: 640 };
-/** The keys that step to the next or previous workflow: `j`/`k` are the runs'. */
-const STEP_KEYS = { previous: 'Shift+K', next: 'Shift+J' };
 
 const t = useTranslate();
 const browser = useService(Browser);
@@ -170,74 +172,55 @@ const standing = computed((): Standing => {
       return assertNever(state.state);
   }
 });
-const hints = computed(() => [
-  { id: 'run', keys: ['J', 'K'], label: t(l.hintRun) },
-  { id: 'workflow', keys: [STEP_KEYS.next, STEP_KEYS.previous], label: t(l.hintWorkflow) },
-  { id: 'open', keys: ['Enter'], label: t(l.hintOpenRun) },
-  ...(props.latestFailure ? [{ id: 'failure', keys: ['F'], label: t(l.hintLatestFailure) }] : []),
-  { id: 'escape', keys: ['Escape'], label: props.escapeTo === 'panel' ? t(l.backToPanel) : t(l.backToList) },
-]);
 
 // `⇧K`/`⇧J` step through the list it was opened from; Escape closes it.
 const keys = useItemKeys({
+  place: 'workflow',
   arrangement: () => props.arrangement,
-  stepKeys: STEP_KEYS,
+  closesToPanel: () => props.escapeTo === 'panel',
   close: () => emit('close'),
   arrange: arrangement => emit('arrange', arrangement),
-  openOnGitHub: () => browser.openInNewTab(props.state.workflow.htmlUrl),
   previous: () => emit('previous'),
   next: () => emit('next'),
 });
+
+const hints = computed(() => [
+  { id: 'run', keys: [keyOf(next), keyOf(previous)], label: t(l.hintRun) },
+  { id: 'workflow', keys: [keys.stepKeys.next, keys.stepKeys.previous], label: t(l.hintWorkflow) },
+  { id: 'open', keys: [keyOf(open)], label: t(l.hintOpenRun) },
+  ...(props.latestFailure ? [{ id: 'failure', keys: [keyOf(openLatestFailure)], label: t(l.hintLatestFailure) }] : []),
+  { id: 'escape', keys: [keyOf(closeItem)], label: props.escapeTo === 'panel' ? t(l.backToPanel) : t(l.backToList) },
+]);
 
 useCommands(() => {
   const { commands } = keys;
   return [
     commands.next,
     commands.previous,
-    // Run by the runs' own selection (`WorkflowRuns`), listed in the help sheet.
-    {
-      id: 'workflow.nextRun',
-      title: t(l.nextRun),
-      section: 'item',
-      key: 'J',
-      otherKeys: ['ArrowDown'],
-      menu: false,
-      when: () => page.value && showsRuns.value,
-    },
-    {
-      id: 'workflow.previousRun',
-      title: t(l.previousRun),
-      section: 'item',
-      key: 'K',
-      otherKeys: ['ArrowUp'],
-      menu: false,
-      when: () => page.value && showsRuns.value,
-    },
-    {
-      id: 'workflow.openRun',
-      title: t(l.openRun),
-      section: 'item',
-      key: 'Enter',
-      menu: false,
-      when: () => page.value && showsRuns.value,
-    },
+    // `J`/`K` and Enter are the runs' own (`WorkflowRuns`), full screen.
     // In the panel the list beside it owns `F`, for the workflow under its cursor.
-    {
-      id: 'workflow.openLatestFailure',
-      title: t(l.openLatestFailure),
-      section: 'item',
-      key: 'F',
-      icon: CircleX,
-      when: () => page.value && props.latestFailure !== null,
-      run: () => {
-        if (props.latestFailure) {
-          emit('openRun', props.latestFailure);
-        }
+    bindCommand(
+      openLatestFailure,
+      {
+        place: 'workflow',
+        section: 'item',
+        when: () => page.value && props.latestFailure !== null,
+        run: () => {
+          if (props.latestFailure) {
+            emit('openRun', props.latestFailure);
+          }
+        },
       },
-    },
+      t,
+    ),
     commands.close,
-    commands.openOnGitHub,
-    ...(commands.arrange ? [commands.arrange] : []),
+    bindCommand(
+      openOnGitHub,
+      { place: 'workflow', section: 'item', run: () => browser.openInNewTab(props.state.workflow.htmlUrl) },
+      t,
+    ),
+    commands.closeFullScreen,
+    ...(commands.openFullScreen ? [commands.openFullScreen] : []),
   ];
 });
 
@@ -341,7 +324,7 @@ interface Standing {
             </div>
             <Button
               v-if="canRun"
-              variant="outline"
+              variant="secondary"
               size="sm"
               :icon="Play"
               @click="emit('runWorkflow')"
@@ -374,6 +357,7 @@ interface Standing {
             @group-by="emit('groupBy', $event)"
             @read-more="emit('readMore')"
             @open-run="emit('openRun', $event)"
+            @rerun="emit('rerun', $event)"
             @rerun-all="emit('rerunAll', $event)"
             @cancel="emit('cancel', $event)"
           />

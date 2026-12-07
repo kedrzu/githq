@@ -4,7 +4,13 @@ import { stringifyQuery } from 'vue-router';
 
 import { OAUTH_CALLBACK_PATH } from '@githq/github/oauth.js';
 
-import { HOME_PATH, SIGN_IN_PATH, TRACKING_CHOICE_PATH } from '@/auth/routeAccess.js';
+import {
+    AUTH_DESKTOP_PATH,
+    HOME_PATH,
+    ORGANIZATION_APP_PATH,
+    SIGN_IN_PATH,
+    TRACKING_CHOICE_PATH,
+} from '@/auth/routeAccess.js';
 import { COMMIT_PAGE_PATH } from '@/commits/commitRoutes.js';
 import HomePage from '@/home/HomePage.vue';
 import { DOWNLOAD_PATH } from '@/landing/desktopBuilds.js';
@@ -30,7 +36,7 @@ import { WORKFLOW_PAGE_PATH } from '@/workflows/workflowRoutes.js';
 // the build if any exist). Who may open each one is its `meta.auth` (`auth/routeAccess.ts`); the app's screens
 // sit in the shell (`meta.layout: 'shell'`, `layouts/shell.vue`).
 //
-// Every address but `/download` is GitHub's: swap the host and the same thing opens on github.com, and the other way round. The
+// Every address but `/download`, `/auth/organization-app` and `/auth/desktop` is GitHub's: swap the host and the same thing opens on github.com, and the other way round. The
 // app's own pages sit under first segments GitHub reserves (`/settings/…`), so none is ever an owner's
 // or a repository's address, and an address githq does not show is handed off to github.com
 // (`shell/GitHubHandOffPage.vue`). A static first segment outranks a parameter, so `/orgs/acme` is never taken
@@ -129,12 +135,13 @@ function* getRoutes(): Generator<RouteRecordRaw> {
         meta: { auth: 'signedIn', firstSignIn: 'choose' },
     };
     // Settings, one screen (D15), its section in `?tab=`. The address tracking used to have settles on it, so an
-    // old link never hands off to github.com.
+    // old link never hands off to github.com. On a phone each of its screens draws its own top bar (`ownTopBar`), with
+    // back (mobile D33).
     yield {
         path: SETTINGS_PATH,
         name: 'settings',
         component: () => import('@/settings/SettingsPage.vue'),
-        meta: { auth: 'signedIn', layout: 'shell' },
+        meta: { auth: 'signedIn', layout: 'shell', ownTopBar: true },
     };
     yield {
         path: `${SETTINGS_PATH}/tracking`,
@@ -158,7 +165,7 @@ function* getRoutes(): Generator<RouteRecordRaw> {
             path,
             name,
             component: () => import('@/workflows/WorkflowRunPage.vue'),
-            meta: { auth: 'signedIn', layout: 'shell', key: getWorkflowRunKey, gitHubScreen: true },
+            meta: { auth: 'signedIn', layout: 'shell', key: getWorkflowRunKey, itemPage: 'run', gitHubScreen: true },
         };
     }
     // A workflow on a page of its own (actions D15), at GitHub's address of it; a static segment outranks the
@@ -204,33 +211,59 @@ function* getRoutes(): Generator<RouteRecordRaw> {
     // A tracked repository's and project's settings (T16, T17), inside Settings, at GitHub's own addresses of their
     // settings — so the same address opens them on github.com. The static last segment outranks the hand-off of a
     // repository's other pages (`/owner/name/:path`) and of `/orgs/…`, `/users/…`; one not tracked settles on its
-    // section of Settings (the page does, once the kept settings are read).
+    // section of Settings (the page does, once the kept settings are read). On a phone each draws its own top bar.
     yield {
         path: REPOSITORY_SETTINGS_PATH,
         name: 'repository-settings',
         component: () => import('@/settings/RepositorySettingsPage.vue'),
-        meta: { auth: 'signedIn', layout: 'shell' },
+        meta: { auth: 'signedIn', layout: 'shell', ownTopBar: true },
     };
     for (const [index, path] of PROJECT_SETTINGS_PATHS.entries()) {
         yield {
             path,
             name: index === 0 ? 'project-org-settings' : 'project-user-settings',
             component: () => import('@/settings/ProjectSettingsPage.vue'),
-            meta: { auth: 'signedIn', layout: 'shell' },
+            meta: { auth: 'signedIn', layout: 'shell', ownTopBar: true },
         };
     }
-    // GitHub's sign-in address leads home — the landing page, or the app signed in — keeping where to go after
-    // signing in (`next`, GitHub's `return_to`) and why the last sign-in failed.
-    yield {
-        path: SIGN_IN_PATH,
-        redirect: getSignInRedirect,
-    };
+    // GitHub's sign-in address. On the web the Sign in page (G32–G35), for signed-out visitors; the desktop app's
+    // sign-in is its signed-out home, so there it leads home keeping where to go after signing in (`next`, GitHub's
+    // `return_to`) and why the last sign-in failed.
+    if (__DESKTOP__) {
+        yield {
+            path: SIGN_IN_PATH,
+            redirect: getDesktopSignInRedirect,
+        };
+    } else {
+        yield {
+            path: SIGN_IN_PATH,
+            name: 'sign-in',
+            component: () => import('@/auth/SignInPage.vue'),
+            meta: { auth: 'signedOut' },
+        };
+    }
     // Where GitHub sends the browser back; open to everyone, it finishes the sign-in itself.
     yield {
         path: OAUTH_CALLBACK_PATH,
         name: 'auth-callback',
         component: () => import('@/auth/AuthCallbackPage.vue'),
     };
+    // Signing in through the user's organization's own OAuth App (G20–G31), on the web and the desktop; open to everyone:
+    // signed in, it says through which app. A static path, so it is never handed off to github.com.
+    yield {
+        path: ORGANIZATION_APP_PATH,
+        name: 'organization-app',
+        component: () => import('@/auth/OrganizationAppPage.vue'),
+    };
+    // Where the desktop app's sign-in sends the system browser once GitHub came back to it (G36–G38); open to everyone,
+    // signed in or not. A static path, ahead of `/auth`'s hand-off to github.com. The desktop app never opens it.
+    if (!__DESKTOP__) {
+        yield {
+            path: AUTH_DESKTOP_PATH,
+            name: 'desktop-sign-in-done',
+            component: () => import('@/auth/DesktopSignInDonePage.vue'),
+        };
+    }
     // GitHub's own pages githq does not show, and any other address it does not know (a profile, a repository's
     // code), hand off to the same address on github.com — signed out too.
     for (const segment of GITHUB_RESERVED_SEGMENTS) {
@@ -259,7 +292,10 @@ function getWorkflowRunKey(to: RouteLocation) {
     return `workflow-run:${getRouteNameWithOwner(to)}:${String(to.params.run)}`;
 }
 
-function getSignInRedirect(to: RouteLocation): RouteLocationRaw {
+/**
+ * The desktop app's `/login`: home, its sign-in, keeping where to go after signing in and why the last sign-in failed.
+ */
+export function getDesktopSignInRedirect(to: RouteLocation): RouteLocationRaw {
     const query: LocationQueryRaw = {};
     for (const key of ['next', 'return_to', 'failed']) {
         const value = to.query[key];

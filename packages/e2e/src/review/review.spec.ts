@@ -264,8 +264,8 @@ test('a line being read stays where it is through a layout switch', async ({ pag
     await page.goto(REVIEW_ADDRESS);
     await expect(review.code('new 0')).toHaveCount(1);
 
-    await review.diff.hover();
-    await page.mouse.wheel(0, 2000);
+    // Not `mouse.wheel`: its event may wait for a frame nothing else asks for, leaving the diff unscrolled.
+    await review.diff.evaluate(diff => diff.scrollBy(0, 2000));
     await expect(review.code('new 0')).toHaveCount(0);
     const before = await review.topLine('new ');
 
@@ -638,8 +638,8 @@ test("C on a thread takes the thread's own line; a scroll keeping the thread on 
     await expect(review.focusedThread).toContainText('Look here');
 
     // Up by more than half a screen, which ends N's hold: the thread a quarter down is still on screen, the cursor on it.
-    await review.diff.evaluate(element => element.scrollBy(0, -(element.clientHeight / 2 + 40)));
-    await expect(review.thread('Look here')).toBeInViewport();
+    await review.diff.evaluate(element => element.scrollBy(0, -(element.clientHeight / 2 + 8)));
+    await expect(review.thread('Look here')).toBeInViewport({ ratio: 1 });
     await expect(review.focusedThread).toContainText('Look here');
     await expect(review.currentFileRow).toContainText('threaded.ts');
 
@@ -817,7 +817,7 @@ test('V with viewed files hidden brings the next file to the top of the screen, 
     await page.keyboard.press('v');
     await expect(page.getByRole('heading', { name: 'All 2 files viewed' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Next: #/u })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Submit review…' }).click();
+    await page.getByRole('button', { name: 'Submit review' }).click();
     await expect(review.submitDialog).toBeVisible();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Show viewed files' }).click();

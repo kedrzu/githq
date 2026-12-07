@@ -1,10 +1,13 @@
 import { LanguageContext } from '@nzyme/i18n/LanguageContext.js';
+import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { createContainer } from '@nzyme/vue-ioc/createContainer.js';
 import { IocPlugin } from '@nzyme/vue-ioc/IocPlugin.js';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createApp, defineComponent, h, ref } from 'vue';
 
+import { bindCommand } from '@/commands/bindCommand.js';
+import { defineAppCommand } from '@/commands/defineAppCommand.js';
 import { useCommands } from '@/commands/useCommands.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { Browser } from '@/services/Browser.js';
@@ -17,13 +20,20 @@ import { PendingUntracks } from './PendingUntracks.js';
 import { TrackingStore } from './TrackingStore.js';
 import TrackProjectsDialog from './TrackProjectsDialog.vue';
 
+/**
+ * The screen's keys behind the dialog (`A`, `1`, Backspace), each on a test definition. Offered app-wide, so a layer over
+ * the screen doesn't hold them back: only the dialog keeping its keys does.
+ */
+const SCREEN_KEYS = ['A', '1', 'Backspace'].map(key =>
+    defineAppCommand({ id: `screen.${key}`, title: () => key, key, places: ['app'] }),
+);
+
 /** How the dialog is opened. */
 interface OpenParams {
     /** Tracked by the time it opens, as `owner/number`. */
     readonly tracked?: readonly string[];
     /** Pending untrack by the time it opens, as `owner/number`. */
     readonly pending?: readonly string[];
-    readonly owner?: string;
     readonly search?: string;
     readonly github?: Partial<AnswerTrackingCandidatesOptions>;
     readonly screenKey?: () => void;
@@ -259,14 +269,9 @@ test('⌘↵ with nothing picked neither tracks nor closes', async () => {
     await expect.element(dialog()).toBeInTheDocument();
 });
 
-test('it opens on an owner (Track more); the hidden one explains itself', async () => {
-    await open({ tracked: [], owner: 'fitloop' });
+test('the owner hiding its projects explains itself', async () => {
+    await open({ tracked: [] });
 
-    await expect.element(owner('fitloop')).toBeChecked();
-    await expect.element(dialog().getByRole('heading', { name: 'mlaine', exact: true })).not.toBeInTheDocument();
-    await expect.element(row('Bug triage')).toBeInTheDocument();
-
-    await userEvent.click(owner('All owners'));
     await userEvent.click(dialog().getByRole('button', { name: 'Why, and how to fix' }));
     await expect.element(owner('acme-health')).toBeChecked();
     await expect
@@ -381,19 +386,15 @@ async function open(params: OpenParams) {
     const app = createApp(
         defineComponent({
             setup() {
+                const t = useTranslate();
                 useCommands(() =>
-                    ['A', '1', 'Backspace'].map(key => ({
-                        id: `screen.${key}`,
-                        title: key,
-                        section: 'view',
-                        key,
-                        run: () => params.screenKey?.(),
-                    })),
+                    SCREEN_KEYS.map(definition =>
+                        bindCommand(definition, { section: 'view', run: () => params.screenKey?.() }, t),
+                    ),
                 );
                 return () =>
                     h(TrackProjectsDialog, {
                         open: opened.value,
-                        owner: params.owner,
                         search: params.search,
                         'onUpdate:open': value => {
                             opened.value = value;

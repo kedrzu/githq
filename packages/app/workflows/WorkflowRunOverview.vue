@@ -1,10 +1,10 @@
-<!-- A run's overview on its page (actions W34), where a run with nothing failed opens: how it ended and how long it took ("Succeeded in 3m 54s"), how its jobs stand ("All 7 jobs passed."), its jobs over time — a bar per job from when it started to when it completed, against the first start and the last end, a running one to now — and about the run: who started it with what event on which ref, its commit, which attempt it is. No artifacts and no environment (actions D16). -->
+<!-- A run's overview on its page (actions W34), where a run with nothing failed opens: how it ended and how long it took ("Succeeded in 3m 54s"), how its jobs stand ("All 7 jobs passed."), its jobs over time — a bar per job from when it started to when it completed, against the first start and the last end, a running one to now, how long each took right after its bar (W61). What the run is and who started it the run's column says beside it (W61), so the overview doesn't repeat it. No artifacts and no environment (actions D16). -->
 <script lang="ts" setup>
 import type { GitHubWorkflowRunDetail } from '@githq/github/rest/getWorkflowRun.js';
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { CircleCheck, CircleSlash, CircleX, GitCommitHorizontal, Loader, RotateCcw, User } from 'lucide-vue-next';
+import { CircleCheck, CircleSlash, CircleX, Loader } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import { formatDuration } from '@/utils/formatDuration.js';
@@ -24,7 +24,6 @@ const props = defineProps<{
   now: number;
 }>();
 
-const SHORT_SHA = 7;
 const MARK_ICONS = { failed: CircleX, passed: CircleCheck, running: Loader, none: CircleSlash } as const;
 
 const t = useTranslate();
@@ -69,17 +68,6 @@ const sentence = computed(() => {
   return t(l.countsSentence, { counts: parts.filter(part => part !== null).join(' · ') });
 });
 const timeline = computed(() => getJobTimeline(props.jobs, props.now));
-const startedBy = computed(() => {
-  const { run } = props;
-  if (!run?.actor) {
-    return null;
-  }
-
-  return run.headBranch === null
-    ? t(l.startedByNoRef, { actor: run.actor.login, event: run.event })
-    : t(l.startedByValue, { actor: run.actor.login, event: run.event, ref: run.headBranch });
-});
-const commitTitle = computed(() => props.run?.headCommitMessage?.split('\n')[0] ?? props.run?.displayTitle ?? '');
 </script>
 
 <template>
@@ -112,7 +100,7 @@ const commitTitle = computed(() => props.run?.headCommitMessage?.split('\n')[0] 
         v-for="bar in timeline"
         :key="bar.job.id"
         :class="css.workflowRunOverview_bar"
-        :data-mark="getJobMark(bar.job)"
+        :data-mark="getJobMark(bar.job, run?.conclusion)"
       >
         <span :class="css.workflowRunOverview_barName">{{ bar.job.name }}</span>
         <span
@@ -121,7 +109,10 @@ const commitTitle = computed(() => props.run?.headCommitMessage?.split('\n')[0] 
         >
           <span
             v-if="bar.ms !== null"
-            :class="[css.workflowRunOverview_fill, css[`workflowRunOverview_fill_${getJobMark(bar.job)}`]]"
+            :class="[
+              css.workflowRunOverview_fill,
+              css[`workflowRunOverview_fill_${getJobMark(bar.job, run?.conclusion)}`],
+            ]"
             :style="{ left: `${bar.offset * 100}%`, width: `${bar.length * 100}%` }"
           />
         </span>
@@ -130,48 +121,13 @@ const commitTitle = computed(() => props.run?.headCommitMessage?.split('\n')[0] 
         }}</span>
       </li>
     </ol>
-
-    <template v-if="run">
-      <h3 :class="css.workflowRunOverview_title">{{ t(l.aboutRun) }}</h3>
-      <dl :class="css.workflowRunOverview_facts">
-        <template v-if="startedBy">
-          <dt :class="css.workflowRunOverview_term">{{ t(l.startedBy) }}</dt>
-          <dd :class="css.workflowRunOverview_value">
-            <User
-              :class="css.workflowRunOverview_factIcon"
-              aria-hidden="true"
-            />
-            {{ startedBy }}
-          </dd>
-        </template>
-        <dt :class="css.workflowRunOverview_term">{{ t(l.commit) }}</dt>
-        <dd :class="css.workflowRunOverview_value">
-          <span :class="css.workflowRunOverview_commit">
-            <GitCommitHorizontal
-              :class="css.workflowRunOverview_factIcon"
-              aria-hidden="true"
-            />
-            <span :class="css.workflowRunOverview_sha">{{ run.headSha.slice(0, SHORT_SHA) }}</span>
-          </span>
-          <span :class="css.workflowRunOverview_commitTitle">{{ commitTitle }}</span>
-        </dd>
-        <dt :class="css.workflowRunOverview_term">{{ t(l.attempt) }}</dt>
-        <dd :class="css.workflowRunOverview_value">
-          <RotateCcw
-            :class="css.workflowRunOverview_factIcon"
-            aria-hidden="true"
-          />
-          {{ t(l.attemptValue, { attempt: run.runAttempt, count: run.runAttempt }) }}
-        </dd>
-      </dl>
-    </template>
   </section>
 </template>
 
 <style lang="scss" module="css">
-// The bars' column, after the jobs' names; the times follow the bars.
+// The bars' column, after the jobs' names; each time follows its bar (W61), not the far edge.
 $name-width: 160px;
-$time-width: 64px;
+$bar-width: 520px;
 
 .workflowRunOverview {
   display: flex;
@@ -241,7 +197,7 @@ $time-width: 64px;
 
 .workflowRunOverview_bar {
   display: grid;
-  grid-template-columns: $name-width minmax(0, 1fr) $time-width;
+  grid-template-columns: $name-width minmax(0, $bar-width) auto;
   gap: $spacing-12;
   align-items: center;
 }
@@ -287,52 +243,6 @@ $time-width: 64px;
   font-family: $font-family-mono;
   font-size: $font-size-2xs;
   color: $color-fg-dim;
-  text-align: right;
   white-space: nowrap;
-}
-
-.workflowRunOverview_facts {
-  display: grid;
-  grid-template-columns: $name-width minmax(0, 1fr);
-  gap: $spacing-10 $spacing-12;
-  margin: 0;
-  font-size: $font-size-sm;
-}
-
-.workflowRunOverview_term {
-  color: $color-fg-dim;
-}
-
-.workflowRunOverview_value {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $spacing-4 $spacing-8;
-  align-items: center;
-  min-width: 0;
-  margin: 0;
-  color: $color-fg;
-}
-
-.workflowRunOverview_commit {
-  display: inline-flex;
-  gap: $spacing-8;
-  align-items: center;
-}
-
-.workflowRunOverview_factIcon {
-  flex: none;
-  width: 13px;
-  height: 13px;
-  color: $color-fg-dim;
-}
-
-.workflowRunOverview_sha {
-  font-family: $font-family-mono;
-  font-size: $font-size-xs;
-}
-
-.workflowRunOverview_commitTitle {
-  flex-basis: 100%;
-  color: $color-fg-2;
 }
 </style>

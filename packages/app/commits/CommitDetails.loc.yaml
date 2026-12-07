@@ -4,8 +4,6 @@ previous:
   en: Previous commit
 next:
   en: Next commit
-openOnGitHub:
-  en: Open on GitHub
 close:
   en: Close the details
 notLoaded:
@@ -54,10 +52,6 @@ checksNotKnown:
   en: Checks not known yet
 noChecks:
   en: No checks
-failingCount:
-  en: '{count} failing'
-ofCount:
-  en: of {count}
 ciPassing:
   en: Passing
 ciFailing:

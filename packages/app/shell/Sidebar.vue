@@ -1,4 +1,4 @@
-<!-- The app's sidebar (D9): on top the logo and the collapse button, then search, "Draft reviews" with their count while there is any (code review D28; an amber pencil with a badge on the rail), "My work" and its groups with their counts — the same as the list's (D11), a group's blank while it is still arriving and the total until every group is in (first run and loading D14) — then "Broken workflows" with their total while any is known broken or its screen is open (actions W1: a red dot and count for a break under a day old, quiet ones after), and the tracked projects and repositories in the user's order — a private repository with a lock, a repository's icon marked when its workflows are broken (bright or quiet red) or not read yet (a hollow ring) — each with its open items once they are in, blank before (first run and loading D4: how far downloads are is the status bar's to say); a section with nothing in it is not drawn, and with nothing tracked at all a note and a link to Settings stand in their place. These lists scroll under the logo and search; the signed-in user, with their menu, stays at the very bottom — with an amber dot on the avatar while syncing the settings stopped. Expanded, or collapsed to a rail of icons — "Broken workflows" with its total in a badge — with a mark for each tracked project (tracked repositories are reached by ⌘K from there). Search opens the command menu (⌘K). Right-clicking a tracked project or repository opens its menu (`trackedMenu`); without one, the browser's own. On a link Tab focused, ↑/↓ move to the previous or next link, which holds the screen's keys back as it did (`useTabFocus`). In the macOS desktop app a strip along its top holds the window controls and moves the window, staying put above everything else. On a phone it is the places panel's content (`phone`, mobile D19): never the rail, its button closing the panel, no search, no "Draft reviews" nor "Broken workflows" nor a repository's workflow marker, each group of "my work" with an icon, rows a finger's height, and how fresh the app is (`status`) above the user. -->
+<!-- The app's sidebar (D9): on top the logo and the collapse button (⌘B, as its tooltip says), then search, "Draft reviews" with their count while there is any (code review D28; an amber pencil with a badge on the rail), "My work" and its groups with their counts — the same as the list's (D11), a group's blank while it is still arriving and the total until every group is in (first run and loading D14) — then "Broken workflows" with their total while any is known broken or its screen is open (actions W1: a red dot and count for a break under a day old, quiet ones after), and the tracked projects and repositories in the user's order — a private repository with a lock, a repository's icon marked when its workflows are broken (bright or quiet red) or not read yet (a hollow ring) — each with its open items once they are in, blank before (first run and loading D4: how far downloads are is the status bar's to say); the open place's row (`open`, also while one of its items is open) is the current one — its sections or saved views are the header's tabs (git-client D27); a section with nothing in it is not drawn, and with nothing tracked at all a note and a link to Settings stand in their place. These lists scroll under the logo and search; the signed-in user, with their menu, stays at the very bottom — with an amber dot on the avatar while syncing the settings stopped. Expanded, or collapsed to a rail of icons — "Broken workflows" with its total in a badge — with a mark for each tracked project (tracked repositories are reached by ⌘K from there). Search opens the command menu (⌘K). Expanded on a computer, a tracked project is dragged among the projects and a repository among the repositories into the user's order (`move`, D44, `useSortableRows`): the row moves under the pointer and the others make room, sliding while `animate`; nothing marks where it lands, and a click without a drag still goes to it. Right-clicking a tracked project or repository opens its menu (`trackedMenu`); without one, the browser's own. On a link Tab focused, ↑/↓ move to the previous or next link, which holds the screen's keys back as it did (`useTabFocus`). In the macOS desktop app a strip along its top holds the window controls and moves the window, staying put above everything else. On a phone it is the places panel's content (`phone`, mobile D19): never the rail, its button closing the panel, no search, no "Draft reviews" nor "Broken workflows" nor a repository's workflow marker, each group of "my work" with an icon, rows a finger's height, and how fresh the app is (`status`) above the user; there tapping a place with rows (`SidebarSubRows`, from `getChildren`: a repository's sections with their tabs' counts, a project's saved views) shows or hides them in place, sliding open and closed while `animate`, the panel staying open — the open place's shown to begin with, one place's at a time, its current row marked instead of the place's —, and tapping one of them goes there. -->
 <script lang="ts">
 import type { TrackedTarget } from '@/tracking/TrackingTypes.js';
 
@@ -27,6 +27,22 @@ export interface SidebarTrackedEntry {
   readonly isPrivate?: boolean;
   /** The marker on a repository's icon, of its workflows (actions W1); none when nothing there can be told. */
   readonly workflowMarker?: SidebarWorkflowMarker | null;
+  /**
+   * The place the screen is in (`getOpenPlace`), also while one of its items is open: its row is the current one, unless
+   * its rows show under it on a phone.
+   */
+  readonly open?: boolean;
+  /**
+   * It has rows under it (`getChildren` gives some): on a phone its row is a button showing or hiding them. Told by the
+   * shell, so the places panel doesn't work out every place's rows just to draw its row.
+   */
+  readonly expandable?: boolean;
+}
+
+/** Where a tracked project or repository dragged in the sidebar lands: right before or after another of its kind. */
+export interface SidebarMovePlace {
+  readonly anchor: TrackedTarget;
+  readonly side: 'before' | 'after';
 }
 
 /** The tracked projects and repositories, in the user's order. */
@@ -56,12 +72,15 @@ import {
   User,
   Workflow,
 } from 'lucide-vue-next';
-import { computed, useTemplateRef } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import Reveal from '@nzyme/vue/components/Reveal.vue';
+import { computed, ref, useCssModule, useTemplateRef } from 'vue';
+import { VueDraggable } from 'vue-draggable-plus';
+import { RouterLink } from 'vue-router';
 
 import type { Viewer } from '@/auth/AuthStore.js';
-import { APP_KEYS } from '@/commands/CommandRegistry.js';
+import { commandMenu, sidebar } from '@/commands/definitions/index.js';
 import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 import ContextMenu from '@/components/ContextMenu.vue';
 import IconButton from '@/components/IconButton.vue';
@@ -72,13 +91,15 @@ import { DRAFT_REVIEWS_PATH, getMyWorkGroupPath } from '@/myWork/myWorkRoutes.js
 import { SETTINGS_PATH } from '@/settings/settingsRoutes.js';
 import { MY_WORK_GROUPS } from '@/store/ItemStoreTypes.js';
 import type { MyWorkGroup } from '@/store/ItemStoreTypes.js';
-import { BROKEN_WORKFLOWS_PATH, REPOSITORY_SECTION_SEGMENTS } from '@/tracking/trackingRoutes.js';
+import { BROKEN_WORKFLOWS_PATH } from '@/tracking/trackingRoutes.js';
+import { useSortableRows } from '@/tracking/useSortableRows.js';
 import { isSingleKeyShortcut } from '@/utils/isSingleKeyShortcut.js';
 import { moveTabFocus } from '@/utils/useTabFocus.js';
 
 import AccountMenu from './AccountMenu.vue';
 import * as l from './Sidebar.loc.js';
-import type { SidebarBrokenWorkflows, SidebarMyWorkCounts } from './SidebarTypes.js';
+import SidebarSubRows from './SidebarSubRows.vue';
+import type { SidebarBrokenWorkflows, SidebarMyWorkCounts, SidebarSubEntry } from './SidebarTypes.js';
 
 const props = defineProps<{
   viewer: Viewer;
@@ -104,6 +125,16 @@ const props = defineProps<{
    * work" with its icon, rows a finger's height, and the `status` slot above the user.
    */
   phone?: boolean;
+  /**
+   * On a phone, the rows under a tracked project or repository — its sections or saved views —, asked for the place
+   * tapped open; none without it.
+   */
+  getChildren?: (target: TrackedTarget) => readonly SidebarSubEntry[];
+  /**
+   * The rows under a place slide open and closed (`Reveal`), and the rows make room for a dragged one by sliding: the
+   * app's animations on, and no reduced motion asked for.
+   */
+  animate?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -112,6 +143,8 @@ const emit = defineEmits<{
   /** "Search or jump to…": the command menu. */
   search: [];
   signOut: [];
+  /** A tracked project or repository was dragged to another place among its kind (D44). */
+  move: [target: TrackedTarget, place: SidebarMovePlace];
 }>();
 
 defineSlots<{
@@ -130,20 +163,67 @@ const GROUP_ICONS: Readonly<Record<MyWorkGroup, LucideIcon>> = {
 };
 
 const t = useTranslate();
-const route = useRoute();
+const css = useCssModule('css');
 const navRef = useTemplateRef<HTMLElement>('nav');
 
 const projects = computed(() => props.tracked?.projects ?? []);
 const repositories = computed(() => props.tracked?.repositories ?? []);
+const places = computed(() => [...projects.value, ...repositories.value]);
+const placeGroups = computed(() =>
+  [
+    { key: 'projects', heading: t(l.projects), entries: [...projects.value] },
+    { key: 'repositories', heading: t(l.repositories), entries: [...repositories.value] },
+  ].filter(group => group.entries.length > 0),
+);
 const rail = computed(() => props.collapsed && !props.phone);
 const nothingTracked = computed(() => projects.value.length === 0 && repositories.value.length === 0);
+// A row dropped elsewhere among its kind (D44); the store's new order comes back through `tracked`.
+const sortable = useSortableRows<SidebarTrackedEntry>({
+  animate: () => props.animate,
+  ghostClass: css.sidebar_dragged,
+  floatingClass: css.sidebar_floating,
+  move: (entry, place) => emit('move', entry.target, { anchor: place.anchor.target, side: place.side }),
+});
+/** On a phone, the place tapped open — the open one to begin with; it is this panel's own, gone once it closes. */
+const phoneExpandedKey = ref(props.phone ? (places.value.find(place => place.open)?.key ?? null) : null);
+/** On a phone, the one place tapped open, with its rows; none for a place without rows. */
+const expanded = computed(() => {
+  const { getChildren } = props;
+  if (!props.phone || !getChildren) {
+    return null;
+  }
 
-/** A repository's row is the current page on its view whichever section of it the address names (`/owner/name/issues`). */
-function isCurrentRepository(repository: SidebarTrackedEntry) {
-  return (
-    route.path === repository.to ||
-    Object.values(REPOSITORY_SECTION_SEGMENTS).some(segment => route.path === `${repository.to}/${segment}`)
-  );
+  const place = places.value.find(candidate => candidate.key === phoneExpandedKey.value);
+  const children = place ? getChildren(place.target) : [];
+  return place && children.length > 0 ? { key: place.key, children } : null;
+});
+
+/** A place's row is the current one while it is the open place with its rows hidden: expanded, its current row is. */
+function isPlaceCurrent(place: SidebarTrackedEntry) {
+  return place.open === true && expanded.value?.key !== place.key;
+}
+
+/**
+ * On a phone, a place with rows to show (`expandable`): tapping it shows or hides them in place, without going anywhere
+ * (the panel stays open); the others are links, as on a computer.
+ */
+function isPhoneExpandable(place: SidebarTrackedEntry) {
+  return props.phone && props.getChildren !== undefined && place.expandable === true;
+}
+
+/** A place's row: on a phone, with rows to show, a button showing or hiding them; else a link to its view. */
+function getPlaceBinding(place: SidebarTrackedEntry) {
+  return isPhoneExpandable(place)
+    ? {
+        type: 'button',
+        'aria-expanded': expanded.value?.key === place.key,
+        onClick: () => togglePlace(place.key),
+      }
+    : { to: place.to };
+}
+
+function togglePlace(key: string) {
+  phoneExpandedKey.value = phoneExpandedKey.value === key ? null : key;
 }
 
 function moveBetweenLinks(event: KeyboardEvent) {
@@ -223,8 +303,8 @@ function getProjectMark(title: string) {
           v-else
           :icon="PanelLeftClose"
           :label="t(l.collapse)"
-          :kbd="APP_KEYS.sidebar"
-          :keyshortcuts="APP_KEYS.sidebar"
+          :kbd="keyOf(sidebar)"
+          :keyshortcuts="formatAriaKeyShortcuts(keyOf(sidebar))"
           @click="emit('toggle')"
         />
       </div>
@@ -235,8 +315,8 @@ function getProjectMark(title: string) {
         variant="field"
         block
         :icon="Search"
-        :kbd="APP_KEYS.commandMenu"
-        :keyshortcuts="formatAriaKeyShortcuts(APP_KEYS.commandMenu)"
+        :kbd="keyOf(commandMenu)"
+        :keyshortcuts="formatAriaKeyShortcuts(keyOf(commandMenu))"
         @click="emit('search')"
       >
         {{ t(l.search) }}
@@ -314,84 +394,89 @@ function getProjectMark(title: string) {
           </li>
         </ul>
 
-        <template v-if="projects.length > 0">
-          <h2 :class="css.sidebar_section">{{ t(l.projects) }}</h2>
-          <ul :class="css.sidebar_list">
+        <template
+          v-for="group in placeGroups"
+          :key="group.key"
+        >
+          <h2 :class="css.sidebar_section">{{ group.heading }}</h2>
+          <!-- A list of its own (`group`): a project is never dropped among the repositories, nor the reverse. -->
+          <VueDraggable
+            :model-value="group.entries"
+            tag="ul"
+            :class="css.sidebar_list"
+            :group="group.key"
+            :disabled="phone"
+            v-bind="sortable.bind(group.key, group.entries)"
+          >
             <li
-              v-for="project in projects"
-              :key="project.key"
+              v-for="place in group.entries"
+              :key="place.key"
             >
               <ContextMenu :disabled="!$slots.trackedMenu">
-                <RouterLink
-                  :to="project.to"
-                  :class="css.sidebar_item"
-                  :active-class="css.sidebar_item_active"
+                <component
+                  :is="isPhoneExpandable(place) ? 'button' : RouterLink"
+                  v-bind="getPlaceBinding(place)"
+                  :class="[
+                    css.sidebar_item,
+                    isPlaceCurrent(place) && css.sidebar_item_active,
+                    expanded?.key === place.key && css.sidebar_item_open,
+                  ]"
+                  :aria-current="isPlaceCurrent(place) ? 'page' : undefined"
                 >
                   <SquareKanban
+                    v-if="place.target.kind === 'project'"
                     :class="css.sidebar_itemIcon"
                     aria-hidden="true"
                   />
-                  <span :class="css.sidebar_itemLabel">{{ project.label }}</span>
-                  <span :class="css.sidebar_count">{{ statusText(project.status) }}</span>
-                </RouterLink>
-                <template #content>
-                  <slot
-                    name="trackedMenu"
-                    :target="project.target"
-                  />
-                </template>
-              </ContextMenu>
-            </li>
-          </ul>
-        </template>
-
-        <template v-if="repositories.length > 0">
-          <h2 :class="css.sidebar_section">{{ t(l.repositories) }}</h2>
-          <ul :class="css.sidebar_list">
-            <li
-              v-for="repository in repositories"
-              :key="repository.key"
-            >
-              <ContextMenu :disabled="!$slots.trackedMenu">
-                <RouterLink
-                  :to="repository.to"
-                  :class="[css.sidebar_item, isCurrentRepository(repository) && css.sidebar_item_active]"
-                  :aria-current="isCurrentRepository(repository) ? 'page' : undefined"
-                >
-                  <span :class="css.sidebar_repositoryIcon">
+                  <span
+                    v-else
+                    :class="css.sidebar_repositoryIcon"
+                  >
                     <component
-                      :is="repository.isPrivate ? Lock : BookMarked"
+                      :is="place.isPrivate ? Lock : BookMarked"
                       :class="css.sidebar_itemIcon"
                       aria-hidden="true"
                     />
                     <span
-                      v-if="repository.workflowMarker && !phone"
-                      :class="[css.sidebar_marker, css[`sidebar_marker_${repository.workflowMarker}`]]"
+                      v-if="place.workflowMarker && !phone"
+                      :class="[css.sidebar_marker, css[`sidebar_marker_${place.workflowMarker}`]]"
                       tid="workflow-marker"
-                      :data-marker="repository.workflowMarker"
+                      :data-marker="place.workflowMarker"
                       aria-hidden="true"
                     />
                   </span>
                   <span :class="css.sidebar_itemLabel"
-                    >{{ repository.label
+                    >{{ place.label
                     }}<span
-                      v-if="!phone && (repository.workflowMarker === 'new' || repository.workflowMarker === 'settled')"
+                      v-if="!phone && (place.workflowMarker === 'new' || place.workflowMarker === 'settled')"
                       :class="css.sidebar_hidden"
                     >
                       · {{ t(l.workflowsBroken) }}</span
                     ></span
                   >
-                  <span :class="css.sidebar_count">{{ statusText(repository.status) }}</span>
-                </RouterLink>
+                  <span :class="css.sidebar_count">{{ statusText(place.status) }}</span>
+                </component>
                 <template #content>
                   <slot
                     name="trackedMenu"
-                    :target="repository.target"
+                    :target="place.target"
                   />
                 </template>
               </ContextMenu>
+              <!-- Collapsed, the rows are not on the page: nothing there to focus. -->
+              <Reveal v-if="animate">
+                <SidebarSubRows
+                  v-if="expanded?.key === place.key"
+                  key="rows"
+                  :entries="expanded.children"
+                />
+              </Reveal>
+              <SidebarSubRows
+                v-else-if="expanded?.key === place.key"
+                :entries="expanded.children"
+              />
             </li>
-          </ul>
+          </VueDraggable>
         </template>
 
         <div
@@ -433,19 +518,19 @@ function getProjectMark(title: string) {
       </div>
       <IconButton
         v-if="!railForced"
-        size="md"
+        size="rail"
         :icon="PanelLeftOpen"
         :label="t(l.expand)"
-        :kbd="APP_KEYS.sidebar"
-        :keyshortcuts="APP_KEYS.sidebar"
+        :kbd="keyOf(sidebar)"
+        :keyshortcuts="formatAriaKeyShortcuts(keyOf(sidebar))"
         @click="emit('toggle')"
       />
       <IconButton
-        size="md"
+        size="rail"
         :icon="Search"
         :label="t(l.search)"
-        :kbd="APP_KEYS.commandMenu"
-        :keyshortcuts="formatAriaKeyShortcuts(APP_KEYS.commandMenu)"
+        :kbd="keyOf(commandMenu)"
+        :keyshortcuts="formatAriaKeyShortcuts(keyOf(commandMenu))"
         @click="emit('search')"
       />
       <div :class="[css.sidebar_scroll, css.sidebar_scroll_rail]">
@@ -647,7 +732,8 @@ function getProjectMark(title: string) {
   gap: $spacing-8;
   align-items: center;
   justify-content: space-between;
-  padding: 6px $spacing-8;
+  // 34 px: 5 px above and below the `sm` 24 px collapse button.
+  padding: $spacing-5 $spacing-8;
   margin-bottom: $spacing-10;
 }
 
@@ -693,6 +779,15 @@ function getProjectMark(title: string) {
   @include nav-row;
 }
 
+// A place on a phone showing or hiding its rows: a button drawn as the links are.
+:where(button).sidebar_item {
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
 .sidebar_itemLabel {
   @include nav-row-label;
 }
@@ -703,6 +798,32 @@ function getProjectMark(title: string) {
 
 .sidebar_item_active {
   @include nav-row-current;
+}
+
+// The place whose rows show: its name stands out, the fill is its current row's.
+.sidebar_item_open {
+  font-weight: $font-weight-medium;
+  color: $color-fg;
+}
+
+// The dragged row's own place in its list while a copy of it moves under the pointer: left empty, for nothing to mark
+// where it will land (D44).
+.sidebar_dragged {
+  opacity: 0;
+}
+
+// The row moving under the pointer: Sortable's copy of it, on `<body>`, out of the list and the sidebar, so it takes
+// their look along. `!important` beats the inline `pointer-events: auto` Reka's context menu trigger puts on the link,
+// which would hide from Sortable the rows the copy is over.
+.sidebar_floating {
+  list-style: none;
+  background: $color-bg-2;
+  border-radius: $radius-md;
+}
+
+.sidebar_floating,
+.sidebar_floating * {
+  pointer-events: none !important;
 }
 
 // Amber all the time: it's the one thing here that blocks someone else (code review D28).

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { SAMPLE_TOKEN, SAMPLE_VIEWER } from '../github/sampleViewer.js';
+import { SAMPLE_VIEWER } from '../github/sampleViewer.js';
 import { DesktopSignInScreenHarness } from '../harnesses/DesktopSignInScreen.harness.js';
 import { FirstSignInHarness } from '../harnesses/FirstSignIn.harness.js';
 import { AccountScreenHarness } from '../harnesses/AccountScreen.harness.js';
@@ -11,7 +11,7 @@ import { createSampleMyWork } from '../myWork/sampleMyWork.js';
 import { answerTrackingCandidates } from '../tracking/answerTracking.js';
 
 import { expect, test } from './desktopFixtures.js';
-import { signInOnDesktop } from './desktopSession.js';
+import { signInInTheBrowser, signInOnDesktop } from './desktopSession.js';
 
 const LOGIN = SAMPLE_VIEWER.viewer.login;
 const ISSUE = 'Sign-in loops after the token expires';
@@ -163,9 +163,7 @@ test('signed out, a githq link shows the sign-in and the screen of the link foll
     await expect(signIn.signInButton).toBeVisible();
     await expect(page).toHaveURL(`/?next=${ISSUE_PATH}`);
 
-    await signIn.signInButton.click();
-    await expect(signIn.deviceCode).toHaveText(native.deviceCode.userCode);
-    native.approveDeviceSignIn(SAMPLE_TOKEN);
+    await signInInTheBrowser({ page, github, native });
     // The first sign-in's choice comes first, then the screen of the link.
     await new FirstSignInHarness(page).continueButton.click();
 

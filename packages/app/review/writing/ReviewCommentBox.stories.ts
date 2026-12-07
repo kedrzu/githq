@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { fn, userEvent } from 'storybook/test';
 
+import { transferFiles } from '@/testing/transferFiles.js';
+import { withHeldUploads } from '@/testing/withHeldUploads.js';
+
 import ReviewCommentBox from './ReviewCommentBox.vue';
 
 const TEXT = 'scheduleRetry needs a ceiling, or a dead token retries every 2 s forever.';
@@ -102,5 +105,18 @@ export const AsksToDiscard: Story = {
     play: async ({ canvas }) => {
         await userEvent.click(canvas.getByRole('textbox'));
         await userEvent.keyboard('{Escape}');
+    },
+};
+
+/** `F41` in a comment box: a screenshot pasted, still uploading — neither way to send goes until it is attached. */
+export const Uploading: Story = {
+    decorators: [withHeldUploads()],
+    play: async ({ canvas }) => {
+        transferFiles({
+            target: canvas.getByRole('textbox'),
+            kind: 'paste',
+            files: [new File(['png'], 'screenshot.png', { type: 'image/png' })],
+        });
+        await canvas.findByRole('button', { name: /^Uploading 1\sfile…$/u });
     },
 };

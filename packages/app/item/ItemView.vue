@@ -1,4 +1,4 @@
-<!-- An opened issue or pull request (D9): the same view in a panel beside the screen or a page of its own. The header names the item and holds the way through the list (`K`/`J`, "3 / 13"), the other arrangement — "Open full screen" in the panel, "Back to the panel" on a page, not offered there when the window has no room for the panel (`ItemNavigation.panelFits`); also `⇧Enter`, never from a text field — GitHub (`O`) and close (`Esc`, which the owner may take as a step back to the panel); its reference (`skyline-labs/portal #1187 ▾`) opens the item menu (M1–M2, also `⌘.`): every action the user may take on the item, grouped as a list's context menu groups them, each with its key. On a phone (mobile MB33, MB62) the header (`ItemHeader`) is the phone's top bar: back at the left, naming what it returns to (`backTitle`: the list, or the repository with none), previous and next at the right while the item is in a list, nothing else — and the reference heads the title instead, opening the item menu at the bottom (D45, `Menu`'s sheet). Its width below the header decides the layout, not the arrangement (measured, `twoColumns`): a summary — the stack, the heading, where a pull request stands (`PullRequestMerge`), its reviews and checks, what it closes, the properties and projects — then the timeline (`ItemThread`). Narrower than 1000px on a page, 1300px in the panel (a panel that wide is dragged so on purpose), they scroll as one column, the panel as it always was and a page centred at the reading width; from there they stand side by side and scroll as one, the wheel scrolling them wherever the pointer is: the summary at the left in a column of its own (`ColumnSplit`: 440px by default, its edge dragged or moved by the arrow keys from 360 to 560px, the width kept on this device, the timeline keeping 560px), sticky in that scroll (`StickyFit`: at the top while it fits the view, once taller scrolled until its bottom meets the view's, then kept there), the timeline beside it. In the panel the two take its width, the thread at most the reading width; on a page they stand in a box of their own, centred, with two widths the user chooses: the box's, a maximum, its left or right edge dragged (or moved by the arrow keys) symmetrically, synced with the user's settings, from the two columns' narrowest (360 + 560px) to the width there is — dragged to the edge, all the width there is in any window — by default the summary's 440px beside a timeline at the reading width, a narrower window drawing it narrower without changing it; and the summary's, inside it, its edge moving only the edge between the columns, the thread filling the timeline. The columns and their edges run the whole scroll, at least the view's height. Unlike the app's other columns the two are one surface, the edges drawn only while hovered, dragged or focused, both columns' content 24px from every edge in the panel, 32px on a page, so the edge between them lies midway; the summary moves between the two places as it is (`Teleport`), nothing in it remounted. A pull request in a stack shows the stack's map (`StackMap`, stacked PRs D25, D27): in one column the stack bar (`StackBar`) is pinned above the content and the map's rows are the content's first block, scrolling away under the bar like the rest — nothing above the content ever changes height; once they are out of view a click on the bar drops a copy of them over the content, sliding out of the bar (D38), closed by Escape, a click outside, any scroll of the content, opening a pull request or the rows coming back into view; every pull request of the stack opens at the top, its rows in view; in two columns there is no bar, the map naming the stack at the top of the summary. On a phone (mobile D29) the bar is the phone's strip under the top bar — "Stack · 2 of 4", the pips, ← and → — and the content has no rows: a tap on the strip drops them (D48). A phone shows no key hints anywhere in the item (mobile D52, `KeyHintsContext`), and "Merge…", which it has no panel for yet (D4), opens the pull request on github.com. The thread ends in the composer (`ItemThreadComposer`), scrolling with the rest — nothing is pinned to the bottom: `R` brings it into view and puts the cursor in it (⌘↵ posts); on a phone (mobile D51) the thread ends with its last card and the composer is docked above the keyboard instead (`PhoneKeyboardDock`), grown from the command line's pill (`focusComposer`) — one composer on screen, the command line's ⌘ aside while it is open — and back to the pill once a comment, a close or a reopen goes, Escape is pressed or the screen around it is tapped, what is typed kept in the item's draft; the thread's scroll ends above it; for a pull request `D` opens its review and `⇧O` its changed files on GitHub. With `editing`, what the user may change is changed here (M3): `A`, `L`, `M` open the pickers of assignees, labels and milestone, `S`, `P`, `I` those of the first project's status, priority and iteration, `⇧R` asks for reviews, `⇧M` opens the merge panel for a pull request the user may merge (merging D9), `T` the issue type's, and `⇧X` closes or reopens it as the composer's button does — an issue as completed, not planned being in the button's menu and the item menu. What the user may not change is shown but not offered (K1b). -->
+<!-- An opened issue or pull request (D9): the same view in a panel beside the screen or a page of its own. The header names the item and holds the way through the list (`K`/`J`, "3 / 13"), the other arrangement — "Open full screen" in the panel, "Back to the panel" on a page, not offered there when the window has no room for the panel (`ItemNavigation.panelFits`); `⇧Enter` opens full screen, never from a text field, and on a page expanded from the panel Escape goes back to it ("Close full screen") — GitHub (`O`) and close (`Esc`, which the owner may take as a step back to the panel); its reference (`skyline-labs/portal #1187 ▾`) opens the item menu (M1–M2, also `⌘.`): every action the user may take on the item, grouped as a list's context menu groups them, each with its key. On a phone (mobile MB33, MB62) the header (`ItemHeader`) is the phone's top bar: back at the left, naming what it returns to (`backTitle`: the list, or the repository with none), previous and next at the right while the item is in a list, nothing else — and the reference heads the title instead, opening the item menu at the bottom (D45, `Menu`'s sheet). Its width below the header decides the layout, not the arrangement (measured, `twoColumns`): a summary — the stack, the heading, where a pull request stands (`PullRequestMerge`), its reviews and checks, what it closes, the properties and projects — then the timeline (`ItemThread`). Narrower than 1000px on a page, 1300px in the panel (a panel that wide is dragged so on purpose), they scroll as one column, the panel as it always was and a page centred at the reading width; from there they stand side by side and scroll as one, the wheel scrolling them wherever the pointer is: the summary at the left in a column of its own (`ColumnSplit`: 440px by default, its edge dragged or moved by the arrow keys from 360 to 560px, the width kept on this device, the timeline keeping 560px), sticky in that scroll (`StickyFit`: at the top while it fits the view, once taller scrolled until its bottom meets the view's, then kept there), the timeline beside it. In the panel the two take its width, the thread at most the reading width; on a page they stand in a box of their own, centred, with two widths the user chooses: the box's, a maximum, its left or right edge dragged (or moved by the arrow keys) symmetrically, synced with the user's settings, from the two columns' narrowest (360 + 560px) to the width there is — dragged to the edge, all the width there is in any window — by default the summary's 440px beside a timeline at the reading width, a narrower window drawing it narrower without changing it; and the summary's, inside it, its edge moving only the edge between the columns, the thread filling the timeline. The columns and their edges run the whole scroll, at least the view's height. Unlike the app's other columns the two are one surface, the edges drawn only while hovered, dragged or focused, both columns' content 24px from every edge in the panel, 32px on a page, so the edge between them lies midway; the summary moves between the two places as it is (`Teleport`), nothing in it remounted. A pull request in a stack shows the stack's map (`StackMap`, stacked PRs D25, D27): in one column the stack bar (`StackBar`) is pinned above the content and the map's rows are the content's first block, scrolling away under the bar like the rest — nothing above the content ever changes height; once they are out of view a click on the bar drops a copy of them over the content, sliding out of the bar (D38), closed by Escape, a click outside, any scroll of the content, opening a pull request or the rows coming back into view; every pull request of the stack opens at the top, its rows in view; in two columns there is no bar, the map naming the stack at the top of the summary. On a phone (mobile D29) the bar is the phone's strip under the top bar — "Stack · 2 of 4", the pips, ← and → — and the content has no rows: a tap on the strip drops them (D48). A phone shows no key hints anywhere in the item (mobile D52, `KeyHintsContext`), and "Merge pull request", which it has no panel for yet (D4), opens the pull request on github.com. The thread ends in the composer (`ItemThreadComposer`), scrolling with the rest — nothing is pinned to the bottom: `R` brings it into view and puts the cursor in it (⌘↵ posts); on a phone (mobile D51) the thread ends with its last card and the composer is docked above the keyboard instead (`PhoneKeyboardDock`), grown from the command line's pill (`focusComposer`) — one composer on screen, the command line's ⌘ aside while it is open — and back to the pill once a comment, a close or a reopen goes, Escape is pressed or the screen around it is tapped, what is typed kept in the item's draft; the thread's scroll ends above it; for a pull request `D` opens its review and `⇧O` its changed files on GitHub. With `editing`, what the user may change is changed here (M3): `A`, `L`, `M` open the pickers of assignees, labels and milestone, `S`, `P`, `I` those of the first project's status, priority and iteration, `⇧R` asks for reviews, `⇧M` opens the merge panel for a pull request the user may merge (merging D9), `T` the issue type's, and `⇧X` closes or reopens it as the composer's button does — an issue as completed, not planned being in the button's menu and the item menu. What the user may not change is shown but not offered (K1b). On its page, not on a phone, the thread has the reading cursor (D44, `useReadingCursor`), starting on the comment the address links to, else on the first stop on screen: ↓ ↑ and PageDown PageUp move it, `[` `]` step between comments, `]` unfolding the fold before the next one; `R` replies in the code thread it is in, else goes to the composer, `.` opens its card's menu, `Q` quotes it, `H` resolves or unresolves its code thread and `W` edits it — each only where the card's menu or the thread offers it; `?` lists those keys first (`useItemKeySheet`, F30), and the card's menu shows `W` and `Q` beside Edit and Quote reply (F31). In the panel the list beside it keeps ↓ ↑ and `[` `]`, and nothing is marked. -->
 <script lang="ts">
 /**
  * From this width of an opened item below its header on a page, it stands in two columns: an issue's summary and
@@ -36,27 +36,34 @@ import { injectContext, provideContext } from '@nzyme/vue-utils/context.js';
 import { onWindowEvent } from '@nzyme/vue-utils/onWindowEvent.js';
 import { useIntersectionObserver } from '@nzyme/vue-utils/useIntersectionObserver.js';
 import type { LucideIcon } from 'lucide-vue-next';
-import {
-  CircleCheckBig,
-  CircleSlash,
-  GitPullRequestClosed,
-  ChevronDown,
-  FileDiff,
-  GitBranch,
-  Hash,
-  Link,
-  MessageSquare,
-  SquareKanban,
-  RotateCcw,
-} from 'lucide-vue-next';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { ChevronDown, CircleCheck, RotateCcw } from 'lucide-vue-next';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { bindCommand } from '@/commands/bindCommand.js';
 import CommandMenuSections from '@/commands/CommandMenuSections.vue';
 import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
-import type { Command, CommandOption } from '@/commands/CommandTypes.js';
+import { keyOf } from '@/commands/keyOf.js';
+import type { BoundCommand } from '@/commands/CommandTypes.js';
+import type { AnyAppCommand } from '@/commands/defineAppCommand.js';
+import {
+  comment,
+  commentMenu,
+  editComment,
+  itemMenu,
+  lineDown,
+  lineUp,
+  nextTab,
+  openFullScreen,
+  openOnGitHub,
+  pageDown,
+  pageUp,
+  previousTab,
+  quoteComment,
+  resolveThread,
+  review,
+} from '@/commands/definitions/index.js';
 import { useCommands } from '@/commands/useCommands.js';
-import { EDIT_KEYS, useEditCommands } from '@/commands/useEditCommands.js';
-import type { StateOption } from '@/commands/useEditCommands.js';
+import { useEditCommands } from '@/commands/useEditCommands.js';
 import { quoteIntoDraft } from '@/comments/quoteIntoDraft.js';
 import Avatar from '@/components/Avatar.vue';
 import ColumnSplit from '@/components/ColumnSplit.vue';
@@ -79,6 +86,10 @@ import { countMergeChecks } from '@/merge/countMergeChecks.js';
 import { isAutoMergeAllowed } from '@/merge/isAutoMergeAllowed.js';
 import { MergeContext } from '@/merge/MergeContext.js';
 import type { MergeCheck } from '@/merge/MergeTypes.js';
+import { getReadingCursorTop } from '@/reading/getReadingCursorTop.js';
+import { provideReadingCursor } from '@/reading/ReadingCursor.js';
+import type { ReadingCursor } from '@/reading/ReadingCursor.js';
+import { useReadingCursor } from '@/reading/useReadingCursor.js';
 import type { ReviewThread } from '@/review/threads/ReviewThread.js';
 import type { ReviewWriting } from '@/review/writing/ReviewWriting.js';
 import { Browser } from '@/services/Browser.js';
@@ -91,6 +102,7 @@ import { TrackingStore } from '@/tracking/TrackingStore.js';
 import { formatTimeAgo } from '@/utils/formatTimeAgo.js';
 import { getGitHubColor } from '@/utils/getGitHubColor.js';
 import { parseRepositoryName } from '@/utils/parseRepositoryName.js';
+import { getRepositoryDispatchBlock } from '@/workflows/utils/getRepositoryDispatchBlock.js';
 
 import { getItemMenuSections } from './getItemMenuSections.js';
 import type { ItemEditing } from './ItemEditing.js';
@@ -108,8 +120,11 @@ import StackBar from './StackBar.vue';
 import StackMap from './StackMap.vue';
 import type { StackNeighbours } from './StackMap.vue';
 import ItemThread from './thread/ItemThread.vue';
+import type { ThreadStopActions } from './thread/ItemThread.vue';
 import ItemThreadComposer from './thread/ItemThreadComposer.vue';
+import { useItemActionCommands } from './useItemActionCommands.js';
 import { useItemKeys } from './useItemArrangement.js';
+import { useItemKeySheet } from './useItemKeySheet.js';
 
 const props = withDefaults(
   defineProps<{
@@ -118,6 +133,8 @@ const props = withDefaults(
     /** Body, comments, checks, reviews and every project field; `null` while being read. */
     detail: ItemDetail | null;
     arrangement: ItemArrangement;
+    /** Escape goes back to the panel the page was expanded from (`ItemArrangementViewModel.closesToPanel`). */
+    closesToPanel?: boolean;
     /** Where the item is in the list it was opened from (1-based); `null` when it is not in one. */
     position?: { index: number; count: number } | null;
     /** The issues a pull request closes, those known. */
@@ -176,7 +193,7 @@ const emit = defineEmits<{
   close: [];
   previous: [];
   next: [];
-  /** "Open full screen" or "Back to the panel" (`⇧Enter`): the other arrangement is wanted. */
+  /** "Open full screen" (`⇧Enter`) or "Back to the panel" (Escape where the page was expanded from it): the other arrangement is wanted. */
   arrange: [arrangement: ItemArrangement];
   /** A linked item was picked. */
   open: [reference: ItemReference];
@@ -194,12 +211,14 @@ const emit = defineEmits<{
   discardEdit: [commentId: string | null];
   /** "Add to project" opened: the projects to offer are wanted. */
   needProjects: [];
-  /** "Merge…" (`⇧M`): the merge panel is wanted for the pull request. */
+  /** "Merge pull request" (`⇧M`): the merge panel is wanted for the pull request. */
   merge: [];
 }>();
 
 /** What is typed into the comment box and not posted yet. */
 const commentDraft = defineModel<string>('commentDraft', { default: '' });
+/** A file is still uploading into the comment box: a close, which would post what is typed, waits for it. */
+const composerUploading = ref(false);
 const t = useTranslate();
 const browser = useService(Browser);
 const phone = useService(PhoneLayout);
@@ -214,6 +233,7 @@ provideContext(KeyHintsContext, {
 const merging = injectContext(MergeContext, { optional: true });
 const pickerOptions = usePickerOptions();
 const editCommands = useEditCommands();
+const actions = useItemActionCommands();
 const composerRef = useTemplateRef<InstanceType<typeof ItemThreadComposer>>('composer');
 const dockedComposerRef = useTemplateRef<InstanceType<typeof ItemThreadComposer>>('dockedComposer');
 /** On a phone, the composer docked above the keyboard (mobile D51): grown from the command line's pill. */
@@ -253,6 +273,19 @@ const pageWidth = useMaxWidth({
   min: PAGE_WIDTH.min,
   room: columnsWidth,
 });
+/** On its page, not on a phone (mobile D52): the thread has the reading cursor (D44), its keys and its marking. */
+const reading = computed(() => props.arrangement === 'page' && !phone.active);
+const cursor = shallowRef<ReadingCursor | null>(null);
+// In the panel no stop is marked: the list beside it has the keyboard.
+provideReadingCursor(computed(() => (reading.value ? cursor.value : null)));
+const readingCursor = useReadingCursor({
+  scroller: getScroller,
+  cursor,
+  isActive: reading,
+  coveredBottom: dockCover,
+});
+/** The item and the linked comment the cursor was placed for as it opened: placed again only for another one. */
+let placedFor: { itemId: string; anchor: string | null } | null = null;
 
 // Measured before the first paint, so a page opens in two columns rather than one for a frame. The body decides the
 // layout, not the scroll inside it, whose scrollbar comes and goes with the layout.
@@ -292,6 +325,14 @@ watch(twoColumns, () => {
   stackDropped.value = false;
 });
 
+// The cursor starts on the comment the address links to, else on the first stop on screen: as the item opens, another
+// opens in its place, it comes to its page, or the linked comment shows up once read.
+watch(
+  [() => props.item.id, () => props.detail, () => props.reviewThreads, () => props.linkedAnchor, reading],
+  placeCursor,
+  { immediate: true, flush: 'post' },
+);
+
 // D27: whether the rows at the top of the content are in view; back in view, the dropped copy has no reason to stay.
 useIntersectionObserver({
   element: stackRowsRef,
@@ -312,9 +353,15 @@ const requiredCheckIds = computed(() =>
   props.mergeChecks ? props.mergeChecks.filter(check => check.isRequired).map(check => check.id) : null,
 );
 const checkCounts = computed(() => (props.mergeChecks ? countMergeChecks(props.mergeChecks) : null));
+/** A failing check that is an Actions job offers "Re-run job" (W64): only with write access known, as on a run's page. */
+const canRerunJobs = computed(() => getRepositoryDispatchBlock(props.editing?.metadata ?? undefined) === null);
+/** Only a tracked repository has runs' pages (actions D4): a check of any other's run opens on GitHub. */
+const runsInApp = computed(() =>
+  tracking.isTracked({ kind: 'repository', nameWithOwner: props.item.repository.nameWithOwner }),
+);
 const autoMergeAllowed = computed(() => isAutoMergeAllowed(props.editing?.metadata, props.viewerCanEnableAutoMerge));
 const issueType = computed(() => (props.item.kind === 'issue' ? props.item.issueType : null));
-/** `owner/name#123`: what the item menu and the pickers name it by, and what "Copy reference" copies. */
+/** `owner/name#123`: what the item menu and the pickers name it by. */
 const referenceText = computed(() => `${props.item.repository.nameWithOwner}#${props.item.number}`);
 
 const state = computed((): { icon: LucideIcon; tone: StatePillTone; text: string } => {
@@ -361,71 +408,32 @@ const viewer = computed(() =>
 );
 /** Who opened the item and who commented on it, in the thread's order: whom `@` suggests first. */
 const threadPeople = computed(() =>
-  filterNotNull([props.item.author, ...(props.detail?.comments.nodes ?? []).map(comment => comment.author)]),
+  filterNotNull([props.item.author, ...(props.detail?.comments.nodes ?? []).map(node => node.author)]),
 );
 const reviewerOptions = computed(() =>
   permissions.value?.reviewers && props.editing?.metadata
     ? pickerOptions.assignees([props.editing.metadata], props.editing.viewerLogin)
     : null,
 );
-/** The state menu's entries the user may use, for the item as it is. */
-const stateActions = computed(() => {
-  const { item } = props;
-  const actions: StateOption[] = [];
-  if (permissions.value?.state) {
-    if (item.state === 'OPEN') {
-      if (item.kind === 'issue') {
-        actions.push(
-          {
-            key: 'completed',
-            text: t(l.closeCompleted),
-            icon: CircleCheckBig,
-            request: { kind: 'close', reason: 'COMPLETED' },
-          },
-          {
-            key: 'notPlanned',
-            text: t(l.closeNotPlanned),
-            icon: CircleSlash,
-            request: { kind: 'close', reason: 'NOT_PLANNED' },
-          },
-        );
-      } else {
-        actions.push({
-          key: 'close',
-          text: t(l.closePullRequest),
-          icon: GitPullRequestClosed,
-          request: { kind: 'close', reason: 'COMPLETED' },
-        });
-      }
-    } else if (!(item.kind === 'pullRequest' && item.merged)) {
-      actions.push({ key: 'reopen', text: t(l.reopen), icon: RotateCcw, request: { kind: 'reopen' } });
-    }
-  }
-
-  return actions;
-});
-
 const opened = computed(() => {
   const ago = formatTimeAgo(Date.parse(props.item.createdAt), props.now);
   const { author } = props.item;
   return { author, text: t(l.openedBy, { author: author?.login ?? t(l.deletedUser), ago }) };
 });
 
-/** The keys of the item's own actions; its edits' are `EDIT_KEYS`. */
-const ITEM_KEYS = {
-  openFiles: 'Shift+O',
-  review: 'D',
-  itemMenu: 'Mod+.',
-} as const;
+/** The key of the item menu, on its trigger and in its footer. */
+const itemMenuKey = keyOf(itemMenu);
+/** What a list's context menu offers that the item menu leaves out: GitHub has its button beside it, full screen its own. */
+const OUTSIDE_ITEM_MENU: ReadonlySet<AnyAppCommand> = new Set([openOnGitHub, openFullScreen]);
 
 /**
- * The item menu's groups (M1–M2): the item's actions as a list's context menu lays them out — but GitHub, which has
- * its button beside it.
+ * The item menu's groups (M1–M2): the item's actions as a list's context menu lays them out — but GitHub and full
+ * screen, which have their buttons in the header.
  */
 const itemMenuSections = computed(() =>
   itemMenuOpen.value
     ? getItemMenuSections(
-        [...getEditCommands(), ...getItemCommands()].filter(command => command.id !== 'item.openOnGitHub'),
+        [...getEditCommands(), ...getItemCommands()].filter(command => !OUTSIDE_ITEM_MENU.has(command.definition)),
         props.item.kind,
       )
     : [],
@@ -445,9 +453,11 @@ defineExpose({
 
 // Escape takes the dropped stack rows away, or else closes the item; `K`/`J` step through the list it was opened from.
 const keys = useItemKeys({
+  place: 'item',
   arrangement: () => props.arrangement,
-  // Here rather than in a listener of the copy's own, which would run after the item's. Not a `data-layer` either: that
-  // would cover the screen and switch `J`/`K` off while the rows are dropped.
+  closesToPanel: () => props.closesToPanel,
+  // Part of the item's Escape rather than a command of the copy's own: one Escape in the help sheet. Not a `data-layer`
+  // either: that would cover the screen and switch `J`/`K` off while the rows are dropped.
   onEscape: () => {
     if (!stackDropped.value) {
       return false;
@@ -458,7 +468,6 @@ const keys = useItemKeys({
   },
   close: () => emit('close'),
   arrange: arrangement => emit('arrange', arrangement),
-  openOnGitHub: () => browser.openInNewTab(props.item.url),
   previous: () => emit('previous'),
   next: () => emit('next'),
 });
@@ -473,6 +482,10 @@ useCommands(
     title: props.item.title,
   }),
 );
+
+// The thread's reading cursor and what it acts on: apart from the item's actions, rebound as the cursor moves.
+useCommands(getReadingCommands);
+useItemKeySheet(() => reading.value);
 
 // D27: a click outside the dropped rows and the bar takes them away; the bar's own click toggles them.
 onWindowEvent('pointerdown', event => {
@@ -518,6 +531,16 @@ function editFromDock(request: EditRequest) {
   composing.value = false;
 }
 
+/**
+ * Escape in the comment box leaves it, what is typed staying, and the item stays open: the key is the field's (commands
+ * D11), and its next Escape the item's.
+ */
+function leaveComposer(event: KeyboardEvent) {
+  if (event.target instanceof HTMLElement) {
+    event.target.blur();
+  }
+}
+
 /** Escape in the docked composer: back to the pill, the item stays. */
 function leaveDock(event: KeyboardEvent) {
   event.preventDefault();
@@ -529,13 +552,14 @@ function onContentScroll() {
   stackDropped.value = false;
 }
 
-function getEditCommands(): Command[] {
+function getEditCommands(): BoundCommand[] {
   const { editing, item } = props;
   if (!editing) {
     return [];
   }
 
   return editCommands({
+    place: 'item',
     section: 'item',
     items: [item],
     metadata: editing.metadata ? [editing.metadata] : [],
@@ -544,8 +568,6 @@ function getEditCommands(): Command[] {
     getPermissions: () => editing.permissions,
     places: (props.detail?.projects ?? []).filter(place => place.viewerCanUpdate),
     now: props.now,
-    stateOptions: stateActions.value,
-    stateTitle: getStateTitle(),
     edit,
     merge,
     mergeExternal: phone.active,
@@ -575,10 +597,14 @@ function getEditCommands(): Command[] {
 
 /**
  * A close of the item — by the composer's button, `⇧X` or a menu — takes what is typed in the comment box along: the
- * comment goes first, then the close, and the box empties. A reopen leaves it.
+ * comment goes first, then the close, and the box empties; while a file still uploads into it, nothing happens. A
+ * reopen leaves it.
  */
 function edit(request: EditRequest) {
   const body = commentDraft.value.trim();
+  if (request.kind === 'close' && body && composerUploading.value) {
+    return;
+  }
   if (request.kind === 'close' && body) {
     emit('edit', { kind: 'comment', body, keptInThread: true });
     commentDraft.value = '';
@@ -588,7 +614,7 @@ function edit(request: EditRequest) {
 }
 
 /**
- * "Merge…" (`⇧M`, the command menu): the merge panel; on a phone, which has no merging yet (mobile D4, D52), the pull
+ * "Merge pull request" (`⇧M`, the command menu): the merge panel; on a phone, which has no merging yet (mobile D4, D52), the pull
  * request on github.com, as its button there links to.
  */
 function merge() {
@@ -614,122 +640,258 @@ function quoteReply(body: string) {
   void focusComposer();
 }
 
-function getItemCommands(): Command[] {
+function getItemCommands(): BoundCommand[] {
   const { item, editing } = props;
-  const commands: Command[] = [
-    {
-      id: 'item.comment',
-      title: t(l.comment),
-      section: 'item',
-      key: EDIT_KEYS.comment,
-      icon: MessageSquare,
-      when: () => canComment.value,
-      run: () => void focusComposer(),
-    },
+  const commands: BoundCommand[] = [
+    // On a code thread the reading cursor is in, its reply; anywhere else the composer.
+    bindCommand(
+      comment,
+      {
+        place: 'item',
+        section: 'item',
+        when: () => getStopActions()?.reply != null || canComment.value,
+        run: () => {
+          const reply = getStopActions()?.reply;
+          if (reply) {
+            reply();
+          } else {
+            void focusComposer();
+          }
+        },
+      },
+      t,
+    ),
   ];
   if (permissions.value?.addToProject) {
-    commands.push({
-      id: 'item.addToProject',
-      title: t(l.addToProject),
-      section: 'item',
-      icon: SquareKanban,
-      prepare: () => emit('needProjects'),
-      options: () => ({ loading: editing?.viewerProjects == null, options: getProjectOptions() }),
-    });
+    commands.push(
+      actions.addToProject({
+        section: 'item',
+        items: [item],
+        projects: () => editing?.viewerProjects ?? null,
+        prepare: () => emit('needProjects'),
+        add: project => emit('edit', { kind: 'addToProject', project }),
+      }),
+    );
   }
 
-  // Its own keys (`useItemKeys` above), listed in the help sheet.
-  commands.push(keys.commands.next, keys.commands.previous, keys.commands.close, {
-    id: 'item.menu',
-    title: t(l.itemMenu),
-    section: 'item',
-    key: ITEM_KEYS.itemMenu,
-    menu: false,
-    run: () => {
-      itemMenuOpen.value = true;
-    },
-  });
-
+  // Its own keys (`useItemKeys` above).
   commands.push(
-    keys.commands.openOnGitHub,
-    {
-      id: 'item.review',
-      title: t(l.review),
-      section: 'item',
-      key: ITEM_KEYS.review,
-      icon: FileDiff,
-      // A phone has no code review yet: the review's address is handed off to github.com (mobile D3, D11).
-      external: phone.active,
-      when: () => pr.value !== null,
-      run: () => emit('review'),
-    },
-    {
-      id: 'item.openFiles',
-      title: t(l.openFiles),
-      section: 'item',
-      key: ITEM_KEYS.openFiles,
-      icon: FileDiff,
-      when: () => pr.value !== null,
-      run: () => browser.openInNewTab(`${item.url}/files`),
-    },
-    {
-      id: 'item.copyLink',
-      title: t(l.copyLink),
-      section: 'item',
-      icon: Link,
-      run: () => void navigator.clipboard.writeText(item.url),
-    },
-    {
-      id: 'item.copyReference',
-      title: t(l.copyReference),
-      section: 'item',
-      icon: Hash,
-      detail: formatShortReference(item),
-      run: () => void navigator.clipboard.writeText(referenceText.value),
-    },
-    {
-      id: 'item.copyBranch',
-      title: t(l.copyBranch),
-      section: 'item',
-      icon: GitBranch,
-      detail: pr.value?.headRefName,
-      when: () => pr.value !== null,
-      run: () => void navigator.clipboard.writeText(pr.value?.headRefName ?? ''),
-    },
+    keys.commands.next,
+    keys.commands.previous,
+    keys.commands.close,
+    bindCommand(
+      itemMenu,
+      {
+        section: 'item',
+        menu: false,
+        run: () => {
+          itemMenuOpen.value = true;
+        },
+      },
+      t,
+    ),
   );
 
-  if (keys.commands.arrange) {
-    commands.push(keys.commands.arrange);
+  commands.push(
+    bindCommand(openOnGitHub, { place: 'item', section: 'item', run: () => browser.openInNewTab(item.url) }, t),
+    bindCommand(
+      review,
+      {
+        section: 'item',
+        // A phone has no code review yet: the review's address is handed off to github.com (mobile D3, D11).
+        external: phone.active,
+        when: () => pr.value !== null,
+        run: () => emit('review'),
+      },
+      t,
+    ),
+    actions.copyLink([item], 'item'),
+    ...actions.kindCommands(item, 'item'),
+  );
+
+  commands.push(keys.commands.closeFullScreen);
+  if (keys.commands.openFullScreen) {
+    commands.push(keys.commands.openFullScreen);
   }
 
   return commands;
 }
 
-function getStateTitle() {
-  const { item } = props;
-  if (item.state !== 'OPEN') {
-    return t(l.reopen);
-  }
-
-  return item.kind === 'issue' ? t(l.closeIssueCommand) : t(l.closePullRequest);
+/**
+ * The reading cursor's keys (D44), on the page only — in the panel ↓ ↑ and `[` `]` are the list's and its sections' —
+ * and the actions on where it is, each offered only where it has something to act on.
+ */
+function getReadingCommands(): BoundCommand[] {
+  const motion = { place: 'item', section: 'item', menu: false, when: () => reading.value } as const;
+  const resolve = getStopActions()?.resolve ?? null;
+  return [
+    bindCommand(lineDown, { ...motion, run: () => readingCursor.move(1) }, t),
+    bindCommand(lineUp, { ...motion, run: () => readingCursor.move(-1) }, t),
+    bindCommand(pageDown, { ...motion, run: () => readingCursor.page(1) }, t),
+    bindCommand(pageUp, { ...motion, run: () => readingCursor.page(-1) }, t),
+    bindCommand(nextTab, { ...motion, title: t(l.nextComment), run: () => void nextComment() }, t),
+    bindCommand(
+      previousTab,
+      {
+        ...motion,
+        title: t(l.previousComment),
+        run: () => {
+          readingCursor.stepComment(-1);
+        },
+      },
+      t,
+    ),
+    bindCommand(
+      commentMenu,
+      {
+        place: 'item',
+        section: 'item',
+        when: () => getStopActions()?.menu != null,
+        run: () => getStopActions()?.menu?.(),
+      },
+      t,
+    ),
+    bindCommand(
+      quoteComment,
+      {
+        place: 'item',
+        section: 'item',
+        when: () => getStopActions()?.quote != null,
+        run: () => getStopActions()?.quote?.(),
+      },
+      t,
+    ),
+    bindCommand(
+      resolveThread,
+      {
+        place: 'item',
+        section: 'item',
+        title: resolve?.resolved === false ? t(l.unresolveThread) : t(l.resolveThread),
+        icon: resolve?.resolved === false ? RotateCcw : CircleCheck,
+        when: () => getStopActions()?.resolve != null,
+        run: () => void resolveAtCursor(),
+      },
+      t,
+    ),
+    bindCommand(
+      editComment,
+      {
+        place: 'item',
+        section: 'item',
+        when: () => getStopActions()?.edit != null,
+        run: () => getStopActions()?.edit?.(),
+      },
+      t,
+    ),
+  ];
 }
 
-function getProjectOptions(): CommandOption[] {
-  const inProjects = new Set(props.item.projects.map(project => project.projectId));
-  return (props.editing?.viewerProjects ?? [])
-    .filter(project => !project.closed && !inProjects.has(project.id))
-    .map(project => ({
-      value: project.id,
-      label: project.title,
-      detail: project.owner,
-      pick: () => emit('edit', { kind: 'addToProject', project }),
-    }));
+function getScroller() {
+  return twoColumns.value ? columnsRef.value : scrollRef.value;
+}
+
+/** What the keys can do where the reading cursor is; `null` with no cursor, or off the page. */
+function getStopActions(): ThreadStopActions | null {
+  const at = cursor.value;
+  if (!reading.value || !at) {
+    return null;
+  }
+
+  return threadRef.value?.getStopActions(at.key, getCursorThread()) ?? null;
+}
+
+/** The code thread the cursor's stop is or is in — its card, its row, one of its comments; a review's own card is in none. */
+function getCursorThread() {
+  const scroller = getScroller();
+  const key = cursor.value?.key;
+  const stop =
+    scroller && key !== undefined ? scroller.querySelector(`[data-reading-stop="${CSS.escape(key)}"]`) : null;
+  return stop?.closest<HTMLElement>('[data-code-thread]')?.dataset.codeThread ?? null;
+}
+
+/** As the item opens: on the stop of the comment the address links to, once drawn, else on the first one on screen. */
+async function placeCursor() {
+  // A tick on, the layout follows the width measured as it mounted: one column or two.
+  await nextTick();
+  const scroller = getScroller();
+  if (!reading.value) {
+    placedFor = null;
+    cursor.value = null;
+    return;
+  }
+
+  if (!props.detail || !scroller) {
+    return;
+  }
+
+  const anchor = props.linkedAnchor || null;
+  const linked = anchor === null ? null : findLinkedStop(scroller, anchor);
+  if (placedFor?.itemId === props.item.id && (linked === null || placedFor.anchor === anchor)) {
+    return;
+  }
+
+  placedFor = { itemId: props.item.id, anchor: linked === null ? null : anchor };
+  if (linked === null) {
+    readingCursor.setToTop();
+  } else {
+    readingCursor.setTo(linked);
+  }
+}
+
+/** The stop the address's anchor names: a code thread's comment is one, a comment's or a review's `<li>` holds one. */
+function findLinkedStop(scroller: HTMLElement, anchor: string) {
+  const target = scroller.querySelector(`#${CSS.escape(anchor)}`);
+  const stop = target?.closest('[data-reading-stop]') ?? target?.querySelector('[data-reading-stop]');
+  return stop?.getAttribute('data-reading-stop') ?? null;
+}
+
+/** `]`: the next comment; the fold before it unfolds first, to land on the first comment it hid. */
+async function nextComment() {
+  if (isFoldNext() && !(await threadRef.value?.showFolded())) {
+    return;
+  }
+
+  readingCursor.stepComment(1);
+}
+
+/** The fold is below the cursor, with no comment between: `]` would pass over what it hides. */
+function isFoldNext() {
+  const scroller = getScroller();
+  const fold = scroller?.querySelector('[data-reading-stop="fold"]');
+  const top = scroller && cursor.value ? getReadingCursorTop(scroller, cursor.value) : null;
+  if (!scroller || !fold || top === null) {
+    return false;
+  }
+
+  const foldTop = fold.getBoundingClientRect().top;
+  if (foldTop <= top) {
+    return false;
+  }
+
+  return ![...scroller.querySelectorAll('[data-reading-stop-kind="comment"]')].some(stop => {
+    const box = stop.getBoundingClientRect();
+    return box.height > 0 && box.top > top && box.top < foldTop;
+  });
+}
+
+/** `H`: the thread drawn again — folded to its row, or opened — and the cursor on what stands for it now. */
+async function resolveAtCursor() {
+  const resolve = getStopActions()?.resolve;
+  if (!resolve) {
+    return;
+  }
+
+  await resolve.run();
+  const scroller = getScroller();
+  if (resolve.stop !== null && scroller?.querySelector(`[data-reading-stop="${CSS.escape(resolve.stop)}"]`)) {
+    readingCursor.setTo(resolve.stop);
+  }
 }
 </script>
 
 <template>
   <article
-    :class="[css.itemView, css[`itemView_${arrangement}`]]"
+    :class="[css.itemView, css[`itemView_${arrangement}`], phone.active && css.itemView_phone]"
     :aria-label="item.title"
   >
     <ItemHeader
@@ -747,7 +909,7 @@ function getProjectOptions(): CommandOption[] {
         <Menu
           v-model:open="itemMenuOpen"
           align="start"
-          :label="t(l.itemMenu)"
+          :label="t(itemMenu.title)"
           :context="referenceText"
         >
           <template #trigger>
@@ -755,7 +917,7 @@ function getProjectOptions(): CommandOption[] {
               type="button"
               :class="css.itemView_reference"
               :aria-label="t(l.itemMenuLabel, { reference: referenceText })"
-              :aria-keyshortcuts="formatAriaKeyShortcuts(ITEM_KEYS.itemMenu)"
+              :aria-keyshortcuts="formatAriaKeyShortcuts(itemMenuKey)"
             >
               <component
                 :is="state.icon"
@@ -774,8 +936,8 @@ function getProjectOptions(): CommandOption[] {
           <MenuSeparator />
           <MenuLabel>
             <span :class="css.itemView_menuFooter">
-              {{ t(l.itemMenu) }}
-              <MenuShortcut :shortcut="ITEM_KEYS.itemMenu" />
+              {{ t(itemMenu.title) }}
+              <MenuShortcut :keys="itemMenuKey" />
             </span>
           </MenuLabel>
         </Menu>
@@ -905,7 +1067,7 @@ function getProjectOptions(): CommandOption[] {
                       <Menu
                         v-if="phone.active"
                         v-model:open="itemMenuOpen"
-                        :label="t(l.itemMenu)"
+                        :label="t(itemMenu.title)"
                         :context="referenceText"
                       >
                         <template #trigger>
@@ -958,8 +1120,10 @@ function getProjectOptions(): CommandOption[] {
                         @merge="merge"
                         @command="merging?.run(pr.id, $event)"
                       />
+                      <!-- Keyed by the item: another item's lists show at once, one item's changes slide (`MotionList`). -->
                       <PullRequestReviews
                         v-if="prDetail"
+                        :key="item.id"
                         ref="reviews"
                         :detail="prDetail"
                         :now="now"
@@ -968,11 +1132,16 @@ function getProjectOptions(): CommandOption[] {
                       />
                       <PullRequestChecks
                         v-if="prDetail"
+                        :key="item.id"
                         :detail="prDetail"
                         :now="now"
                         :required-ids="requiredCheckIds"
+                        :runs-in-app="runsInApp"
+                        :can-rerun="canRerunJobs"
+                        @edit="emit('edit', $event)"
                       />
                       <LinkedItems
+                        :key="item.id"
                         :title="t(l.closes)"
                         :items="closes ?? []"
                         :repository="item.repository.nameWithOwner"
@@ -1043,6 +1212,7 @@ function getProjectOptions(): CommandOption[] {
                       <ItemThreadComposer
                         ref="composer"
                         v-model:text="commentDraft"
+                        v-model:uploading="composerUploading"
                         :item="item"
                         :viewer="viewer"
                         :can-comment="canComment"
@@ -1050,6 +1220,7 @@ function getProjectOptions(): CommandOption[] {
                         :read-only="readOnly"
                         :people="threadPeople"
                         @edit="edit"
+                        @cancel="leaveComposer"
                       />
                     </template>
                   </ItemThread>
@@ -1068,6 +1239,7 @@ function getProjectOptions(): CommandOption[] {
       <ItemThreadComposer
         ref="dockedComposer"
         v-model:text="commentDraft"
+        v-model:uploading="composerUploading"
         :item="item"
         :viewer="viewer"
         :can-comment="canComment"
@@ -1304,6 +1476,12 @@ $item-column-inset: var(--item-column-inset);
   .itemView_page & {
     padding: 32px $item-page-inset;
     scroll-padding-block: 32px;
+  }
+
+  // A phone has no width to spare: the content as far from the sides as the top bar's and the command line's.
+  .itemView_phone & {
+    padding: $spacing-16 $phone-edge-inset;
+    scroll-padding-block: $spacing-16;
   }
 
   // Sections keep their height; the column scrolls instead.

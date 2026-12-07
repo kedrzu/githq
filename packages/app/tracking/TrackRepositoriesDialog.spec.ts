@@ -1,10 +1,13 @@
 import { LanguageContext } from '@nzyme/i18n/LanguageContext.js';
+import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { createContainer } from '@nzyme/vue-ioc/createContainer.js';
 import { IocPlugin } from '@nzyme/vue-ioc/IocPlugin.js';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createApp, defineComponent, h, ref } from 'vue';
 
+import { bindCommand } from '@/commands/bindCommand.js';
+import { defineAppCommand } from '@/commands/defineAppCommand.js';
 import { useCommands } from '@/commands/useCommands.js';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { Browser } from '@/services/Browser.js';
@@ -17,10 +20,17 @@ import { PendingUntracks } from './PendingUntracks.js';
 import { TrackingStore } from './TrackingStore.js';
 import TrackRepositoriesDialog from './TrackRepositoriesDialog.vue';
 
+/**
+ * The screen's keys behind the dialog (`A`, `1`, Backspace), each on a test definition. Offered app-wide, so a layer over
+ * the screen doesn't hold them back: only the dialog keeping its keys does.
+ */
+const SCREEN_KEYS = ['A', '1', 'Backspace'].map(key =>
+    defineAppCommand({ id: `screen.${key}`, title: () => key, key, places: ['app'] }),
+);
+
 /** How the dialog is opened. */
 interface OpenParams {
     readonly tracked?: readonly string[];
-    readonly owner?: string;
     readonly search?: string;
     readonly github?: Partial<AnswerTrackingCandidatesOptions>;
     /** Pending untrack by the time it opens. */
@@ -205,14 +215,6 @@ test("the keys of the screen beneath don't run while it is open, even after a cl
     await expect.element(dialog()).toBeInTheDocument();
 });
 
-test('it opens on an owner (Track more)', async () => {
-    await open({ tracked: [], owner: 'acme' });
-
-    await expect.element(dialog().getByRole('radio', { name: /^acme/u })).toBeChecked();
-    await expect.element(dialog().getByRole('heading', { name: 'me', exact: true })).not.toBeInTheDocument();
-    await expect.element(row('acme/web')).toBeInTheDocument();
-});
-
 test("it opens with a search (`?q=`): someone else's repository is looked up, picked and tracked", async () => {
     const { tracking } = await open({
         tracked: ['acme/web'],
@@ -297,19 +299,15 @@ async function open(params: OpenParams & { screenKey?: () => void; waitForRows?:
     const app = createApp(
         defineComponent({
             setup() {
+                const t = useTranslate();
                 useCommands(() =>
-                    ['A', '1', 'Backspace'].map(key => ({
-                        id: `screen.${key}`,
-                        title: key,
-                        section: 'view',
-                        key,
-                        run: () => params.screenKey?.(),
-                    })),
+                    SCREEN_KEYS.map(definition =>
+                        bindCommand(definition, { section: 'view', run: () => params.screenKey?.() }, t),
+                    ),
                 );
                 return () =>
                     h(TrackRepositoriesDialog, {
                         open: opened.value,
-                        owner: params.owner,
                         search: params.search,
                         'onUpdate:open': value => {
                             opened.value = value;

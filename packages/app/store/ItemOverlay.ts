@@ -35,6 +35,11 @@ export interface ItemOverlayLayer {
     readonly addedProjectItems?: readonly ProjectItem[];
     /** An issue the change creates: shown wherever it belongs until the item store holds it. */
     readonly addedItem?: AddedItem;
+    /**
+     * Of a confirmed change, GitHub's ids of what it created (an issue, a comment) to the temporary ids they were shown
+     * under: remembered for the session (`ItemOverlay.getFirstId`).
+     */
+    readonly firstIds?: ReadonlyMap<string, string>;
 }
 
 /** An issue being created, as the lists show it before (and for a while after) the item store holds it. */
@@ -56,6 +61,9 @@ export const ItemOverlay = defineService({
     name: 'ItemOverlay',
     setup() {
         const layersRef = shallowRef<ReadonlyMap<string, readonly ItemOverlayLayer[]>>(new Map());
+        // GitHub's id of each issue or comment created in this session, to the temporary id it was first shown under.
+        // Kept after the layers go, as a list keeps drawing it under its first id.
+        const firstIdsRef = shallowRef<ReadonlyMap<string, string>>(new Map());
 
         return {
             /** Whether any item has layers; reactive. */
@@ -72,6 +80,7 @@ export const ItemOverlay = defineService({
             getAddedProjectItems,
             getAddedItems,
             getConfirmedId,
+            getFirstId,
         };
 
         /** Draws `layer` over the item, over the layers before it. */
@@ -86,6 +95,10 @@ export const ItemOverlay = defineService({
          * over the rest when `layer` is gone.
          */
         function replace(id: string, layer: ItemOverlayLayer, by: ItemOverlayLayer) {
+            if (by.firstIds) {
+                firstIdsRef.value = new Map([...firstIdsRef.value, ...by.firstIds]);
+            }
+
             const layers = layersRef.value.get(id) ?? [];
             const replaced = layers.includes(layer)
                 ? layers.map(other => (other === layer ? by : other))
@@ -112,6 +125,7 @@ export const ItemOverlay = defineService({
 
         function clear() {
             layersRef.value = new Map();
+            firstIdsRef.value = new Map();
         }
 
         /** The row with the item's layers drawn over it; the row itself when it has none. Reactive. */
@@ -208,6 +222,16 @@ export const ItemOverlay = defineService({
             }
 
             return null;
+        }
+
+        /**
+         * The id an item or a comment was first shown under in this session: the temporary one of an issue or a comment
+         * created here, else its own. A list keys its row by it, so the row GitHub's copy takes over is the same one,
+         * changed in place.
+         * Reactive.
+         */
+        function getFirstId(id: string): string {
+            return firstIdsRef.value.get(id) ?? id;
         }
     },
 });

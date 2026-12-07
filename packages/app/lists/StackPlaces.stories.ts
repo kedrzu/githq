@@ -9,7 +9,7 @@ import StackPlaces from './StackPlaces.vue';
 
 const meta = {
     component: StackPlaces,
-    args: { onOpen: fn() },
+    args: { onOpen: fn(), name: sampleStackDescription(GLYPHS_STACK).name },
     render: args => ({
         components: { StackPlaces },
         setup: () => ({ args }),

@@ -1,0 +1,48 @@
+lead:
+  en: Someone with owner or app manager rights in the organization creates the app once. After that, everyone in the team signs in with its client ID.
+alreadyExists:
+  en: The app already exists?
+enterClientId:
+  en: Enter its client ID
+organizationLabel:
+  en: Your organization on GitHub
+organizationHint:
+  en: Its login, as in github.com/acme--health. It builds the link to the page where the app is created.
+notALogin:
+  en: "That isn't a GitHub login: letters, digits and single hyphens, as in github.com/acme--health."
+openOnGitHub:
+  en: Open on GitHub
+copyLink:
+  en: Copy link
+ownerRights:
+  en: "Creating an app takes owner or app manager rights: send the link to an owner if that isn't you."
+fillIn:
+  en: On that page, fill in
+applicationName:
+  en: Application name
+homepageUrl:
+  en: Homepage URL
+callbackUrl:
+  en: Authorization callback URL
+callbackNote:
+  en: "GitHub's form requires one, but githq doesn't use it: any address works, this one included."
+leaveTheRest:
+  en: Leave the rest as it is, then Register application.
+settingsHeading:
+  en: Then, on the app's page
+deviceFlow:
+  en: Tick Enable Device Flow
+deviceFlowWhy:
+  en: githq signs you in with a code you enter on GitHub. That is Device Flow, and it's off for a new app.
+expiringTokens:
+  en: In Optional features, opt out of expiring user tokens
+expiringTokensWhy:
+  en: An expiring token can only be renewed with the app's client secret, and githq never gets it.
+logo:
+  en: Optionally, upload a logo
+logoWhy:
+  en: The app's page lets you upload one. With githq's icon there, people recognise the app on GitHub's consent screen.
+downloadIcon:
+  en: Download icon
+copyClientId:
+  en: Copy the Client ID from the app's page into step 2. The client secret stays with your organization.

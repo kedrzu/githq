@@ -1,7 +1,7 @@
-<!-- The landing page's details bento (githq.pen "Landing — githq.dev", Details bento): seven cards of the small things — swapping github.com for githq.dev in an address, free, the desktop app, no server, gentle on the API limit, anywhere on GitHub, a stack of pull requests as one entry — in rows of two, three and two; one under another on a phone. In "Swap the host" githq's address types its host over GitHub's (`HostSwapLoop`) when the bento first scrolls into view and whenever the pointer comes over the card. The navigation's "How it works" lands here. -->
+<!-- The landing page's details bento (githq.pen "Landing — githq.dev", Details bento): eight cards of the small things — swapping github.com for githq.dev in an address, free, the desktop app, no server, gentle on the API limit, anywhere on GitHub, a stack of pull requests as one entry, signing in through your organization's own app — in rows of two, three and three; one under another on a phone. In "Swap the host" githq's address types its host over GitHub's (`HostSwapLoop`) when the bento first scrolls into view and whenever the pointer comes over the card. The navigation's "How it works" lands here. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { BadgeDollarSign, Gauge, Globe, Laptop, Layers, Link, Lock, ServerOff } from 'lucide-vue-next';
+import { BadgeDollarSign, Building2, Gauge, Globe, Laptop, Layers, Link, Lock, ServerOff } from 'lucide-vue-next';
 import { useId, useTemplateRef, watch } from 'vue';
 
 import * as l from './LandingDetails.loc.js';
@@ -96,16 +96,22 @@ watch(reveal, state => state === 'revealed' && swap.play());
       />
 
       <LandingDetail
-        :class="css.landingDetails_half"
+        :class="css.landingDetails_third"
         :icon="Globe"
         :title="t(l.anywhereTitle)"
         :body="t(l.anywhereBody)"
       />
       <LandingDetail
-        :class="css.landingDetails_half"
+        :class="css.landingDetails_third"
         :icon="Layers"
         :title="t(l.stacksTitle)"
         :body="t(l.stacksBody)"
+      />
+      <LandingDetail
+        :class="css.landingDetails_third"
+        :icon="Building2"
+        :title="t(l.ownAppTitle)"
+        :body="t(l.ownAppBody)"
       />
     </ul>
   </section>
@@ -133,7 +139,7 @@ $gap: 16px;
   @include landing-reveal;
 }
 
-// Rows of two (wide and narrow), three and two cards; the widths of a row add up to the whole, gaps included.
+// Rows of two (wide and narrow), three and three cards; the widths of a row add up to the whole, gaps included.
 .landingDetails_grid {
   @include landing-reveal($landing-reveal-stagger);
 
@@ -167,14 +173,8 @@ $gap: 16px;
   min-height: 260px;
 }
 
-.landingDetails_grid > .landingDetails_half {
-  flex: 1 1 calc((100% - #{$gap}) / 2 - 1px);
-  min-height: 220px;
-}
-
 .landingDetails_grid > .landingDetails_tall,
-.landingDetails_grid > .landingDetails_third,
-.landingDetails_grid > .landingDetails_half {
+.landingDetails_grid > .landingDetails_third {
   @include landing-mobile {
     flex-basis: auto;
     min-height: 0;

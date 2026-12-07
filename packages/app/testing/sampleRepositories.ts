@@ -63,6 +63,7 @@ export const SAMPLE_MAINTAINER_EDITING: ItemEditing = {
         restoreBranch: true,
         revert: true,
         rerunChecks: true,
+        rerunJob: true,
     },
     metadata: SAMPLE_PORTAL_METADATA,
     viewerLogin: SAMPLE_VIEWER.login,
@@ -99,6 +100,7 @@ export const SAMPLE_CONTRIBUTOR_EDITING: ItemEditing = {
         restoreBranch: false,
         revert: false,
         rerunChecks: false,
+        rerunJob: false,
     },
     metadata: { ...SAMPLE_PORTAL_METADATA, viewerPermission: 'READ' },
 };

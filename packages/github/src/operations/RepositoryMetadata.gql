@@ -4,6 +4,8 @@
 query RepositoryMetadata($owner: String!, $name: String!) {
     repository(owner: $owner, name: $name) {
         id
+        # The numeric REST id, which an attachment upload names its repository by (`repository_id`).
+        databaseId
         nameWithOwner
         viewerPermission
         isArchived

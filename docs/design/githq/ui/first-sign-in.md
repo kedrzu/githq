@@ -16,8 +16,9 @@ projects githq should copy in full.
 
 ## What happens, in order
 
-1. **Before signing in.** The landing page (githq.dev) says what githq is. Its "Sign in with GitHub" goes
-   straight to GitHub; there is no sign-in screen of our own in between (D21).
+1. **Before signing in.** The landing page (githq.dev) says what githq is. Its "Sign in" opens the Sign in page
+   (`/login`, G32), with "Sign in with GitHub" and signing in through the organization's own app (D50, which
+   supersedes D21's "no sign-in screen of our own").
 2. **GitHub's consent screen.** This one is not ours. It will say githq wants "full access to
    repositories" and access to projects. The wording is broad because GitHub has nothing narrower. One
    line under each "Sign in with GitHub" on the landing page warns about it and says that githq only touches

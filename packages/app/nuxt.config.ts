@@ -1,3 +1,6 @@
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
+
 import { getOAuthClientId } from '@githq/github/oauth.js';
 import { getBeaconLoaderScript } from '@githq/github/usageStatistics.js';
 import { simplifyAliasesModule } from '@nzyme/nuxt-tools';
@@ -112,7 +115,13 @@ export default defineNuxtConfig({
         // is a SPA, whose `index.html` is the shell anyway.
         prerender: DESKTOP ? {} : { routes: ['/', '/index.html'], crawlLinks: false, failOnError: true },
         hooks: DESKTOP
-            ? {}
+            ? {
+                  // The landing page's pictures and recording, a few megabytes in every installer for a page the
+                  // desktop app does not have (D21).
+                  async compiled(nitro) {
+                      await rm(path.join(nitro.options.output.publicDir, 'landing'), { recursive: true, force: true });
+                  },
+              }
             : {
                   // The landing page goes to `_landing.html`, leaving `index.html` to the shell, with its critical CSS
                   // inlined: the rules it uses go into the page, and its stylesheets load without blocking the
@@ -137,6 +146,8 @@ export default defineNuxtConfig({
     // `wrangler dev` (`bun --cwd packages/worker dev`, port 8788), `/api` prefix kept.
     $development: {
         ssr: false,
+        // `dev:desktop`'s window is on this server itself, which passes `/api/**` on to the Worker.
+        vite: { define: { __WORKER_ORIGIN__: JSON.stringify('') } },
         nitro: {
             routeRules: {
                 // `redirect: 'manual'` hands the Worker's redirects to the browser: by default the proxy
@@ -166,11 +177,29 @@ export default defineNuxtConfig({
             __GITHUB_CLIENT_ID__: JSON.stringify(
                 DESKTOP ? (getOAuthClientId(process.env.GITHQ_ENV ?? 'dev') ?? null) : null,
             ),
-            // Only githq.dev's Worker has the production OAuth App's secret; any other build reaches its own origin's.
-            __WORKER_ORIGIN__: JSON.stringify(DESKTOP && process.env.GITHQ_ENV === 'prod' ? 'https://githq.dev' : ''),
+            __WORKER_ORIGIN__: JSON.stringify(DESKTOP ? readDesktopWorkerOrigin(process.env.GITHQ_ENV) : ''),
         },
     },
 });
+
+/**
+ * Where a desktop build reaches the Worker, by the OAuth App it is built for (`GITHQ_ENV`): githq.dev's for
+ * production's, whose secret only that Worker has; the app's own origin in the e2e tests, which answer `/api/*` there;
+ * the development Worker behind `bun run dev` (`http://localhost:8787`) otherwise, for a local build to sign in with.
+ */
+function readDesktopWorkerOrigin(env: string | undefined): string {
+    switch (env) {
+        case 'prod':
+            return 'https://githq.dev';
+        case 'e2e':
+            return '';
+        case undefined:
+        case 'dev':
+            return 'http://localhost:8787';
+        default:
+            throw new Error(`GITHQ_ENV=${env} names no OAuth App a desktop build signs in with`);
+    }
+}
 
 /**
  * Faces of fonts every system has, scaled to take the room of the page's own fonts (`$font-family-*` in `tokens.scss`),

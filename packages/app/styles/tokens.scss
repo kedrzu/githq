@@ -89,12 +89,19 @@ $color-on-light: #0d1117;
 
 // The brand, not Primer's.
 $color-accent: #7b87f7;
-// The edge of the review's current file (D44): the accent at 60% over the window, made opaque because the edges of a
+// The edge of where you are (D44): the review's current file, the thread or comment card under the reading cursor or
+// the focus, and the one the address names; the accent at 60% over the window, made opaque because the edges of a
 // block overlap at its bottom corners and a translucent one would show stronger there.
 $color-current-edge: #4f589d;
 // The header of the review's current file (D44): the accent at 6% over the header's own bg-2, as faint as lets every
 // text on it keep AA (D30). Exception: an accent tint of ours.
 $color-current-header: #1b2130;
+// The reading cursor's row on an item's thread: the accent at 10.2%, as code
+// review's cursor line (`$color-sel`, made opaque over the window), but translucent, for it lies over several fills.
+$color-cursor-tint: rgba($color-accent, 0.102);
+// The file's `current-tint` (#7B87F711, the accent at 6.5%): the comment of a code thread under the reading cursor, with its code excerpt when
+// it is the first; translucent so it lies over the card and the excerpt row.
+$color-current-tint: rgba($color-accent, 0.065);
 // Primer's fgColor-success.
 $color-green: #3fb950;
 // The lines a pull request adds and removes (`PullRequestSize`): paler than the status green and red, because a size
@@ -168,9 +175,20 @@ $color-focus: $color-accent;
 // Type
 // ---------------------------------------------------------------------------------------------------
 
-$font-family-sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+// The type the user picks in Settings reaches the styles as custom properties on `<html>`, set by the shell
+// (`layouts/shell.vue`). Each fallback is the value drawn without them — the phone layout, Storybook, the landing page —
+// and equals the catalog's defaults (`typography/typographyCatalog.ts`, `PHONE_TYPOGRAPHY`).
+
+// The Interface role's font: the app's chrome, lists, labels.
+$font-family-sans: var(--font-family-interface, 'Inter', 'Inter Fallback', system-ui, sans-serif);
+// Monospace text in the chrome (a SHA, a key, a count): always JetBrains Mono, whatever the Code role's font. Its boxes
+// have fixed heights (a key's chip) that a font with other metrics would throw off.
 $font-family-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
+// The Code role's font: a diff, a job's log, code in a comment.
+$font-family-code: var(--font-family-code, #{$font-family-mono});
 $font-family-brand: 'Geist', 'Geist Fallback', $font-family-sans;
+// The Reading role's font: what people wrote, a description or a comment.
+$font-family-reading: var(--font-family-reading, 'Inter', 'Inter Fallback', system-ui, sans-serif);
 
 $font-size-3xs: 11px;
 // A keyboard hint's key, a tag beside a name.
@@ -184,10 +202,22 @@ $font-size-xl: 15px;
 $font-size-display: 30px;
 // The title of an item's row and of a stack's entry in a list.
 $font-size-row-title: 13.5px;
+// The title at the head of a column that says what one thing is: a workflow run's (`Workflow / Run head`).
+$font-size-head-title: 16px;
 
-// What people wrote in an item's thread: a description, a comment.
-$font-size-reading: 13.5px;
-$line-height-reading: 1.6;
+// What people wrote in an item's thread: a description, a comment (the Reading role).
+$font-size-reading: var(--font-size-reading, 13.5px);
+$line-height-reading: var(--line-height-reading, 1.6);
+// Headings in what people wrote, in proportion to its text: h2–h6, and h1 (14px and 15px at the 13px text they were
+// drawn against).
+$font-size-reading-heading: calc(#{$font-size-reading} * 14 / 13);
+$font-size-reading-title: calc(#{$font-size-reading} * 15 / 13);
+
+// Code: a diff, a job's log, a code block (the Code role). The line height is in pixels, so rows of code line up.
+$font-size-code: var(--font-size-code, 12px);
+$line-height-code: var(--line-height-code, 20px);
+// A line number, the label of a thread's excerpt of code.
+$font-size-code-small: calc(#{$font-size-code} * 11 / 12);
 
 $font-weight-normal: 400;
 $font-weight-medium: 500;
@@ -212,8 +242,7 @@ $spacing-8: 8px;
 $spacing-9: 9px;
 $spacing-10: 10px;
 $spacing-12: 12px;
-// Around and between what a settings card's footer holds; the inset of a repository's column, lining its head up with
-// its rows' icons.
+// Around and between what a settings card's footer holds.
 $spacing-14: 14px;
 $spacing-16: 16px;
 $spacing-20: 20px;
@@ -245,8 +274,12 @@ $item-reading-width: 920px;
 // The review's list of files, beside its diff (code review's D24).
 // The bar a stack's rows leave pinned at the top of the review's left column once it scrolls (code review's D25).
 $review-stack-strip-height: 32px;
-// The column a screen of Settings keeps its content in.
-$settings-column-width: 680px;
+// A readable measure for what a code review thread says and the fields it is written in, on a wide screen (code
+// review's D24); the thread's frame around them fills its row.
+$review-text-width: 760px;
+// The column every page of Settings keeps its content in, from the left: as wide as a repository's own settings need
+// (`SettingsBlock`: its 280px description, the 40px gap and its 640px content).
+$settings-column-width: 960px;
 // The row at the top of the window that holds macOS's window controls in the desktop app (`shell/windowControls.ts`).
 $window-controls-height: 36px;
 
@@ -254,6 +287,9 @@ $window-controls-height: 36px;
 $touch-target-size: 44px;
 // An icon in a phone's top bar or command line, larger than the desktop's for a finger's target.
 $phone-icon-size: 22px;
+// A phone screen's content from its sides, as far as the top bar's and the command line's: the narrow screen spares no
+// margin wider than its toolbars'.
+$phone-edge-inset: $spacing-12;
 // An icon at the start of a row in a phone's sheet (the command menu's, MB223).
 $phone-row-icon-size: 18px;
 // A text field on a phone: iOS Safari zooms the page into a field whose text is smaller as it is focused.
@@ -277,7 +313,7 @@ $phone-home-indicator-room: env(safe-area-inset-bottom, 0px);
 // takes there — what the screens' scroll leaves at its end and the toasts sit above. The home indicator's inset where
 // the browser gives one.
 $phone-command-line-height: 48px;
-$phone-command-line-gap: $spacing-12;
+$phone-command-line-gap: $phone-edge-inset;
 $phone-command-line-room: calc(
     #{$phone-command-line-height + $phone-command-line-gap * 2} + #{$phone-home-indicator-room}
 );
@@ -440,14 +476,21 @@ $landing-reveal-stagger: 80ms;
 }
 
 // The app's short animations (the switch in Settings → Display): quick, and only where something appears: focus and
-// the layer stay with an overlay until it leaves the page, so a closing animation would lose keys.
+// the layer stay with an overlay until it leaves the page, so a closing animation would lose keys. The exception is a
+// phone's sheet (`$motion-sheet`).
 $motion-open: 150ms;
+// A phone's sheet (`Dialog` with `edge` left or bottom) sliding in from its edge and back out, its overlay fading with
+// it. Closing animates too: on a touch screen there are no keys for it to lose.
+$motion-sheet: 200ms;
+// A colour changing — hover, selection, a state — fades this long instead of jumping (the global rule in `main.scss`).
+$motion-color: 100ms;
 // What an overlay slides in by, towards where it rests (`@keyframes motion-slide-in`, `main.scss`).
 $motion-slide-distance: 4px;
 
 // Motion in the app, opt-in: it plays only under the attribute the shell sets while the switch is on
 // (`layouts/shell.vue`), and never for a user who asked for reduced motion. So stories, the landing page and screens
-// outside the shell have none, and no screen knows about the switch.
+// outside the shell have none, and no screen knows about the switch. Colour changes fade everywhere without it, by a
+// global rule in `main.scss` that a component's own `transition` overrides.
 @mixin motion {
     @media (prefers-reduced-motion: no-preference) {
         :global(html[data-motion='on']) & {
@@ -484,12 +527,19 @@ $motion-slide-distance: 4px;
     }
 }
 
-// The focus ring for keyboard users only.
-@mixin focus-ring {
+// The focus ring for keyboard users only; a negative `$offset` draws it inside the element (`-2px`), where a scroller
+// or a row edge to edge across the screen would clip it outside.
+@mixin focus-ring($offset: 1px) {
     &:focus-visible {
-        outline: 2px solid $color-focus;
-        outline-offset: 1px;
+        @include focus-outline($offset);
     }
+}
+
+// The focus ring's outline alone, for a selector of its own: the element ringed for focus within it
+// (`&:has(… :focus-visible)`) or a pseudo-element drawing it (`&:focus-visible::after`).
+@mixin focus-outline($offset: 1px) {
+    outline: 2px solid $color-focus;
+    outline-offset: $offset;
 }
 
 // A project's card of fields under the item's properties — on an item (`ItemProjects`) and in the new issue form on a phone
@@ -747,7 +797,7 @@ $row-surface-inset: $spacing-2 $spacing-8;
     border-bottom: 1px solid $color-border;
 }
 
-// A row of navigation, in the sidebar or a repository's column: an icon, its label, a dim count. Its parts are the
+// A row of navigation, in the sidebar: an icon, its label, a dim count. Its parts are the
 // mixins after it.
 @mixin nav-row {
     @include focus-ring;
@@ -789,6 +839,50 @@ $row-surface-inset: $spacing-2 $spacing-8;
     font-weight: $font-weight-medium;
     color: $color-fg;
     background: $color-bg-3;
+}
+
+// One choice out of a few in one bordered box, the chosen one filled (`SegmentedTabs`' `boxed`: the List / Board switch,
+// a header's tabs, CH67). Its parts are the mixins after it, for tabs that are links rather than toggle buttons.
+@mixin segmented-box {
+    gap: $spacing-2;
+    padding: $spacing-2;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+}
+
+@mixin segmented-box-item {
+    @include focus-ring;
+
+    display: inline-flex;
+    gap: $spacing-6;
+    align-items: center;
+    padding: 3px 8px;
+    font-size: $font-size-xs;
+    line-height: 16px;
+    color: $color-fg-2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: $radius-sm;
+
+    &:hover {
+        color: $color-fg;
+    }
+}
+
+@mixin segmented-box-item-current {
+    font-weight: $font-weight-medium;
+    color: $color-fg;
+    background: $color-bg-3;
+}
+
+// How many a tab holds, dim after its label ("Pull requests 15").
+@mixin segmented-count {
+    font-family: $font-family-mono;
+    font-size: $font-size-2xs;
+    color: $color-fg-dim;
 }
 
 // What doesn't match, still readable, still in place (D30): instead of opacity, which would take text under AA.

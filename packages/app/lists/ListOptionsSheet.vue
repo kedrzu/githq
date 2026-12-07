@@ -88,7 +88,7 @@ const sortOptions = computed(() => {
 watch(
   body,
   element => {
-    for (const chosen of element?.querySelectorAll('[data-state="on"]') ?? []) {
+    for (const chosen of element?.querySelectorAll('[aria-pressed="true"]') ?? []) {
       chosen.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
   },
@@ -382,9 +382,7 @@ function toOption(choice: ListChoice): SegmentedTabsOption<string> {
 }
 
 .listOptionsSheet_clear {
-  --icon-button-width: 24px;
-  --icon-button-height: 24px;
-  --icon-button-radius: 12px;
+  --icon-button-radius: 50%;
 }
 
 .listOptionsSheet_link {

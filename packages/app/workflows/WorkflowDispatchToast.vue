@@ -3,14 +3,18 @@
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
-import { ArrowRight, ArrowUpRight, CircleDashed } from 'lucide-vue-next';
+import { ArrowUpRight, CircleDashed } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import type { Command } from '@/commands/CommandTypes.js';
+import { bindCommand } from '@/commands/bindCommand.js';
+import type { BoundCommand } from '@/commands/CommandTypes.js';
+import { openStartedRun } from '@/commands/definitions/index.js';
 import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 import Toast from '@/components/Toast.vue';
+import { AuthStore } from '@/auth/AuthStore.js';
 import { Browser } from '@/services/Browser.js';
 import { getWorkflowRunPath } from '@/tracking/trackingRoutes.js';
 import { getApprovalUrl } from '@/tracking/utils/getApprovalUrl.js';
@@ -20,23 +24,14 @@ import { WorkflowDispatch } from './WorkflowDispatch.js';
 import type { WorkflowDispatchFailure, WorkflowDispatchStarted } from './WorkflowDispatch.js';
 import * as l from './WorkflowDispatchToast.loc.js';
 
-/** The key of Open, while the toast is the newest. */
-const OPEN_KEY = 'Alt+O';
-
 const dispatches = useService(WorkflowDispatch);
 const browser = useService(Browser);
+const auth = useService(AuthStore);
 const router = useRouter();
 const t = useTranslate();
 
-const commands = computed((): Command[] => [
-  {
-    id: 'workflows.openStarted',
-    title: t(l.openCommand),
-    section: 'app',
-    key: OPEN_KEY,
-    icon: ArrowRight,
-    run: openStarted,
-  },
+const commands = computed((): BoundCommand[] => [
+  bindCommand(openStartedRun, { section: 'app', proposed: true, run: openStarted }, t),
 ]);
 
 function getStartedTitle(started: WorkflowDispatchStarted) {
@@ -116,12 +111,12 @@ function openStarted() {
     @update:open="open => open || dispatches.dismissStarted()"
   >
     {{ getStartedDetail(dispatches.started) }}
-    <template #actions="{ active }">
+    <template #actions="{ active, size }">
       <Button
         variant="secondary"
-        size="sm"
-        :kbd="active ? OPEN_KEY : undefined"
-        :keyshortcuts="active ? formatAriaKeyShortcuts(OPEN_KEY) : undefined"
+        :size="size"
+        :kbd="active ? keyOf(openStartedRun) : undefined"
+        :keyshortcuts="active ? formatAriaKeyShortcuts(keyOf(openStartedRun)) : undefined"
         @click="openStarted"
       >
         {{ t(l.open) }}
@@ -138,13 +133,13 @@ function openStarted() {
     {{ getFailureDetail(dispatches.failure) }}
     <template
       v-if="dispatches.failure.reason.kind === 'organizationRestricted'"
-      #actions
+      #actions="{ size }"
     >
       <Button
         variant="secondary"
-        size="sm"
+        :size="size"
         :icon="ArrowUpRight"
-        :link="getApprovalUrl(browser.origin)"
+        :link="getApprovalUrl(browser.origin, auth.clientId)"
         target="_blank"
         rel="noopener noreferrer"
       >

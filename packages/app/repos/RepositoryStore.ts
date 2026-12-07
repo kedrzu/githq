@@ -377,6 +377,7 @@ function toRepositoryMetadata(params: ToRepositoryMetadataParams): RepositoryMet
     return {
         nameWithOwner: repository.nameWithOwner,
         id: repository.id,
+        databaseId: repository.databaseId,
         viewerPermission: repository.viewerPermission,
         hasIssuesEnabled: repository.hasIssuesEnabled,
         isArchived: repository.isArchived,

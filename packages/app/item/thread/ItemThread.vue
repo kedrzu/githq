@@ -1,21 +1,63 @@
-<!-- An opened item's whole history as one thread on a rail, oldest first (`buildThread`): the description as its first card, then every comment and event read so far by time — one person's events within minutes on one line (`ItemThreadEvent`), a push with its commits (`ItemThreadPush`), a pull request's failed checks, its reviews with the threads they started (`ItemThreadReview`) and comments on the code posted alone (`ItemThreadCodeComment`) — the threads code review's own, read and written as there — and the viewer's draft review last, with code review's toolbar to finish it (`ItemThreadPendingReview`) — then the composer, there while the rest is read too. Where what others did since the viewer last looked at the item starts, a line says how many there are (`ItemThreadNewSince`, F5), before the same item until another item opens, whatever the viewer posts meanwhile; the fold never hides that item. A long middle folds to one band (`buildThread`, F5): clicking it reads what GitHub has and the detail does not hold, and shows it all in place, the focus on the first revealed item; one the user must see — their comment on its way or not taken, an edit of theirs open or in flight — is never folded away. Before any of the thread is on this device — the description comes with it — no card stands: the rail says what is being read with a skeleton whose first card stands for the description, and once GitHub did not give it, why, with Try again and Open on GitHub (`ItemThreadMissing`, F16). Every text is GitHub's own rendering (`GitHubHtml`); the user's own comment on its way shows at once as the text typed, after everything GitHub told — GitHub renders it once it has it. A comment GitHub did not take stays after it, as typed, with why and Discard and Retry (Retry only while the user may comment) — until it is posted or discarded. Each card's menu (⋯ or a right click, F15) edits it in place (`CommentEditor`) and deletes it — only where GitHub says the user may (K1b) — quotes it into the composer (while the user may comment) or copies its link; an edit GitHub did not take opens again with its text and why. An edit cancelled, or a delete not confirmed, gives the focus back to the card's ⋯. An edit whose text was changed asks before it is let go (`CommentEditor`) — also when the user leaves the item (`askToLeave`). A code thread's "Reply…" opens its reply editor (F10), written through code review's own boxes (`CodeThreadReplies`), so it goes as code review's first key would send it and asks the same question before it is let go; Resolve and Unresolve show at once, the viewer as who resolved it. A code thread takes the focus when clicked, and keeps it — folded to its row or opened — once Resolve, Unresolve, opening it from its row or Hide redraws it: then `J`/`K` move to the next and previous code thread, a folded row among them, and `R` opens its reply editor (F5), instead of stepping through the items and going to the composer. Each comment, review and comment on the code GitHub has carries GitHub's anchor (`issuecomment-<id>`, `pullrequestreview-<id>`, `discussion_r<id>`) as its `id`; the one the address's fragment names is shown — the fold unfolds, the middle read from GitHub first when the detail does not hold all of it, a resolved code thread or a dismissed review opened — and its card's border is in the accent while the address names it, as GitHub marks a linked comment. Bringing it into view is the router's (`shell/routeScroll.ts`), which keeps it there while the thread says it is busy (`aria-busy`): its detail, the middle or a pull request's review threads still being read. -->
+<!-- An opened item's whole history as one thread on a rail, oldest first (`buildThread`): the description as its first card, then every comment and event read so far by time — one person's events within minutes on one line (`ItemThreadEvent`), a push with its commits (`ItemThreadPush`), a pull request's failed checks, its reviews with the threads they started (`ItemThreadReview`) and comments on the code posted alone (`ItemThreadCodeComment`) — the threads code review's own, read and written as there — and the viewer's draft review last, with code review's toolbar to finish it (`ItemThreadPendingReview`) — then the composer, there while the rest is read too. Where what others did since the viewer last looked at the item starts, a line says how many there are (`ItemThreadNewSince`, F5), before the same item until another item opens, whatever the viewer posts meanwhile; the fold never hides that item. A long middle folds to one band (`buildThread`, F5): clicking it reads what GitHub has and the detail does not hold, and shows it all in place, the focus on the first revealed item; one the user must see — their comment on its way or not taken, an edit of theirs open or in flight — is never folded away. Before any of the thread is on this device — the description comes with it — no card stands: the rail says what is being read with a skeleton whose first card stands for the description, and once GitHub did not give it, why, with Try again and Open on GitHub (`ItemThreadMissing`, F16). Every text is GitHub's own rendering (`GitHubHtml`); the user's own comment on its way shows at once as the text typed, after everything GitHub told — GitHub renders it once it has it. A comment GitHub did not take stays after it, as typed, with why and Discard and Retry (Retry only while the user may comment) — until it is posted or discarded. Each card's menu (⋯ or a right click, F15) edits it in place (`CommentEditor`) and deletes it — only where GitHub says the user may (K1b) — quotes it into the composer (while the user may comment) or copies its link; an edit GitHub did not take opens again with its text and why. An edit cancelled, or a delete not confirmed, gives the focus back to the card's ⋯. An edit whose text was changed asks before it is let go (`CommentEditor`) — also when the user leaves the item (`askToLeave`). A code thread's comments — the draft's too — have the same menu (`ReviewComment`), written through code review's writing (`useReviewCommentActions`): Quote reply goes into that thread's reply box, where it takes one; an edit of one, open or refused, is never folded away, holds the item where it is (`hasOpenEditor`) and asks before the item is left, as a card's. A code thread's "Reply…" opens its reply editor (F10), written through code review's own boxes (`CodeThreadReplies`), so it goes as code review's first key would send it and asks the same question before it is let go; Resolve and Unresolve show at once, the viewer as who resolved it. A code thread takes the focus when clicked, and keeps it — folded to its row or opened — once Resolve, Unresolve, opening it from its row or Hide redraws it: then `J`/`K` move to the next and previous code thread, a folded row among them, and `R` opens its reply editor (F5), instead of stepping through the items and going to the composer. Each comment, review and comment on the code GitHub has carries GitHub's anchor (`issuecomment-<id>`, `pullrequestreview-<id>`, `discussion_r<id>`) as its `id`; the one the address's fragment names is shown — the fold unfolds, the middle read from GitHub first when the detail does not hold all of it, a resolved code thread or a dismissed review opened — and, where no reading cursor is shown (the panel, a phone), its card's border is `current-edge` while the address names it, as GitHub marks a linked comment. Every part a reader stops at is a stop of the reading cursor the item's view provides (`data-reading-stop`, `useReadingStop`), the innermost holding it: the description (`description`), each comment and review (their ids), each comment of a code thread (its id), the draft review (`draftReview`) — comments, `[` `]` step between them — and each commit (`commit:<hash>`), event line (`events:<id>`), code thread, open or folded to its resolved row (`thread:<id>`), and the fold (`fold`), rows; the line of what is new and a comment GitHub did not take are none. The stop under the cursor is marked in its own way and is `aria-current`, as are the cards around it (a comment's code thread and its review); the linked comment is where the cursor starts, its card's `current-edge` border only where no cursor is shown, its `<li>` the location either way. The view's keys act on where the cursor is through `getStopActions`: the card's menu, Quote reply and Edit as its menu offers them — a code thread's comment's likewise — and the reply and resolving of the code thread holding it; `showFolded` unfolds the middle for `]`. Bringing it into view is the router's (`shell/routeScroll.ts`), which keeps it there while the thread says it is busy (`aria-busy`): its detail, the middle or a pull request's review threads still being read. While the app's animations play, what arrives fades in and the rest slide into place (`MotionList`); a comment posted here stays the card GitHub's comment takes over. -->
+<script lang="ts">
+/**
+ * What the item's keys can do with the reading cursor where it is (`getStopActions`): each `null` where there is
+ * nothing to do it to, or the viewer may not.
+ */
+export interface ThreadStopActions {
+  /** `R`: the reply box of the code thread the cursor is in opens, or takes the text cursor again. */
+  readonly reply: (() => void) | null;
+  /** `H`: the code thread the cursor is in resolved or unresolved. */
+  readonly resolve: ThreadResolveAction | null;
+  /** `.`: the card's menu (⋯), or the code thread's comment's. */
+  readonly menu: (() => void) | null;
+  /** `Q`: the card quoted into the composer, or the code thread's comment into its thread's reply box. */
+  readonly quote: (() => void) | null;
+  /** `W`: the comment — a code thread's too — or the description edited in place, or its open editor focused again. */
+  readonly edit: (() => void) | null;
+}
+
+/** Resolving or unresolving the code thread the reading cursor is in. */
+export interface ThreadResolveAction {
+  /** The way it goes: resolved (`true`), or unresolved. */
+  readonly resolved: boolean;
+  /** The stop that stands for the thread once drawn again: its folded row, or its first comment. */
+  readonly stop: string | null;
+  /** Resolves once it is drawn again, the focus on it. */
+  run(): Promise<void>;
+}
+</script>
+
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
+import { useService } from '@nzyme/vue-ioc/useService.js';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
+import {
+  comment as commentCommand,
+  next as nextCommand,
+  previous as previousCommand,
+} from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
+import { matchesCommandKey } from '@/commands/matchesCommandKey.js';
 import CommentDeleteDialog from '@/comments/CommentDeleteDialog.vue';
 import CommentEntry from '@/comments/CommentEntry.vue';
 import CommentFailedCard from '@/comments/CommentFailedCard.vue';
+import MotionList from '@/components/MotionList.vue';
+import { quoteIntoDraft } from '@/comments/quoteIntoDraft.js';
 import { useCommentActions } from '@/comments/useCommentActions.js';
 import type { FailedComment, FailedTextEdit } from '@/edits/CommentDrafts.js';
 import type { EditRequest } from '@/edits/EditTypes.js';
+import { getCodeCommentActions } from '@/review/threads/getCodeCommentActions.js';
 import type { ReviewThread } from '@/review/threads/ReviewThread.js';
+import { useReviewCommentActions } from '@/review/threads/useReviewCommentActions.js';
 import { getCommentWays } from '@/review/writing/getCommentWays.js';
 import { getPendingComments } from '@/review/writing/getPendingComments.js';
 import { getReplyTarget } from '@/review/writing/getReplyTarget.js';
 import type { ReviewCommentTarget, ReviewWriting } from '@/review/writing/ReviewWriting.js';
 import type { ItemDetail } from '@/store/ItemDetailTypes.js';
+import { ItemOverlay } from '@/store/ItemOverlay.js';
 import type { Item, ItemUser } from '@/store/ItemTypes.js';
 import { isScreenKey } from '@/utils/isScreenKey.js';
 
@@ -105,14 +147,21 @@ defineSlots<{
 const COMMENT_ANCHOR = 'issuecomment-';
 
 const t = useTranslate();
+const overlay = useService(ItemOverlay);
 const rootRef = useTemplateRef('root');
-const commentsRef = useTemplateRef('comments');
 /** The first item the fold revealed: focusable, so the keyboard picks up where the fold was. */
 const revealedId = ref<string | null>(null);
 /** The user showed the folded middle. */
 const unfolded = ref(false);
 /** The folded middle is being read. */
 const readingMiddle = ref(false);
+/** Its detail, the middle or a pull request's review threads are still being read. */
+const busy = computed(() => !props.detail || readingMiddle.value || props.reviewThreadsLoading);
+/**
+ * Read: what arrives now is news and slides in. Not before the render after the reading ends, so what that reading
+ * brings shows at once, as the rest of it did: the page doesn't move under a reader just arrived at an anchor.
+ */
+const settled = ref(!busy.value);
 /** Reading the folded middle failed: the band says so. */
 const foldFailed = ref(false);
 // Before the watch below, which reads the editors: another item closes them first.
@@ -122,6 +171,16 @@ const actions = useCommentActions({
   onEdit: request => emit('edit', request),
   onDiscardEdit: commentId => emit('discardEdit', commentId),
   onQuote: body => emit('quoteReply', body),
+});
+/** What the code threads' comments do from their ⋯ — the draft's too — written through code review's writing. */
+const reviewActions = useReviewCommentActions({
+  subject: () => props.item.id,
+  writing: () => props.reviewWriting ?? null,
+  threads: () => props.reviewThreads ?? [],
+  repository: () => props.item.repository.nameWithOwner,
+  itemNumber: () => props.item.number,
+  people: () => props.people,
+  onQuote: quoteIntoReply,
 });
 /** Where the user was going when leaving the item asked a reply box: Discard goes on there, Keep editing forgets it. */
 let leaving: (() => void) | null = null;
@@ -172,6 +231,7 @@ const replies = computed((): CodeThreadReplies | null => {
     saveLabel: getReplyLabel(),
     get: getReply,
     getResolveFailure: threadId => writing.getResolveFailure(threadId),
+    getDeleteFailure: threadId => writing.getDeleteFailure(threadId),
     setText: (threadId, text) => {
       const box = replyBoxes.value.get(threadId)?.box;
       if (box) {
@@ -188,6 +248,12 @@ const draftThreads = computed(
   () =>
     new Set(entries.value.flatMap(entry => (entry.kind === 'pendingReview' ? entry.threads : [])).map(({ id }) => id)),
 );
+/** The code threads with a comment edited in place, or refused: never folded away, as an edited card. */
+const editedThreads = computed(() =>
+  (props.reviewThreads ?? [])
+    .filter(thread => thread.comments.some(({ id }) => reviewActions.actions.editors.has(id)))
+    .map(({ id }) => id),
+);
 /** Everything after the description, in the thread's order: an edited comment is never folded away. */
 const entries = computed(() =>
   props.detail
@@ -195,7 +261,11 @@ const entries = computed(() =>
         detail: props.detail,
         failedComments: props.failedComments,
         unfolded: unfolded.value,
-        keepShown: new Set([...[...actions.editors.keys()].filter(id => id !== null), ...replyBoxes.value.keys()]),
+        keepShown: new Set([
+          ...[...actions.editors.keys()].filter(id => id !== null),
+          ...replyBoxes.value.keys(),
+          ...editedThreads.value,
+        ]),
         reviewThreads: props.reviewThreads ?? [],
         pendingReview: props.item.kind === 'pullRequest' ? props.item.pendingReview : null,
         viewerLogin: props.viewer?.login ?? null,
@@ -224,43 +294,160 @@ watch(
 // looks for it in.
 // The review threads come after the detail: a link to a comment on the code is looked for again once they are in.
 watch(() => [props.linkedAnchor, props.detail, props.reviewThreads] as const, revealLinked, { immediate: true });
+// Still from the moment a reading starts; settled after the render that shows what it read.
+watch(
+  busy,
+  isBusy => {
+    if (isBusy) {
+      settled.value = false;
+    }
+  },
+  { flush: 'sync' },
+);
+watch(
+  busy,
+  isBusy => {
+    if (!isBusy) {
+      settled.value = true;
+    }
+  },
+  { flush: 'post' },
+);
 
 defineExpose({
   /**
-   * An edit is open in the thread — a card edited in place or a code thread's reply box — whether changed or not: what
-   * moving the item elsewhere would close.
+   * An edit is open in the thread — a card or a code thread's comment edited in place, or a code thread's reply box —
+   * whether changed or not: what moving the item elsewhere would close.
    */
-  hasOpenEditor: computed(() => actions.editors.size > 0 || replyBoxes.value.size > 0),
+  hasOpenEditor: computed(
+    () => actions.editors.size > 0 || reviewActions.actions.editors.size > 0 || replyBoxes.value.size > 0,
+  ),
   /**
    * Before the user leaves the item: the first editor, in the thread's order, whose text was changed asks whether to
    * discard it, in view and with the cursor in it; its Discard then calls `go`, the way the user was leaving. `false`
    * when none was changed: nothing stands in the way.
    */
   askToLeave,
+  /**
+   * What the keys can do with the reading cursor on the stop keyed so, inside the code thread so (`null`: in none): the
+   * card's own actions, as its menu offers them, and the thread's reply and resolving.
+   */
+  getStopActions,
+  /** Unfolds the middle as a click on the fold does, the focus staying; resolves once drawn, `false` when not shown. */
+  showFolded,
 });
 
 function askToLeave(go: () => void) {
-  const changed = getAskables().find(askable =>
-    askable.kind === 'editor' ? actions.isChanged(askable.id) : isReplyChanged(askable.threadId),
-  );
+  const changed = getAskables().find(isAskableChanged);
   if (changed === undefined) {
     return false;
   }
 
-  if (changed.kind === 'editor') {
-    askingReply.value = null;
-    leaving = null;
-    actions.askToLeave(changed.id, go);
-  } else {
-    actions.stopAsking();
-    leaving = go;
-    askAgain(changed.threadId);
+  switch (changed.kind) {
+    case 'editor':
+      askingReply.value = null;
+      leaving = null;
+      reviewActions.actions.stopAsking();
+      actions.askToLeave(changed.id, go);
+      break;
+    case 'codeEditor':
+      askingReply.value = null;
+      leaving = null;
+      actions.stopAsking();
+      reviewActions.actions.askToLeave(changed.id, go);
+      break;
+    case 'reply':
+      actions.stopAsking();
+      reviewActions.actions.stopAsking();
+      leaving = go;
+      askAgain(changed.threadId);
+      break;
+    default:
+      assertNever(changed);
   }
 
   return true;
 }
 
-/** What may ask before the item is left, in the thread's order: the editors, and the reply boxes of the code threads. */
+function isAskableChanged(askable: Askable) {
+  switch (askable.kind) {
+    case 'editor':
+      return actions.isChanged(askable.id);
+    case 'codeEditor':
+      return reviewActions.actions.isChanged(askable.id);
+    case 'reply':
+      return isReplyChanged(askable.threadId);
+    default:
+      return assertNever(askable);
+  }
+}
+
+function getStopActions(key: string, threadId: string | null): ThreadStopActions {
+  const thread = threadId === null ? undefined : (props.reviewThreads ?? []).find(({ id }) => id === threadId);
+  const writable = thread !== undefined && props.reviewWriting != null && !draftThreads.value.has(thread.id);
+  const threadActions = {
+    reply: writable && thread.viewerCanReply ? () => void openReply(thread.id) : null,
+    resolve:
+      writable && (thread.isResolved ? thread.viewerCanUnresolve : thread.viewerCanResolve)
+        ? {
+            resolved: !thread.isResolved,
+            stop: thread.isResolved ? (thread.comments[0]?.id ?? null) : `thread:${thread.id}`,
+            run: () => setResolved(thread.id, !thread.isResolved),
+          }
+        : null,
+  };
+  const comment = thread?.comments.find(({ id }) => id === key);
+  if (thread && comment) {
+    const quote = threadActions.reply === null ? null : () => quoteIntoReply(thread, comment.body);
+    return { ...threadActions, ...getCodeCommentActions({ comment, commentActions: reviewActions, quote }) };
+  }
+
+  const card = findCard(key);
+  const canQuote = card?.menu === true && (props.canQuote ?? false) && (card.kind === 'comment' || card.body !== '');
+  return {
+    ...threadActions,
+    menu: card?.menu ? () => actions.setMenuOpen(card.id, true) : null,
+    quote: canQuote ? () => emit('quoteReply', card.body) : null,
+    edit: card?.kind === 'comment' && card.canEdit ? () => void actions.editByKey(card.id, card.body) : null,
+  };
+}
+
+/** The card a stop key names — the description, a comment or a review — with what its menu offers; `null` for any other. */
+function findCard(key: string): ThreadCard | null {
+  const { detail } = props;
+  if (!detail) {
+    return null;
+  }
+
+  if (key === 'description') {
+    return { kind: 'comment', id: null, body: detail.body, canEdit: detail.viewerCanUpdate, menu: true };
+  }
+
+  for (const entry of entries.value) {
+    if (entry.kind === 'comment' && entry.comment.id === key) {
+      // On its way, GitHub has nothing to act on yet: no menu, as its card has none.
+      const sent = entry.comment.pendingBody === undefined;
+      return {
+        kind: 'comment',
+        id: key,
+        body: entry.comment.body,
+        canEdit: sent && entry.comment.viewerCanUpdate,
+        menu: sent,
+      };
+    }
+
+    if (entry.kind === 'review' && entry.id === key) {
+      return { kind: 'review', id: key, body: entry.review.body, menu: true };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * What may ask before the item is left, in the thread's order: the cards' editors, and the code threads' — those of the
+ * draft too — each comment's editor, then its reply box.
+ */
 function getAskables(): Askable[] {
   const askables: Askable[] = [{ kind: 'editor', id: null }];
   for (const entry of entries.value) {
@@ -269,13 +456,13 @@ function getAskables(): Askable[] {
         askables.push({ kind: 'editor', id: entry.id });
         break;
       case 'review':
-        for (const { id } of [...entry.threads, ...entry.resolved]) {
-          askables.push({ kind: 'reply', threadId: id });
-        }
-
+        askables.push(...[...entry.threads, ...entry.resolved].flatMap(getThreadAskables));
         break;
       case 'codeComment':
-        askables.push({ kind: 'reply', threadId: entry.thread.id });
+        askables.push(...getThreadAskables(entry.thread));
+        break;
+      case 'pendingReview':
+        askables.push(...entry.threads.flatMap(getThreadAskables));
         break;
       default:
         break;
@@ -283,6 +470,28 @@ function getAskables(): Askable[] {
   }
 
   return askables;
+}
+
+function getThreadAskables(thread: ReviewThread): Askable[] {
+  return [
+    ...thread.comments.map(({ id }): Askable => ({ kind: 'codeEditor', id })),
+    { kind: 'reply', threadId: thread.id },
+  ];
+}
+
+/**
+ * Quote reply on a code thread's comment, from its ⋯ or `Q`: at the end of the thread's reply box, opened as Reply…
+ * opens it, which takes the cursor. None where the thread takes no reply, the draft's among them.
+ */
+function quoteIntoReply(thread: ReviewThread, body: string) {
+  const writing = props.reviewWriting;
+  if (!writing || !thread.viewerCanReply || draftThreads.value.has(thread.id)) {
+    return;
+  }
+
+  const box = writing.open({ path: thread.path, ...getReplyTarget(thread) });
+  writing.setText(box.id, quoteIntoDraft(body, writing.getText(box.id)));
+  void openReply(thread.id);
 }
 
 /** Asked already: asked again a tick on, so that it comes back into view and takes the cursor again. */
@@ -300,6 +509,15 @@ function askAgain(threadId: string) {
 
 // The fold goes with what it hid; focus moves to the first item it revealed, where it stood, instead of falling to the
 // page.
+async function showFolded() {
+  if (!(await showMiddle())) {
+    return false;
+  }
+
+  await nextTick();
+  return true;
+}
+
 async function showEarlier() {
   const at = entries.value.findIndex(entry => entry.kind === 'fold');
   if (!(await showMiddle())) {
@@ -308,7 +526,7 @@ async function showEarlier() {
 
   revealedId.value = entries.value[at]?.id ?? null;
   await nextTick();
-  commentsRef.value?.querySelector<HTMLElement>(':scope > [tabindex="-1"]')?.focus();
+  rootRef.value?.querySelector<HTMLElement>('[data-thread-entry][tabindex="-1"]')?.focus();
 }
 
 /**
@@ -507,10 +725,10 @@ function setReplyAsking(threadId: string, asking: boolean) {
   }
 }
 
-function setResolved(threadId: string, resolved: boolean) {
+async function setResolved(threadId: string, resolved: boolean) {
   props.reviewWriting?.setResolved(threadId, resolved);
   // The writing draws the state at once: the thread, folded to its row or opened, takes the focus, the keys still its own.
-  void focusThread(threadId);
+  await focusThread(threadId);
 }
 
 /** Once it is drawn again — its reply box closed, resolved or opened again, opened from its row or folded by Hide — the keys are the thread's. */
@@ -524,8 +742,10 @@ function findThreadCard(threadId: string) {
 }
 
 /**
- * On a code thread (F5): `J`/`K` move to the next and previous one, staying at the first and the last, and `R` opens its
- * reply editor. Taken here, before the screen's own keys — the item's and its list's — which they are anywhere else.
+ * On a code thread (F5): the `next` and `previous` commands' keys (`J`/`K`) move to the next and previous one, staying
+ * at the first and the last, and the `comment` command's (`R`, a thread's reply being that command) opens its reply
+ * editor — the same commands' keys, so a rebinding moves them here too. Taken here, before the screen's own keys — the
+ * item's and its list's — which they are anywhere else.
  */
 function onKeydown(event: KeyboardEvent) {
   const { target } = event;
@@ -534,19 +754,20 @@ function onKeydown(event: KeyboardEvent) {
     return;
   }
 
-  switch (event.key) {
-    case 'j':
-    case 'k':
+  const step = matchesCommandKey(event, keyOf(nextCommand))
+    ? 1
+    : matchesCommandKey(event, keyOf(previousCommand))
+      ? -1
+      : 0;
+  if (step !== 0) {
+    event.preventDefault();
+    moveToThread(card, step);
+  } else if (matchesCommandKey(event, keyOf(commentCommand))) {
+    const threadId = card.dataset.codeThread ?? '';
+    const thread = (props.reviewThreads ?? []).find(({ id }) => id === threadId);
+    if (thread?.viewerCanReply && !draftThreads.value.has(threadId) && props.reviewWriting) {
       event.preventDefault();
-      moveToThread(card, event.key === 'j' ? 1 : -1);
-      return;
-    case 'r': {
-      const threadId = card.dataset.codeThread ?? '';
-      const thread = (props.reviewThreads ?? []).find(({ id }) => id === threadId);
-      if (thread?.viewerCanReply && !draftThreads.value.has(threadId) && props.reviewWriting) {
-        event.preventDefault();
-        void openReply(threadId);
-      }
+      void openReply(threadId);
     }
   }
 }
@@ -567,9 +788,24 @@ interface ReplyBoxes {
   readonly sent: readonly CodeThreadSentReply[];
 }
 
-/** What asks before the item is left: an editor, by its comment (`null` the description), or a code thread's reply box. */
+/** A card the keys act on, with what its menu offers: a comment or the description (`id` `null`), or a review. */
+type ThreadCard =
+  | {
+      readonly kind: 'comment';
+      readonly id: string | null;
+      readonly body: string;
+      readonly canEdit: boolean;
+      readonly menu: boolean;
+    }
+  | { readonly kind: 'review'; readonly id: string; readonly body: string; readonly menu: true };
+
+/**
+ * What asks before the item is left: a card's editor, by its comment (`null` the description), a code thread's comment's
+ * editor, or a code thread's reply box.
+ */
 type Askable =
   | { readonly kind: 'editor'; readonly id: string | null }
+  | { readonly kind: 'codeEditor'; readonly id: string }
   | { readonly kind: 'reply'; readonly threadId: string };
 </script>
 
@@ -577,7 +813,7 @@ type Askable =
   <div
     ref="root"
     :class="css.itemThread"
-    :aria-busy="!detail || readingMiddle || reviewThreadsLoading || undefined"
+    :aria-busy="busy || undefined"
     @keydown="onKeydown"
   >
     <span
@@ -608,16 +844,22 @@ type Askable =
         :repository="item.repository.nameWithOwner"
         :item-number="item.number"
         :people="people"
+        stop
       />
-      <ol
+      <!-- Another item's thread shows at once; in one, what arrives fades in and the rest slide into place, a comment posted
+      here staying the card GitHub's comment takes over (`ItemOverlay.getFirstId`). -->
+      <MotionList
         v-if="entries.length > 0"
-        ref="comments"
+        :key="item.id"
+        tag="ol"
+        :still="!settled"
         :class="css.itemThread_comments"
       >
         <li
           v-for="entry in entries"
           :id="getEntryAnchor(entry)"
-          :key="entry.id"
+          :key="overlay.getFirstId(entry.id)"
+          data-thread-entry
           :tabindex="entry.id === revealedId ? -1 : undefined"
           :class="css.itemThread_comment"
           :aria-current="isLinked(entry) ? 'location' : undefined"
@@ -653,6 +895,7 @@ type Askable =
             :repository="item.repository.nameWithOwner"
             :item-number="item.number"
             :people="people"
+            stop
           />
           <ItemThreadEvent
             v-else-if="entry.kind === 'events' || entry.kind === 'checksFailed'"
@@ -675,6 +918,7 @@ type Askable =
             :linked-anchor="linkedAnchor"
             :actions="actions"
             :can-quote="canQuote"
+            :comment-actions="reviewActions"
             @reply="openReply"
             @set-resolved="setResolved"
             @toggled="focusThread"
@@ -686,6 +930,7 @@ type Askable =
             :viewer="viewer"
             :replies="replies"
             :linked-anchor="linkedAnchor"
+            :comment-actions="reviewActions"
             @reply="openReply(entry.thread.id)"
             @set-resolved="setResolved(entry.thread.id, $event)"
             @toggled="focusThread(entry.thread.id)"
@@ -708,15 +953,21 @@ type Askable =
             :number="item.number"
             :writing="reviewWriting ?? null"
             :comments="pendingComments"
+            :comment-actions="reviewActions"
           />
         </li>
-      </ol>
+      </MotionList>
     </template>
     <slot name="composer" />
     <CommentDeleteDialog
       :open="actions.deletingId !== null"
       @update:open="actions.cancelDelete()"
       @delete="actions.confirmDelete()"
+    />
+    <CommentDeleteDialog
+      :open="reviewActions.actions.deletingId !== null"
+      @update:open="reviewActions.actions.cancelDelete()"
+      @delete="reviewActions.actions.confirmDelete()"
     />
   </div>
 </template>

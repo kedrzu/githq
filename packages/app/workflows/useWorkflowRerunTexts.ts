@@ -5,11 +5,11 @@ import { formatTime } from '@/utils/formatTime.js';
 
 import * as l from './useWorkflowRerunTexts.loc.js';
 import type { WorkflowAction } from './utils/getRerunReason.js';
-import type { WorkflowRerunFailure } from './WorkflowRunStore.js';
+import type { WorkflowActionTarget, WorkflowRerunFailure } from './WorkflowRunStore.js';
 
-/** The words of a re-run, a cancel or a workflow turned off or on that failed (actions W4l). */
+/** The words of a re-run, a cancel or a workflow turned off or on that failed (actions W4l), or a check's re-run (CH86). */
 export interface WorkflowRerunTexts {
-    /** Its toast's title: "Deploy #4821 wasn't re-run: no permission". */
+    /** Its toast's title: "Deploy #4821 wasn't re-run: no permission", "ci / e2e (chromium) wasn't re-run: …". */
     title(failure: WorkflowRerunFailure): string;
     /** What happened, for its toast. */
     detail(failure: WorkflowRerunFailure): string;
@@ -51,31 +51,30 @@ export function useWorkflowRerunTexts(): WorkflowRerunTexts {
     }
 
     function detail({ reason, nameWithOwner, action, target }: WorkflowRerunFailure) {
-        const ofRun = target.kind === 'run';
         switch (reason.kind) {
             case 'noPermission':
                 return t(l.detailNoPermission, {
                     repository: nameWithOwner,
                     ability: getAbility(action),
-                    outcome: getOutcome(action),
+                    outcome: getOutcome(action, target),
                 });
             case 'tooOld':
                 return t(l.detailTooOld);
             case 'alreadyRunning':
-                return t(l.detailAlreadyRunning);
+                return target.kind === 'check' ? t(l.detailAlreadyRunningCheck) : t(l.detailAlreadyRunning);
             case 'alreadyFinished':
                 return t(l.detailAlreadyFinished);
             case 'organizationRestricted':
                 return t(l.detailOrganizationRestricted, { organization: reason.organization });
             case 'refused':
-                return t(l.detailRefused, { message: reason.message.replace(/\.$/u, ''), outcome: getOutcome(action) });
-            case 'unreachable':
-                return t(l.detailUnreachable, { thing: ofRun ? t(l.theRun) : t(l.theWorkflow) });
-            case 'serverError':
-                return t(l.detailServerError, {
-                    status: reason.status,
-                    thing: ofRun ? t(l.theRunStart) : t(l.theWorkflowStart),
+                return t(l.detailRefused, {
+                    message: reason.message.replace(/\.$/u, ''),
+                    outcome: getOutcome(action, target),
                 });
+            case 'unreachable':
+                return t(l.detailUnreachable, { thing: getThing(target) });
+            case 'serverError':
+                return t(l.detailServerError, { status: reason.status, thing: getThingStart(target) });
             case 'allowance':
                 return isRerun(action)
                     ? t(l.detailAllowance, { time: formatTime(reason.until) })
@@ -112,15 +111,7 @@ export function useWorkflowRerunTexts(): WorkflowRerunTexts {
 
     /** "Deploy #4821 wasn't re-run". */
     function getNotDone({ action, target }: WorkflowRerunFailure) {
-        let subject: string;
-        if (target.kind === 'workflow') {
-            subject = target.workflowName;
-        } else if (target.workflowName === null) {
-            subject = t(l.runOfNoName, { number: target.runNumber });
-        } else {
-            subject = t(l.run, { workflow: target.workflowName, number: target.runNumber });
-        }
-
+        const subject = getSubject(target);
         switch (action) {
             case 'rerunFailed':
             case 'rerunAll':
@@ -134,6 +125,50 @@ export function useWorkflowRerunTexts(): WorkflowRerunTexts {
                 return t(l.notEnabled, { subject });
             default:
                 return assertNever(action);
+        }
+    }
+
+    /** "Deploy #4821", "Deploy", "ci / e2e (chromium)". */
+    function getSubject(target: WorkflowActionTarget) {
+        switch (target.kind) {
+            case 'run':
+                return target.workflowName === null
+                    ? t(l.runOfNoName, { number: target.runNumber })
+                    : t(l.run, { workflow: target.workflowName, number: target.runNumber });
+            case 'workflow':
+                return target.workflowName;
+            case 'check':
+                return target.name;
+            default:
+                return assertNever(target);
+        }
+    }
+
+    /** What stays as GitHub last said it, within a sentence. */
+    function getThing(target: WorkflowActionTarget) {
+        switch (target.kind) {
+            case 'run':
+                return t(l.theRun);
+            case 'workflow':
+                return t(l.theWorkflow);
+            case 'check':
+                return t(l.theCheck);
+            default:
+                return assertNever(target);
+        }
+    }
+
+    /** What stays as GitHub last said it, starting a sentence. */
+    function getThingStart(target: WorkflowActionTarget) {
+        switch (target.kind) {
+            case 'run':
+                return t(l.theRunStart);
+            case 'workflow':
+                return t(l.theWorkflowStart);
+            case 'check':
+                return t(l.theCheckStart);
+            default:
+                return assertNever(target);
         }
     }
 
@@ -153,13 +188,13 @@ export function useWorkflowRerunTexts(): WorkflowRerunTexts {
         }
     }
 
-    function getOutcome(action: WorkflowAction) {
+    function getOutcome(action: WorkflowAction, target: WorkflowActionTarget) {
         switch (action) {
             case 'rerunFailed':
                 return t(l.outcomeRerunFailed);
             case 'rerunAll':
             case 'rerunJob':
-                return t(l.outcomeRerun);
+                return target.kind === 'check' ? t(l.outcomeRerunCheck) : t(l.outcomeRerun);
             case 'cancel':
                 return t(l.outcomeCancel);
             case 'disable':

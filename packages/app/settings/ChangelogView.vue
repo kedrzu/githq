@@ -1,4 +1,4 @@
-<!-- The Changelog section of Settings, in the desktop app only (desktop releases D17, U41–U48): every version a fold of its own, newest first, the first open and the rest collapsed, each opening by itself (↑↓ and Space, or the mouse), with "New" on what the user didn't have before this update and "Running" on what is installed. A Stable version shows its release as GitHub rendered it (`GitHubHtml`); a Development build has one fold for everything since the last Stable, filtered as release notes are, whose pull requests open in githq (`GitHubLinks`, as links to GitHub's HTML do). No versions yet (U45), quiet lines while they load (U46), waiting for the connection (U47), and a failure (U48). `O` opens the same on GitHub: on a Development build its commits once they show or failed to load, else the releases; offline nothing can open, so nothing is offered. -->
+<!-- The changelog, a block of Settings' Updates section under the version and the stream, in the desktop app only (desktop releases D17, D20, U41–U48): every version a fold of its own, newest first, the first open and the rest collapsed, each opening by itself (`J`/`K` or ↑↓ and Space, or the mouse), with "New" on what the user didn't have before this update and "Running" on what is installed. A Stable version shows its release as GitHub rendered it (`GitHubHtml`); a Development build has one fold for everything since the last Stable, filtered as release notes are, whose pull requests open in githq (`GitHubLinks`, as links to GitHub's HTML do). No versions yet (U45), quiet lines while they load (U46), waiting for the connection (U47), and a failure (U48). `O` opens the same on GitHub: on a Development build its commits once they show or failed to load, else the releases; offline nothing can open, so nothing is offered. Its title, the keys and that button are the block's head row; the Updates page scrolls it. -->
 <script lang="ts">
 /** What the section has to show. */
 export type ChangelogContent =
@@ -24,6 +24,9 @@ import { ArrowUpRight, Check, ChevronDown, ChevronRight, Info, TriangleAlert, Wi
 import { computed, reactive, ref, useId, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { bindCommand } from '@/commands/bindCommand.js';
+import { fold, next, openOnGitHub, previous } from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import { useCommands } from '@/commands/useCommands.js';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -35,12 +38,10 @@ import type { ChangeGroupKind } from '@/scripts/releasePlan.js';
 import { RELEASES_URL } from '@/landing/landingLinks.js';
 import { getGitHubLinkTarget, GITHQ_LINK_ATTRIBUTE } from '@/shell/gitHubLinks.js';
 import GitHubLinks from '@/shell/GitHubLinks.vue';
-import { WINDOW_DRAG_REGION } from '@/shell/windowControls.js';
 
 import { getPullRequestUrl } from './buildChangelog.js';
 import type { ChangelogDevelopment, ChangelogVersion } from './buildChangelog.js';
 import * as l from './ChangelogView.loc.js';
-import * as sectionLabels from './SettingsSectionLabel.loc.js';
 
 /** The lengths of the quiet lines that hold the place (U46), as drawn. */
 const LOADING_LINES = [120, 560, 500, 200, 420, 380, 460];
@@ -51,6 +52,7 @@ const GROUP_TITLES = {
   performance: l.performance,
 } satisfies Record<ChangeGroupKind, unknown>;
 const DATES = new Intl.DateTimeFormat(APP_LANGUAGE, { dateStyle: 'long' });
+const CHANGELOG_PLACE = { place: 'changelog', section: 'view' } as const;
 
 const props = defineProps<{
   content: ChangelogContent;
@@ -107,46 +109,13 @@ const toggled = reactive(new Map<string, boolean>());
 const current = ref(-1);
 
 useCommands(() => [
-  ...(hasGitHubLink.value
-    ? [
-        {
-          id: 'changelog.openOnGitHub',
-          title: gitHubLabel.value,
-          section: 'view' as const,
-          key: 'O',
-          icon: ArrowUpRight,
-          run: openOnGitHub,
-        },
-      ]
-    : []),
+  ...(hasGitHubLink.value ? [bindCommand(openOnGitHub, { ...CHANGELOG_PLACE, run: openGitHubLink }, t)] : []),
+  // Space on a focused control, the version's head too, is that control's (`CommandRegistry`): the head opens or closes.
   ...(versions.value.length > 0
     ? [
-        {
-          id: 'changelog.next',
-          title: t(l.moveDown),
-          section: 'view' as const,
-          key: 'ArrowDown',
-          menu: false,
-          run: () => move(1),
-        },
-        {
-          id: 'changelog.previous',
-          title: t(l.moveUp),
-          section: 'view' as const,
-          key: 'ArrowUp',
-          menu: false,
-          run: () => move(-1),
-        },
-        {
-          id: 'changelog.toggle',
-          title: t(l.openOrClose),
-          section: 'view' as const,
-          key: 'Space',
-          menu: false,
-          // Space on another control is that control's.
-          when: () => !isOtherControlFocused(),
-          run: toggleCurrent,
-        },
+        bindCommand(next, { ...CHANGELOG_PLACE, title: t(l.moveDown), menu: false, run: () => move(1) }, t),
+        bindCommand(previous, { ...CHANGELOG_PLACE, title: t(l.moveUp), menu: false, run: () => move(-1) }, t),
+        bindCommand(fold, { ...CHANGELOG_PLACE, title: t(l.openOrClose), menu: false, run: toggleCurrent }, t),
       ]
     : []),
 ]);
@@ -173,9 +142,9 @@ function toggleCurrent() {
 }
 
 function move(by: number) {
-  const next = current.value === -1 ? 0 : current.value + by;
-  if (next >= 0 && next < versions.value.length) {
-    focusHead(next);
+  const index = current.value === -1 ? 0 : current.value + by;
+  if (index >= 0 && index < versions.value.length) {
+    focusHead(index);
   }
 }
 
@@ -188,16 +157,7 @@ function focusHead(index: number) {
   getHeads()[index]?.focus();
 }
 
-function isOtherControlFocused() {
-  const { activeElement } = document;
-  return (
-    activeElement instanceof HTMLElement &&
-    activeElement.matches('a, button') &&
-    !activeElement.matches('[data-changelog-head]')
-  );
-}
-
-function openOnGitHub() {
+function openGitHubLink() {
   emit('openOnGitHub', gitHubUrl.value);
 }
 
@@ -221,18 +181,15 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
 </script>
 
 <template>
-  <div :class="css.changelogView">
-    <header
-      :class="css.changelogView_header"
-      v-bind="WINDOW_DRAG_REGION"
-    >
-      <h2 :class="css.changelogView_title">{{ t(sectionLabels.changelog) }}</h2>
+  <section :class="css.changelogView">
+    <div :class="css.changelogView_head">
+      <h2 :class="css.changelogView_title">{{ t(l.title) }}</h2>
       <span :class="css.changelogView_hint">
-        <Kbd keys="ArrowUp ArrowDown" />
+        <Kbd :keys="`${keyOf(previous)} ${keyOf(next)}`" />
         {{ t(l.move) }}
       </span>
       <span :class="css.changelogView_hint">
-        <Kbd keys="Space" />
+        <Kbd :keys="keyOf(fold)" />
         {{ t(l.openOrClose) }}
       </span>
       <Button
@@ -240,171 +197,171 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
         variant="secondary"
         size="sm"
         :icon="ArrowUpRight"
-        kbd="O"
-        keyshortcuts="O"
-        @click="openOnGitHub"
+        :kbd="keyOf(openOnGitHub)"
+        :keyshortcuts="keyOf(openOnGitHub)"
+        @click="openGitHubLink"
       >
         {{ gitHubLabel }}
       </Button>
-    </header>
+    </div>
     <div
-      :class="css.changelogView_body"
-      data-route-scroll="settings-changelog"
+      v-if="content.kind === 'loading'"
+      :class="css.changelogView_loading"
+      aria-hidden="true"
     >
-      <div :class="css.changelogView_column">
+      <span
+        v-for="(width, index) in LOADING_LINES"
+        :key="index"
+        :class="css.changelogView_loadingLine"
+        :style="{ width: `${width}px` }"
+      />
+    </div>
+    <EmptyState
+      v-else-if="message"
+      :icon="message.icon"
+      :tone="message.tone"
+      :title="message.title"
+      :detail="message.detail"
+      :fact="message.fact"
+      role="status"
+    />
+    <ul
+      v-else
+      ref="list"
+      :class="css.changelogView_list"
+    >
+      <li
+        v-for="(version, index) in versions"
+        :key="getKey(version)"
+        :class="css.changelogView_fold"
+      >
+        <h3 :class="css.changelogView_heading">
+          <button
+            type="button"
+            :class="css.changelogView_head"
+            :aria-expanded="isOpen(version, index)"
+            :aria-controls="`${id}-${index}`"
+            data-changelog-head
+            @click="toggle(version, index)"
+            @focus="current = index"
+          >
+            <component
+              :is="isOpen(version, index) ? ChevronDown : ChevronRight"
+              :class="css.changelogView_chevron"
+              aria-hidden="true"
+            />
+            <template v-if="version.kind === 'release'">
+              <span :class="css.changelogView_version">{{ t(l.version, { version: version.version }) }}</span>
+              <span :class="css.changelogView_date">{{ DATES.format(new Date(version.publishedAt)) }}</span>
+              <span
+                v-if="version.isNew"
+                :class="[css.changelogView_tag, css.changelogView_tag_new]"
+              >
+                {{ t(l.tagNew) }}
+              </span>
+              <span
+                v-if="version.running"
+                :class="css.changelogView_tag"
+              >
+                {{ t(l.tagRunning) }}
+              </span>
+            </template>
+            <template v-else>
+              <span :class="css.changelogView_version">{{ t(l.development) }}</span>
+              <span
+                v-if="version.since"
+                :class="css.changelogView_date"
+              >
+                {{ t(l.since, { version: version.since }) }}
+              </span>
+              <span :class="css.changelogView_tag">{{ t(l.tagRunning) }}</span>
+            </template>
+          </button>
+        </h3>
         <div
-          v-if="content.kind === 'loading'"
-          :class="css.changelogView_loading"
-          aria-hidden="true"
+          v-if="isOpen(version, index)"
+          :id="`${id}-${index}`"
+          :class="css.changelogView_content"
         >
-          <span
-            v-for="(width, index) in LOADING_LINES"
-            :key="index"
-            :class="css.changelogView_loadingLine"
-            :style="{ width: `${width}px` }"
+          <GitHubHtml
+            v-if="version.kind === 'release'"
+            :class="css.changelogView_release"
+            :html="version.html"
+          />
+          <GitHubLinks v-else-if="version.groups.length > 0">
+            <div :class="css.changelogView_development">
+              <p :class="css.changelogView_count">{{ getCountLine(version) }}</p>
+              <section
+                v-for="group in version.groups"
+                :key="group.kind"
+                :class="css.changelogView_group"
+              >
+                <h4 :class="css.changelogView_groupTitle">{{ t(GROUP_TITLES[group.kind]) }}</h4>
+                <ul :class="css.changelogView_changes">
+                  <li
+                    v-for="(change, changeIndex) in group.changes"
+                    :key="changeIndex"
+                    :class="css.changelogView_change"
+                  >
+                    {{ change.description }}
+                    <!-- Spaces as in a release's HTML, where the same line reads `Description #N by @login`. -->
+                    <template v-if="change.pullRequest !== undefined">
+                      {{ ' '
+                      }}<a
+                        :class="css.changelogView_meta"
+                        v-bind="getPullRequestLink(change.pullRequest)"
+                        >#{{ change.pullRequest }}</a
+                      >
+                    </template>
+                    <template v-if="change.author !== undefined">
+                      {{ ' ' }}<span :class="css.changelogView_meta">{{ t(l.by) }}</span>{{ ' '
+                      }}<a
+                        :class="css.changelogView_meta"
+                        :href="`https://github.com/${change.author}`"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >@{{ change.author }}</a
+                      >
+                    </template>
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </GitHubLinks>
+          <EmptyState
+            v-else
+            place="column"
+            :icon="Check"
+            :title="
+              version.limited
+                ? t(l.nothingTitleNewest, { count: version.commits })
+                : t(l.nothingTitle, { count: version.commits })
+            "
           />
         </div>
-        <EmptyState
-          v-else-if="message"
-          :icon="message.icon"
-          :tone="message.tone"
-          :title="message.title"
-          :detail="message.detail"
-          :fact="message.fact"
-          role="status"
-        />
-        <ul
-          v-else
-          ref="list"
-          :class="css.changelogView_list"
-        >
-          <li
-            v-for="(version, index) in versions"
-            :key="getKey(version)"
-            :class="css.changelogView_fold"
-          >
-            <h3 :class="css.changelogView_heading">
-              <button
-                type="button"
-                :class="css.changelogView_head"
-                :aria-expanded="isOpen(version, index)"
-                :aria-controls="`${id}-${index}`"
-                data-changelog-head
-                @click="toggle(version, index)"
-                @focus="current = index"
-              >
-                <component
-                  :is="isOpen(version, index) ? ChevronDown : ChevronRight"
-                  :class="css.changelogView_chevron"
-                  aria-hidden="true"
-                />
-                <template v-if="version.kind === 'release'">
-                  <span :class="css.changelogView_version">{{ t(l.version, { version: version.version }) }}</span>
-                  <span :class="css.changelogView_date">{{ DATES.format(new Date(version.publishedAt)) }}</span>
-                  <span
-                    v-if="version.isNew"
-                    :class="[css.changelogView_tag, css.changelogView_tag_new]"
-                  >
-                    {{ t(l.tagNew) }}
-                  </span>
-                  <span
-                    v-if="version.running"
-                    :class="css.changelogView_tag"
-                  >
-                    {{ t(l.tagRunning) }}
-                  </span>
-                </template>
-                <template v-else>
-                  <span :class="css.changelogView_version">{{ t(l.development) }}</span>
-                  <span
-                    v-if="version.since"
-                    :class="css.changelogView_date"
-                  >
-                    {{ t(l.since, { version: version.since }) }}
-                  </span>
-                  <span :class="css.changelogView_tag">{{ t(l.tagRunning) }}</span>
-                </template>
-              </button>
-            </h3>
-            <div
-              v-if="isOpen(version, index)"
-              :id="`${id}-${index}`"
-              :class="css.changelogView_content"
-            >
-              <GitHubHtml
-                v-if="version.kind === 'release'"
-                :class="css.changelogView_release"
-                :html="version.html"
-              />
-              <GitHubLinks v-else-if="version.groups.length > 0">
-                <div :class="css.changelogView_development">
-                  <p :class="css.changelogView_count">{{ getCountLine(version) }}</p>
-                  <section
-                    v-for="group in version.groups"
-                    :key="group.kind"
-                    :class="css.changelogView_group"
-                  >
-                    <h4 :class="css.changelogView_groupTitle">{{ t(GROUP_TITLES[group.kind]) }}</h4>
-                    <ul :class="css.changelogView_changes">
-                      <li
-                        v-for="(change, changeIndex) in group.changes"
-                        :key="changeIndex"
-                        :class="css.changelogView_change"
-                      >
-                        {{ change.description }}
-                        <a
-                          v-if="change.pullRequest !== undefined"
-                          :class="css.changelogView_pullRequest"
-                          v-bind="getPullRequestLink(change.pullRequest)"
-                        >
-                          #{{ change.pullRequest }}
-                        </a>
-                      </li>
-                    </ul>
-                  </section>
-                </div>
-              </GitHubLinks>
-              <EmptyState
-                v-else
-                place="column"
-                :icon="Check"
-                :title="
-                  version.limited
-                    ? t(l.nothingTitleNewest, { count: version.commits })
-                    : t(l.nothingTitle, { count: version.commits })
-                "
-              />
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
+      </li>
+    </ul>
+  </section>
 </template>
 
 <style lang="scss" module="css">
 .changelogView {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  min-height: 0;
+  gap: $spacing-10;
 }
 
-.changelogView_header {
+.changelogView_head {
   display: flex;
-  flex: none;
   flex-wrap: wrap;
   gap: $spacing-6 14px;
   align-items: center;
-  min-height: 48px;
-  padding: $spacing-6 20px;
-  border-bottom: 1px solid $color-border;
 }
 
 .changelogView_title {
-  flex: 1;
-  font-size: $font-size-lg;
+  font-size: $font-size-sm;
   font-weight: $font-weight-semibold;
+  color: $color-fg-2;
 }
 
 .changelogView_hint {
@@ -413,17 +370,6 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
   align-items: center;
   font-size: 11.5px;
   color: $color-fg-dim;
-}
-
-.changelogView_body {
-  flex: 1;
-  min-height: 0;
-  padding: 28px 20px;
-  overflow-y: auto;
-}
-
-.changelogView_column {
-  max-width: $settings-column-width;
 }
 
 .changelogView_list {
@@ -497,16 +443,14 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
   padding: 2px 14px 18px 36px;
 }
 
-// Twice the class: above what `GitHubHtml` sets for itself, whichever stylesheet comes first.
+// Release notes are Reading text, as `GitHubHtml` sets it. Twice the class: above what `GitHubHtml` sets for itself,
+// whichever stylesheet comes first.
 .changelogView_release.changelogView_release {
-  font-size: 13px;
   color: $color-fg;
 
   :global {
     p {
       margin-bottom: 14px;
-      font-size: 13.5px;
-      line-height: 1.55;
     }
 
     h1,
@@ -538,15 +482,19 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
       color: $color-fg-3;
     }
 
-    a.issue-link {
+    // A change's `#N by @login`, the ` by ` marked by `markReleaseAuthorBy`; dimmed as a Development change's.
+    a.issue-link,
+    a.user-mention,
+    .changelog-by {
       font-size: 12.5px;
       color: $color-fg-dim;
       text-decoration: none;
+    }
 
-      &:hover {
-        color: $color-fg-2;
-        text-decoration: underline;
-      }
+    a.issue-link:hover,
+    a.user-mention:hover {
+      color: $color-fg-2;
+      text-decoration: underline;
     }
   }
 }
@@ -593,13 +541,13 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
   }
 }
 
-.changelogView_pullRequest {
-  margin-left: $spacing-4;
+// A change's `#N by @login`.
+.changelogView_meta {
   font-size: 12.5px;
   color: $color-fg-dim;
   text-decoration: none;
 
-  &:hover {
+  &:is(a):hover {
     color: $color-fg-2;
     text-decoration: underline;
   }

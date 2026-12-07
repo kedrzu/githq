@@ -9,6 +9,11 @@ export interface RepositoryMetadata {
     readonly nameWithOwner: string;
     /** The repository's node id. */
     readonly id: string;
+    /**
+     * The numeric REST id, which an attachment upload names the repository by. `null` when GitHub does not say;
+     * `undefined` on metadata kept from before it was read — check with `== null`.
+     */
+    readonly databaseId?: number | null;
     /** `null` when GitHub does not say (an anonymous read). */
     readonly viewerPermission: RepositoryPermission | null;
     readonly hasIssuesEnabled: boolean;

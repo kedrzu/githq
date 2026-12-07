@@ -1,4 +1,4 @@
-<!-- A job's log, the document the run's page is read in (actions W4a, W4d, W4h). It opens with the cursor on the failed step's first error and the lines above it in view, or at the end with no error marker. Passed steps are folded but part of the document; moving the cursor into one opens it. Only the rows in view are in the DOM, so a log of 100,000 lines stays smooth (`useLogWindow`); a wrapped line's height is estimated, then measured once it shows. Log text is untrusted: shown as text only, its bidi and invisible characters as what they are, each isolated from the text around it, in the DOM as they were so that they copy; and a very long line is cut, "… N more characters" opening the rest of it, wrapped, whichever way the others go. Keys: J/K line (and the arrows), ⇧J/⇧K step, E/⇧E error, Space fold, G/⇧G top/end, D/U half a page, Enter the rest of a line cut, Y a link to the line, in GitHub's form; W and T are `WorkflowLogToolbar`'s. A selection with the mouse stays, its start kept in the DOM while the view moves. Search (W4b, W4c): / or ⌘F opens the bar in the toolbar's place, ⌘F because the browser's own find can't see lines not drawn. It searches the whole job in memory, folded steps included, and what a marked line is drawn with (`findLogMatches`), a moment after the typing stops; landing on a match opens its step, shows its line past the cut if that is where it is, and brings it into view. Enter or N next, ⇧N previous, wrapping around. Tab shows only the matching lines (`buildLogDocument`'s `only`): Space opens a gap in place, Enter returns to the full log at the line, in the search's field too, and a key that would land in a step left out lands on the nearest row that shows. Esc closes and returns to where the view was, unless Enter from only the matches chose a line. The parent keeps the query as the job changes. -->
+<!-- A job's log, the document the run's page is read in (actions W4a, W4d, W4h). It opens with the cursor on the failed step's first error and the lines above it in view, or at the end with no error marker. Passed steps are folded but part of the document; moving the cursor into one opens it. Only the rows in view are in the DOM, so a log of 100,000 lines stays smooth (`useLogWindow`); a wrapped line's height is estimated, then measured once it shows. Lines are in the Code role's font and size, 2px tighter than its line height (`codeTypography`), sized anew as it changes or its font comes in, holding what you look at. Log text is untrusted: shown as text only, its bidi and invisible characters as what they are, each isolated from the text around it, in the DOM as they were so that they copy; and a very long line is cut, "… N more characters" opening the rest of it, wrapped, whichever way the others go. Keys: J/K line (and the arrows), ⇧J/⇧K step, E/⇧E error, Space fold, G/⇧G top/end, D/U half a page, Enter the rest of a line cut, Y a link to the line, in GitHub's form; W and T are `WorkflowLogToolbar`'s. A selection with the mouse stays, its start kept in the DOM while the view moves. Search (W4b, W4c): / or ⌘F opens the bar in the toolbar's place, ⌘F because the browser's own find can't see lines not drawn. It searches the whole job in memory, folded steps included, and what a marked line is drawn with (`findLogMatches`), a moment after the typing stops; landing on a match opens its step, shows its line past the cut if that is where it is, and brings it into view. Enter or N next, ⇧N previous, wrapping around. Tab shows only the matching lines (`buildLogDocument`'s `only`): Space opens a gap in place, Enter returns to the full log at the line, in the search's field too, and a key that would land in a step left out lands on the nearest row that shows. Esc closes and returns to where the view was, unless Enter from only the matches chose a line. The parent keeps the query as the job changes, and puts its tools after the job's size and the job's annotations under the toolbar. -->
 <script lang="ts" setup>
 import type { GitHubWorkflowJob } from '@githq/github/rest/listRunJobs.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -18,17 +18,20 @@ import {
   watch,
 } from 'vue';
 
-import { matchesCommandKey } from '@/commands/matchesCommandKey.js';
+import { bindCommand } from '@/commands/bindCommand.js';
+import { CommandRegistry } from '@/commands/CommandRegistry.js';
+import * as definitions from '@/commands/definitions/index.js';
+import { keyOf } from '@/commands/keyOf.js';
 import { useCommands } from '@/commands/useCommands.js';
 import Button from '@/components/Button.vue';
 import Kbd from '@/components/Kbd.vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { LocalPreferences } from '@/services/LocalPreferences.js';
 import { getGitHubUrl, getWorkflowRunPath } from '@/tracking/trackingRoutes.js';
+import type { TypographyRoleValues } from '@/typography/readTypography.js';
+import type { CodeFontId } from '@/typography/typographyCatalog.js';
 import { isActivatableTarget } from '@/utils/isActivatableTarget.js';
 import { isEditableTarget } from '@/utils/isEditableTarget.js';
-import { isScreenCovered } from '@/utils/isScreenCovered.js';
-import { isScreenKey } from '@/utils/isScreenKey.js';
 
 import {
   buildLogDocument,
@@ -71,6 +74,11 @@ const props = defineProps<{
   size: string;
   /** The line the address names: the cursor goes there, now and whenever it changes. */
   address: LogLineAddress | null;
+  /**
+   * The Code role as drawn (`TypographyStore.applied.code`): a line is its font and size, its line height less
+   * {@link LINE_TIGHTENING}; a change re-measures the lines, holding what you look at.
+   */
+  codeTypography: TypographyRoleValues<CodeFontId>;
 }>();
 
 const emit = defineEmits<{
@@ -78,6 +86,13 @@ const emit = defineEmits<{
   matches: [matches: LogMatches | null];
   /** The search's field took or lost the focus. */
   searchFieldFocus: [focused: boolean];
+}>();
+
+defineSlots<{
+  /** The job's tools in the toolbar, right after its size. */
+  tools?(): unknown;
+  /** Between the toolbar and the log: the job's annotations. */
+  head?(): unknown;
 }>();
 
 /** What is searched for; `null` with the search closed. Kept by the parent, as it outlives one job's log. */
@@ -111,7 +126,12 @@ interface LogPlace {
   readonly offset: number;
 }
 
-const LINE_HEIGHT = 18;
+/** Where the log's commands are offered: it keeps the keyboard over the run's page and the section beside it. */
+const LOG_PLACE = { place: 'jobLog', section: 'view' } as const;
+/** The keys that move the log's cursor or act on its line: not from what Tab focused outside the log. */
+const ROW_KEYS = { ...LOG_PLACE, actsOnRow: true } as const;
+/** How much tighter than the Code role's line height a log line is, than a diff's, so more of a long log fits. */
+const LINE_TIGHTENING = 2;
 const STEP_HEIGHT = 26;
 const GAP_HEIGHT = 24;
 /** How long the typing stops for before a search runs: a pass over 100,000 lines is too much for every key. */
@@ -122,9 +142,8 @@ const NUMBER_WIDTH = 66;
 /** The line's time and the gap after it. */
 const TIME_WIDTH = 70;
 const TEXT_END_PADDING = 12;
-/** JetBrains Mono at 12px, until it is measured. */
-const DEFAULT_CHARACTER_WIDTH = 7.2;
-const MONO_FONT = '12px "JetBrains Mono", ui-monospace, monospace';
+/** A character in ems where a canvas can't measure one: JetBrains Mono's advance. */
+const DEFAULT_CHARACTER_EMS = 0.6;
 const NUMBER_FORMAT = new Intl.NumberFormat(APP_LANGUAGE);
 const TIME_FORMAT = new Intl.DateTimeFormat(APP_LANGUAGE, {
   hour: '2-digit',
@@ -135,6 +154,7 @@ const TIME_FORMAT = new Intl.DateTimeFormat(APP_LANGUAGE, {
 
 const t = useTranslate();
 const preferences = useService(LocalPreferences);
+const registry = useService(CommandRegistry);
 const scroller = useTemplateRef<HTMLElement>('scroller');
 const list = useTemplateRef<HTMLElement>('list');
 const searchBar = useTemplateRef('searchBar');
@@ -154,7 +174,11 @@ const cursor = ref(opening.cursor);
 const folded = shallowRef(opening.folded);
 /** Lines whose height differs from the estimate, by index: a wrapped line once seen. */
 const measured = shallowRef(new Map<number, number>());
-const characterWidth = ref(DEFAULT_CHARACTER_WIDTH);
+/** The Code role's font as a canvas takes it. */
+const codeFont = computed(() => `${props.codeTypography.size}px ${props.codeTypography.font.stack}`);
+/** Changed only inside `keepInPlace`, with what depends on them: the view stays on what it shows. */
+const characterWidth = ref(measureCharacterWidth());
+const lineHeight = ref(getLineHeight());
 const pinnedRow = ref<number | null>(null);
 /** The lines shown past the cut, by index. */
 const wholeLines = shallowRef(new Set<number>());
@@ -249,7 +273,7 @@ const stickyOffset = computed(() => {
 });
 // The map shows the whole log, in lines by their numbers: what is folded keeps its place on it. A log shorter than the
 // view takes the height of its lines, not the map's whole.
-const mapTotal = computed(() => Math.max(props.log.lines.at(-1)?.number ?? 0, view.viewportHeight / LINE_HEIGHT));
+const mapTotal = computed(() => Math.max(props.log.lines.at(-1)?.number ?? 0, view.viewportHeight / lineHeight.value));
 const mapViewTop = computed(() => getMapPlace(view.scrollTop));
 const mapViewBottom = computed(() => getMapPlace(view.scrollTop + view.viewportHeight));
 // Where one step gives way to the next: nothing above the log's first line.
@@ -281,205 +305,116 @@ const mapCursor = computed(() => {
 });
 
 useCommands(() => [
-  {
-    id: 'workflowLog.search',
-    title: t(l.search),
-    section: 'view',
-    key: '/',
-    // ⌘F is `onKeydown`'s: one command runs by one key.
-    otherKeys: ['Mod+F'],
-    run: () => void openSearch(),
-  },
-  {
-    id: 'workflowLog.nextMatch',
-    title: t(l.nextMatch),
-    section: 'view',
-    key: 'N',
-    menu: false,
-    when: () => matchTotal.value > 0,
-    run: () => moveByMatch(1),
-  },
-  {
-    id: 'workflowLog.previousMatch',
-    title: t(l.previousMatch),
-    section: 'view',
-    key: 'Shift+N',
-    menu: false,
-    when: () => matchTotal.value > 0,
-    run: () => moveByMatch(-1),
-  },
-  // Not from a button, which Enter presses.
-  {
-    id: 'workflowLog.matchEnter',
-    title: showsOnlyMatches.value ? t(l.showInFullLog) : t(l.nextMatch),
-    section: 'view',
-    key: 'Enter',
-    menu: false,
-    when: () => matchTotal.value > 0 && !isActivatableTarget(window.document.activeElement),
-    run: () => {
-      if (showsOnlyMatches.value) {
-        void showInFullLog();
-      } else {
-        moveByMatch(1);
-      }
+  bindCommand(
+    definitions.searchLog,
+    {
+      ...LOG_PLACE,
+      // ⌘F is a field's own inside one (the search's selects what is typed), where the registry would run a `Mod` key.
+      when: () => registry.menu !== null || !isEditableTarget(window.document.activeElement),
+      run: () => void openSearch(),
     },
-  },
+    t,
+  ),
+  bindCommand(
+    definitions.nextMatch,
+    { ...LOG_PLACE, menu: false, when: () => matchTotal.value > 0, run: () => moveByMatch(1) },
+    t,
+  ),
+  bindCommand(
+    definitions.previousMatch,
+    { ...LOG_PLACE, menu: false, when: () => matchTotal.value > 0, run: () => moveByMatch(-1) },
+    t,
+  ),
+  bindCommand(
+    definitions.enterMatch,
+    {
+      ...LOG_PLACE,
+      title: showsOnlyMatches.value ? t(l.showInFullLog) : t(definitions.nextMatch.title),
+      menu: false,
+      when: () => matchTotal.value > 0,
+      run: () => {
+        if (showsOnlyMatches.value) {
+          void showInFullLog();
+        } else {
+          moveByMatch(1);
+        }
+      },
+    },
+    t,
+  ),
   // Not from a button, which Tab leaves for the next thing.
-  {
-    id: 'workflowLog.onlyMatches',
-    title: t(l.onlyMatches),
-    section: 'view',
-    key: 'Tab',
-    menu: false,
-    when: () => matchTotal.value > 0 && !isActivatableTarget(window.document.activeElement),
-    run: () => void toggleOnlyMatches(),
-  },
-  {
-    id: 'workflowLog.closeSearch',
-    title: t(l.closeSearch),
-    section: 'view',
-    key: 'Escape',
-    menu: false,
-    when: () => query.value !== null,
-    run: closeSearch,
-  },
-  {
-    id: 'workflowLog.nextLine',
-    title: t(l.nextLine),
-    section: 'view',
-    actsOnRow: true,
-    key: 'J',
-    otherKeys: ['ArrowDown'],
-    menu: false,
-    run: () => moveByLine(1),
-  },
-  {
-    id: 'workflowLog.previousLine',
-    title: t(l.previousLine),
-    section: 'view',
-    actsOnRow: true,
-    key: 'K',
-    otherKeys: ['ArrowUp'],
-    menu: false,
-    run: () => moveByLine(-1),
-  },
-  {
-    id: 'workflowLog.nextStep',
-    title: t(l.nextStep),
-    section: 'view',
-    actsOnRow: true,
-    key: 'Shift+J',
-    menu: false,
-    run: () => moveByStep(1),
-  },
-  {
-    id: 'workflowLog.previousStep',
-    title: t(l.previousStep),
-    section: 'view',
-    actsOnRow: true,
-    key: 'Shift+K',
-    menu: false,
-    run: () => moveByStep(-1),
-  },
-  {
-    id: 'workflowLog.nextError',
-    title: t(l.nextError),
-    section: 'view',
-    actsOnRow: true,
-    key: 'E',
-    menu: false,
-    run: () => moveByError(1),
-  },
-  {
-    id: 'workflowLog.previousError',
-    title: t(l.previousError),
-    section: 'view',
-    actsOnRow: true,
-    key: 'Shift+E',
-    menu: false,
-    run: () => moveByError(-1),
-  },
-  // Not from a button, which Space presses.
-  {
-    id: 'workflowLog.fold',
-    title: t(l.fold),
-    section: 'view',
-    actsOnRow: true,
-    key: 'Space',
-    menu: false,
-    when: () => !isActivatableTarget(window.document.activeElement),
-    run: foldCursorStep,
-  },
-  {
-    id: 'workflowLog.top',
-    title: t(l.top),
-    section: 'view',
-    actsOnRow: true,
-    key: 'G',
-    menu: false,
-    run: () => {
-      moveCursor(getNearestShownLine({ document: logDocument.value, index: 0, by: 1 }), 'nearest');
-      view.scrollTo(0);
+  bindCommand(
+    definitions.onlyMatches,
+    {
+      ...LOG_PLACE,
+      menu: false,
+      when: () => matchTotal.value > 0 && !isActivatableTarget(window.document.activeElement),
+      run: () => void toggleOnlyMatches(),
     },
-  },
-  {
-    id: 'workflowLog.end',
-    title: t(l.end),
-    section: 'view',
-    actsOnRow: true,
-    key: 'Shift+G',
-    menu: false,
-    run: () => {
-      moveCursor(
-        getNearestShownLine({ document: logDocument.value, index: props.log.lines.length - 1, by: -1 }),
-        'nearest',
-      );
-      view.scrollTo(view.totalHeight);
-      revealCursor();
+    t,
+  ),
+  // Before the run's step back (`jobLog` keeps the keyboard over `workflowRun`).
+  bindCommand(
+    definitions.closeFind,
+    { ...LOG_PLACE, title: t(l.closeSearch), menu: false, when: () => query.value !== null, run: closeSearch },
+    t,
+  ),
+  bindCommand(definitions.next, { ...ROW_KEYS, title: t(l.nextLine), menu: false, run: () => moveByLine(1) }, t),
+  bindCommand(
+    definitions.previous,
+    { ...ROW_KEYS, title: t(l.previousLine), menu: false, run: () => moveByLine(-1) },
+    t,
+  ),
+  bindCommand(definitions.nextStep, { ...ROW_KEYS, menu: false, run: () => moveByStep(1) }, t),
+  bindCommand(definitions.previousStep, { ...ROW_KEYS, menu: false, run: () => moveByStep(-1) }, t),
+  bindCommand(definitions.nextError, { ...ROW_KEYS, menu: false, run: () => moveByError(1) }, t),
+  bindCommand(definitions.previousError, { ...ROW_KEYS, menu: false, run: () => moveByError(-1) }, t),
+  bindCommand(definitions.fold, { ...ROW_KEYS, title: t(l.fold), menu: false, run: foldCursorStep }, t),
+  bindCommand(
+    definitions.logTop,
+    {
+      ...ROW_KEYS,
+      menu: false,
+      run: () => {
+        moveCursor(getNearestShownLine({ document: logDocument.value, index: 0, by: 1 }), 'nearest');
+        view.scrollTo(0);
+      },
     },
-  },
-  {
-    id: 'workflowLog.halfPageDown',
-    title: t(l.halfPageDown),
-    section: 'view',
-    actsOnRow: true,
-    key: 'D',
-    menu: false,
-    run: () => moveByHalfPage(1),
-  },
-  {
-    id: 'workflowLog.halfPageUp',
-    title: t(l.halfPageUp),
-    section: 'view',
-    actsOnRow: true,
-    key: 'U',
-    menu: false,
-    run: () => moveByHalfPage(-1),
-  },
-  // Not from a button, which Enter presses.
-  {
-    id: 'workflowLog.wholeLine',
-    title: t(l.showWholeLine),
-    section: 'view',
-    actsOnRow: true,
-    key: 'Enter',
-    menu: false,
-    when: () => cursorLineCut.value && matchTotal.value === 0 && !isActivatableTarget(window.document.activeElement),
-    run: () => {
-      if (cursor.value !== null) {
-        showWholeLine(cursor.value);
-      }
+    t,
+  ),
+  bindCommand(
+    definitions.logEnd,
+    {
+      ...ROW_KEYS,
+      menu: false,
+      run: () => {
+        moveCursor(
+          getNearestShownLine({ document: logDocument.value, index: props.log.lines.length - 1, by: -1 }),
+          'nearest',
+        );
+        view.scrollTo(view.totalHeight);
+        revealCursor();
+      },
     },
-  },
-  {
-    id: 'workflowLog.copyLineLink',
-    title: t(l.copyLineLink),
-    section: 'view',
-    actsOnRow: true,
-    key: 'Y',
-    when: () => cursor.value !== null,
-    run: copyLineLink,
-  },
+    t,
+  ),
+  bindCommand(definitions.halfPageDown, { ...ROW_KEYS, menu: false, run: () => moveByHalfPage(1) }, t),
+  bindCommand(definitions.halfPageUp, { ...ROW_KEYS, menu: false, run: () => moveByHalfPage(-1) }, t),
+  bindCommand(
+    definitions.showWholeLine,
+    {
+      ...ROW_KEYS,
+      menu: false,
+      when: () => cursorLineCut.value && matchTotal.value === 0,
+      run: () => {
+        if (cursor.value !== null) {
+          showWholeLine(cursor.value);
+        }
+      },
+    },
+    t,
+  ),
+  bindCommand(definitions.copyLineLink, { ...ROW_KEYS, when: () => cursor.value !== null, run: copyLineLink }, t),
 ]);
 
 // The rows moved: what was kept for a selection is another row now. Not on the document, which each 200 on the jobs'
@@ -503,7 +438,7 @@ watch(
   },
 );
 // What shows is laid out by now; a wrapped line says how high it really is.
-watch([shownRows, wrap, () => view.viewportWidth], measureRows, { flush: 'post' });
+watch([shownRows, wrap, () => view.viewportWidth, lineHeight, characterWidth], measureRows, { flush: 'post' });
 // Within the change, so that `keepInPlace` around it sees the heights before and after.
 watch(() => view.viewportWidth, forgetMeasured, { flush: 'sync' });
 watch(
@@ -514,11 +449,14 @@ watch(
   },
   { flush: 'sync' },
 );
+watch([codeFont, () => props.codeTypography.lineHeight], () => {
+  applyCodeTypography();
+  void loadCodeFont();
+});
 
-onWindowEvent('keydown', onKeydown);
 onWindowEvent('mouseup', stopSelecting);
 onMounted(() => {
-  characterWidth.value = measureCharacterWidth();
+  void loadCodeFont();
   if (cursorRow.value !== null) {
     view.reveal(cursorRow.value, 'context');
   }
@@ -546,6 +484,34 @@ function forgetMeasured() {
   measured.value = new Map();
 }
 
+/** The Code role's font, size or line height changed, or its font came in: the lines are sized and wrapped anew. */
+function applyCodeTypography() {
+  const width = measureCharacterWidth();
+  const height = getLineHeight();
+  if (width === characterWidth.value && height === lineHeight.value) {
+    return;
+  }
+
+  view.keepInPlace(() => {
+    characterWidth.value = width;
+    lineHeight.value = height;
+    forgetMeasured();
+  });
+}
+
+/** A font still on its way is measured as its fallback: measured again once it is in, if it is still the one. */
+async function loadCodeFont() {
+  const font = codeFont.value;
+  await window.document.fonts.load(font);
+  if (codeFont.value === font) {
+    applyCodeTypography();
+  }
+}
+
+function getLineHeight() {
+  return props.codeTypography.lineHeight - LINE_TIGHTENING;
+}
+
 function getRowHeight(entry: LogDocumentRow, perLine: number, known: ReadonlyMap<number, number>) {
   switch (entry.kind) {
     case 'step':
@@ -557,7 +523,7 @@ function getRowHeight(entry: LogDocumentRow, perLine: number, known: ReadonlyMap
     case 'line': {
       const whole = wholeLines.value.has(entry.index);
       if (!wrap.value && !whole) {
-        return LINE_HEIGHT;
+        return lineHeight.value;
       }
 
       const height = known.get(entry.index);
@@ -567,7 +533,7 @@ function getRowHeight(entry: LogDocumentRow, perLine: number, known: ReadonlyMap
 
       const length = getShownLength(entry.line);
       const characters = whole ? length : Math.min(length, MAX_SHOWN_CHARACTERS);
-      return Math.max(1, Math.ceil(characters / perLine)) * LINE_HEIGHT;
+      return Math.max(1, Math.ceil(characters / perLine)) * lineHeight.value;
     }
     default:
       return assertNever(entry);
@@ -1050,34 +1016,6 @@ function onSelectionChange() {
   }
 }
 
-function onKeydown(event: KeyboardEvent) {
-  if (
-    matchesCommandKey(event, 'Mod+F') &&
-    !event.defaultPrevented &&
-    !isEditableTarget(event.target) &&
-    !isScreenCovered()
-  ) {
-    event.preventDefault();
-    void openSearch();
-    return;
-  }
-
-  if (!isScreenKey(event) || event.shiftKey) {
-    return;
-  }
-
-  switch (event.key) {
-    case 'ArrowDown':
-      event.preventDefault();
-      moveByLine(1);
-      break;
-    case 'ArrowUp':
-      event.preventDefault();
-      moveByLine(-1);
-      break;
-  }
-}
-
 function measureRows() {
   const rowElements = list.value?.children;
   if (!rowElements) {
@@ -1106,10 +1044,10 @@ function measureRows() {
 function measureCharacterWidth() {
   const context = window.document.createElement('canvas').getContext('2d');
   if (!context) {
-    return DEFAULT_CHARACTER_WIDTH;
+    return props.codeTypography.size * DEFAULT_CHARACTER_EMS;
   }
 
-  context.font = MONO_FONT;
+  context.font = codeFont.value;
   return context.measureText('M').width;
 }
 </script>
@@ -1139,6 +1077,9 @@ function measureCharacterWidth() {
       :size="size"
       @pressed="focusLog"
     >
+      <template #tools>
+        <slot name="tools" />
+      </template>
       <span
         v-if="noMarker"
         :class="css.workflowJobLog_noMarker"
@@ -1151,7 +1092,7 @@ function measureCharacterWidth() {
         tid="workflow-log-errors"
       >
         {{ t(l.errorPosition, { position: errorPosition, total: log.errors.length }) }}
-        <Kbd keys="E" />
+        <Kbd :keys="keyOf(definitions.nextError)" />
       </span>
       <span :class="css.workflowJobLog_search">
         <Button
@@ -1159,8 +1100,8 @@ function measureCharacterWidth() {
           size="sm"
           block
           :icon="Search"
-          kbd="/"
-          keyshortcuts="/"
+          :kbd="keyOf(definitions.searchLog)"
+          :keyshortcuts="keyOf(definitions.searchLog)"
           tid="workflow-log-open-search"
           @click="void openSearch()"
         >
@@ -1168,6 +1109,7 @@ function measureCharacterWidth() {
         </Button>
       </span>
     </WorkflowLogToolbar>
+    <slot name="head" />
     <div :class="css.workflowJobLog_body">
       <div :class="css.workflowJobLog_main">
         <div
@@ -1261,7 +1203,7 @@ function measureCharacterWidth() {
                     v-if="shown.text.hidden > 0"
                     type="button"
                     :class="css.workflowJobLog_cut"
-                    aria-keyshortcuts="Enter"
+                    :aria-keyshortcuts="keyOf(definitions.showWholeLine)"
                     tid="workflow-log-more"
                     @click="
                       showWholeLine(shown.index);
@@ -1271,7 +1213,7 @@ function measureCharacterWidth() {
                     {{ t(l.moreCharacters, { count: shown.text.hidden }) }}
                     <Kbd
                       v-if="shown.row === cursorRow && matchTotal === 0"
-                      keys="Enter"
+                      :keys="keyOf(definitions.showWholeLine)"
                       size="sm"
                     /></button
                 ></span>
@@ -1289,7 +1231,7 @@ function measureCharacterWidth() {
                     css.workflowJobLog_gapButton,
                     shown.row === cursorRow && css.workflowJobLog_gapButton_cursor,
                   ]"
-                  aria-keyshortcuts="Space"
+                  :aria-keyshortcuts="keyOf(definitions.fold)"
                   @click="
                     openGap(shown.first);
                     focusLog();
@@ -1351,6 +1293,9 @@ function measureCharacterWidth() {
 </template>
 
 <style lang="scss" module="css">
+// A log line: the Code role's line height, 2px tighter than a diff's, so more of a long log fits (`LINE_TIGHTENING`).
+$job-log-line-height: calc(#{$line-height-code} - 2px);
+
 .workflowJobLog {
   display: flex;
   flex: 1;
@@ -1392,11 +1337,15 @@ function measureCharacterWidth() {
   outline: none;
 }
 
+// As wide as the widest line: a sticky row is held only within its parent, so a list as wide as the view lets the
+// step rows, gaps and the end slide away with the text. Wrapped, it is the view's width, which the lines wrap at.
 .workflowJobLog_list {
+  width: max-content;
+  min-width: 100%;
   margin: 0;
-  font-family: $font-family-mono;
-  font-size: $font-size-xs;
-  line-height: 18px;
+  font-family: $font-family-code;
+  font-size: $font-size-code;
+  line-height: $job-log-line-height;
   color: $color-fg-2;
   list-style: none;
   padding-inline: 0;
@@ -1412,18 +1361,22 @@ function measureCharacterWidth() {
 .workflowJobLog_line {
   display: flex;
   min-width: 100%;
-  height: 18px;
+  height: $job-log-line-height;
   background: $color-bg;
+}
+
+.workflowJobLog_list_wrapped {
+  width: auto;
 }
 
 .workflowJobLog_list_wrapped .workflowJobLog_line {
   height: auto;
-  min-height: 18px;
+  min-height: $job-log-line-height;
 }
 
 .workflowJobLog_line_whole {
   height: auto;
-  min-height: 18px;
+  min-height: $job-log-line-height;
 }
 
 .workflowJobLog_line_error {
@@ -1474,7 +1427,7 @@ function measureCharacterWidth() {
   left: 0;
   display: flex;
   flex: none;
-  font-size: $font-size-2xs;
+  font-size: $font-size-code-small;
   color: $color-fg-dim;
   user-select: none;
   background: inherit;
@@ -1572,7 +1525,7 @@ function measureCharacterWidth() {
 .workflowJobLog_gapDots {
   flex: none;
   width: 52px;
-  font-family: $font-family-mono;
+  font-family: $font-family-code;
   text-align: right;
 }
 
@@ -1586,7 +1539,7 @@ function measureCharacterWidth() {
   display: inline-flex;
   gap: $spacing-6;
   align-items: center;
-  height: 18px;
+  height: $job-log-line-height;
   padding: 0 $spacing-6;
   font: inherit;
   color: $color-fg-dim;
@@ -1604,7 +1557,7 @@ function measureCharacterWidth() {
 // `isolate`: what the character does to the direction of text ends at the end of this element, which it is alone in.
 .workflowJobLog_control {
   padding-inline: $spacing-2;
-  font-size: $font-size-2xs;
+  font-size: $font-size-code-small;
   color: $color-fg-dim;
   background: $color-bg-3;
   border-radius: $radius-sm;

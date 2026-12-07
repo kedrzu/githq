@@ -5,10 +5,12 @@ import type { VueContainer } from '@nzyme/vue-ioc/createContainer.js';
 import { IocPlugin } from '@nzyme/vue-ioc/IocPlugin.js';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { createApp, defineComponent, shallowRef } from 'vue';
+import { createApp, defineComponent, h, shallowRef } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { AuthStore } from '@/auth/AuthStore.js';
+import Toaster from '@/components/Toaster.vue';
+import UpdateReadyToast from '@/desktop/UpdateReadyToast.vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { NewIssueComposer } from '@/newIssue/NewIssueComposer.js';
 import type { AppUpdateShape, UpdateNotice, UpdateOffer, UpdateState } from '@/services/AppUpdate.js';
@@ -32,7 +34,7 @@ import AppCommands from './AppCommands.vue';
 // The desktop app's sections too: the update commands hang under Updates. On the web they are not, whatever the state.
 vi.mock('@/settings/settingsRoutes.js', async importOriginal => ({
     ...(await importOriginal<typeof settingsRoutes>()),
-    SETTINGS_SECTIONS: ['repositories', 'projects', 'display', 'review', 'sync', 'account', 'updates', 'changelog'],
+    SETTINGS_SECTIONS: ['repositories', 'projects', 'display', 'review', 'sync', 'account', 'updates'],
 }));
 
 test('`,` opens Settings; with nothing typed the menu offers it once, with its key, and nothing that hangs under it', async () => {
@@ -56,7 +58,6 @@ test('`,` opens Settings; with nothing typed the menu offers it once, with its k
         'Sync settings',
         'Account',
         'Updates',
-        'Changelog',
     ]) {
         await expect.element(menu.getByRole('option', { name: section, exact: true })).not.toBeInTheDocument();
     }
@@ -97,8 +98,11 @@ test('"Documentation" is among the app\'s own, after "Keyboard shortcuts", is fo
     onTestFinished(() => open.mockRestore());
     const router = mount();
 
+    // The empty menu leaves the app's own out (E13): `>` lists every action, in their order.
     await openMenu();
+    await userEvent.keyboard('>');
     const menu = page.getByRole('listbox', { name: 'Command menu' });
+    await expect.element(menu.getByRole('option', { name: /^Keyboard shortcuts/ })).toBeInTheDocument();
     const titles = menu
         .getByRole('option')
         .elements()
@@ -107,7 +111,7 @@ test('"Documentation" is among the app\'s own, after "Keyboard shortcuts", is fo
     expect(help).toBeGreaterThanOrEqual(0);
     expect(titles[help + 1]).toMatch(/^Documentation/u);
 
-    await userEvent.keyboard('docs');
+    await userEvent.keyboard('{Backspace}docs');
     await expect.element(menu.getByRole('option', { name: /^Documentation/u })).toBeInTheDocument();
     await userEvent.keyboard('{Enter}');
 
@@ -143,12 +147,13 @@ test('on the web the command menu offers no update: nothing at the top, nothing 
     mount();
 
     await openMenu();
+    await userEvent.keyboard('>');
     const menu = page.getByRole('listbox', { name: 'Command menu' });
     await expect.element(menu.getByRole('option', { name: /^Keyboard shortcuts/ })).toBeInTheDocument();
     await expect.element(menu.getByRole('option', { name: /Restart to update/ })).not.toBeInTheDocument();
     await expect.element(menu.getByRole('option', { name: /Update later/ })).not.toBeInTheDocument();
 
-    await userEvent.keyboard('settings{ArrowRight}updates{ArrowRight}');
+    await userEvent.keyboard('{Backspace}settings{ArrowRight}updates{ArrowRight}');
     const updates = page.getByRole('listbox', { name: 'Updates' });
     await expect.element(updates).toBeInTheDocument();
     await expect.element(updates.getByRole('option')).not.toBeInTheDocument();
@@ -189,6 +194,23 @@ test('"Restart to update" restarts into the update', async () => {
     await userEvent.keyboard('restart to update{Enter}');
 
     expect(update.restart).toHaveBeenCalledOnce();
+});
+
+test('⌥R restarts into the update while its toast shows, and still after "Later" dismissed it', async () => {
+    const update = createUpdate('1.4.0');
+    mount(update);
+    const toast = page.getByRole('region', { name: 'Notifications' }).getByRole('listitem');
+    await expect.element(toast.getByRole('button', { name: 'Restart' })).toHaveAttribute('aria-keyshortcuts', 'Alt+R');
+
+    await userEvent.keyboard('{Alt>}r{/Alt}');
+    expect(update.restart).toHaveBeenCalledOnce();
+
+    await userEvent.click(toast.getByRole('button', { name: 'Dismiss' }).first());
+    expect(update.later).toHaveBeenCalledOnce();
+    await expect.element(toast).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Alt>}r{/Alt}');
+    expect(update.restart).toHaveBeenCalledTimes(2);
 });
 
 test('"Check for updates" is found by typing in the desktop app, and is the only update command at rest on Windows', async () => {
@@ -275,7 +297,7 @@ test('Search repositories: asks once typing pauses, nothing under two characters
 
     await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}search repositories');
     await expect
-        .element(page.getByRole('option', { name: /^Search repositories… Any repository on GitHub/u }))
+        .element(page.getByRole('option', { name: /^Search repositories Any repository on GitHub/u }))
         .toBeInTheDocument();
     await userEvent.keyboard('{Enter}');
     const field = page.getByRole('textbox', { name: 'Search GitHub for a repository…' });
@@ -358,7 +380,7 @@ for (const path of ['/', '/settings', '/orgs/acme/projects/1']) {
 
         await openMenu();
         const menu = page.getByRole('listbox', { name: 'Command menu' });
-        await expect.element(menu.getByRole('option', { name: /^Keyboard shortcuts/ })).toBeInTheDocument();
+        await expect.element(menu.getByRole('option', { name: /^Settings/ })).toBeInTheDocument();
         await expect.element(menu.getByRole('option', { name: /^Open on GitHub/ })).not.toBeInTheDocument();
         await expect.element(menu.getByRole('option', { name: /^Copy link/ })).not.toBeInTheDocument();
         await expect.element(page.getByText('Remove context')).not.toBeInTheDocument();
@@ -415,7 +437,7 @@ test("on a repository's view the group has only its page, link and settings: its
     }
 });
 
-test('W36: "Run workflow…" starts in the screen\'s repository, named once over its level', async () => {
+test('W36: "Run workflow" starts in the screen\'s repository, named once over its level', async () => {
     await mountWithAnotherRepository('/acme/web/actions/runs/7');
 
     await openMenu();
@@ -424,7 +446,7 @@ test('W36: "Run workflow…" starts in the screen\'s repository, named once over
     expect(page.getByText('acme/web', { exact: true }).elements()).toHaveLength(1);
 });
 
-test('W36: with the repository taken out of the menu, "Run workflow…" starts at the tracked repositories', async () => {
+test('W36: with the repository taken out of the menu, "Run workflow" starts at the tracked repositories', async () => {
     await mountWithAnotherRepository('/acme/web/actions/runs/7');
 
     await openMenu();
@@ -441,7 +463,7 @@ test('W36: with the repository taken out of the menu, "Run workflow…" starts a
     await expect.element(page.getByRole('listbox', { name: 'acme/web' })).toBeInTheDocument();
 });
 
-test("New issue from a menu the repository was taken out of starts in none; `C` then starts in the screen's", async () => {
+test("New issue from a menu the repository was taken out of starts in none, the next menu's in the screen's; `C` starts none outside a project (D7)", async () => {
     const container = createAppContainer();
     const start = vi.spyOn(container.resolve(NewIssueComposer), 'start').mockImplementation(() => undefined);
     const router = render(container);
@@ -454,6 +476,10 @@ test("New issue from a menu the repository was taken out of starts in none; `C` 
     expect(start).toHaveBeenLastCalledWith({ repository: null, project: null, parent: null });
 
     await userEvent.keyboard('c');
+    expect(start).toHaveBeenCalledTimes(1);
+
+    await openMenu();
+    await userEvent.keyboard('new issue{Enter}');
     expect(start).toHaveBeenLastCalledWith({ repository: 'acme/web', project: null, parent: null });
 });
 
@@ -590,9 +616,11 @@ test("a project's saved view is found by typing its name, not listed with nothin
     const router = await mount({ projects: [SAMPLE_PROJECT] });
     const board = new RegExp(`^${SAMPLE_PROJECT.title}\\s*→\\s*${SAMPLE_VIEW_BOARD.name}`, 'u');
 
+    // The empty menu lists the projects under "Projects" (E13), the views under none.
     await openMenu();
     const menu = page.getByRole('listbox', { name: 'Command menu' });
-    await expect.element(menu.getByRole('option', { name: /^Platform Q4/u })).toBeInTheDocument();
+    await expect.element(menu.getByRole('option', { name: /^Projects/u })).toBeInTheDocument();
+    await expect.element(menu.getByRole('option', { name: /^Platform Q4/u })).not.toBeInTheDocument();
     await expect.element(menu.getByRole('option', { name: board })).not.toBeInTheDocument();
 
     await userEvent.keyboard('copy');
@@ -818,7 +846,10 @@ function render(container: VueContainer) {
     });
     const host = document.createElement('div');
     document.body.append(host);
-    const app = createApp(AppCommands);
+    // The update's toast beside them, as the shell has it: while it shows, its "Restart to update" is the menu's.
+    const app = createApp({
+        render: () => [h(AppCommands), h(Toaster, null, { default: () => h(UpdateReadyToast) })],
+    });
     app.use(IocPlugin, { container });
     app.use(router);
     app.mount(host);

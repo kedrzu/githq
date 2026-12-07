@@ -80,9 +80,19 @@ export class ItemViewHarness {
         return this.root.getByRole('note');
     }
 
-    /** "Merge…" of a pull request's standing (`⇧M`), where the user may merge it. */
+    /** "Merge pull request" of a pull request's standing (`⇧M`), where the user may merge it; "Merge" where it is narrow. */
     get mergeButton(): Locator {
-        return this.root.getByRole('button', { name: 'Merge…', exact: true });
+        return this.root.getByRole('button', { name: /^Merge(?: pull request)?$/u });
+    }
+
+    /** A pull request's merge card: its standing, its conditions, its branches and its actions. */
+    get mergeCard(): Locator {
+        return this.root.getByTestId('pull-request-merge');
+    }
+
+    /** The composer at the thread's end: the comment box and its footer's buttons. */
+    get composer(): Locator {
+        return this.root.getByTestId('item-composer');
     }
 
     /** "Add to project". */
@@ -92,7 +102,7 @@ export class ItemViewHarness {
 
     /**
      * "Request" over a pull request's reviews. It shows once the repository's users are read: only then does `⇧R` open
-     * its picker rather than the command menu's "Request review…".
+     * its picker rather than the command menu's "Request review".
      */
     get requestReviewButton(): Locator {
         return this.root.getByRole('button', { name: /^Request(\s|$)/ });
@@ -132,7 +142,7 @@ export class ItemViewHarness {
         return this.root.getByRole('button', { name: 'Open full screen', exact: true });
     }
 
-    /** "Back to the panel" (`⇧Enter`), on the item's page. */
+    /** "Back to the panel" (Escape when the page was expanded from the panel), on the item's page. */
     get backToPanelButton(): Locator {
         return this.root.getByRole('button', { name: 'Back to the panel', exact: true });
     }
@@ -164,9 +174,34 @@ export class ItemViewHarness {
             .filter({ has: this.page.getByRole('button', { name: 'Comment actions' }) });
     }
 
+    /** A code thread's comment holding `text` (`ReviewComment`): a stop of the reading cursor, its meta line on top. */
+    codeComment(text: string): Locator {
+        return this.root.locator('[data-code-thread] [data-reading-stop]').filter({ hasText: text });
+    }
+
     /** The comment the address's fragment names, marked as the current location (`aria-current="location"`). */
     get linkedComment(): Locator {
         return this.comments.and(this.root.locator('[aria-current="location"]'));
+    }
+
+    /**
+     * The stop of its thread the reading cursor is on, marked `aria-current="true"` (D44): on its page only; none in the
+     * panel. Its key is `data-reading-stop`: `description`, a comment's id, `fold`…
+     */
+    get readingCursor(): Locator {
+        // The innermost of those marked: the stops around it (a comment's code thread, its review) are marked too.
+        return this.root.locator(
+            '[data-reading-stop][aria-current="true"]:not(:has([data-reading-stop][aria-current="true"]))',
+        );
+    }
+
+    /** A pull request's check, by its name, in the Checks list under its properties (`PullRequestChecks`). */
+    check(name: string): Locator {
+        return this.root
+            .locator('section')
+            .filter({ has: this.page.getByRole('heading', { name: /^Checks/u, level: 2 }) })
+            .getByRole('listitem')
+            .filter({ hasText: name });
     }
 
     /** A comment or a reviewer's line holding `text`. */
@@ -184,7 +219,7 @@ export class ItemViewHarness {
         return entry.locator('xpath=following-sibling::li[1]');
     }
 
-    /** Picks `action` ("Edit", "Delete…") from the ⋯ menu of the comment holding `text`. */
+    /** Picks `action` ("Edit", "Delete") from the ⋯ menu of the comment holding `text`. */
     async commentAction(text: string, action: string): Promise<void> {
         await this.entry(text).getByRole('button', { name: 'Comment actions' }).click();
         await this.page.getByRole('menuitem', { name: action }).click();

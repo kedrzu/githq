@@ -8,6 +8,15 @@ class TypedDocumentString<TResult, TVariables> extends String {
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** Represents an annotation's information level. */
+export type CheckAnnotationLevel =
+    /** An annotation indicating an inescapable error. */
+    | 'FAILURE'
+    /** An annotation indicating some information. */
+    | 'NOTICE'
+    /** An annotation indicating an ignorable error. */
+    | 'WARNING';
+
 /** The possible states for a check suite or run conclusion. */
 export type CheckConclusionState =
     /** The check suite or run requires action. */
@@ -841,6 +850,33 @@ export type StatusState =
     /** Status is successful. */
     | 'SUCCESS';
 
+export type CheckRunAnnotationsQueryVariables = Exact<{
+    ids: Array<string> | string;
+}>;
+
+export type CheckRunAnnotationsQuery = {
+    nodes: Array<
+        | {
+              id: string;
+              annotations: {
+                  nodes: Array<{
+                      annotationLevel: CheckAnnotationLevel | null;
+                      title: string | null;
+                      message: string;
+                  } | null> | null;
+              } | null;
+          }
+        | Record<PropertyKey, never>
+        | null
+    >;
+};
+
+export type CheckRunAnnotationFieldsFragment = {
+    annotationLevel: CheckAnnotationLevel | null;
+    title: string | null;
+    message: string;
+};
+
 export type CommitChecksQueryVariables = Exact<{
     owner: string;
     name: string;
@@ -858,6 +894,7 @@ export type CommitChecksQuery = {
                               | {
                                     __typename: 'CheckRun';
                                     id: string;
+                                    databaseId: number | null;
                                     name: string;
                                     status: CheckStatusState;
                                     conclusion: CheckConclusionState | null;
@@ -990,27 +1027,6 @@ export type CommitStatesQuery = {
     >;
 };
 
-export type CommitSubjectsQueryVariables = Exact<{
-    owner: string;
-    name: string;
-    from: string;
-    after?: string | null | undefined;
-}>;
-
-export type CommitSubjectsQuery = {
-    repository: {
-        object:
-            | {
-                  history: {
-                      pageInfo: { hasNextPage: boolean; endCursor: string | null };
-                      nodes: Array<{ oid: string; message: string } | null> | null;
-                  };
-              }
-            | Record<PropertyKey, never>
-            | null;
-    } | null;
-};
-
 export type CommitSubmodulesQueryVariables = Exact<{
     owner: string;
     name: string;
@@ -1021,6 +1037,31 @@ export type CommitSubmodulesQuery = {
     repository: {
         object:
             | { submodules: { nodes: Array<{ path: string; gitUrl: string } | null> | null } }
+            | Record<PropertyKey, never>
+            | null;
+    } | null;
+};
+
+export type CommitsQueryVariables = Exact<{
+    owner: string;
+    name: string;
+    from: string;
+    after?: string | null | undefined;
+}>;
+
+export type CommitsQuery = {
+    repository: {
+        object:
+            | {
+                  history: {
+                      pageInfo: { hasNextPage: boolean; endCursor: string | null };
+                      nodes: Array<{
+                          oid: string;
+                          message: string;
+                          author: { user: { login: string } | null } | null;
+                      } | null> | null;
+                  };
+              }
             | Record<PropertyKey, never>
             | null;
     } | null;
@@ -3900,6 +3941,7 @@ export type ItemDetailQuery = {
                           | {
                                 __typename: 'CheckRun';
                                 id: string;
+                                databaseId: number | null;
                                 name: string;
                                 status: CheckStatusState;
                                 conclusion: CheckConclusionState | null;
@@ -7014,6 +7056,7 @@ export type ItemDetailsQuery = {
                           | {
                                 __typename: 'CheckRun';
                                 id: string;
+                                databaseId: number | null;
                                 name: string;
                                 status: CheckStatusState;
                                 conclusion: CheckConclusionState | null;
@@ -8405,6 +8448,7 @@ export type PullRequestMergeOptionsQuery = {
                                 __typename: 'CheckRun';
                                 isRequired: boolean;
                                 id: string;
+                                databaseId: number | null;
                                 name: string;
                                 status: CheckStatusState;
                                 conclusion: CheckConclusionState | null;
@@ -8566,7 +8610,11 @@ export type PullRequestReviewThreadsQuery = {
                         nodes: Array<{
                             id: string;
                             bodyHTML: string;
+                            body: string;
                             createdAt: string;
+                            lastEditedAt: string | null;
+                            viewerCanUpdate: boolean;
+                            viewerCanDelete: boolean;
                             url: string;
                             diffHunk: string;
                             outdated: boolean;
@@ -9092,6 +9140,7 @@ export type RepositoryMetadataQueryVariables = Exact<{
 export type RepositoryMetadataQuery = {
     repository: {
         id: string;
+        databaseId: number | null;
         nameWithOwner: string;
         viewerPermission: RepositoryPermission | null;
         isArchived: boolean;
@@ -9343,7 +9392,11 @@ export type ReviewThreadCommentsQuery = {
                   nodes: Array<{
                       id: string;
                       bodyHTML: string;
+                      body: string;
                       createdAt: string;
+                      lastEditedAt: string | null;
+                      viewerCanUpdate: boolean;
+                      viewerCanDelete: boolean;
                       url: string;
                       diffHunk: string;
                       outdated: boolean;
@@ -13329,6 +13382,7 @@ export type ProjectViewFieldsFragment = {
 type PullRequestCheckFields_CheckRun_Fragment = {
     __typename: 'CheckRun';
     id: string;
+    databaseId: number | null;
     name: string;
     status: CheckStatusState;
     conclusion: CheckConclusionState | null;
@@ -14866,6 +14920,7 @@ export type PullRequestDetailFieldsFragment = {
                 | {
                       __typename: 'CheckRun';
                       id: string;
+                      databaseId: number | null;
                       name: string;
                       status: CheckStatusState;
                       conclusion: CheckConclusionState | null;
@@ -15317,7 +15372,11 @@ export type ReviewPageFieldsFragment = {
 export type ReviewThreadCommentFieldsFragment = {
     id: string;
     bodyHTML: string;
+    body: string;
     createdAt: string;
+    lastEditedAt: string | null;
+    viewerCanUpdate: boolean;
+    viewerCanDelete: boolean;
     url: string;
     diffHunk: string;
     outdated: boolean;
@@ -16953,6 +17012,14 @@ export type DeletePullRequestReviewMutation = {
     deletePullRequestReview: { pullRequestReview: { id: string } | null } | null;
 };
 
+export type DeletePullRequestReviewCommentMutationVariables = Exact<{
+    id: string;
+}>;
+
+export type DeletePullRequestReviewCommentMutation = {
+    deletePullRequestReviewComment: { clientMutationId: string | null } | null;
+};
+
 export type DeleteRefMutationVariables = Exact<{
     refId: string;
 }>;
@@ -17054,6 +17121,7 @@ export type EnablePullRequestAutoMergeMutationVariables = Exact<{
     mergeMethod: PullRequestMergeMethod;
     commitHeadline?: string | null | undefined;
     commitBody?: string | null | undefined;
+    authorEmail?: string | null | undefined;
     expectedHeadOid: string;
 }>;
 
@@ -17501,6 +17569,48 @@ export type UpdatePullRequestMilestoneMutation = {
     } | null;
 };
 
+export type UpdatePullRequestReviewCommentMutationVariables = Exact<{
+    id: string;
+    body: string;
+}>;
+
+export type UpdatePullRequestReviewCommentMutation = {
+    updatePullRequestReviewComment: {
+        pullRequestReviewComment: {
+            id: string;
+            bodyHTML: string;
+            body: string;
+            createdAt: string;
+            lastEditedAt: string | null;
+            viewerCanUpdate: boolean;
+            viewerCanDelete: boolean;
+            url: string;
+            diffHunk: string;
+            outdated: boolean;
+            state: PullRequestReviewCommentState;
+            author:
+                | { login: string; avatarUrl: string }
+                | { login: string; avatarUrl: string }
+                | { login: string; avatarUrl: string }
+                | { login: string; avatarUrl: string }
+                | { login: string; avatarUrl: string }
+                | null;
+            originalCommit: { oid: string; abbreviatedOid: string } | null;
+            pullRequestReview: { id: string } | null;
+        } | null;
+    } | null;
+};
+
+export const CheckRunAnnotationFieldsFragmentDoc = new TypedDocumentString(
+    `
+    fragment CheckRunAnnotationFields on CheckAnnotation {
+  annotationLevel
+  title
+  message
+}
+    `,
+    { fragmentName: 'CheckRunAnnotationFields' },
+);
 export const AssignableResultFieldsFragmentDoc = new TypedDocumentString(
     `
     fragment AssignableResultFields on Assignable {
@@ -20562,6 +20672,7 @@ export const PullRequestCheckFieldsFragmentDoc = new TypedDocumentString(
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -20858,6 +20969,7 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -21586,7 +21698,11 @@ export const ReviewThreadCommentFieldsFragmentDoc = new TypedDocumentString(
     avatarUrl
   }
   bodyHTML
+  body
   createdAt
+  lastEditedAt
+  viewerCanUpdate
+  viewerCanDelete
   url
   diffHunk
   outdated
@@ -21692,6 +21808,24 @@ export const ViewerProjectFieldsFragmentDoc = new TypedDocumentString(
     `,
     { fragmentName: 'ViewerProjectFields' },
 );
+export const CheckRunAnnotationsDocument = new TypedDocumentString(`
+    query CheckRunAnnotations($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on CheckRun {
+      id
+      annotations(first: 50) {
+        nodes {
+          ...CheckRunAnnotationFields
+        }
+      }
+    }
+  }
+}
+    fragment CheckRunAnnotationFields on CheckAnnotation {
+  annotationLevel
+  title
+  message
+}`);
 export const CommitChecksDocument = new TypedDocumentString(`
     query CommitChecks($owner: String!, $name: String!, $rev: String!) {
   repository(owner: $owner, name: $name) {
@@ -21713,6 +21847,7 @@ export const CommitChecksDocument = new TypedDocumentString(`
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -21854,8 +21989,24 @@ export const CommitStatesDocument = new TypedDocumentString(`
     state
   }
 }`);
-export const CommitSubjectsDocument = new TypedDocumentString(`
-    query CommitSubjects($owner: String!, $name: String!, $from: String!, $after: String) {
+export const CommitSubmodulesDocument = new TypedDocumentString(`
+    query CommitSubmodules($owner: String!, $name: String!, $oid: GitObjectID!) {
+  repository(owner: $owner, name: $name) {
+    object(oid: $oid) {
+      ... on Commit {
+        submodules(first: 100) {
+          nodes {
+            path
+            gitUrl
+          }
+        }
+      }
+    }
+  }
+}
+    `);
+export const CommitsDocument = new TypedDocumentString(`
+    query Commits($owner: String!, $name: String!, $from: String!, $after: String) {
   repository(owner: $owner, name: $name) {
     object(expression: $from) {
       ... on Commit {
@@ -21867,22 +22018,11 @@ export const CommitSubjectsDocument = new TypedDocumentString(`
           nodes {
             oid
             message
-          }
-        }
-      }
-    }
-  }
-}
-    `);
-export const CommitSubmodulesDocument = new TypedDocumentString(`
-    query CommitSubmodules($owner: String!, $name: String!, $oid: GitObjectID!) {
-  repository(owner: $owner, name: $name) {
-    object(oid: $oid) {
-      ... on Commit {
-        submodules(first: 100) {
-          nodes {
-            path
-            gitUrl
+            author {
+              user {
+                login
+              }
+            }
           }
         }
       }
@@ -22204,6 +22344,7 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -23267,6 +23408,7 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -25368,6 +25510,7 @@ export const PullRequestMergeOptionsDocument = new TypedDocumentString(`
   ... on CheckRun {
     __typename
     id
+    databaseId
     name
     status
     conclusion
@@ -25578,7 +25721,11 @@ export const PullRequestReviewThreadsDocument = new TypedDocumentString(`
     avatarUrl
   }
   bodyHTML
+  body
   createdAt
+  lastEditedAt
+  viewerCanUpdate
+  viewerCanDelete
   url
   diffHunk
   outdated
@@ -26231,6 +26378,7 @@ export const RepositoryMetadataDocument = new TypedDocumentString(`
     query RepositoryMetadata($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     id
+    databaseId
     nameWithOwner
     viewerPermission
     isArchived
@@ -26563,7 +26711,11 @@ export const ReviewThreadCommentsDocument = new TypedDocumentString(`
     avatarUrl
   }
   bodyHTML
+  body
   createdAt
+  lastEditedAt
+  viewerCanUpdate
+  viewerCanDelete
   url
   diffHunk
   outdated
@@ -28143,6 +28295,13 @@ export const DeletePullRequestReviewDocument = new TypedDocumentString(`
   }
 }
     `);
+export const DeletePullRequestReviewCommentDocument = new TypedDocumentString(`
+    mutation DeletePullRequestReviewComment($id: ID!) {
+  deletePullRequestReviewComment(input: {id: $id}) {
+    clientMutationId
+  }
+}
+    `);
 export const DeleteRefDocument = new TypedDocumentString(`
     mutation DeleteRef($refId: ID!) {
   deleteRef(input: {refId: $refId}) {
@@ -28261,9 +28420,9 @@ fragment PullRequestStatusFields on PullRequest {
   ...PullRequestPendingReviewFields
 }`);
 export const EnablePullRequestAutoMergeDocument = new TypedDocumentString(`
-    mutation EnablePullRequestAutoMerge($pullRequestId: ID!, $mergeMethod: PullRequestMergeMethod!, $commitHeadline: String, $commitBody: String, $expectedHeadOid: GitObjectID!) {
+    mutation EnablePullRequestAutoMerge($pullRequestId: ID!, $mergeMethod: PullRequestMergeMethod!, $commitHeadline: String, $commitBody: String, $authorEmail: String, $expectedHeadOid: GitObjectID!) {
   enablePullRequestAutoMerge(
-    input: {pullRequestId: $pullRequestId, mergeMethod: $mergeMethod, commitHeadline: $commitHeadline, commitBody: $commitBody, expectedHeadOid: $expectedHeadOid}
+    input: {pullRequestId: $pullRequestId, mergeMethod: $mergeMethod, commitHeadline: $commitHeadline, commitBody: $commitBody, authorEmail: $authorEmail, expectedHeadOid: $expectedHeadOid}
   ) {
     pullRequest {
       ...PullRequestStatusFields
@@ -28768,9 +28927,53 @@ export const UpdatePullRequestMilestoneDocument = new TypedDocumentString(`
   title
   dueOn
 }`);
+export const UpdatePullRequestReviewCommentDocument = new TypedDocumentString(`
+    mutation UpdatePullRequestReviewComment($id: ID!, $body: String!) {
+  updatePullRequestReviewComment(
+    input: {pullRequestReviewCommentId: $id, body: $body}
+  ) {
+    pullRequestReviewComment {
+      ...ReviewThreadCommentFields
+    }
+  }
+}
+    fragment ReviewThreadCommentFields on PullRequestReviewComment {
+  id
+  author {
+    login
+    avatarUrl
+  }
+  bodyHTML
+  body
+  createdAt
+  lastEditedAt
+  viewerCanUpdate
+  viewerCanDelete
+  url
+  diffHunk
+  outdated
+  state
+  originalCommit {
+    oid
+    abbreviatedOid
+  }
+  pullRequestReview {
+    id
+  }
+}`);
 export type Requester<C = {}> = <R, V>(doc: string, vars?: V, options?: C) => Promise<R> | AsyncIterable<R>;
 export function getSdk<C>(requester: Requester<C>) {
     return {
+        CheckRunAnnotations(
+            variables: CheckRunAnnotationsQueryVariables,
+            options?: C,
+        ): Promise<CheckRunAnnotationsQuery> {
+            return requester<CheckRunAnnotationsQuery, CheckRunAnnotationsQueryVariables>(
+                CheckRunAnnotationsDocument,
+                variables,
+                options,
+            ) as Promise<CheckRunAnnotationsQuery>;
+        },
         CommitChecks(variables: CommitChecksQueryVariables, options?: C): Promise<CommitChecksQuery> {
             return requester<CommitChecksQuery, CommitChecksQueryVariables>(
                 CommitChecksDocument,
@@ -28806,19 +29009,19 @@ export function getSdk<C>(requester: Requester<C>) {
                 options,
             ) as Promise<CommitStatesQuery>;
         },
-        CommitSubjects(variables: CommitSubjectsQueryVariables, options?: C): Promise<CommitSubjectsQuery> {
-            return requester<CommitSubjectsQuery, CommitSubjectsQueryVariables>(
-                CommitSubjectsDocument,
-                variables,
-                options,
-            ) as Promise<CommitSubjectsQuery>;
-        },
         CommitSubmodules(variables: CommitSubmodulesQueryVariables, options?: C): Promise<CommitSubmodulesQuery> {
             return requester<CommitSubmodulesQuery, CommitSubmodulesQueryVariables>(
                 CommitSubmodulesDocument,
                 variables,
                 options,
             ) as Promise<CommitSubmodulesQuery>;
+        },
+        Commits(variables: CommitsQueryVariables, options?: C): Promise<CommitsQuery> {
+            return requester<CommitsQuery, CommitsQueryVariables>(
+                CommitsDocument,
+                variables,
+                options,
+            ) as Promise<CommitsQuery>;
         },
         ItemByNumber(variables: ItemByNumberQueryVariables, options?: C): Promise<ItemByNumberQuery> {
             return requester<ItemByNumberQuery, ItemByNumberQueryVariables>(
@@ -29285,6 +29488,16 @@ export function getSdk<C>(requester: Requester<C>) {
                 options,
             ) as Promise<DeletePullRequestReviewMutation>;
         },
+        DeletePullRequestReviewComment(
+            variables: DeletePullRequestReviewCommentMutationVariables,
+            options?: C,
+        ): Promise<DeletePullRequestReviewCommentMutation> {
+            return requester<DeletePullRequestReviewCommentMutation, DeletePullRequestReviewCommentMutationVariables>(
+                DeletePullRequestReviewCommentDocument,
+                variables,
+                options,
+            ) as Promise<DeletePullRequestReviewCommentMutation>;
+        },
         DeleteRef(variables: DeleteRefMutationVariables, options?: C): Promise<DeleteRefMutation> {
             return requester<DeleteRefMutation, DeleteRefMutationVariables>(
                 DeleteRefDocument,
@@ -29520,6 +29733,16 @@ export function getSdk<C>(requester: Requester<C>) {
                 variables,
                 options,
             ) as Promise<UpdatePullRequestMilestoneMutation>;
+        },
+        UpdatePullRequestReviewComment(
+            variables: UpdatePullRequestReviewCommentMutationVariables,
+            options?: C,
+        ): Promise<UpdatePullRequestReviewCommentMutation> {
+            return requester<UpdatePullRequestReviewCommentMutation, UpdatePullRequestReviewCommentMutationVariables>(
+                UpdatePullRequestReviewCommentDocument,
+                variables,
+                options,
+            ) as Promise<UpdatePullRequestReviewCommentMutation>;
         },
     };
 }

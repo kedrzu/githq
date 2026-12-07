@@ -799,7 +799,7 @@ pointer, nor a drag along the numbers; leaving the diff keeps it. A wheel or tra
 while that stop is on screen and, once it would leave, brings it to the nearest stop at that edge, so the keys always
 act on something in view (as Vim). A single ↓ moves one stop; held, the key's repeat moves one stop at a time for
 about 0.4 s, then a stop more every 0.25 s, up to six a repeat, until it is let go. Stops are headers, lines, threads
-and gaps; a collapsed file is its header and the threads under it; placeholders and notes belong to their header; a
+and gaps, a thread shown whole being a stop per comment (D49); a collapsed file is its header and the threads under it; placeholders and notes belong to their header; a
 submodule's block, distance marks and the all-viewed block are passed over. C takes the row's newer line, or its older one on a row with only that (a
 deleted line alone, unified's deleted line); threads stay under the half they belong to (D24). Hovering the pinned
 header's overlay leaves the cursor where it is: the real header is far above, and the next ↓ would go back up there.
@@ -875,7 +875,7 @@ review's offers Quote reply and Copy link. Its column is resized by its inner ed
 (its least and its default) to 720 px, the width kept on the device. A card narrower than 480 px lays itself out narrow
 by its own width (a container query): no gutter, the avatar starting the head, the age without the verb, a review's
 threads on a line under its text.** (2026-11-13, owner: "the same comment components everywhere", the sidebar
-resizable, container queries; CR120–CR126; amends D24's fixed 340 px)
+resizable, container queries; CR153–CR159, drawn as CR120–CR126; amends D24's fixed 340 px)
 
 **Rejected.**
 
@@ -912,3 +912,52 @@ exponential time and can't be interrupted on the page's own thread. An invalid o
 - Fetching collapsed files to search them — lock and generated files for nothing.
 - The bar in the toolbar's place, as the workflow log's (W4b) — the toolbar's place and the stack stay in view.
 - N ⇧N for matches, as in the log — they are the threads' here (D32).
+
+## D48
+
+**Go to file is a review command on ⌘P (Ctrl+P) whose level of the command menu lists the pull request's files in the
+file list's order, the cursor's file checked, and narrows them by scattered letters of the path, the name weighing
+more than its folders, best first. Each row is the file's name, its folder dimmed after it, its change letter as the
+file list draws it and "Viewed". Picking one goes there as a click in the file list does: the cursor on its header,
+the diff scrolled to it; a path filter or hidden viewed files holding it back give way, as for a linked thread. Files
+only known for their threads are listed too. Nothing is asked of GitHub.** (2026-11-19, owner; CR144–CR148; its key
+from a comment box and the open menu: [commands D15](../commands/DECISIONS.md#d15))
+
+**Why.** On a pull request of dozens or hundreds of files, a file known by name took scrolling, stepping file by file
+or a path filter. Editors settled this with ⌘P and a few letters; the command menu already has nested levels with
+their own field, so the search is one more level, not a new component.
+
+**Rejected.**
+
+- Files found from ⌘K's top level as the user types — hundreds of paths would crowd out the actions and items it
+  finds, and a path is not what ⌘K is asked for.
+- A separate quick-open dialog — a second menu with its own keys and look beside the command menu.
+- Recently opened files first — no history of visited files exists.
+
+## D49
+
+**A thread in the diff looks like a code thread on a pull request's thread: the page's colour, each comment flat with
+its text in the card text colour, a ⋯ on its meta line, then a Reply band and a Resolve thread band. Every review
+comment, there and on a pull request's thread, has the comment cards' menu — Edit in place, Quote reply into its
+thread's reply box, Copy link, Delete after asking — each only where GitHub allows. Deleting the draft's last pending
+comment discards the emptied draft.** (2026-11-19, owner's pick of Variant B of three; CR151, CR152, F33)
+
+**Why.** The grey bubble with Reply… and Resolve in one row looked unlike a comment anywhere else, and review comments
+could be neither edited nor deleted in githq. An empty draft only blocks what is written next (D17).
+
+**Keys (2026-11-25, owner: "it should be consistent").** As on a pull request's thread, the diff's cursor stops on each
+comment of a thread shown whole, in reading order (↑ from below lands on its last); a resolved thread folded to its
+line stays one stop. Its head and code belong to its first comment, its bands, replies on their way and reply box to its
+last. On the comment under the cursor `W` edits it in place, `Q` quotes it into its thread's reply box and `.` opens
+its menu, each where the menu offers it; the command menu and `?` list them, and its menu shows `W` and `Q` beside Edit
+and Quote reply. The comment is tinted `current-tint` as on a pull request's thread, never while the keys are in a text
+field. N ⇧N land on a thread's first comment, a link on the comment it names; `R`, `H` and `C` act on the thread from any
+of its comments. The conversation column has no cursor and keeps pointer and Tab.
+
+**Rejected.**
+
+- One card with a head band per comment, and a card per comment — further from the code thread the pull request's
+  thread already has; the second breaks the thread into pieces in the diff.
+- No comment-level key in code review, the cursor stopping on a thread as a whole and pointer and Tab reaching the ⋯
+  (2026-11-19 to 2026-11-25) — the keys that work on a pull request's thread did nothing in the diff, nor did the
+  command menu offer them. (owner, 2026-11-25)

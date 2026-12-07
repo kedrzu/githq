@@ -1,14 +1,15 @@
-<!-- Over the threads kept when every file is viewed and those hidden (CR63, `All viewed`): that all of them are, what is left to answer, and the ways on: Submit review… (⇧S) and the next pull request (J). -->
+<!-- Over the threads kept when every file is viewed and those hidden (CR63, `All viewed`): that all of them are, what is left to answer, and the ways on: Submit review (⇧S) and the next pull request (J). -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { CircleCheck } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+import { next, submitReview } from '@/commands/definitions/index.js';
 import { formatAriaKeyShortcuts } from '@/commands/formatAriaKeyShortcuts.js';
+import { keyOf } from '@/commands/keyOf.js';
 import Button from '@/components/Button.vue';
 
 import * as l from './ReviewAllViewed.loc.js';
-import { REVIEW_KEYS } from './useReviewKeySheet.js';
 
 const props = defineProps<{
   /** How many files all are. */
@@ -56,10 +57,9 @@ const note = computed(() => {
       <p :class="css.reviewAllViewed_note">{{ note }}</p>
       <div :class="css.reviewAllViewed_actions">
         <Button
-          size="sm"
-          variant="light"
-          :kbd="REVIEW_KEYS.submit"
-          :keyshortcuts="formatAriaKeyShortcuts(REVIEW_KEYS.submit)"
+          variant="primary"
+          :kbd="keyOf(submitReview)"
+          :keyshortcuts="formatAriaKeyShortcuts(keyOf(submitReview))"
           :busy="sending"
           @click="emit('submit')"
         >
@@ -67,9 +67,8 @@ const note = computed(() => {
         </Button>
         <Button
           v-if="nextNumber !== null"
-          size="sm"
-          :kbd="REVIEW_KEYS.nextPullRequest"
-          :keyshortcuts="formatAriaKeyShortcuts(REVIEW_KEYS.nextPullRequest)"
+          :kbd="keyOf(next)"
+          :keyshortcuts="formatAriaKeyShortcuts(keyOf(next))"
           @click="emit('next')"
         >
           {{ t(l.next, { number: nextNumber }) }}
