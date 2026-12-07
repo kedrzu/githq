@@ -42,7 +42,7 @@ export interface Viewer {
  * - `failed`: anything else on the way back — a `state` that is not ours, a code GitHub refused, the network;
  * - `missingScopes`: they narrowed the scopes githq asked for (D3), so it could not work;
  * - `tokenRejected`: GitHub stopped accepting the stored token (revoked, or expired with no refresh token), or refused
- *   to renew it (`bad_refresh_token`), so they were signed out;
+ *   to renew it (`bad_refresh_token`), so they were signed out; at sign-in, GitHub refused the new token with any 4xx;
  * - `organizationAppRejected`: the same for a session signed in through the user's organization's own OAuth App
  *   (`OAuthCredentials.clientId`), which the organization may have deleted — explained on that app's page (G30).
  */
@@ -470,7 +470,7 @@ export const AuthStore = defineService({
             } catch (error) {
                 signal?.throwIfAborted();
                 logger.warn('GitHub did not accept the new token', { error });
-                return fail(isTokenRejected(error) ? rejectionFailure(credentials) : 'failed');
+                return fail(isRefusedAtSignIn(error) ? rejectionFailure(credentials) : 'failed');
             }
 
             signal?.throwIfAborted();
@@ -762,6 +762,14 @@ export const AuthStore = defineService({
 /** Why a session whose token GitHub rejected ended: through the organization's own app, its page explains it. */
 function rejectionFailure(credentials: OAuthCredentials | null): SignInFailure {
     return credentials?.clientId == null ? 'tokenRejected' : 'organizationAppRejected';
+}
+
+/**
+ * Whether GitHub refused a token offered at sign-in: any 4xx, as GitHub judged it and nothing would change on a retry.
+ * Not for a session's own check ({@link isTokenRejected}), where only a 401 signs out: a 403 there is a rate limit.
+ */
+function isRefusedAtSignIn(error: unknown) {
+    return error instanceof GitHubApiError && error.status >= 400 && error.status < 500;
 }
 
 function isTokenRejected(error: unknown): error is GitHubApiError {
