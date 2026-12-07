@@ -84,14 +84,17 @@ test('E4 deep match: typing a value offers it directly, Enter sets it', async ()
         );
 });
 
-test('Escape steps back out of a submenu, then closes; ⌫ in the empty field takes the item out', async () => {
+test('Escape steps back out of a submenu to the text it was entered with, then closes; ⌫ in the empty field takes the item out', async () => {
     await OnOpenItem.run();
+    const field = page.getByRole('textbox');
 
     await userEvent.keyboard('label{ArrowRight}');
     await expect.element(page.getByRole('listbox', { name: 'Add or remove labels' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
+    await expect.element(field).toHaveValue('label');
 
+    await userEvent.clear(field);
     await userEvent.keyboard('{Backspace}');
     await expect.element(page.getByRole('option', { name: /Set status/u })).not.toBeInTheDocument();
     await expect.element(page.getByRole('option', { name: /^Settings/u })).toBeInTheDocument();
@@ -119,7 +122,10 @@ test('← in the empty field of a submenu steps back; with text it only moves th
     await userEvent.keyboard('{ArrowLeft}');
     await expect.element(labels).not.toBeInTheDocument();
     await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
-    await expect.element(page.getByRole('option', { name: /Set status/u })).toBeInTheDocument();
+    await expect.element(page.getByRole('textbox')).toHaveValue('label');
+    await expect
+        .element(page.getByRole('option', { name: /Add or remove labels/u }))
+        .toHaveAttribute('data-highlighted');
 });
 
 test('⌫ in the empty field takes out the item, then the repository with its group', async () => {
@@ -509,9 +515,10 @@ test("→ enters a repository's level without going there; Enter on the same lin
 });
 
 for (const key of ['ArrowLeft', 'Backspace', 'Escape']) {
-    test(`{${key}} steps back one level at a time, with both levels in the crumbs and the field empty after each`, async () => {
+    test(`{${key}} steps back one level at a time, with both levels in the crumbs and the field as it was left`, async () => {
         await runWithPointerAway(Levels);
         const firstCrumb = page.getByText('skyline-labs/portal', { exact: true });
+        const field = page.getByRole('textbox');
 
         await userEvent.keyboard('skyline-labs/portal{ArrowRight}work{ArrowRight}');
         const deep = page.getByRole('listbox', { name: 'Workflows' });
@@ -521,17 +528,23 @@ for (const key of ['ArrowLeft', 'Backspace', 'Escape']) {
 
         await userEvent.keyboard(`{${key}}`);
         const first = page.getByRole('listbox', { name: 'skyline-labs/portal' });
-        await expect.element(first.getByRole('option', { name: 'Pull requests' })).toBeInTheDocument();
+        await expect.element(first.getByRole('option', { name: 'Workflows' })).toHaveAttribute('data-highlighted');
         await expect.element(firstCrumb).toBeInTheDocument();
-        await expect.element(page.getByRole('textbox')).toHaveValue('');
+        await expect.element(field).toHaveValue('work');
+
+        // ← and ⌫ step back only from an empty field; Esc steps back with text too.
+        if (key !== 'Escape') {
+            await userEvent.clear(field);
+        }
 
         await userEvent.keyboard(`{${key}}`);
         await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
+        await expect.element(field).toHaveValue('skyline-labs/portal');
         await expect.element(page.getByText('Back')).not.toBeInTheDocument();
     });
 }
 
-test('in a level ← with text moves the caret, and Esc with text steps back and empties the field', async () => {
+test('in a level ← with text moves the caret, and Esc with text steps back to the text the level was entered with', async () => {
     await runWithPointerAway(Levels);
 
     await userEvent.keyboard('skyline-labs/portal{ArrowRight}pu{ArrowLeft}X');
@@ -541,7 +554,86 @@ test('in a level ← with text moves the caret, and Esc with text steps back and
 
     await userEvent.keyboard('{Escape}');
     await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
-    await expect.element(page.getByRole('textbox')).toHaveValue('');
+    await expect.element(page.getByRole('textbox')).toHaveValue('skyline-labs/portal');
+});
+
+test('stepping back shows the level as it was left: the row highlighted further down, and the scroll', async () => {
+    await runWithPointerAway(OnOpenItem);
+    const menu = page.getByRole('listbox', { name: 'Command menu' });
+    const iteration = menu.getByRole('option', { name: /^Set iteration/u });
+
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}');
+    await expect.element(iteration).toHaveAttribute('data-highlighted');
+    // Scrolled apart from where highlighting the row would bring it.
+    menu.element().scrollTop = 50;
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('listbox', { name: 'Set iteration' })).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(iteration).toHaveAttribute('data-highlighted');
+    await expect.poll(() => menu.element().scrollTop).toBe(50);
+});
+
+test('stepping back to the top brings back the text typed and the row picked among what it found', async () => {
+    await runWithPointerAway(OnOpenItem);
+
+    await userEvent.keyboard('set{ArrowDown}{ArrowDown}');
+    await expect.element(page.getByRole('option').nth(2)).toHaveAttribute('data-highlighted');
+    const picked = page.getByRole('option').nth(2).element().textContent;
+    await userEvent.keyboard('{Tab}');
+    await expect.element(page.getByRole('listbox', { name: 'Command menu' })).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(page.getByRole('textbox')).toHaveValue('set');
+    await expect.element(page.getByRole('option').nth(2)).toHaveAttribute('data-highlighted');
+    await expect.element(page.getByRole('option').nth(2)).toHaveTextContent(picked ?? '');
+});
+
+test('stepping back from a form brings back the row it was entered from; the start level it opened in, a fresh top', async () => {
+    await FormCantRun.run();
+    await expect.element(page.getByRole('group', { name: 'Release' })).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    const picker = page.getByRole('listbox', { name: 'Run workflow' });
+    await expect.element(picker.getByRole('option', { name: /Release/u })).toHaveAttribute('data-highlighted');
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByRole('textbox', { name: 'Type a command or search…' })).toHaveValue('');
+    await expect.element(page.getByRole('option').first()).toHaveAttribute('data-highlighted');
+});
+
+test('a level entered from a deep match steps back through its parent, fresh, to the text it was found by', async () => {
+    await runWithPointerAway(FoundInRepository);
+    const field = page.getByRole('textbox');
+
+    await userEvent.clear(field);
+    await userEvent.keyboard('portal work{ArrowRight}');
+    await expect.element(page.getByRole('listbox', { name: 'Workflows' })).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByRole('listbox', { name: 'skyline-labs/portal' })).toBeInTheDocument();
+    await expect.element(field).toHaveValue('');
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
+    await expect.element(field).toHaveValue('portal work');
+});
+
+test("reopened straight into an action's level, the menu steps back to a fresh top, nothing of the last opening", async () => {
+    await runWithPointerAway(Levels);
+
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect.element(page.getByRole('option', { name: /^Repositories/u })).toHaveAttribute('data-highlighted');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('listbox', { name: 'Repositories' })).toBeInTheDocument();
+    await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
+    await expect.element(page.getByRole('dialog', { name: 'Command menu' })).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{ControlOrMeta>}p{/ControlOrMeta}');
+    await expect.element(page.getByRole('listbox', { name: 'Follow people…' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
+    await expect.element(page.getByRole('option').first()).toHaveAttribute('data-highlighted');
 });
 
 test('Enter runs a line that has both something to run and a level', async () => {
@@ -589,7 +681,9 @@ test("the chip stays over an action's picker and leaves in a place's level", asy
 
     await userEvent.keyboard('{Backspace}');
     await expect.element(chip).toBeInTheDocument();
+    await expect.element(page.getByRole('textbox')).toHaveValue('skyline-labs/portal');
 
+    await userEvent.clear(page.getByRole('textbox'));
     await userEvent.keyboard('label{ArrowRight}');
     await expect.element(page.getByRole('listbox', { name: 'Add or remove labels' })).toBeInTheDocument();
     await expect.element(chip).toBeInTheDocument();

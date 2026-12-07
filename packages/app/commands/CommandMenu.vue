@@ -1,4 +1,4 @@
-<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and Tab or → enter what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, unless it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
+<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and Tab or → enter what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), to it as it was left — the text, the row, the scroll; at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, unless it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
 <script lang="ts">
 /** The most options a submenu draws: one may offer every item of the local copy; typing finds the rest. */
 export const SUBMENU_LIMIT = 100;
@@ -8,6 +8,7 @@ export const SUBMENU_LIMIT = 100;
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { assert } from '@nzyme/utils/assert.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
+import { deepEquals } from '@nzyme/utils/deepEquals.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import type { LucideIcon } from 'lucide-vue-next';
 import {
@@ -29,13 +30,19 @@ import {
   Zap,
 } from 'lucide-vue-next';
 import type { AcceptableValue } from 'reka-ui';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import type { VNodeChild } from 'vue';
 
 import Avatar from '@/components/Avatar.vue';
 import Dialog from '@/components/Dialog.vue';
 import FilterList from '@/components/FilterList.vue';
-import type { FilterListGroup, FilterListHint, FilterListRow } from '@/components/FilterList.vue';
+import type {
+  FilterListGroup,
+  FilterListHandle,
+  FilterListHint,
+  FilterListRow,
+  FilterListView,
+} from '@/components/FilterList.vue';
 import { filterOptions } from '@/components/filterOptions.js';
 import type { FoundOption } from '@/components/filterOptions.js';
 import IconButton from '@/components/IconButton.vue';
@@ -89,6 +96,14 @@ const subjectRemoved = defineModel<boolean>('subjectRemoved', { default: false }
 /** The repository was taken out of the menu (⌫): kept by the caller, whose actions then act on no repository. */
 const repositoryRemoved = defineModel<boolean>('repositoryRemoved', { default: false });
 
+/** A level left for a deeper one, to step back to as it was. */
+interface LevelFrame {
+  readonly path: readonly string[];
+  readonly query: string;
+  /** `null` when no list was shown (a form, the menu opening): only the text comes back. */
+  readonly view: FilterListView | null;
+}
+
 /** A line of the list as drawn. */
 interface Row extends FilterListRow {
   readonly icon: LucideIcon | null;
@@ -138,6 +153,11 @@ const path = shallowRef<readonly string[]>([]);
 const highlighted = shallowRef<string | null>(null);
 /** What was entered in each form, by its level's path: it stays while the form is left and while its fields change. */
 const formValues = shallowRef<Readonly<Record<string, CommandFormValues>>>({});
+/** The levels left for deeper ones, the last left last: stepping back to one shows it as it was. */
+const leftLevels = shallowRef<readonly LevelFrame[]>([]);
+/** The view of the level stepped back to, until the list shows it. */
+const pendingView = shallowRef<FilterListView | null>(null);
+const filterList = useTemplateRef<FilterListHandle>('filterList');
 
 /** The place's parts while the menu is open: read as it draws, a count is worked out only then. */
 const parts = computed(() => (open.value ? (props.request?.parts?.() ?? null) : null));
@@ -307,12 +327,12 @@ watch(
       query.value = '';
       subjectRemoved.value = false;
       repositoryRemoved.value = false;
-      path.value = [];
       formValues.value = {};
+      leftLevels.value = [];
+      pendingView.value = null;
+      // Straight into an action's level: the top was never shown, so there is nothing of it to come back to.
       const start = props.request?.commandId;
-      if (start) {
-        enterLevel([start]);
-      }
+      path.value = start ? [start] : [];
     }
   },
   { immediate: true },
@@ -584,14 +604,31 @@ function submitForm(values: CommandFormValues) {
 }
 
 function enterLevel(target: readonly string[]) {
+  const left: LevelFrame = {
+    path: step.value?.path ?? [],
+    query: query.value,
+    view: filterList.value?.readView() ?? null,
+  };
+  leftLevels.value = [...leftLevels.value, left];
   path.value = target;
   query.value = '';
 }
 
-/** One level up, from the level shown: ids of levels no longer there go with it. */
+/**
+ * One level up, from the level shown: ids of levels no longer there go with it. Left earlier for a deeper one, it comes
+ * back as it was; a level entered past it (from a deep match, or a start) comes back fresh.
+ */
 function back() {
-  path.value = steps.value.at(-2)?.path ?? [];
-  query.value = '';
+  const parent = steps.value.at(-2)?.path ?? [];
+  const index = leftLevels.value.findLastIndex(frame => deepEquals(frame.path, parent));
+  const frame = leftLevels.value[index];
+  if (frame) {
+    leftLevels.value = leftLevels.value.slice(0, index);
+  }
+
+  path.value = parent;
+  query.value = frame?.query ?? '';
+  pendingView.value = frame?.view ?? null;
 }
 
 // Every pick, the same line twice too, reaches `activate`.
@@ -684,8 +721,10 @@ function onEscape(event: KeyboardEvent) {
     </CommandForm>
     <FilterList
       v-else
+      ref="filterList"
       v-model:query="query"
       v-model:highlighted="highlighted"
+      v-model:pending-view="pendingView"
       :model-value="null"
       :label="step ? step.title : t(l.title)"
       :groups="shownGroups"
