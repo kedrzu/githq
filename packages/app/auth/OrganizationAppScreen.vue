@@ -250,8 +250,10 @@ function getLead() {
       return l.leadDesktop;
     case 'phone':
       return l.leadPhone;
-    default:
+    case undefined:
       return l.lead;
+    default:
+      return assertNever(props.app, 'Unknown app');
   }
 }
 
@@ -261,8 +263,10 @@ function getCodeLead() {
       return l.codeLeadDesktop;
     case 'phone':
       return l.codeLeadPhone;
-    default:
+    case undefined:
       return l.codeLead;
+    default:
+      return assertNever(props.app, 'Unknown app');
   }
 }
 
@@ -273,8 +277,10 @@ function getSignedInLead(session: OrganizationAppSession) {
       return own ? l.signedInOwnLeadDesktop : l.signedInLeadDesktop;
     case 'phone':
       return own ? l.signedInOwnLeadPhone : l.signedInLeadPhone;
-    default:
+    case undefined:
       return own ? l.signedInOwnLead : l.signedInLead;
+    default:
+      return assertNever(props.app, 'Unknown app');
   }
 }
 
