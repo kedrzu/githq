@@ -39,8 +39,8 @@ export type CommandContextPart = 'subject' | 'repository';
  * The app's actions (D9): every component registers the ones it offers while it is shown (`useCommands`), and
  * this one registry feeds the command menu (⌘K), the keys and the help sheet (`?`). It runs an action's key
  * itself, in a field too unless the key could be the field's ({@link couldBeTyped}, commands D15); never while the help
- * is open. With the menu open its key closes it, an action with a level of its own moves the menu there, and any other
- * closes the menu and runs. Two actions on one key: the first by
+ * is open. With the menu open its key asks for the top, an action with a level of its own asks for that level — the
+ * menu closes when that is the level shown (`CommandMenu`) — and any other closes the menu and runs. Two actions on one key: the first by
  * {@link orderByKeyPrecedence} runs — the one whose place has the keyboard, else whose section comes first.
  */
 export type CommandRegistry = Resolved<typeof CommandRegistry>;
@@ -195,8 +195,9 @@ export const CommandRegistry = defineService({
 
             if (menuRef.value && matchesCommandKey(event, keyOf(commandMenu))) {
                 event.preventDefault();
+                // The menu closes at its top and starts over from a level (`CommandMenu`).
                 if (!event.repeat) {
-                    closeMenu();
+                    menuRef.value = { commandId: null, parts: menuRef.value.parts };
                 }
 
                 return;
@@ -219,7 +220,8 @@ export const CommandRegistry = defineService({
             }
 
             event.preventDefault();
-            if (event.repeat && command.once) {
+            // Held down, a level's key with the menu open would close it and open it again (`CommandMenu`).
+            if (event.repeat && (command.once || (menuOpen && !command.run))) {
                 return;
             }
 
