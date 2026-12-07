@@ -19,6 +19,21 @@ type Story = StoryObj<typeof meta>;
 /** IP7: the token sign-in, its field empty. */
 export const SignInWithToken: Story = {};
 
+/** Sign in tapped: busy while GitHub is asked about the token (here, never). */
+export const SigningIn: Story = {
+    args: { onSignIn: fn(() => new Promise<void>(() => {})) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.type(
+            canvas.getByRole('textbox', { name: 'Token' }),
+            'ghp_R7kQ2mVx9TfLc4Wn8YpZ1sHd3JbE6uAo0Gt5',
+        );
+        const submit = canvas.getByRole('button', { name: 'Sign in' });
+        await userEvent.click(submit);
+        await expect(submit).toHaveAttribute('aria-busy', 'true');
+    },
+};
+
 /** IP8: GitHub refused the token pasted: the field red, with why under it. */
 export const Refused: Story = {
     args: { onSignIn: fn(() => Promise.reject(new Error('Refused'))) },

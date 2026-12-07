@@ -286,7 +286,7 @@ function leavePage() {
   height: auto;
   max-width: calc(100vw - #{$phone-places-room});
   max-height: none;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: $phone-status-bar-room;
   border-width: 0 1px 0 0;
   border-radius: 0;
   transform: none;
@@ -299,7 +299,7 @@ function leavePage() {
   bottom: 0;
   left: 0;
   max-width: none;
-  max-height: calc(100vh - #{$phone-top-bar-height} - env(safe-area-inset-top, 0px));
+  max-height: calc(100vh - #{$phone-top-bar-height} - #{$phone-status-bar-room});
   padding-bottom: $phone-home-indicator-room;
   border-width: 1px 0 0;
   border-radius: $radius-xl $radius-xl 0 0;

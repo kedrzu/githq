@@ -74,7 +74,7 @@ const tokenLink = computed(() => ({ path: TOKEN_SIGN_IN_PATH, query: props.retur
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: $phone-status-bar-room;
   background: $color-bg;
 }
 
@@ -84,7 +84,7 @@ const tokenLink = computed(() => ({ path: TOKEN_SIGN_IN_PATH, query: props.retur
   flex-direction: column;
   gap: $spacing-14;
   align-items: center;
-  padding: 44px $spacing-20 calc(#{$spacing-24} + env(safe-area-inset-bottom, 0px));
+  padding: $spacing-44 $spacing-20 calc(#{$spacing-24} + #{$phone-home-indicator-room});
 }
 
 .mobileSignIn_token {

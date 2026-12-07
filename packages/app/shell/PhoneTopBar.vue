@@ -67,7 +67,7 @@ const shell = injectContext(PhoneShellContext, { optional: true });
   display: flex;
   flex: none;
   flex-direction: column;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: $phone-status-bar-room;
   background: $color-bg;
 }
 

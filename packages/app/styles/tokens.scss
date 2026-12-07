@@ -247,8 +247,12 @@ $spacing-14: 14px;
 $spacing-16: 16px;
 $spacing-20: 20px;
 $spacing-24: 24px;
+// Between a phone screen's heading and its form (the token sign-in, IP7).
+$spacing-28: 28px;
 // Around a screen's empty state; above and below a screen of Settings.
 $spacing-32: 32px;
+// Above the wordmark on the phone app's sign-in (IP1).
+$spacing-44: 44px;
 $spacing-48: 48px;
 $spacing-96: 96px;
 
@@ -296,6 +300,8 @@ $phone-row-icon-size: 18px;
 $font-size-phone-input: 16px;
 // A new issue's title on a phone (MB194): larger than a field's, as the item it becomes is titled.
 $font-size-phone-title: 18px;
+// A phone screen's heading over its form: the token sign-in's (IP7).
+$font-size-phone-heading: 26px;
 // The bar along a phone screen's top: the places button or back, the title, the screen's actions (mobile D14).
 $phone-top-bar-height: 48px;
 // The strip under it while something holds the whole app back (mobile D12).
@@ -306,6 +312,9 @@ $phone-pill-height: 32px;
 $phone-places-room: 56px;
 // A list row's swipe action on a phone (mobile D27, MB114): an icon over its label, the tiles side by side under the row.
 $phone-swipe-tile-width: 76px;
+// What iOS's status bar takes at a phone screen's top, where the browser gives its inset: a bar or sheet along the top
+// keeps its content below it.
+$phone-status-bar-room: env(safe-area-inset-top, 0px);
 // What the home indicator takes at a phone screen's bottom, where the browser gives its inset: a sheet rising from below
 // keeps its content above it.
 $phone-home-indicator-room: env(safe-area-inset-bottom, 0px);
