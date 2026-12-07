@@ -9,6 +9,7 @@ import {
     HOME_PATH,
     ORGANIZATION_APP_PATH,
     SIGN_IN_PATH,
+    TOKEN_SIGN_IN_PATH,
     TRACKING_CHOICE_PATH,
 } from '@/auth/routeAccess.js';
 import { COMMIT_PAGE_PATH } from '@/commits/commitRoutes.js';
@@ -36,7 +37,7 @@ import { WORKFLOW_PAGE_PATH } from '@/workflows/workflowRoutes.js';
 // the build if any exist). Who may open each one is its `meta.auth` (`auth/routeAccess.ts`); the app's screens
 // sit in the shell (`meta.layout: 'shell'`, `layouts/shell.vue`).
 //
-// Every address but `/download`, `/auth/organization-app` and `/auth/desktop` is GitHub's: swap the host and the same thing opens on github.com, and the other way round. The
+// Every address but `/download`, `/auth/organization-app`, `/auth/desktop` and `/auth/token` is GitHub's: swap the host and the same thing opens on github.com, and the other way round. The
 // app's own pages sit under first segments GitHub reserves (`/settings/…`), so none is ever an owner's
 // or a repository's address, and an address githq does not show is handed off to github.com
 // (`shell/GitHubHandOffPage.vue`). A static first segment outranks a parameter, so `/orgs/acme` is never taken
@@ -255,6 +256,16 @@ function* getRoutes(): Generator<RouteRecordRaw> {
         name: 'organization-app',
         component: () => import('@/auth/OrganizationAppPage.vue'),
     };
+    // Signing in with a pasted token (IP7, mobile D6), Apple's reviewers' way in: in the phone app's build only
+    // (`__MOBILE__`), so the web and the desktop never have it (`scripts/checkMobileBuild.ts` and the other checks).
+    if (__MOBILE__) {
+        yield {
+            path: TOKEN_SIGN_IN_PATH,
+            name: 'token-sign-in',
+            component: () => import('@/mobile/TokenSignInPage.vue'),
+            meta: { auth: 'signedOut' },
+        };
+    }
     // Where the desktop app's sign-in sends the system browser once GitHub came back to it (G36–G38); open to everyone,
     // signed in or not. A static path, ahead of `/auth`'s hand-off to github.com. The native apps never open it.
     if (!__NATIVE__) {

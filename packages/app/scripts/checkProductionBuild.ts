@@ -13,7 +13,7 @@ import type { BuiltFile } from './readBuiltFiles.js';
 // docs (`checkDocs.ts`). The markers are looked for in the app's own files: the docs are not built from its code.
 // The sign-in with a pasted token is in `nuxt dev` and the local build only — the landing page imports it under
 // `import.meta.dev || __LOCAL_BUILD__`, which the production build turns into `false`; the native code is in the
-// native builds only, behind `__NATIVE__` (the desktop app's own behind `__DESKTOP__`), and the desktop links' web code
+// native builds only, behind `__NATIVE__` (the desktop app's own behind `__DESKTOP__`, the phone app's behind `__MOBILE__`), and the desktop links' web code
 // in the web builds only, behind `!__NATIVE__`.
 
 const OUTPUT = path.join(import.meta.dirname, '../.output/public');
@@ -66,6 +66,18 @@ export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
 ];
 
 /**
+ * Text only the phone app's own code (what is behind `__MOBILE__`) puts into a build: its sign-in, with the link to the
+ * sign-in with a pasted token, and that sign-in's page and its text (mobile D6, Apple's reviewers' way in). Pieces
+ * without one- or two-letter words, which the translation compiler glues with no-break spaces. The production and
+ * desktop builds must have none; the mobile build must have all (`checkMobileBuild.ts`).
+ */
+export const MOBILE_MARKERS: readonly { text: string; what: string }[] = [
+    { text: 'MobileSignInPage', what: "the phone app's sign-in" },
+    { text: 'TokenSignInPage', what: "the phone app's sign-in with a token" },
+    { text: 'project and read:org scopes.', what: "the text of the phone app's sign-in with a token" },
+];
+
+/**
  * Text only the web's code puts into a build: the toast of a newer deploy, which the native apps, with their own updates,
  * never show, and the links to the desktop app (`desktopLinks/`) — the hand-off of a page's link, its screen and the
  * Settings switch — and the page the desktop app's sign-in leaves the system browser on (`/auth/desktop`). Not the command opening the screen there: its title is its definition's, and every build has every
@@ -100,7 +112,12 @@ async function checkProductionBuild() {
     const association = await readFile(path.join(OUTPUT, '.well-known/apple-app-site-association'), 'utf8');
     problems.push(...checkAppSiteAssociation(association, [...paths]));
     for (const file of files) {
-        for (const { text, what } of [...DEV_SIGN_IN_MARKERS, ...NATIVE_MARKERS, ...DESKTOP_MARKERS]) {
+        for (const { text, what } of [
+            ...DEV_SIGN_IN_MARKERS,
+            ...NATIVE_MARKERS,
+            ...DESKTOP_MARKERS,
+            ...MOBILE_MARKERS,
+        ]) {
             if (file.content.includes(text)) {
                 problems.push(`${file.path}: ${what} (${text})`);
             }
@@ -120,7 +137,7 @@ async function checkProductionBuild() {
     }
 
     console.info(
-        `Production build checked: ${files.length} files, the shell, the landing page and the docs, the beacon loader on the landing page and the docs only, no development sign-in, no native code, the web's own, the Universal Links file.`,
+        `Production build checked: ${files.length} files, the shell, the landing page and the docs, the beacon loader on the landing page and the docs only, no development sign-in, no native code, none of the phone app's own, the web's own, the Universal Links file.`,
     );
 }
 

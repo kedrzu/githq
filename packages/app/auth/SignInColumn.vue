@@ -1,4 +1,4 @@
-<!-- The sign-in's column (githq.pen "Sign in / Column"), on the web's Sign in page (G32–G35) and the desktop app's sign-in (S5, S8, S9): the headline and lead, "Sign in with GitHub" through githq's own app, "Prefer not to approve a third-party app?" leading to the organization-app page, and what GitHub's next screen will ask for. With organization apps remembered on this device, their rows come first — the highlighted one light, ↵ signs in with it, ↑↓ move between them, × forgets one — "Sign in with GitHub" turns secondary and "Use another app" replaces the "Prefer not…" block. The desktop app's wordmark heads it; on the web the landing page's top bar carries it. On a phone (`PhoneLayout.active`, "Sign in / Column · phone", MB275–MB277) no key hints, the organization-app button and the other ways across the column at 40px, and a remembered app's × a finger's size. -->
+<!-- The sign-in's column (githq.pen "Sign in / Column"), on the web's Sign in page (G32–G35), the desktop app's sign-in (S5, S8, S9) and the phone app's (IP1): the headline and lead, "Sign in with GitHub" through githq's own app, "Prefer not to approve a third-party app?" leading to the organization-app page, and what GitHub's next screen will ask for. With organization apps remembered on this device, their rows come first — the highlighted one light, ↵ signs in with it, ↑↓ move between them, × forgets one — "Sign in with GitHub" turns secondary and "Use another app" replaces the "Prefer not…" block. In a native app the wordmark heads it; on the web the landing page's top bar carries it. On a phone (`PhoneLayout.active`, "Sign in / Column · phone", MB275–MB277) no key hints, the organization-app button and the other ways across the column at 40px, and a remembered app's × a finger's size. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
@@ -26,8 +26,11 @@ import * as l from './SignInColumn.loc.js';
 const props = defineProps<{
   /** The organization apps remembered on this device, most recent first (`OrganizationApps.apps`). */
   apps: readonly OrganizationApp[];
-  /** In the desktop app's window (S5, S8, S9): its wordmark, and the data staying on this computer. */
-  desktop?: boolean;
+  /**
+   * In a native app (the desktop's S5, S8, S9, the phone's IP1): its wordmark, and the data staying on this computer or
+   * this iPhone. On the web when not given.
+   */
+  app?: 'desktop' | 'phone';
   /** Where the sign-in is heading (`next`, `return_to`), kept on the way to the organization-app page. */
   returnQuery?: LocationQueryRaw;
   /** "Sign in with GitHub" is busy: the desktop app opening GitHub in the browser. */
@@ -56,6 +59,16 @@ const appsLabelId = useId();
 // The remembered app ↵ signs in with: the most recent one, until ↑↓ move.
 const highlighted = ref(0);
 const highlightedApp = computed(() => props.apps[Math.min(highlighted.value, props.apps.length - 1)] ?? null);
+const dataDetail = computed(() => {
+  switch (props.app) {
+    case 'desktop':
+      return l.asksDataDetailDesktop;
+    case 'phone':
+      return l.asksDataDetailPhone;
+    default:
+      return l.asksDataDetail;
+  }
+});
 const otherAppLink = computed(() => ({ path: ORGANIZATION_APP_PATH, query: props.returnQuery ?? {} }));
 
 // A phone has no keyboard to press ↵ on.
@@ -118,7 +131,7 @@ function moveHighlight(step: number) {
 <template>
   <div :class="[css.signInColumn, phone.active && css.signInColumn_phone]">
     <Wordmark
-      v-if="desktop"
+      v-if="app"
       :class="css.signInColumn_logo"
     />
 
@@ -277,7 +290,7 @@ function moveHighlight(step: number) {
           <div :class="css.signInColumn_askText">
             <h3 :class="css.signInColumn_askTitle">{{ t(l.asksData) }}</h3>
             <p :class="css.signInColumn_askDetail">
-              {{ t(desktop ? l.asksDataDetailDesktop : l.asksDataDetail) }}
+              {{ t(dataDetail) }}
             </p>
           </div>
         </li>

@@ -50,6 +50,12 @@ export const SIGN_IN_PATH = '/login';
 export const ORGANIZATION_APP_PATH = '/auth/organization-app';
 
 /**
+ * Signing in with a pasted token (IP7, mobile D6): Apple's reviewers' way in, in the phone app only. A static path under
+ * `/auth`, ahead of its hand-off to github.com; signed-out users only.
+ */
+export const TOKEN_SIGN_IN_PATH = '/auth/token';
+
+/**
  * Where the desktop app's sign-in sends the system browser once GitHub came back to it (G36–G38), with how it went
  * (`result`): the web's page saying the tab can close. Open to everyone, on the web only.
  */

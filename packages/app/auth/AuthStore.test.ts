@@ -347,6 +347,21 @@ test('a token of an organization’s own app GitHub rejects right at sign-in fai
     expect(result).toEqual({ ok: false, failure: 'organizationAppRejected' });
 });
 
+test('a pasted token GitHub refuses signs nothing in and keeps nothing: no token, no user, no revocation', async () => {
+    const github = fakeGitHub({ scopes: ALL_SCOPES, rejectToken: true });
+    const { auth, browser } = setup(github);
+
+    const result = await auth.signInWithToken('ghp_refused');
+
+    expect(result).toEqual({ ok: false, failure: 'tokenRejected' });
+    expect(github.tokensSeen).toEqual(['ghp_refused']);
+    expect(auth.signedIn).toBe(false);
+    expect(auth.token).toBeNull();
+    expect(auth.viewer).toBeNull();
+    expect([...browser.local.keys()]).toEqual([]);
+    expect(github.revoked).toEqual([]);
+});
+
 test('a session without a refresh token is never renewed: not on a timer, nor before a request', async () => {
     const github = fakeGitHub({ scopes: ALL_SCOPES });
     const clock = createTestClock(START);
