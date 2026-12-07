@@ -211,4 +211,3 @@ follows the desktop's, so both native apps meet the Worker the same way.
 - The token exchange on the native side, keeping the Worker's endpoint closed — the desktop's open-CORS endpoint
   with PKCE already exists, so a second path would be built for nothing
   ([history](history/DECISIONS.md#d3)).
-

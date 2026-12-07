@@ -8,7 +8,6 @@ Retired 2026-12-07, replaced by [D8](../DECISIONS.md#d8): its "how" — a Worker
 native side — was the design agent's proposal; the desktop's sign-in built on main (#399) and the reopened `https`
 callback changed both.
 
-
 **The phone app signs in with GitHub's ordinary web flow through our Worker, the way the website does, not with the
 Device Flow the desktop app uses.** (2026-11-15, owner)
 
@@ -53,7 +52,6 @@ Retired 2026-12-07: main built the desktop's sign-in differently (#399) — a lo
 PKCE and the Worker's `POST /api/auth/desktop/token`, the Device Flow kept for an organization's own OAuth App — and
 rejected this decision's deep link back through a githq.dev page. The desktop's sign-in is governed by
 [githq D23](../../githq/DECISIONS.md#d23) and [githq D50](../../githq/DECISIONS.md#d50), no longer by this design.
-
 
 **The desktop app signs in the same way as the phone app: GitHub's web flow through the Worker, with PKCE, landing
 back in the app through the `githq://` address; the Device Flow goes from githq entirely.** (2026-11-15, owner)
