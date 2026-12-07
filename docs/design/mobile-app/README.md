@@ -47,8 +47,9 @@ TestFlight or the App Store.
 
 Signing in is the first screen a new user meets, so it has to be one tap. You tap Sign in with GitHub, iOS's own
 sign-in sheet slides up with GitHub's consent page — already signed in if you use GitHub in Safari — you tap
-Authorize, and you are back in githq. It is the website's sign-in, through githq's small token service, not the
-desktop app's code that you copy to github.com ([why not the desktop's way](DECISIONS.md#d3)). The token service
+Authorize, and the sheet closes on its own: GitHub sends it back to a githq.dev address, which the sheet recognises
+as githq's and hands to the app instead of opening. It is the website's sign-in, through githq's small token
+service, not a code you copy to github.com ([how the phone signs in](DECISIONS.md#d8)). It needs iOS 17.4 or later. The token service
 already sees every token when it renews it every eight hours, so keeping it out of the first sign-in would protect
 nothing.
 
@@ -76,16 +77,22 @@ The versions are the desktop's: an iPhone only accepts three numbers as a versio
 
 ## What gets built first
 
-Each step is something the owner can try:
+Every screen is drawn in `githq.pen` and accepted before it is built, so the drawing comes first: the phone's
+sign-in while the sheet is open and when it fails, the reviewer's token link, and what Settings · Updates shows on a
+phone, where there is a version and a changelog but no stream to choose and no update to install.
+
+Then each step is something the owner can try:
 
 1. **githq on the owner's iPhone.** The phone build, the iOS project, the sign-in sheet, the token in the Keychain
-   and the reviewer's token link, installed from Xcode.
+   and the reviewer's token link, installed from Xcode. Before it, the owner adds the phone's return address to
+   githq's OAuth Apps on GitHub.
 2. **Every merge on the iPhone.** CI sends each Development build to TestFlight.
 3. **In the App Store.** The demo account, the first submission, and Stable releases going to the App Store.
 
 ## Left for later
 
 - Android: the same app and the same build for phones; its token store needs a little Kotlin at start-up.
-- githq.dev links opening in the app instead of Safari (a file Apple checks on githq.dev). Links to github.com cannot
+- githq.dev links opening in the app instead of Safari. The file Apple checks is already on githq.dev, for the
+  desktop's links; the phone app joins it. Links to github.com cannot
   open in githq: that domain is GitHub's.
 - Being reviewed by Apple will show what this design did not foresee.

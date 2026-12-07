@@ -59,3 +59,7 @@ Append-only. One line per decision, rejection or answer from the owner.
   D50's Device Flow. #337 moved the changelog into Settings · Updates (desktop only), so "what changed" is no longer
   a shared piece. `apple-app-site-association` already exists on githq.dev for the desktop's links (#223). Put to the
   owner: the phone's sign-in mechanism given that the desktop is loopback.
+- 2026-12-07 — Owner accepted the proposal: the phone signs in in iOS's sheet with an `https` return to githq.dev
+  (no forwarding page, no `githq://`), PKCE exchange at `POST /api/auth/desktop/token` extended to the phone's
+  address, iOS 17.4 minimum, an organization's own app via Device Flow (D8). D3 retired to history (its mechanism
+  replaced). README: drawing step before building, the OAuth App callback as an owner action. Folded up to here.

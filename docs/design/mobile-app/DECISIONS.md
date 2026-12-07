@@ -59,52 +59,12 @@ Tauri's mobile targets reuse both; Capacitor would start the native side from no
 > application context, so some Kotlin glue) — [docs.rs](https://docs.rs/apple-native-keyring-store/latest/apple_native_keyring_store/),
 > [docs.rs](https://docs.rs/android-native-keyring-store/latest/android_native_keyring_store/). Read through a
 > summarising fetch, not verbatim; entitlements not checked. So the token store is not where Tauri falls short; the
-> one native piece with no maintained wrapper is iOS's sign-in sheet ([D3](#d3)), a small Swift plugin of our own.
+> one native piece with no maintained wrapper is iOS's sign-in sheet ([D8](#d8)), a small Swift plugin of our own.
 
 **Rejected.**
 
 - Capacitor — mature on mobile, but none of the desktop's native code carries over. Would win if Tauri's iOS target
   blocks something we need.
-
-## D3
-
-**The phone app signs in with GitHub's ordinary web flow through our Worker, the way the website does, not with the
-Device Flow the desktop app uses.** (2026-11-15, owner)
-
-How, as the design agent proposes it (not yet confirmed): the app opens GitHub's consent screen in an
-`ASWebAuthenticationSession` (iOS's system sign-in sheet, which shares Safari's cookies, so a user signed in to
-GitHub in Safari only taps Authorize). GitHub returns to a githq.dev path under the registered callback, which the
-Worker answers with a redirect to the app's own scheme (`githq://…`) carrying the code and `state`; the sheet hands
-that address to the app. The app trades the code for tokens at the Worker's token endpoint, with PKCE, so a code
-caught by another app that claimed the same scheme is worthless without the verifier the app kept.
-
-**Why.** On a phone the Device Flow means copying a code, pasting it on github.com and coming back — three steps
-more than one tap on Authorize, on the very first screen a new user meets. The cost the desktop app avoided — the
-token passing through our Worker — is already paid on the web, and by the desktop app too since GitHub's tokens
-expire after 8 hours and every refresh goes through the Worker ([githq D1](../githq/DECISIONS.md#d1)).
-
-> **Checked 2026-11-15:** GitHub supports PKCE on the OAuth App web flow since 2025-07-14, optional, `S256` only —
-> [changelog](https://github.blog/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication/). The
-> token request still lists `client_secret` as "Required", so PKCE adds to the Worker's exchange, it does not replace
-> it — [authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
-> A `redirect_uri` may point at "a subdirectory of the callback URL" on the same host and port (with wildcard
-> matching on); nothing on that page allows a custom scheme as the callback, hence the Worker's bounce.
-
-> **Checked 2026-11-15:** the token endpoint answers only the app's own origin, while refresh and revoke answer
-> every origin because the desktop webview calls them — `packages/worker/src/githubOAuth.ts:117-125,171`. The phone
-> app's origin is not githq.dev. The native side runs the exchange (design agent, stated to the owner 2026-11-15
-> without objection), so the endpoint's same-origin guard stays as it is.
-
-> **Checked 2026-11-15:** `ASWebAuthenticationSession` exists since iOS 12; an `https` callback
-> (`Callback.https(host:path:)`) only since iOS 17.4 —
-> [Apple](https://developer.apple.com/documentation/authenticationservices/aswebauthenticationsession/callback/https(host:path:)).
-> No official Tauri plugin wraps it; the community `tauri-plugin-auth-session` 0.2.2 does (3 stars, last push
-> 2026-03-23) — [crates.io](https://crates.io/crates/tauri-plugin-auth-session).
-
-**Rejected.**
-
-- The Device Flow, as on the desktop — no client secret and the token never touches the Worker, but copying and
-  pasting a code on a phone is too clumsy for a first sign-in (owner).
 
 ## D5
 
@@ -184,7 +144,7 @@ agent's proposal, accepted by the owner)
 Shared by both native targets: the bridge to Tauri, the PKCE exchange at the Worker, an organization's own app's
 Device Flow ([githq D50](../githq/DECISIONS.md#d50)), the token store, opening links. What opens GitHub's consent
 screen differs: the desktop's loopback listener ([githq D23](../githq/DECISIONS.md#d23)), the phone's sign-in sheet
-([D3](#d3)). Desktop only: the updater and its status bar segment, the stream choice
+([D8](#d8)). Desktop only: the updater and its status bar segment, the stream choice
 in Settings · Updates, the macOS window controls. Phone only: the token link ([D6](#d6)). iOS runs its own build through a
 platform config file of Tauri's, so `tauri ios build` builds the `mobile` target.
 
@@ -198,3 +158,57 @@ installed (TestFlight or the App Store, [D5](#d5)), so there is nothing to choos
 - One native build for both, asking Tauri at run time which platform it is on — one build fewer, but the desktop's
   code ships to the iPhone and keeping the token link off the desktop rests on a run-time check rather than on the code
   being absent. Would win if the fourth build became a burden to maintain.
+
+## D8
+
+**The phone app signs in with GitHub's ordinary web flow through the Worker, as the website and the desktop do, not
+with a code copied to github.com. GitHub's consent screen opens in iOS's own sign-in sheet (`ASWebAuthenticationSession`)
+and GitHub returns to an `https://githq.dev/…` address, which the sheet catches itself
+(`Callback.https`), so there is neither a page that forwards to the app nor a `githq://` scheme. The app keeps a PKCE
+verifier and its webview trades the code at the Worker's native token endpoint, `POST /api/auth/desktop/token`, which
+learns to accept the phone's return address beside the desktop's loopback one. The minimum iOS is 17.4.** (sign-in
+through the Worker: owner, 2026-11-15; the sheet, the `https` return and the exchange: design agent's proposal,
+accepted by the owner 2026-12-07)
+
+An organization's own OAuth App keeps its Device Flow on the phone, as on the web and the desktop
+([githq D50](../githq/DECISIONS.md#d50)): the shared Rust asks GitHub directly, and the user enters the code at
+github.com — clumsy, but the only way without that app's secret, and the rare path.
+
+Owner action before it can work: the phone's return address added as a callback URL on githq's production and
+development OAuth Apps, as `http://127.0.0.1/auth/callback` was for the desktop.
+
+**Why.** On a phone the Device Flow means copying a code, pasting it on github.com and coming back — three steps more
+than one tap on Authorize, on the first screen a new user meets. The sheet shares Safari's cookies, so a user signed in
+to GitHub there only taps Authorize. Returning through `https` needs nothing new on githq.dev's side but a line in the
+file Apple already reads there; the desktop's objections to `githq://` (the browser asking "Open githq?", another app
+claiming the scheme) do not arise inside the sheet, but with `https` there is no scheme to defend at all. The exchange
+follows the desktop's, so both native apps meet the Worker the same way.
+
+> **Checked 2026-11-15:** GitHub supports PKCE on the OAuth App web flow since 2025-07-14, optional, `S256` only —
+> [changelog](https://github.blog/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication/). The
+> token request still lists `client_secret` as "Required", so the Worker stays in the exchange —
+> [authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
+
+> **Checked 2026-11-15:** `ASWebAuthenticationSession` exists since iOS 12; `Callback.https(host:path:)` since iOS
+> 17.4 —
+> [Apple](https://developer.apple.com/documentation/authenticationservices/aswebauthenticationsession/callback/https(host:path:)).
+> Whether it needs the Associated Domains entitlement was not confirmed from Apple's page. No official Tauri plugin
+> wraps the sheet; the community `tauri-plugin-auth-session` 0.2.2 does (3 stars, last push 2026-03-23) —
+> [crates.io](https://crates.io/crates/tauri-plugin-auth-session). So a small Swift plugin of our own.
+
+> **Checked 2026-12-07:** githq.dev already serves `/.well-known/apple-app-site-association`, for the desktop's
+> links (`packages/app/public/.well-known/apple-app-site-association`, appID `36227N57ZP.dev.githq.desktop`, `/auth/*`
+> excluded). `POST /api/auth/desktop/token` answers open CORS and accepts only
+> `http://127.0.0.1:<port>/auth/callback` today — `packages/worker/src/githubOAuth.ts:63,186`.
+
+**Rejected.**
+
+- The Device Flow for githq's own app on the phone — no secret and no Worker, but copying a code is too clumsy for a
+  first sign-in (owner, 2026-11-15).
+- Returning through `githq://` from a githq.dev page that forwards to the app — works on any iOS, but adds that page
+  and a scheme for nothing the `https` return lacks. Would win if githq had to run on iOS older than 17.4.
+- A loopback listener on the phone, as on the desktop — the sheet does not close by itself on such a return.
+- The token exchange on the native side, keeping the Worker's endpoint closed — the desktop's open-CORS endpoint
+  with PKCE already exists, so a second path would be built for nothing
+  ([history](history/DECISIONS.md#d3)).
+
