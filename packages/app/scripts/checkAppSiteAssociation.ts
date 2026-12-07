@@ -5,6 +5,13 @@ import { OAUTH_CALLBACK_PATH } from '@githq/github/oauth.js';
 const APP_ID = '36227N57ZP.dev.githq.desktop';
 
 /**
+ * The iPhone app, named under `webcredentials`: iOS's sign-in sheet returns to an `https://githq.dev/…` address
+ * (`OAUTH_PHONE_CALLBACK_URL`) only for an app the domain names there. It is not under `applinks`: githq.dev's links
+ * do not open in the phone app.
+ */
+const PHONE_APP_ID = '36227N57ZP.dev.githq.mobile';
+
+/**
  * What stays in the browser whatever else the file says: the docs among it, which the app has no screen for. `/login` is `SIGN_IN_PATH`, spelled out: the module holding it
  * reads `__NATIVE__`, which only a build defines, and this runs after one.
  */
@@ -33,8 +40,9 @@ interface AppLinkComponent {
 }
 
 /**
- * What is wrong with the `apple-app-site-association` file: it must be JSON, name the app, leave in the browser
- * everything but the app's screens — the files of the build (`builtPaths`) too — and claim those screens.
+ * What is wrong with the `apple-app-site-association` file: it must be JSON, name the desktop app, leave in the browser
+ * everything but the app's screens — the files of the build (`builtPaths`) too — and claim those screens, and name the
+ * iPhone app under `webcredentials`.
  */
 export function checkAppSiteAssociation(content: string, builtPaths: readonly string[]): string[] {
     const details = readDetails(content);
@@ -45,6 +53,9 @@ export function checkAppSiteAssociation(content: string, builtPaths: readonly st
     const problems: string[] = [];
     if (!details.appIds.includes(APP_ID)) {
         problems.push(`apple-app-site-association: does not name ${APP_ID}`);
+    }
+    if (!details.webCredentialApps.includes(PHONE_APP_ID)) {
+        problems.push(`apple-app-site-association: does not name ${PHONE_APP_ID} under webcredentials`);
     }
 
     // What is served at the root: `_headers` is not, and the output's folders are listed too.
@@ -91,12 +102,16 @@ function readDetails(content: string) {
     const first: unknown = Array.isArray(detail) ? detail[0] : undefined;
     const appIds: unknown = getField(first, 'appIDs');
     const components: unknown = getField(first, 'components');
+    const webCredentialApps: unknown = getField(getField(parsed, 'webcredentials'), 'apps');
     if (!Array.isArray(appIds) || !Array.isArray(components)) {
         return null;
     }
 
     return {
         appIds: appIds.filter(id => typeof id === 'string'),
+        webCredentialApps: Array.isArray(webCredentialApps)
+            ? webCredentialApps.filter(id => typeof id === 'string')
+            : [],
         components: components.flatMap((component: unknown): AppLinkComponent[] => {
             const path = getField(component, '/');
             return typeof path === 'string' ? [{ path, exclude: getField(component, 'exclude') === true }] : [];
