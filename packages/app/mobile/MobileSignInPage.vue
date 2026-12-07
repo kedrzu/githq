@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
-import { computed, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { OrganizationApps } from '@/auth/OrganizationApps.js';
@@ -20,8 +20,6 @@ const phoneSignIn = useService(PhoneSignIn);
 const vault = useService(TokenVault);
 const route = useRoute();
 const dismissFailure = useDismissSignInFailure();
-// The Keychain's banner, once dismissed, stays away for the rest of the run: nothing would change it.
-const keychainDismissed = ref(false);
 
 const busy = computed(() => phoneSignIn.state.kind === 'exchanging');
 const failure = computed<SignInBannerFailure | null>(() => {
@@ -30,7 +28,9 @@ const failure = computed<SignInBannerFailure | null>(() => {
     return readPhoneFailure(state.failure);
   }
 
-  return readSignInFailure(route.query.failed) ?? (vault.persistent || keychainDismissed.value ? null : 'noKeychain');
+  return (
+    readSignInFailure(route.query.failed) ?? (vault.persistent || phoneSignIn.keychainDismissed ? null : 'noKeychain')
+  );
 });
 
 // The sheet's failure is the app's, but it explains only the attempt made here: a sign-in another way, and the sign-in
@@ -46,8 +46,12 @@ function signIn() {
 }
 
 function dismiss() {
+  if (failure.value === 'noKeychain') {
+    phoneSignIn.dismissKeychain();
+    return;
+  }
+
   phoneSignIn.dismiss();
-  keychainDismissed.value = true;
   void dismissFailure();
 }
 

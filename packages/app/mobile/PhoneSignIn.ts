@@ -41,6 +41,13 @@ export interface PhoneSignInShape {
     start(): Promise<void>;
     /** Forgets why the last attempt failed: back to `idle`. Nothing while an attempt is under way. */
     dismiss(): void;
+    /**
+     * Whether the user dismissed the banner saying the Keychain does not work; reactive. Kept for the app's run, not
+     * the sign-in page's: nothing in the run would change what the banner says.
+     */
+    readonly keychainDismissed: boolean;
+    /** Dismisses the Keychain's banner for the rest of the run. */
+    dismissKeychain(): void;
 }
 
 /**
@@ -60,6 +67,7 @@ export const PhoneSignIn = defineService({
     },
     setup({ bridge, browser, exchange, logger }): PhoneSignInShape {
         const stateRef = shallowRef<PhoneSignInState>({ kind: 'idle' });
+        const keychainDismissedRef = shallowRef(false);
 
         return {
             get state() {
@@ -67,6 +75,10 @@ export const PhoneSignIn = defineService({
             },
             start,
             dismiss,
+            get keychainDismissed() {
+                return keychainDismissedRef.value;
+            },
+            dismissKeychain,
         };
 
         async function start() {
@@ -117,6 +129,10 @@ export const PhoneSignIn = defineService({
             if (stateRef.value.kind === 'failed') {
                 stateRef.value = { kind: 'idle' };
             }
+        }
+
+        function dismissKeychain() {
+            keychainDismissedRef.value = true;
         }
 
         /**
