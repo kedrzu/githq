@@ -166,7 +166,7 @@ test('a Development build goes to Stable only through the confirmation; Developm
     await expect.poll(() => native.streamChanges).toEqual(['development']);
 });
 
-test('Settings has Updates in the desktop app: the last tab, on `8` and in the command menu', async ({
+test('Settings has Updates in the desktop app: the last tab, on `9` and in the command menu', async ({
     page,
     github,
     native,

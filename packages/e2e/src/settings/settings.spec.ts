@@ -9,7 +9,7 @@ import { TrackingScreenHarness } from '../harnesses/TrackingScreen.harness.js';
 import { openTrackedWork } from '../tracking/openTrackedWork.js';
 import { createSampleTrackedWork, SAMPLE_PROJECT, SAMPLE_REPOSITORY } from '../tracking/sampleTrackedWork.js';
 
-test('`1` to `7` and the tabs switch the sections, kept in the address', async ({ page, github }) => {
+test('`1` to `8` and the tabs switch the sections, kept in the address', async ({ page, github }) => {
     const { world } = createSampleTrackedWork();
     world.repository(`${SAMPLE_VIEWER.viewer.login}/docs`);
     const shell = await openTrackedWork(page, github, world);
@@ -51,6 +51,11 @@ test('`1` to `7` and the tabs switch the sections, kept in the address', async (
     await expect(settings.section('Code review')).toHaveAttribute('aria-pressed', 'true');
     await expect(settings.reviewComment('Send it at once')).toBeChecked();
     await expect(shell.statusBar).toContainText('Up to date · saving is off');
+
+    await page.keyboard.press('5');
+    await expect(page).toHaveURL('/settings?tab=pullRequests');
+    await expect(settings.section('Pull requests')).toHaveAttribute('aria-pressed', 'true');
+    await expect(settings.stackTitlesSwitch).toBeChecked();
 
     await page.keyboard.press('6');
     await expect(page).toHaveURL('/settings?tab=privacy');
