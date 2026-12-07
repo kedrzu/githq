@@ -20,12 +20,13 @@ export const OAUTH_AUTHORIZE_PATH = '/api/auth/authorize';
 export const OAUTH_TOKEN_PATH = '/api/auth/token';
 
 /**
- * The Worker's endpoint that trades the code of the desktop app's browser sign-in for a token: `POST` JSON
- * `{ code, redirectUri, codeVerifier, telemetry? }`, answering an {@link OAuthTokenExchangeResult}. GitHub sent the
- * code to the app's loopback listener, so `redirectUri` must be `http://127.0.0.1:<port>/auth/callback` (a port of
- * 1024–65535) and `codeVerifier` the PKCE verifier (43–128 characters of `A–Z a–z 0–9 . _ ~ -`, RFC 7636); anything
- * else answers `400` before GitHub is asked. Answers CORS like {@link OAUTH_REFRESH_PATH}, for the desktop app's
- * webview: a code is useless without the verifier only its caller holds.
+ * The Worker's endpoint that trades the code of a native app's browser sign-in for a token, the desktop's and the
+ * iPhone's: `POST` JSON `{ code, redirectUri, codeVerifier, telemetry? }`, answering an {@link OAuthTokenExchangeResult}.
+ * `redirectUri` must be where GitHub sent the code: the desktop's loopback listener,
+ * `http://127.0.0.1:<port>/auth/callback` (a port of 1024–65535), or {@link OAUTH_PHONE_CALLBACK_URL}. `codeVerifier`
+ * must be the PKCE verifier (43–128 characters of `A–Z a–z 0–9 . _ ~ -`, RFC 7636). Anything else answers `400` before
+ * GitHub is asked. Answers CORS like {@link OAUTH_REFRESH_PATH}, for the apps' webviews: a code is useless without the
+ * verifier only its caller holds.
  */
 export const OAUTH_DESKTOP_TOKEN_PATH = '/api/auth/desktop/token';
 
@@ -109,6 +110,14 @@ export function isOAuthAppClientId(value: string): boolean {
 
 /** The app's route GitHub sends the browser back to; it must match the OAuth App's registered callback URL. */
 export const OAUTH_CALLBACK_PATH = '/auth/callback';
+
+/**
+ * Where GitHub returns the iPhone app's sign-in. iOS's sign-in sheet (`ASWebAuthenticationSession` with
+ * `Callback.https`) catches this address itself and never loads it, so it is the same in every environment, the
+ * development one included. Both OAuth Apps register it as a callback URL, and githq.dev names the app under
+ * `webcredentials` in its `apple-app-site-association`, without which iOS refuses an HTTPS callback.
+ */
+export const OAUTH_PHONE_CALLBACK_URL = 'https://githq.dev/auth/phone/callback';
 
 /**
  * What the app may send as `state`: base64url or hex, long enough to be random and short enough to be a sane
