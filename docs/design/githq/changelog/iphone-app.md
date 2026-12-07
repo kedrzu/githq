@@ -91,3 +91,14 @@ Decisions taken in this round:
 
 - [ ] Phone app / Settings / Sections (`O0Cgk`): new. `Phone / Settings / Sections`, then a `This app` group with an
   Updates row (`circle-arrow-down`, value `0.3.0`).
+
+## Round 2 · agent brief
+
+Asked: restore the 1200 px gap between the platforms row and the web and brand row, which round 1 shrank to 149 px by
+making `App · Mobile` (`jy6bO`) 1051 px taller. Changed: the web and brand row moved down 1051 px (top y 143498 →
+144549), so it starts 1200 px below `App · Mobile`'s bottom (143349); nothing else moved or changed.
+
+- [ ] Landing — githq.dev (`JJOFX`), Landing — githq.dev (mobile) (`ucqck`), Landing — motion storyboard (`XCfAD`),
+  Landing · Download page (`jv9Tp`), Landing · Hero picture as built (`ykYxo`), Docs · githq.dev/docs — template
+  (`I5wWZ`), Logo — git/hq (`S5J7kt`), App icons — generated (review) (`nCTdq`), OpenGraph images (`PiKGF`): moved
+  down 1051 px, y 143498 → 144549.
