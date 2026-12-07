@@ -514607,6 +514607,766 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kaTSt",
+                      "name": "Organization's app",
+                      "fill": "$bg",
+                      "gap": 32,
+                      "padding": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "LCkGn",
+                          "name": "Column 1",
+                          "layout": "vertical",
+                          "gap": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "vnRAJ",
+                              "name": "Phone app / Org app / Intro",
+                              "reusable": true,
+                              "width": 358,
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pFWDf",
+                                  "name": "Title",
+                                  "fill": "$fg",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Sign in through your organization's app",
+                                  "lineHeight": 1.2,
+                                  "fontFamily": "$font",
+                                  "fontSize": 26,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.4
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "y5VcR",
+                                  "name": "Lead",
+                                  "fill": "$fg-2",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "GitHub lets an OAuth App your organization owns reach its data, with no approval request. githq never has the app's client secret, and your token goes from GitHub straight to this iPhone, into its Keychain.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Z4eK7",
+                              "name": "Phone app / Org app / Footnote",
+                              "reusable": true,
+                              "width": 358,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 4,
+                              "padding": [
+                                18,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "lyQFj",
+                                  "name": "Text",
+                                  "fill": "$fg-dim",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Your organization can revoke access at any time by deleting the app.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "fS6TU",
+                                  "name": "Link",
+                                  "height": 36,
+                                  "gap": 5,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "azzBF",
+                                      "name": "Label",
+                                      "fill": "$fg-2",
+                                      "content": "How it works",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "Pl2Nv",
+                                      "name": "icon arrow-up-right",
+                                      "width": 13,
+                                      "height": 13,
+                                      "icon": "arrow-up-right",
+                                      "library": "lucide",
+                                      "fill": "$fg-2"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rXwZL",
+                              "name": "Phone app / Org app / Value row",
+                              "reusable": true,
+                              "width": 358,
+                              "gap": 8,
+                              "padding": [
+                                10,
+                                4,
+                                10,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ZEQMT",
+                                  "name": "Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 3,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "wt5AW",
+                                      "name": "Label",
+                                      "fill": "$fg-2",
+                                      "content": "Application name",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "na2rR",
+                                      "name": "Value",
+                                      "fill": "$fg",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "githq",
+                                      "lineHeight": 1.4,
+                                      "fontFamily": "$mono",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "S4fBgP",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Note",
+                                      "enabled": false,
+                                      "fill": "$fg-dim",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container(0)",
+                                      "content": "Note",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Pfr9j",
+                                  "name": "Copy",
+                                  "width": 44,
+                                  "height": 44,
+                                  "cornerRadius": 10,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "x5ddjR",
+                                      "name": "icon copy",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "copy",
+                                      "library": "lucide",
+                                      "fill": "$fg-2"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vlv9D",
+                              "name": "Phone app / Org app / Step head",
+                              "reusable": true,
+                              "width": 358,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "fZFdG",
+                                  "name": "Number",
+                                  "width": 24,
+                                  "height": 24,
+                                  "fill": "$fg",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cSvW6",
+                                      "name": "Digit",
+                                      "fill": "$on-light",
+                                      "content": "1",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "miQF5",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Check",
+                                      "enabled": false,
+                                      "width": 13,
+                                      "height": 13,
+                                      "icon": "check",
+                                      "library": "lucide",
+                                      "fill": "$fg-2"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "oLnUC",
+                                  "name": "Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "PuNF2",
+                                      "name": "Title",
+                                      "fill": "$fg",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Your organization's app",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "x9WhuW",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Summary",
+                                      "enabled": false,
+                                      "fill": "$fg-2",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container(0)",
+                                      "content": "Summary",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "dbGuG",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Summary · mono",
+                                      "enabled": false,
+                                      "fill": "$fg-2",
+                                      "content": "Ov23li…",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sHjtI",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Action",
+                                  "enabled": false,
+                                  "height": 44,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    4
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "SlNon",
+                                      "name": "Label",
+                                      "fill": "$accent",
+                                      "content": "Change",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "x6irW",
+                          "name": "Column 2",
+                          "layout": "vertical",
+                          "gap": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "J7qunW",
+                              "name": "Phone app / Org app / Step · folded",
+                              "reusable": true,
+                              "width": 358,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "padding": [
+                                10,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "id": "TkF3S",
+                                  "type": "ref",
+                                  "ref": "vlv9D",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "fZFdG": {
+                                      "fill": "#00000000",
+                                      "stroke": "$border-2",
+                                      "strokeWidth": 1
+                                    },
+                                    "PuNF2": {
+                                      "fill": "$fg-2",
+                                      "fontWeight": "500"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "XBopS",
+                              "type": "ref",
+                              "reusable": true,
+                              "ref": "J7qunW",
+                              "name": "Phone app / Org app / Step 1 · done",
+                              "descendants": {
+                                "TkF3S/cSvW6": {
+                                  "enabled": false
+                                },
+                                "TkF3S/miQF5": {
+                                  "enabled": true
+                                },
+                                "TkF3S/x9WhuW": {
+                                  "enabled": true,
+                                  "content": "Created once, by an owner"
+                                },
+                                "TkF3S/sHjtI": {
+                                  "enabled": true
+                                },
+                                "TkF3S/SlNon": {
+                                  "content": "Show the steps"
+                                }
+                              }
+                            },
+                            {
+                              "id": "iGTEq",
+                              "type": "ref",
+                              "reusable": true,
+                              "ref": "J7qunW",
+                              "name": "Phone app / Org app / Step 2 · done",
+                              "descendants": {
+                                "TkF3S/cSvW6": {
+                                  "enabled": false
+                                },
+                                "TkF3S/miQF5": {
+                                  "enabled": true
+                                },
+                                "TkF3S/PuNF2": {
+                                  "content": "Client ID"
+                                },
+                                "TkF3S/dbGuG": {
+                                  "enabled": true,
+                                  "content": "Ov23liA7kQ2mX9pR4sTe"
+                                },
+                                "TkF3S/sHjtI": {
+                                  "enabled": true
+                                },
+                                "TkF3S/SlNon": {
+                                  "content": "Change"
+                                }
+                              }
+                            },
+                            {
+                              "id": "cxjQU",
+                              "type": "ref",
+                              "reusable": true,
+                              "ref": "J7qunW",
+                              "name": "Phone app / Org app / Step 3 · later",
+                              "descendants": {
+                                "TkF3S/cSvW6": {
+                                  "content": "3",
+                                  "fill": "$fg-3"
+                                },
+                                "TkF3S/PuNF2": {
+                                  "content": "The code",
+                                  "fill": "$fg-3"
+                                },
+                                "TkF3S/x9WhuW": {
+                                  "enabled": true,
+                                  "content": "to enter on GitHub",
+                                  "fill": "$fg-3"
+                                }
+                              }
+                            },
+                            {
+                              "id": "y052K1",
+                              "type": "ref",
+                              "reusable": true,
+                              "ref": "TAfQW",
+                              "name": "Phone app / Org app / Client ID field",
+                              "descendants": {
+                                "X4MH2": {
+                                  "content": "Client ID"
+                                },
+                                "CDgbu": {
+                                  "content": "Ov23li…",
+                                  "fill": "$fg-dim"
+                                },
+                                "F0rJR6": {
+                                  "enabled": true,
+                                  "content": "An OAuth App's client ID, like Ov23li… Not the client secret: githq never asks for it."
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dklKT",
+                              "name": "Phone app / Org app / Step 3 · code",
+                              "reusable": true,
+                              "width": 358,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 16,
+                              "padding": [
+                                20,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "id": "cJ4zZ",
+                                  "type": "ref",
+                                  "ref": "vlv9D",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "cSvW6": {
+                                      "content": "3"
+                                    },
+                                    "PuNF2": {
+                                      "content": "The code"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "x4K5MU",
+                                  "name": "Text",
+                                  "fill": "$fg-2",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Enter it at github.com/login/device. GitHub then asks you to authorize your organization's app, under the name its owners gave it. Approve it and come back: githq carries on by itself.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "id": "IN4LV",
+                                  "type": "ref",
+                                  "ref": "YEvdw",
+                                  "name": "Notice",
+                                  "enabled": false,
+                                  "width": "fill_container(0)"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "r1GAgf",
+                                  "name": "Code",
+                                  "width": "fill_container",
+                                  "fill": "$bg-2",
+                                  "cornerRadius": 12,
+                                  "stroke": "$border",
+                                  "strokeWidth": 1,
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": [
+                                    18,
+                                    20
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "CaoFN",
+                                      "name": "Label",
+                                      "fill": "$fg-dim",
+                                      "content": "Your code",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Q40Ju",
+                                      "name": "User code",
+                                      "fill": "$fg",
+                                      "content": "WDJB-MJHT",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 38,
+                                      "fontWeight": "500",
+                                      "letterSpacing": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ig70U",
+                                  "name": "Actions",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 12,
+                                  "children": [
+                                    {
+                                      "id": "T2PVDE",
+                                      "type": "ref",
+                                      "ref": "MUwAt",
+                                      "name": "Copy code and open GitHub",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "O9CMjH": {
+                                          "enabled": true,
+                                          "icon": "copy"
+                                        },
+                                        "yB76j": {
+                                          "content": "Copy code and open GitHub"
+                                        },
+                                        "PoTu3": {
+                                          "enabled": true
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "yCwT7",
+                                      "name": "Waiting",
+                                      "width": "fill_container",
+                                      "gap": 7,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "K2J30",
+                                          "name": "icon loader-circle",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "loader-circle",
+                                          "library": "lucide",
+                                          "fill": "$fg-3"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "w2mLL",
+                                          "name": "Waiting for GitHub",
+                                          "fill": "$fg-2",
+                                          "content": "Waiting for GitHub…",
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "I6dzGQ",
+                                          "name": "Expiry",
+                                          "fill": "$fg-dim",
+                                          "content": "·  the code works for 15 minutes",
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "qF8qp",
+                                      "type": "ref",
+                                      "ref": "vhtzY",
+                                      "name": "Cancel",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "yB76j": {
+                                          "content": "Cancel"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xdhUM",
+                          "name": "Column 3",
+                          "layout": "vertical",
+                          "gap": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "OuPtf",
+                              "name": "Phone app / Org app / Step 2 · open",
+                              "reusable": true,
+                              "width": 358,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 16,
+                              "padding": [
+                                20,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "id": "xQNZD",
+                                  "type": "ref",
+                                  "ref": "vlv9D",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "cSvW6": {
+                                      "content": "2"
+                                    },
+                                    "PuNF2": {
+                                      "content": "Client ID"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "EFciw",
+                                  "name": "Text",
+                                  "fill": "$fg-2",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "On the app's page on GitHub, right under its name.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "id": "G4YW8P",
+                                  "type": "ref",
+                                  "ref": "y052K1",
+                                  "name": "Client ID",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "BTXf2",
+                                  "type": "ref",
+                                  "ref": "YEvdw",
+                                  "name": "Notice",
+                                  "enabled": false,
+                                  "width": "fill_container(0)"
+                                },
+                                {
+                                  "id": "B5gq7",
+                                  "type": "ref",
+                                  "ref": "MUwAt",
+                                  "name": "Continue",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "yB76j": {
+                                      "content": "Continue"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "Y07uz",
+                              "type": "ref",
+                              "reusable": true,
+                              "ref": "OuPtf",
+                              "name": "Phone app / Org app / Step 2 · not accepted",
+                              "descendants": {
+                                "G4YW8P/CDgbu": {
+                                  "content": "Ov23liA7kQ2mX9pR4sTe",
+                                  "fill": "$fg"
+                                },
+                                "BTXf2": {
+                                  "enabled": true
+                                },
+                                "BTXf2/oJSF8": {
+                                  "content": "GitHub didn't accept this client ID."
+                                },
+                                "BTXf2/sV1zj": {
+                                  "content": "Either no OAuth App has it, or the app has Device Flow off. Check the client ID on the app's page, and that Enable Device Flow is ticked there (step 1)."
+                                },
+                                "BTXf2/fm0bX": {
+                                  "enabled": true,
+                                  "content": "Show the steps"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -549459,7 +550219,7 @@
               "fill": "$fg-2",
               "textGrowth": "fixed-width",
               "width": "fill_container",
-              "content": "The iPhone app shows the phone layout drawn in App · Mobile; only what the app has and the phone's browser does not is drawn here (docs/design/mobile-app/, D5–D8). Signing in: no landing page in front, Sign in with GitHub opens iOS's own sign-in sheet with GitHub's consent page, which closes itself after Authorize. Apple's reviewers' way in: a quiet \"Sign in with a token\" link, in the phone app only. Settings · Updates: the version and where updates come from, with no stream to choose and nothing to install, as iOS updates the app. Drawn at 390 × 844. Screen codes are IP. New components are in Components · Mobile → Phone app.",
+              "content": "The iPhone app shows the phone layout drawn in App · Mobile; only what the app has and the phone's browser does not is drawn here (docs/design/mobile-app/, D5–D8). Signing in: no landing page in front, Sign in with GitHub opens iOS's own sign-in sheet with GitHub's consent page, which closes itself after Authorize. Apple's reviewers' way in: a quiet \"Sign in with a token\" link, in the phone app only. Your organization's app: the web's own-app steps (G20–G31) on the phone's own screen, through GitHub's Device Flow. Settings · Updates: the version and where updates come from, with no stream to choose and nothing to install, as iOS updates the app. Drawn at 390 × 844. Screen codes are IP. New components are in Components · Mobile → Phone app.",
               "lineHeight": 1.5,
               "fontFamily": "$font",
               "fontSize": 15,
@@ -550264,7 +551024,7 @@
                   "id": "rfTsy",
                   "name": "Title",
                   "fill": "$fg",
-                  "content": "Apple's reviewers' way in · IP7–IP8",
+                  "content": "Apple's reviewers' way in · IP7–IP8, IP12",
                   "fontFamily": "$font",
                   "fontSize": 22,
                   "fontWeight": "600"
@@ -550661,6 +551421,1178 @@
                           "children": [
                             {
                               "id": "U4M7I",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Yd5yp",
+                  "name": "Slot · IP12 · The token couldn't be checked",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QnaIa",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "T17Yf7",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP12 · The token couldn't be checked",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "YEfw2",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Sign in asked GitHub about the token and got no answer it could judge: no network, a timeout or GitHub's 5xx. The token may be fine, so the field is not red and keeps the token, shown from its start; a notice above the button says what happened, in the wording githq uses wherever GitHub can't be reached (G27). Sign in stays enabled, so trying again is one tap, busy as on IP4. IP8 is only for GitHub refusing the token (401). Editing the token or tapping Sign in clears the notice.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v4u3Eu",
+                      "name": "IP12 · The token couldn't be checked",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "v0eFEt",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "IGwT9",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "Sign in"
+                            },
+                            "LaOVG": {
+                              "enabled": false
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h3xoL",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 28,
+                          "padding": [
+                            24,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "wkvPt",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "t5keHK",
+                                  "name": "Title",
+                                  "fill": "$fg",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Sign in with a token",
+                                  "lineHeight": 1.2,
+                                  "fontFamily": "$font",
+                                  "fontSize": 26,
+                                  "fontWeight": "600",
+                                  "letterSpacing": -0.4
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "mjJb4",
+                                  "name": "Lead",
+                                  "fill": "$fg-2",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Paste a GitHub token with the repo, project and read:org scopes.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "qMgQQ",
+                              "name": "Form",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 20,
+                              "children": [
+                                {
+                                  "id": "hQKAZ",
+                                  "type": "ref",
+                                  "ref": "TAfQW",
+                                  "name": "Token",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "yZURk",
+                                  "type": "ref",
+                                  "ref": "YEvdw",
+                                  "name": "Notice · can't reach GitHub",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "I7rPh": {
+                                      "icon": "wifi-off"
+                                    },
+                                    "oJSF8": {
+                                      "content": "githq can't reach GitHub."
+                                    },
+                                    "sV1zj": {
+                                      "content": "Check your connection and try again."
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "O9aNP",
+                                  "type": "ref",
+                                  "ref": "MUwAt",
+                                  "name": "Sign in",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "yB76j": {
+                                      "content": "Sign in"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "J8JSFy",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "Ezmpy",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "mdsuT",
+          "name": "Your organization's app on the iPhone",
+          "layout": "vertical",
+          "gap": 40,
+          "children": [
+            {
+              "type": "frame",
+              "id": "cTAYu",
+              "name": "Header",
+              "width": 1400,
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "okXR8",
+                  "name": "Title",
+                  "fill": "$fg",
+                  "content": "Your organization's app on the iPhone · IP13–IP15",
+                  "fontFamily": "$font",
+                  "fontSize": 22,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "kmo4h",
+                  "name": "Description",
+                  "fill": "$fg-2",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "IP1's \"Sign in with your organization's app\" opens the same steps as on the web (G20–G31) and the desktop (S6, S7), on the phone's own screen: the phone's top bar with Back to Sign in, no footer, and the token going from GitHub straight to this iPhone, into its Keychain. It is GitHub's Device Flow: the app asks GitHub for a code, and the user copies it, opens github.com/login/device in Safari, pastes it, approves the app and comes back.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nIgjS",
+              "name": "Row · Organization's app",
+              "gap": 40,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "lBYJq",
+                  "name": "Slot · IP13 · Your organization's app",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vOA50",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "WGOrF",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP13 · Your organization's app",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Fkz8r",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Tapping \"Sign in with your organization's app\" on IP1, drawn whole: the page scrolls. Back to Sign in on the top-left. Step 1 is for whoever creates the app, the same values and settings as G20, each value with a copy button, as they are typed into GitHub's form on another device more often than not; Copy link sends the page's link to an owner. \"Enter its client ID\" scrolls to step 2 and focuses the field. Continue asks GitHub for a code with the client ID alone, busy as on IP4, and goes on to IP14; githq never has the client secret. The field is a phone field (48 px, 16 px text, so iOS doesn't zoom).",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uu1K6",
+                      "name": "IP13 · Your organization's app",
+                      "clip": true,
+                      "width": 390,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "dbnVO",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "NgWyd",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "Sign in"
+                            },
+                            "LaOVG": {
+                              "enabled": false
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "q18RD",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 24,
+                          "padding": [
+                            24,
+                            20,
+                            16,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "id": "keh9E",
+                              "type": "ref",
+                              "ref": "vnRAJ",
+                              "name": "Intro",
+                              "width": "fill_container"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "gAsqp",
+                              "name": "Steps",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "yArPi",
+                                  "name": "Step 1",
+                                  "width": "fill_container",
+                                  "stroke": "$border",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 18,
+                                  "padding": [
+                                    20,
+                                    0,
+                                    24,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "EOMNJ",
+                                      "type": "ref",
+                                      "ref": "vlv9D",
+                                      "name": "Head",
+                                      "width": "fill_container"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "UliUQ",
+                                      "name": "Text",
+                                      "fill": "$fg-2",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Someone with owner or app manager rights in the organization creates the app once. After that, everyone in the team signs in with its client ID.",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "rG9DZ",
+                                      "name": "Skip",
+                                      "height": 36,
+                                      "gap": 6,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "nsKhZ",
+                                          "name": "Question",
+                                          "fill": "$fg-2",
+                                          "content": "The app already exists?",
+                                          "fontFamily": "$font",
+                                          "fontSize": 15,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "RpaFm",
+                                          "name": "Link",
+                                          "fill": "$accent",
+                                          "content": "Enter its client ID",
+                                          "fontFamily": "$font",
+                                          "fontSize": 15,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "WQqqy",
+                                          "name": "icon arrow-down",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "arrow-down",
+                                          "library": "lucide",
+                                          "fill": "$accent"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "xekV0",
+                                      "name": "Organization",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 12,
+                                      "children": [
+                                        {
+                                          "id": "TW4dY",
+                                          "type": "ref",
+                                          "ref": "TAfQW",
+                                          "name": "Organization field",
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "X4MH2": {
+                                              "content": "Your organization on GitHub"
+                                            },
+                                            "CDgbu": {
+                                              "content": "acme-health"
+                                            },
+                                            "F0rJR6": {
+                                              "enabled": true,
+                                              "content": "Its login, as in github.com/acme-health. It builds the link to the page where the app is created."
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "uclNu",
+                                          "name": "Link",
+                                          "width": "fill_container",
+                                          "fill": "$bg-2",
+                                          "cornerRadius": 12,
+                                          "stroke": "$border",
+                                          "strokeWidth": 1,
+                                          "layout": "vertical",
+                                          "gap": 12,
+                                          "padding": 14,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "uUdiM",
+                                              "name": "URL",
+                                              "fill": "$fg",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "https://github.com/organizations/acme-health/settings/applications/new",
+                                              "lineHeight": 1.5,
+                                              "fontFamily": "$mono",
+                                              "fontSize": 13,
+                                              "fontWeight": "normal"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "DuXpO",
+                                              "name": "Buttons",
+                                              "width": "fill_container",
+                                              "gap": 8,
+                                              "children": [
+                                                {
+                                                  "id": "Mwx7u",
+                                                  "type": "ref",
+                                                  "ref": "vhtzY",
+                                                  "name": "Open on GitHub",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "O9CMjH": {
+                                                      "enabled": true,
+                                                      "icon": "square-arrow-out-up-right"
+                                                    },
+                                                    "yB76j": {
+                                                      "content": "Open on GitHub"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "c8GLS",
+                                                  "type": "ref",
+                                                  "ref": "vhtzY",
+                                                  "name": "Copy link",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "O9CMjH": {
+                                                      "enabled": true,
+                                                      "icon": "link"
+                                                    },
+                                                    "yB76j": {
+                                                      "content": "Copy link"
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "QfSqP",
+                                              "name": "Note",
+                                              "fill": "$fg-dim",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "Creating an app takes owner or app manager rights: send the link to an owner if that isn't you.",
+                                              "lineHeight": 1.5,
+                                              "fontFamily": "$font",
+                                              "fontSize": 13,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "eFnmt",
+                                      "name": "Values",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "D9Lsl",
+                                          "fill": "$fg-2",
+                                          "content": "On that page, fill in",
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "LSm4v",
+                                          "name": "Box",
+                                          "width": "fill_container",
+                                          "fill": "$bg-2",
+                                          "cornerRadius": 12,
+                                          "stroke": "$border",
+                                          "strokeWidth": 1,
+                                          "layout": "vertical",
+                                          "padding": [
+                                            4,
+                                            0
+                                          ],
+                                          "children": [
+                                            {
+                                              "id": "v7E42",
+                                              "type": "ref",
+                                              "ref": "rXwZL",
+                                              "name": "Value Application name",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "wt5AW": {
+                                                  "content": "Application name"
+                                                },
+                                                "na2rR": {
+                                                  "content": "githq"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "s3syph",
+                                              "type": "ref",
+                                              "ref": "rXwZL",
+                                              "name": "Value Homepage URL",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "wt5AW": {
+                                                  "content": "Homepage URL"
+                                                },
+                                                "na2rR": {
+                                                  "content": "https://githq.dev"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "uXAdE",
+                                              "type": "ref",
+                                              "ref": "rXwZL",
+                                              "name": "Value Authorization callback URL",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "wt5AW": {
+                                                  "content": "Authorization callback URL"
+                                                },
+                                                "na2rR": {
+                                                  "content": "http://localhost"
+                                                },
+                                                "S4fBgP": {
+                                                  "enabled": true,
+                                                  "content": "GitHub's form requires one, but githq doesn't use it: any address works, this one included."
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "pm3m3",
+                                          "name": "Note",
+                                          "fill": "$fg-dim",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Leave the rest as it is, then Register application.",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "k5jxo",
+                                      "name": "Settings",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "H0H4V",
+                                          "fill": "$fg-2",
+                                          "content": "Then, on the app's page",
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "xSDI0",
+                                          "name": "Box",
+                                          "width": "fill_container",
+                                          "fill": "$bg-2",
+                                          "cornerRadius": 12,
+                                          "stroke": "$border",
+                                          "strokeWidth": 1,
+                                          "layout": "vertical",
+                                          "padding": [
+                                            2,
+                                            0
+                                          ],
+                                          "children": [
+                                            {
+                                              "id": "gY2t6",
+                                              "type": "ref",
+                                              "ref": "WCVtb",
+                                              "name": "Setting Tick Enable Device Flow",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "DtIXq": {
+                                                  "icon": "square-check"
+                                                },
+                                                "J6Bvn7": {
+                                                  "content": "Tick Enable Device Flow"
+                                                },
+                                                "d7v4K": {
+                                                  "content": "githq signs you in with a code you enter on GitHub. That is Device Flow, and it's off for a new app."
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "wtZCU",
+                                              "type": "ref",
+                                              "ref": "WCVtb",
+                                              "name": "Setting In Optional features, opt out of expiring user tokens",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "DtIXq": {
+                                                  "icon": "toggle-left"
+                                                },
+                                                "J6Bvn7": {
+                                                  "content": "In Optional features, opt out of expiring user tokens"
+                                                },
+                                                "d7v4K": {
+                                                  "content": "An expiring token can only be renewed with the app's client secret, and githq never gets it."
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "B4zHt",
+                                              "type": "ref",
+                                              "ref": "WCVtb",
+                                              "name": "Setting Optionally, upload a logo",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "DtIXq": {
+                                                  "icon": "image"
+                                                },
+                                                "J6Bvn7": {
+                                                  "content": "Optionally, upload a logo"
+                                                },
+                                                "d7v4K": {
+                                                  "content": "The app's page lets you upload one. With githq's icon there, people recognise the app on GitHub's consent screen."
+                                                },
+                                                "apSJ0": {
+                                                  "enabled": true
+                                                },
+                                                "Fheyt": {
+                                                  "content": "Save icon"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "IEzLA",
+                                      "name": "Text",
+                                      "fill": "$fg-2",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Copy the Client ID from the app's page into step 2. The client secret stays with your organization.",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "iFP16",
+                                  "type": "ref",
+                                  "ref": "OuPtf",
+                                  "name": "Step 2",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "f3u0Z",
+                                  "type": "ref",
+                                  "ref": "cxjQU",
+                                  "name": "Step 3",
+                                  "width": "fill_container"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "EQpHj",
+                              "type": "ref",
+                              "ref": "Z4eK7",
+                              "name": "Footnote",
+                              "width": "fill_container"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "edQeO",
+                          "type": "ref",
+                          "ref": "n6xuXi",
+                          "name": "Home indicator",
+                          "width": "fill_container"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r9zT4",
+                  "name": "Slot · IP14 · Your organization's app · code shown",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "DoT9I",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "q5dJn",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP14 · Your organization's app · code shown",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "t4HjyP",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Continue on IP13 got a code from GitHub. Drawn scrolled to the steps: Continue brings step 3 into view, and the page's title moves into the top bar. Steps 1 and 2 fold to one line each; Change on step 2 cancels the code and goes back to the field with the client ID kept, as Cancel does. The code is large, and the one main action copies it and opens github.com/login/device in Safari, leaving the app (the arrow says so): the user pastes the code, approves the organization's app under the name its owners gave it, and comes back. githq keeps asking GitHub meanwhile and, once approved, goes on to MB134 or MB135 by itself.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gvumf",
+                      "name": "IP14 · Your organization's app · code shown",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "a2lVLd",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "ItUIU",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "Sign in"
+                            },
+                            "LaOVG": {
+                              "enabled": true,
+                              "content": "Your organization's app"
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zHDD6",
+                          "name": "Scroll",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TmAdL",
+                              "x": 0,
+                              "y": -223,
+                              "name": "Body",
+                              "width": 390,
+                              "layout": "vertical",
+                              "gap": 24,
+                              "padding": [
+                                24,
+                                20
+                              ],
+                              "children": [
+                                {
+                                  "id": "V90eR",
+                                  "type": "ref",
+                                  "ref": "vnRAJ",
+                                  "name": "Intro",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RLKqe",
+                                  "name": "Steps",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "id": "CXANN",
+                                      "type": "ref",
+                                      "ref": "XBopS",
+                                      "name": "Step 1",
+                                      "width": "fill_container"
+                                    },
+                                    {
+                                      "id": "P7NFI",
+                                      "type": "ref",
+                                      "ref": "iGTEq",
+                                      "name": "Step 2",
+                                      "width": "fill_container"
+                                    },
+                                    {
+                                      "id": "yvKJc",
+                                      "type": "ref",
+                                      "ref": "dklKT",
+                                      "name": "Step 3",
+                                      "width": "fill_container"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "tuMUU",
+                                  "type": "ref",
+                                  "ref": "Z4eK7",
+                                  "name": "Footnote",
+                                  "width": "fill_container"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lk8Pv",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "zekpF",
+                              "type": "ref",
+                              "ref": "n6xuXi",
+                              "name": "Home indicator",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "P0Rkkz",
+                  "name": "Slot · IP15 · Your organization's app · GitHub doesn't accept the client ID",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "A4VTRA",
+                      "name": "Caption",
+                      "width": 390,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gN0is",
+                          "name": "Caption title",
+                          "fill": "$fg",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "IP15 · Your organization's app · GitHub doesn't accept the client ID",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "cky2Y",
+                          "name": "Caption note",
+                          "fill": "$fg-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Continue asked GitHub for a code and GitHub refused: no OAuth App has this client ID, or the app has Device Flow off (GitHub answers the same for both). Drawn scrolled to the steps, as IP14. The notice sits on step 2, says both and what to check; Show the steps opens step 1 again with the Device Flow setting. The keyboard is down; editing the field clears the notice. The web's other states take the same notice on the phone, in the step they concern, with the words of G24–G31: not an OAuth App's client ID (G24); the code expired (G25) and cancelled on GitHub (G26), both with Get a new code; offline before or while waiting (G27), \"githq can't reach GitHub.\" with Continue or Get a new code trying again; the app gives expiring tokens (G28), less access than githq needs (G29), the app stopped working (G30); and already signed in (G31), with \"this iPhone\" for \"this browser\".",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WMpqE",
+                      "name": "IP15 · Your organization's app · GitHub doesn't accept the client ID",
+                      "clip": true,
+                      "width": 390,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": 24,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "AEpEG",
+                          "type": "ref",
+                          "ref": "BpXu0",
+                          "name": "Status strip",
+                          "width": "fill_container"
+                        },
+                        {
+                          "id": "m5gW3",
+                          "type": "ref",
+                          "ref": "mVWVs",
+                          "name": "Top bar",
+                          "width": "fill_container",
+                          "descendants": {
+                            "a3kCD": {
+                              "enabled": false
+                            },
+                            "oHtoi": {
+                              "enabled": true
+                            },
+                            "oHtoi/ioLYI": {
+                              "content": "Sign in"
+                            },
+                            "LaOVG": {
+                              "enabled": true,
+                              "content": "Your organization's app"
+                            },
+                            "yCsSA": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XlYJM",
+                          "name": "Scroll",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "U0TEq",
+                              "x": 0,
+                              "y": -223,
+                              "name": "Body",
+                              "width": 390,
+                              "layout": "vertical",
+                              "gap": 24,
+                              "padding": [
+                                24,
+                                20
+                              ],
+                              "children": [
+                                {
+                                  "id": "ZFU2l",
+                                  "type": "ref",
+                                  "ref": "vnRAJ",
+                                  "name": "Intro",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ZlBmN",
+                                  "name": "Steps",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "id": "re3Ip",
+                                      "type": "ref",
+                                      "ref": "XBopS",
+                                      "name": "Step 1",
+                                      "width": "fill_container"
+                                    },
+                                    {
+                                      "id": "mEBCw",
+                                      "type": "ref",
+                                      "ref": "Y07uz",
+                                      "name": "Step 2",
+                                      "width": "fill_container"
+                                    },
+                                    {
+                                      "id": "N7noN",
+                                      "type": "ref",
+                                      "ref": "cxjQU",
+                                      "name": "Step 3",
+                                      "width": "fill_container"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "hFcIG",
+                                  "type": "ref",
+                                  "ref": "Z4eK7",
+                                  "name": "Footnote",
+                                  "width": "fill_container"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "f796Vj",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Holder",
+                          "width": 390,
+                          "height": 844,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "id": "wvCMx",
                               "type": "ref",
                               "ref": "n6xuXi",
                               "name": "Home indicator",
