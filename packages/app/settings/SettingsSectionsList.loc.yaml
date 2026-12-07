@@ -12,6 +12,8 @@ reviewSingle:
   en: Send at once
 reviewDraft:
   en: Draft review
+stackTitlesOff:
+  en: 'Off'
 statisticsOn:
   en: Statistics on
 statisticsOff:

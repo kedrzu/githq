@@ -35,6 +35,9 @@ export const Display: Story = { args: { section: 'display' } };
 /** CR77: on Code review. */
 export const CodeReview: Story = { args: { section: 'review' } };
 
+/** T32: on Pull requests. */
+export const PullRequests: Story = { args: { section: 'pullRequests' } };
+
 /** T4: on a section with no count. */
 export const SyncSettings: Story = { args: { section: 'sync' } };
 

@@ -1,9 +1,10 @@
-<!-- Settings on a phone (mobile D33, MB146): the list of its sections, grouped — Tracking (Repositories, Projects), How githq behaves (Display, Code review, Privacy), Your settings (Sync settings, Account) — each row saying the section's state at its right (how many are tracked, whether things animate, how a comment goes out, whether statistics are shared, whether the settings are saved — "Stopped" in amber — and who is signed in) and going into the section at its own address (`/settings?tab=…`, the first included). The desktop app's sections are not here: the desktop app never takes the phone layout. -->
+<!-- Settings on a phone (mobile D33, MB146): the list of its sections, grouped — Tracking (Repositories, Projects), How githq behaves (Display, Code review, Pull requests, Privacy), Your settings (Sync settings, Account) — each row saying the section's state at its right (how many are tracked, whether things animate, how a comment goes out, the separators naming a stack or "Off", whether statistics are shared, whether the settings are saved — "Stopped" in amber — and who is signed in) and going into the section at its own address (`/settings?tab=…`, the first included). The desktop app's sections are not here: the desktop app never takes the phone layout. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
+import type { StackTitleConvention } from '@/store/stacks/StackTitleConvention.js';
 
 import PhoneSettingsGroup from './PhoneSettingsGroup.vue';
 import PhoneSettingsRow from './PhoneSettingsRow.vue';
@@ -11,6 +12,7 @@ import * as sectionLabels from './SettingsSectionLabel.loc.js';
 import * as l from './SettingsSectionsList.loc.js';
 import { getPhoneSettingsPath } from './settingsRoutes.js';
 import { SETTINGS_SECTION_ICONS } from './settingsSectionIcons.js';
+import { formatStackSeparator } from './stackTitles/formatStackSeparator.js';
 import type { ReviewCommentChoice } from './sync/SettingsDocument.js';
 import type { SettingsSaving } from './sync/SettingsSaving.js';
 
@@ -19,6 +21,8 @@ defineProps<{
   trackedProjects: number;
   animations: boolean;
   reviewCommentChoice: ReviewCommentChoice;
+  /** How pull request titles name their stack: its separators, or "Off". */
+  stackTitles: StackTitleConvention;
   usageStatistics: boolean;
   /** Whether the settings are saved to GitHub. */
   saving: SettingsSaving['state'];
@@ -71,6 +75,12 @@ function getSavingValue(saving: SettingsSaving['state']) {
         :label="t(sectionLabels.review)"
         :value="t(reviewCommentChoice === 'draft' ? l.reviewDraft : l.reviewSingle)"
         :to="getPhoneSettingsPath('review')"
+      />
+      <PhoneSettingsRow
+        :icon="SETTINGS_SECTION_ICONS.pullRequests"
+        :label="t(sectionLabels.pullRequests)"
+        :value="stackTitles.enabled ? stackTitles.separators.map(formatStackSeparator).join(' ') : t(l.stackTitlesOff)"
+        :to="getPhoneSettingsPath('pullRequests')"
       />
       <PhoneSettingsRow
         :icon="SETTINGS_SECTION_ICONS.privacy"

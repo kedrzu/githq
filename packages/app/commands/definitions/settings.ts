@@ -4,14 +4,14 @@ import { defineAppCommand } from '../defineAppCommand.js';
 import * as l from './settings.loc.js';
 
 /**
- * Goes to a section of Settings by its place in the column (`1` Repositories … `8` Updates; commands D9), on Settings
+ * Goes to a section of Settings by its place in the column (`1` Repositories … `9` Updates; commands D9), on Settings
  * itself; the command menu's level under Settings has rows of its own for them. The binding names the section and gives
  * its icon.
  */
 export const goToSettingsSection = defineAppCommand({
     id: 'goToSettingsSection',
     title: l.goToSettingsSection,
-    numbers: { first: 1, last: 8 },
+    numbers: { first: 1, last: 9 },
     places: ['settings'],
 });
 

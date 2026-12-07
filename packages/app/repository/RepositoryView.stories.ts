@@ -11,6 +11,7 @@ import type { BrowsedStatus } from '@/repos/BrowsedRepositories.js';
 import type { Item } from '@/store/ItemTypes.js';
 import { describeStack } from '@/store/stacks/describeStack.js';
 import { groupStacks } from '@/store/stacks/groupStacks.js';
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
 import { createCommitGraphTest } from '@/testing/createCommitGraphTest.js';
 import { createFixedPhoneLayout } from '@/testing/createFixedPhoneLayout.js';
@@ -342,7 +343,13 @@ function sampleStackedList(items: readonly Item[], grouping: RepositoryGrouping)
             groups: list.groups,
             getPullRequest: item => (item.kind === 'pullRequest' ? item : null),
             stacks: groupStacks(items),
-            describe: stack => describeStack({ stack, viewerLogin: SAMPLE_VIEWER.login, getItem: () => undefined }),
+            describe: stack =>
+                describeStack({
+                    stack,
+                    viewerLogin: SAMPLE_VIEWER.login,
+                    getItem: () => undefined,
+                    titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+                }),
         }),
     };
 }

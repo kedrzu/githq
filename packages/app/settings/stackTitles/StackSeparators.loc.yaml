@@ -1,0 +1,40 @@
+title:
+  en: Separators
+note:
+  en: "The characters between the stack's name and the rest of a title. Spaces count: a · stands for one, so ·-· splits “Billing - Retry” but leaves “Pre-commit” whole."
+notePhone:
+  en: "The characters between the stack's name and the rest of a title. Spaces count: a · stands for one."
+add:
+  en: Add separator
+addPhone:
+  en: Add a separator
+restore:
+  en: Restore {defaults}
+remove:
+  en: Remove {separator}
+keepOne:
+  en: Keep at least one separator
+keepOneNote:
+  en: To stop splitting titles, turn the switch off
+emDash:
+  en: em dash
+enDash:
+  en: en dash
+hyphen:
+  en: hyphen
+colon:
+  en: colon
+slash:
+  en: slash
+verticalBar:
+  en: vertical bar
+emDashWithSpaces:
+  en: em dash with spaces
+enDashWithSpaces:
+  en: en dash with spaces
+hyphenWithSpaces:
+  en: hyphen with spaces
+slashWithSpaces:
+  en: slash with spaces
+verticalBarWithSpaces:
+  en: vertical bar with spaces

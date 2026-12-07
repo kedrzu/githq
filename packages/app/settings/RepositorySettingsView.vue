@@ -1,10 +1,11 @@
-<!-- A tracked repository's settings (T16), under Settings' header: its head ("← Repositories › fitloop/webapp  private · tracked", Esc goes back) and its sections stacked below it, each a `SettingsBlock`: Tracking, Commit email (`CommitEmailBlock`, T24, T25: the default commit email for its owner and for it) and Workflow alerts (`WorkflowAlertsBlock`). On a phone (`phone`, mobile MB152) one column in the screen's scroll: its head (`PhoneTrackedHead`; back is the screen's top bar's), Tracking with Stop tracking, Commit email, then Workflow alerts. -->
+<!-- A tracked repository's settings (T16), under Settings' header: its head ("← Repositories › fitloop/webapp  private · tracked", Esc goes back) and its sections stacked below it, each a `SettingsBlock`: Tracking, Commit email (`CommitEmailBlock`, T24, T25: the default commit email for its owner and for it), Stacked pull requests (`RepositoryStackTitlesBlock`, T37, T38: Settings' stack title convention or its own) and Workflow alerts (`WorkflowAlertsBlock`). On a phone (`phone`, mobile MB152) one column in the screen's scroll: its head (`PhoneTrackedHead`; back is the screen's top bar's), Tracking with Stop tracking, Commit email, Stacked pull requests (MB279), then Workflow alerts. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { BookMarked, Lock } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import type { MergeSettings } from '@/merge/getMergeMethods.js';
+import type { StackTitleConvention } from '@/store/stacks/StackTitleConvention.js';
 import type { CommitEmailChoices } from '@/tracking/TrackingStore.js';
 import type { TrackedStatus } from '@/tracking/TrackingTypes.js';
 import { parseRepositoryName } from '@/utils/parseRepositoryName.js';
@@ -13,6 +14,7 @@ import type { RepositoryWorkflows, WorkflowRefSettings } from '@/workflows/Workf
 
 import CommitEmailBlock from './CommitEmailBlock.vue';
 import PhoneTrackedHead from './PhoneTrackedHead.vue';
+import RepositoryStackTitlesBlock from './RepositoryStackTitlesBlock.vue';
 import * as sectionLabels from './SettingsSectionLabel.loc.js';
 import SettingsPageHead from './SettingsPageHead.vue';
 import TrackingBlock from './TrackingBlock.vue';
@@ -35,6 +37,10 @@ const props = defineProps<{
   commitEmail: CommitEmailChoices;
   /** The commit emails GitHub offers for it; `null` until its metadata is read. */
   commitEmailSettings: Pick<MergeSettings, 'viewerDefaultCommitEmail' | 'viewerPossibleCommitEmails'> | null;
+  /** Its own stack title convention; `undefined` while it follows Settings'. */
+  stackTitles: StackTitleConvention | undefined;
+  /** Settings' stack title convention. */
+  globalStackTitles: StackTitleConvention;
   /** The page was opened on Workflow alerts' add field by its address. */
   openedOnAddField?: boolean;
   /** On a phone: one column in the screen's scroll, with no head of Settings. */
@@ -50,6 +56,8 @@ const emit = defineEmits<{
   ownerCommitEmail: [owner: string, email: string | null];
   /** Its default commit email picked: an address, `null` for GitHub's default, `undefined` for the owner's. */
   repositoryCommitEmail: [email: string | null | undefined];
+  /** Its own stack title convention as just changed, `undefined` to follow Settings'. */
+  repositoryStackTitles: [convention: StackTitleConvention | undefined];
 }>();
 
 const t = useTranslate();
@@ -93,6 +101,13 @@ const meta = computed(() => {
       @owner="emit('ownerCommitEmail', owner, $event)"
       @repository="emit('repositoryCommitEmail', $event)"
     />
+    <RepositoryStackTitlesBlock
+      :name-with-owner="nameWithOwner"
+      :own="stackTitles"
+      :global="globalStackTitles"
+      phone
+      @change="emit('repositoryStackTitles', $event)"
+    />
     <WorkflowAlertsBlock
       :name-with-owner="nameWithOwner"
       :stored="workflows"
@@ -131,6 +146,12 @@ const meta = computed(() => {
         :settings="commitEmailSettings"
         @owner="emit('ownerCommitEmail', owner, $event)"
         @repository="emit('repositoryCommitEmail', $event)"
+      />
+      <RepositoryStackTitlesBlock
+        :name-with-owner="nameWithOwner"
+        :own="stackTitles"
+        :global="globalStackTitles"
+        @change="emit('repositoryStackTitles', $event)"
       />
       <WorkflowAlertsBlock
         :name-with-owner="nameWithOwner"

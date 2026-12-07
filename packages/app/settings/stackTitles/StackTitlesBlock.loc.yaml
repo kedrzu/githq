@@ -1,0 +1,8 @@
+title:
+  en: Stacked pull requests
+intro:
+  en: Pull requests that build on one another form a stack. When their titles start with the same name and a separator, as in “Offline queue — Store edits locally” and “Offline queue — Replay on reconnect”, githq shows that name once, as the stack's name, and each pull request by the rest of its title.
+switchLabel:
+  en: Use title prefixes as stack names
+switchDescription:
+  en: The stack takes its name from the start its pull requests' titles share. Each pull request then shows only the rest of its title, so rows are shorter and easier to tell apart.
