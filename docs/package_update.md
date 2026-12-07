@@ -1,0 +1,97 @@
+# Package Update Notes
+
+Last updated: 2026-12-07
+
+Read by every dependency update of this repository (`/dev:update-packages`, scheduled weekly by
+`.claude/schedules/update-packages.md`). The `nzyme` submodule keeps its own notebook in
+`nzyme/docs/package_update.md`; its constraints bind this repository's runs too, because nzyme's
+packages are workspaces here and share this repository's `bun.lock`.
+
+## General Rules
+
+Persistent constraints that hold whatever the version: couplings ("update only together with Y",
+"must match the version X bundles"), the reason behind each root `overrides` entry, and the
+project's own procedures — how to collapse duplicate dependency trees, which bumps need a rebuild or
+a restart. A version pinned outside the package manager and how to bump it goes in `UPDATES.md`,
+not here. One `###` per package. Remove an entry only when its constraint is gone.
+
+### Packages nzyme declares too — nzyme decides
+
+nzyme's packages are workspaces of this repository, and the weekly run never edits a manifest or
+lockfile inside `nzyme/` (`.claude/schedules/update-packages.md`, Scope). So a package that nzyme
+also declares can move here only as far as nzyme lets it:
+
+- **The root tools** — Bun with `@types/bun`, `@typescript/native-preview` (tsgo), `oxlint`,
+  `oxlint-tsgolint`, `oxfmt`, `eslint`, `eslint-plugin-package-json` and `nx` — stay at the versions
+  in nzyme's root `package.json`. nzyme's own lint and build run on this repository's copies, so
+  they move when the nzyme pin moves, never ahead of it.
+- **An exact pin in an nzyme package** (`oxfmt` in nearly every package, `@types/node` 26.6.6,
+  `nuxt` 4.4.8 and `typescript` 6.0.3 in `logging-ui`, `vite` 7.3.7 in the Vue packages) — moving
+  ours installs a second copy beside it. Held until nzyme moves.
+- **An nzyme range that excludes the new major** (`vite` `^7`, `vitest` and
+  `@vitest/browser-playwright` `^4`) — the same: a second copy. nzyme's notebook says why the range
+  holds (its Known Issues on nuxt 4.5+ / vite 8 and vitest 5).
+- **An nzyme range that allows the new version** (`vue-router`, `sass`, `vue-tsc`, `playwright`,
+  `@vitejs/plugin-vue`) — move ours freely; one copy serves both.
+
+### Root `overrides`
+
+- `vue`, `vue-router`: one copy across this repository and nzyme, whose `logging-ui` pins `vue`
+  exactly. Move the override with the app's pin.
+- `playwright`, `playwright-core`: must equal `@playwright/test`, which depends on `playwright`
+  exactly. Move all three together; `bunx playwright install chromium chromium-headless-shell`
+  fetches the matching browsers locally (CI's setup does it on its own).
+- `@types/bun`: one copy; it follows nzyme's rule (`@types/bun`, the `packageManager` Bun pin and the
+  patched `bun-types` move together — `nzyme/docs/package_update.md`).
+
+### Collapsing a transitive dependency left on its old version
+
+`bun install` keeps a locked version that still satisfies a range, so a bump can leave packages
+reached through `^` ranges on the old version beside the new one. Seen with `vue` 3.5.47: the
+`@vue/compiler-*` and `@vue/shared` packages under `@vue-macros/common`, `vue-docgen-api` and
+`depcheck` stayed at 3.5.44. To collapse them: add root `overrides` pinning the new version of each,
+`bun install`, remove the overrides, `bun install` again. The lockfile keeps the single copy.
+Compare the lockfile's keys before and after any bump
+(`grep -oE '^    "[^"]+": \["[^"]+"' bun.lock | sort`) to spot such leftovers.
+
+### `@floating-ui/vue` moves with `reka-ui`
+
+`reka-ui` 2.11 and later depend on `@floating-ui/vue` `^2`, and 2.10 on `^1`. Moving the app's
+`@floating-ui/vue` alone installs a second copy beside reka-ui's, so the two move together.
+
+## Known Issues
+
+Version-specific failures from past attempts. Never retry a listed version; delete the entry when a
+newer version fixes it. One `###` per package and attempted version.
+
+### reka-ui 2.11.0 and 2.12.0 (attempted 2026-12-07, reverted)
+
+- **Problem**: dropdown menus built on `DropdownMenuRoot` (`packages/app/components/Menu.vue` and
+  everything using it: header tabs, split buttons, list toolbars, the sidebar, context menus) no
+  longer open in the component tests. 50 tests in about 20 spec files fail, at normal machine load
+  and in isolation.
+- **Error**: `VitestBrowserElementError: Cannot find element with locator: getByRole('menu')`, and
+  `AssertionError: expected [] to deeply equal [ '1', '2', '3', '4' ]` in
+  `components/HeaderTabs.spec.ts` (the compact menu's items); elsewhere `locator.click` timeouts on
+  menu items.
+- **Status**: needs-migration
+- **Notes**: 2.10.5 passes with `@floating-ui/vue` 2.0.1 in the app, so the cause is reka-ui 2.11
+  itself, not floating-ui. 2.11 and 2.12 reworked the menu and popper layers (dismissal layers
+  released at close start, trigger pointer-down reading the open ref, the Popper's positioning).
+  Reproduce: set `reka-ui` 2.11.0 or later in `packages/app/package.json`, `bun install`, then
+  `bun --cwd packages/app test:stories -- components/Menu.spec.ts components/HeaderTabs.spec.ts`.
+  Retry on a later 2.x, or plan the change as its own task.
+
+### oxlint-tsgolint 7.0.2009 (attempted 2026-12-07, reverted)
+
+- **Problem**: `typescript/no-meaningless-void-operator` (enabled by nzyme's oxlint preset) now
+  reports `void ref.value;`, the statement a computed or getter uses to read a reactive value as a
+  dependency without using it. Its autofix deletes the `void`, leaving a bare expression.
+- **Error**: `typescript(no-meaningless-void-operator): void operator is useless here; it should only
+  discard a call's return value`, in `packages/app/review/ReviewFiles.ts` (7×) and
+  `packages/app/item/useItemArrangement.ts`.
+- **Status**: skip — the version is held at nzyme's root anyway (General Rules).
+- **Notes**: 7.0.2008 does not report it. When nzyme moves past 7.0.2008, the rule's options or
+  nzyme's preset need deciding (in nzyme), not this repository's code. 7.0.2008 also adds
+  `typescript/no-unsafe-class-instance-assignment`, whose two findings here were fixed on
+  2026-12-07.
