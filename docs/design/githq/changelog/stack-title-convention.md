@@ -75,6 +75,9 @@ Asked (`.context/stack-title-convention-brief-3.md`): describe the switch by wha
 not by what happens when off. The owner accepted the preview as drawn in round 2.
 
 - [ ] Stack titles / Settings (`AQZaW`) switch card description (`ak2r4/SScER`), the same in `· off` (`DnXgA`), and
-  MB278's switch row (`rkY47/Kb3zO`): "When this is off, …" → "A stack is named once, by the start its pull requests'
-  titles share, and each pull request shows only the rest of its title, so its rows say what each step does instead
-  of repeating the same name."
+  MB278's switch row (`rkY47/Kb3zO`): "When this is off, …" → "The stack takes its name from the start its pull
+  requests' titles share. Each pull request then shows only the rest of its title, so rows are shorter and easier to
+  tell apart." (round 4: the owner picked this over a first rewrite, "A stack is named once, …", still cryptic).
+
+The owner accepted the design with this text (2026-12-07). Open choices taken as recommended: Pull requests takes
+section key 5 and the keys after it move up by one; the phone preview's stack is built from the phone's rows.
