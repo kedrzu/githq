@@ -10,7 +10,7 @@ import { withUsageStatisticsChoice } from '@/auth/utils/withUsageStatisticsChoic
 import { Browser } from '@/services/Browser.js';
 
 /** The code GitHub sent a native app's sign-in back with, and what it was asked with. */
-export interface NativeSignInExchangeParams {
+export interface NativeSignInExchangeCommandParams {
     readonly code: string;
     /** The `redirect_uri` the consent screen was opened with: the desktop's loopback port, the phone's callback. */
     readonly redirectUri: string;
@@ -24,16 +24,16 @@ export interface NativeSignInExchangeParams {
  * Why the exchange did not sign in: `offline` — githq's Worker or GitHub could not be reached; `missingScopes` — GitHub
  * granted less than githq asks for, so the token was refused; `failed` — anything else, an abandoned attempt too.
  */
-export type NativeSignInExchangeFailure = 'offline' | 'missingScopes' | 'failed';
+export type NativeSignInExchangeCommandFailure = 'offline' | 'missingScopes' | 'failed';
 
 /** Whether the exchange signed in. */
-export type NativeSignInExchangeResult =
+export type NativeSignInExchangeCommandResult =
     | { readonly ok: true }
-    | { readonly ok: false; readonly failure: NativeSignInExchangeFailure };
+    | { readonly ok: false; readonly failure: NativeSignInExchangeCommandFailure };
 
 /** Trades a native app's sign-in code for a token and signs in with it. */
 export interface NativeSignInExchangeCommandShape {
-    (params: NativeSignInExchangeParams): Promise<NativeSignInExchangeResult>;
+    (params: NativeSignInExchangeCommandParams): Promise<NativeSignInExchangeCommandResult>;
 }
 
 /**
