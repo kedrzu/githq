@@ -277,3 +277,77 @@ Nodes:
     `DmyWZ`, screen `AtID9`, caption `w1j8s`); caption `C4pSio` rewritten for the segmented place.
   - Captions `eIn9l` (CR160), `iDaLF` (CR172), `l46ZY` (CR168) and the group note `A79HjE`: "squares" → the stack's
     place and its segments.
+
+## Round 5 · agent brief
+
+Asked (`.context/review-header-tabs-brief-5.md`): round 4's segmented place lost the squares' state colours, so a
+failing or draft pull request of the stack no longer shows in the header. A new amber question: a state icon in each
+segment, or the number in its state's colour, each on a full header and on the collapsed place at 1280 and 1024 px,
+where the compact place gains a quiet summary when something fails. Changed: seven new segment components, two new
+place components, a hidden `Attention` slot in the compact place with two new instances of it, six new screens
+(CR182–CR187) in a new amber frame, one broken override repaired, the frames from the menus row down moved.
+
+Where it departs from the brief, and why:
+
+- The stack's mix is not the brief's: a merged pull request sits at the bottom of a stack (the bottom merges first), so
+  #699 is the merged one and the review is on #728. The mix: #699 merged, #728 current and ready (checks passed,
+  approved: the code's `ready`, green), #729 checks running, #730 a draft with your pending review's amber dot, #731
+  checks failing, #732 waiting for its base. Every state the code's `getPullRequestLook` draws, except closed.
+- Variant A is the icons (the brief's B), recommended: the shape carries the state as well as the colour, so failing
+  differs from passing without telling red from green, and a draft from a waiting pull request. Variant B is the
+  coloured numbers (the brief's A): there the draft and waiting read the same, because the code's draft tone is
+  `$fg-2` like waiting's, and the dimmer `$fg-3` fails text contrast (3.6:1).
+- No Variant C: a 2 px state bar under each segment would be a 10 px sliver of colour, colour alone again, and it
+  would compete with the current segment's accent bar.
+- Contrast on `$bg`: green 7.5:1, amber 7.5:1, purple 6.3:1, red 5.7:1, `$fg-2` 6.5:1; on the current segment's
+  `$bg-3`, green 6.4:1, red 4.8:1. The `$fg-3` hourglass is 3.6:1, above the 3:1 for icons.
+- Widths: Variant A's place measures 279 px for six pull requests and 423 px for ten; Variant B's stays at round 4's
+  208 and 304.
+- The compact place flags failing checks only ("1 failing", "2 failing"): running checks, drafts and waiting are not
+  breakage. Variant A shows a red `circle-x` and "1 failing"; Variant B "· 1 failing" in red text, no icon. Nothing is
+  added when none fails. 166 px (A) and 158 px (B) instead of 97.
+- Variant B's narrower place still fits beside CR186's 1280 px title (64 px before the stepper), so CR186 shows the full
+  place where Variant A's CR183 collapses: the titles are the same, "Telemetry id engine, its docs and the rotation of
+  ids across the API" (443 px). The 1024 px screens cut it by hand to "Telemetry id engine, its docs and the…".
+- The screens are CR170's, CR172's and CR179's, cropped to their top 240 px: only the header differs.
+- The Stack tab's rows are unchanged: line 2 already says the checks and the standing (round 3), and a merged or draft
+  pull request's kind-and-state icon is the found item's own.
+- Found while checking: `Review / Header · compact place` (`dSA09`) resolved its compact place hidden despite its
+  override, so CR172 and CR179 showed no stack place at all. Re-set, it renders.
+
+Nodes:
+
+- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+  - New row `Stack segments · with state` (`havKo`):
+    - `Review / Stack segment · with icon` (`Sb0mC`): vertical, 20 px high, padding 2 5 0 5, gap 1, radius 4;
+      `Content` (`A856u`, gap 3: `State` `rjsDX` lucide 12 `hourglass` `$fg-3`, `Number` `jCf2z` `$font` 12 `$fg-2`,
+      hidden `Draft` `LaMyD` 5 px `$amber` dot), `Marker` (`mFHnR`, 10 × 2, radius 1, transparent `#7B87F700`).
+    - Instances: `· current` (`Pu1hh`: `$bg-3` fill, `Number` `$fg` 600, `Marker` `$accent`, `circle-check` `$green`),
+      `· passed` (`CdHnK`, `circle-check` `$green`), `· running` (`H8Guu`, `loader` `$amber`), `· failing` (`k3sLg`,
+      `circle-x` `$red`), `· draft` (`AhM9B`, `git-pull-request-draft` `$fg-2`), `· merged` (`AjHNA`, `git-merge`
+      `$purple`).
+  - `Review / Stack place · state icons` (`IAYlg`), new instance of `W8CeDn` with `Segments` replaced (`iL9iG`): 1
+    merged, 2 current, 3 running, 4 draft with the dot, 5 failing, 6 the base (waiting).
+  - `Review / Stack place · state numbers` (`v0cpwq`), new instance of `W8CeDn` with `Segments` replaced (`cwHmM`):
+    round 4's segments, numbers `$purple`, `$green` (current), `$amber`, `$fg-2` (draft, dot), `$red`, `$fg-2`.
+  - `Review / Stack place · compact` (`kAjoD`): new hidden `Attention` (`Xv5h6`, gap 4) between `Place` and ⌘J: hidden
+    `Separator` (`O6I9p`, "·" `$fg-3`), `Icon` (`PdEXh`, lucide `circle-x` 12 `$red`), `Label` (`Xeib6`, "1 failing",
+    `$font` 12 medium `$red`). Hidden, so nothing that uses it changes.
+  - `Review / Stack place · compact, failing` (`hTyxV`), new instance: "2 of 6", `Attention` shown.
+  - `Review / Stack place · compact, failing as text` (`U7AhVQ`), new instance: "2 of 6", `Attention` and `Separator`
+    shown, `Icon` hidden.
+  - `Review / Header · compact place` (`dSA09`): `HuzWs` enabled re-set (it resolved hidden).
+- [ ] App · Code review (`CEDLB`): new `Variants · State in the stack segments` (`J1o3aG`, amber) after `Leq0U`, rows
+  `Variant A` (`D7BoSW`) and `Variant B` (`V3S75X`); every screen a copy of CR170, CR172 or CR179 cropped to 240 px,
+  its header on #728:
+  - CR182 (`I2yHBR`, screen `bL25i`) · Variant A · State icons, the full place (recommended): `IAYlg`.
+  - CR183 (`s3V2o`, screen `S3BT9h`) · Variant A · State icons, collapsed in a 1280 px window: `hTyxV`.
+  - CR184 (`K6WQn`, screen `aQf9U`) · Variant A · State icons, collapsed in a 1024 px window: `hTyxV`.
+  - CR185 (`Zn6Vc`, screen `Y0toi`) · Variant B · State in the numbers' colour, the full place: `v0cpwq`.
+  - CR186 (`mq6FY`, screen `CfH6w`) · Variant B · State in the numbers' colour, the full place still fits in a 1280
+    px window: `v0cpwq`.
+  - CR187 (`zIrbO`, screen `fRH8K`) · Variant B · State in the numbers' colour, collapsed in a 1024 px window:
+    `U7AhVQ`.
+  - Group note (`A79HjE`): the open question names CR182–CR187.
+- [ ] Layout: `CEDLB` grew 837 px; the 25 top-level frames from the menus row down moved down 1126 px, which also
+  restores the 1200 px between the rows (it had shrunk to 911).
