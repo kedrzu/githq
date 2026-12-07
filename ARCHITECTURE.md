@@ -27,9 +27,9 @@ githq is a fast, keyboard-first client for GitHub Issues, Projects, pull request
 
 ## App and UI
 
-The app builds with `nuxt generate` for one of three targets (`GITHQ_TARGET`): `production`, `local` (adds the development sign-in, for e2e) and `desktop`. Each has its own output folder and a script that checks the result. `/` is prerendered signed out into `_landing.html`; every other route and `index.html` stay a SPA. Why: `docs/decisions/prerendered-landing-and-signed-in-hint.md`.
+The app builds with `nuxt generate` for one of four targets (`GITHQ_TARGET`): `production`, `local` (adds the development sign-in, for e2e), `desktop` and `mobile` (the phone app's). The two native targets share their native code (`__NATIVE__`); what belongs to one of them only is behind `__DESKTOP__` or `__MOBILE__` and absent from the other's build (mobile D7). Each has its own output folder and a script that checks the result. `/` is prerendered signed out into `_landing.html`; every other route and `index.html` stay a SPA. Why: `docs/decisions/prerendered-landing-and-signed-in-hint.md`.
 
-The documentation site (`packages/docs`, VitePress with base `/docs/`) is built by the `production` and `local` build scripts through Nx and copied into the output as `docs/`; the desktop build has none, and the build checks assert both. The Worker runs for `/docs/*` but the hashed `/docs/assets/*`, so an unknown docs address gets the docs' 404 page with a 404 instead of the app's shell. Under `nuxt dev`, `/docs/**` is proxied to VitePress's dev server on 8789. Why: `docs/decisions/docs-site-under-githq-dev-docs.md`.
+The documentation site (`packages/docs`, VitePress with base `/docs/`) is built by the `production` and `local` build scripts through Nx and copied into the output as `docs/`; the native builds have none, and the build checks assert both. The Worker runs for `/docs/*` but the hashed `/docs/assets/*`, so an unknown docs address gets the docs' 404 page with a 404 instead of the app's shell. Under `nuxt dev`, `/docs/**` is proxied to VitePress's dev server on 8789. Why: `docs/decisions/docs-site-under-githq-dev-docs.md`.
 
 Routes live only in `app/router.options.ts`; a file Nuxt would route fails the build. Nothing is auto-imported. `plugins/iocPlugin.ts` creates the one IoC container, and other plugins state `dependsOn: ['ioc-plugin']`.
 

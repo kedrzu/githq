@@ -55,9 +55,9 @@ function onContextMenu(event: MouseEvent) {
 
 function onClick(event: MouseEvent) {
   // The secondary button is the menu's. On the web a modified or middle click is the browser's (githq's address in a
-  // new tab or window); the desktop app has no tabs, so there every click opens it here.
+  // new tab or window); the native apps have no tabs, so there every click opens it here.
   const modified = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-  if (event.button === 2 || (!__DESKTOP__ && modified)) {
+  if (event.button === 2 || (!__NATIVE__ && modified)) {
     return;
   }
 

@@ -100,10 +100,11 @@ export type UploadAttachmentError = 'invalid' | 'offline' | 'aborted' | 'failed'
 export type ScrollPhase = 'began' | 'ended' | 'cancelled';
 
 /**
- * The desktop app's native commands (`packages/desktop/src-tauri/src/lib.rs`), one method each. A command that fails
- * rejects with its error code, a bare string.
+ * The native apps' commands (`packages/desktop/src-tauri/src/lib.rs`), one method each: those the desktop and the phone
+ * app share, and the desktop app's own ({@link DesktopCommandsShape}). A command that fails rejects with its error code,
+ * a bare string.
  */
-export interface NativeBridgeShape {
+export interface NativeBridgeShape extends DesktopCommandsShape {
     /** `token_load`: never rejects. */
     loadToken(): Promise<StoredToken>;
     /**
@@ -126,15 +127,6 @@ export interface NativeBridgeShape {
      * {@link DeviceSignInError}.
      */
     finishDeviceSignIn(): Promise<DeviceGrant>;
-    /**
-     * `loopback_start`: opens a port on `127.0.0.1` for the browser sign-in's callback, closing any attempt under way;
-     * rejects with a {@link LoopbackSignInError} (`failed`).
-     */
-    startLoopbackSignIn(params: LoopbackStartParams): Promise<LoopbackStarted>;
-    /** `loopback_finish`: waits for the browser to come back to the started attempt; rejects with a {@link LoopbackSignInError}. */
-    finishLoopbackSignIn(): Promise<LoopbackCode>;
-    /** `loopback_cancel`: closes the port of the attempt under way, whose `loopback_finish` answers `superseded`. */
-    cancelLoopbackSignIn(): Promise<void>;
     /** `read_job_log`: asks GitHub for a job's log and reads where it redirects; rejects with a {@link ReadJobLogError}. */
     readJobLog(params: ReadJobLogParams): Promise<JobLogAnswer>;
     /**
@@ -144,6 +136,22 @@ export interface NativeBridgeShape {
     uploadAttachment(params: UploadAttachmentParams): Promise<AttachmentAnswer>;
     /** `cancel_attachment`: stops the upload with this id, which then rejects `aborted`; nothing if it has ended. */
     cancelAttachment(id: string): Promise<void>;
+}
+
+/**
+ * The desktop app's own commands — its sign-in in the browser, its updater, its window, its trackpad, its opened links,
+ * ⌘W — in the desktop build only (`__DESKTOP__`): in the mobile build they reject, and nothing there calls them.
+ */
+export interface DesktopCommandsShape {
+    /**
+     * `loopback_start`: opens a port on `127.0.0.1` for the browser sign-in's callback, closing any attempt under way;
+     * rejects with a {@link LoopbackSignInError} (`failed`).
+     */
+    startLoopbackSignIn(params: LoopbackStartParams): Promise<LoopbackStarted>;
+    /** `loopback_finish`: waits for the browser to come back to the started attempt; rejects with a {@link LoopbackSignInError}. */
+    finishLoopbackSignIn(): Promise<LoopbackCode>;
+    /** `loopback_cancel`: closes the port of the attempt under way, whose `loopback_finish` answers `superseded`. */
+    cancelLoopbackSignIn(): Promise<void>;
     /**
      * Calls `listener` with the whole state each time it changes (the `update-state` event; a payload that isn't one is
      * ignored); resolves once it listens. Then ask {@link updateStatus}: what changed before is not told again.
@@ -190,8 +198,8 @@ export interface NativeBridgeShape {
 }
 
 /**
- * The native side of the desktop app, through what Tauri injects into its window — the only code that touches it.
- * Resolving it anywhere else (a browser) throws rather than let the app run half working.
+ * The native side of a native app, the desktop's or the phone's, through what Tauri injects into its window — the
+ * only code that touches it. Resolving it anywhere else (a browser) throws rather than let the app run half working.
  * Native events are listened to as Tauri's own `listen` does: the event plugin's `plugin:event|listen` command, with
  * a callback registered by `transformCallback`.
  */
@@ -237,13 +245,6 @@ function createTauriBridge(): NativeBridgeShape {
         // Tauri hands `clientId` to the command's `client_id`.
         startDeviceSignIn: clientId => tauri.invoke<DeviceCode>('device_start', { clientId }),
         finishDeviceSignIn: () => tauri.invoke<DeviceGrant>('device_finish'),
-        // `doneUrl` goes to the command's `done_url`.
-        startLoopbackSignIn: ({ state, doneUrl }) =>
-            tauri.invoke<LoopbackStarted>('loopback_start', { state, doneUrl }),
-        finishLoopbackSignIn: () => tauri.invoke<LoopbackCode>('loopback_finish'),
-        cancelLoopbackSignIn: async () => {
-            await tauri.invoke<null>('loopback_cancel');
-        },
         readJobLog: ({ owner, name, jobId, token }) =>
             tauri.invoke<JobLogAnswer>('read_job_log', { owner, name, jobId, token }),
         // The file as the raw body: as arguments it would go as JSON, a number per byte. The name is percent-encoded,
@@ -261,8 +262,27 @@ function createTauriBridge(): NativeBridgeShape {
         cancelAttachment: async id => {
             await tauri.invoke<null>('cancel_attachment', { id });
         },
+        // The mobile build drops the desktop app's own commands, with all their code.
+        ...(__DESKTOP__ ? createDesktopCommands() : NO_DESKTOP_COMMANDS),
+    };
+}
+
+/**
+ * The desktop app's own commands, through what Tauri injects into its window. Exported for the bridge's spec, which
+ * runs the web's build constants (`__DESKTOP__` is `false` there).
+ */
+export function createDesktopCommands(): DesktopCommandsShape {
+    const tauri = readTauriInternals();
+    return {
+        // `doneUrl` goes to the command's `done_url`.
+        startLoopbackSignIn: ({ state, doneUrl }) =>
+            tauri.invoke<LoopbackStarted>('loopback_start', { state, doneUrl }),
+        finishLoopbackSignIn: () => tauri.invoke<LoopbackCode>('loopback_finish'),
+        cancelLoopbackSignIn: async () => {
+            await tauri.invoke<null>('loopback_cancel');
+        },
         onUpdateState: listener =>
-            listen('update-state', payload => {
+            listen(tauri, 'update-state', payload => {
                 if (isUpdateState(payload)) {
                     listener(payload);
                 }
@@ -277,34 +297,56 @@ function createTauriBridge(): NativeBridgeShape {
         restartToUpdate: async () => {
             await tauri.invoke<null>('update_restart');
         },
-        onWindowResized: listener => listen('tauri://resize', () => listener()),
+        onWindowResized: listener => listen(tauri, 'tauri://resize', () => listener()),
         isFullscreen: () => tauri.invoke<boolean>('plugin:window|is_fullscreen'),
         onScrollPhase: listener =>
-            listen('scroll-phase', payload => {
+            listen(tauri, 'scroll-phase', payload => {
                 if (payload === 'began' || payload === 'ended' || payload === 'cancelled') {
                     listener(payload);
                 }
             }),
         takeOpenedLink: () => tauri.invoke<string | null>('link_take'),
-        onLinkOpened: listener => listen('link-opened', () => listener()),
-        onCloseWindowPressed: listener => listen('close-window-pressed', () => listener()),
+        onLinkOpened: listener => listen(tauri, 'link-opened', () => listener()),
+        onCloseWindowPressed: listener => listen(tauri, 'close-window-pressed', () => listener()),
     };
+}
 
-    /** Calls `handler` with the payload of each `event` the native side emits; resolves once it listens. */
-    async function listen(event: string, handler: (payload: unknown) => void) {
-        const callback = tauri.transformCallback(message => {
-            if (isEventMessage(message) && message.event === event) {
-                handler(message.payload);
-            }
-        });
-        await tauri.invoke<number>('plugin:event|listen', { event, target: { kind: 'Any' }, handler: callback });
-    }
+/** The desktop app's own commands in the mobile build, which has none of them and never calls them. */
+const NO_DESKTOP_COMMANDS: DesktopCommandsShape = {
+    startLoopbackSignIn: rejectDesktopCommand,
+    finishLoopbackSignIn: rejectDesktopCommand,
+    cancelLoopbackSignIn: rejectDesktopCommand,
+    onUpdateState: rejectDesktopCommand,
+    updateStatus: rejectDesktopCommand,
+    checkForUpdate: rejectDesktopCommand,
+    setUpdateStream: rejectDesktopCommand,
+    restartToUpdate: rejectDesktopCommand,
+    onWindowResized: rejectDesktopCommand,
+    isFullscreen: rejectDesktopCommand,
+    onScrollPhase: rejectDesktopCommand,
+    takeOpenedLink: rejectDesktopCommand,
+    onLinkOpened: rejectDesktopCommand,
+    onCloseWindowPressed: rejectDesktopCommand,
+};
+
+function rejectDesktopCommand(): Promise<never> {
+    return Promise.reject(new Error('Not a command of the githq phone app'));
+}
+
+/** Calls `handler` with the payload of each `event` the native side emits; resolves once it listens. */
+async function listen(tauri: TauriInternals, event: string, handler: (payload: unknown) => void) {
+    const callback = tauri.transformCallback(message => {
+        if (isEventMessage(message) && message.event === event) {
+            handler(message.payload);
+        }
+    });
+    await tauri.invoke<number>('plugin:event|listen', { event, target: { kind: 'Any' }, handler: callback });
 }
 
 function readTauriInternals(): TauriInternals {
     const internals: unknown = '__TAURI_INTERNALS__' in window ? window.__TAURI_INTERNALS__ : undefined;
     if (!isTauriInternals(internals)) {
-        throw new Error('The desktop build of githq runs in the githq desktop app only');
+        throw new Error('A native build of githq runs in the githq desktop or phone app only');
     }
 
     return internals;

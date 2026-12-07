@@ -15,6 +15,8 @@
         "build:local": "nx run @githq/docs:build && GITHQ_TARGET=local nuxt generate --bun && bun scripts/copyDocs.ts .output-local && bun scripts/checkLocalBuild.ts",
         "build:desktop": "GITHQ_TARGET=desktop nuxt generate --bun && bun scripts/checkDesktopBuild.ts",
         "dev:desktop": "GITHQ_TARGET=desktop nuxt dev --bun",
+        "build:mobile": "GITHQ_TARGET=mobile nuxt generate --bun && bun scripts/checkMobileBuild.ts",
+        "dev:mobile": "GITHQ_TARGET=mobile nuxt dev --bun",
         "typecheck": "nuxi typecheck",
         "prep": "nuxt prepare",
         "storybook": "storybook dev --port 6006 --no-open",
@@ -138,6 +140,19 @@
                 ],
                 "outputs": [
                     "{projectRoot}/.output-desktop"
+                ]
+            },
+            "build:mobile": {
+                "cache": true,
+                "inputs": [
+                    "production",
+                    "^production",
+                    {
+                        "env": "GITHQ_ENV"
+                    }
+                ],
+                "outputs": [
+                    "{projectRoot}/.output-mobile"
                 ]
             }
         }

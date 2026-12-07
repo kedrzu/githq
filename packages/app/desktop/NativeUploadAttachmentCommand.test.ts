@@ -127,7 +127,7 @@ function setup(login: string, answerUpload: (params: UploadAttachmentParams) => 
             },
         }),
     );
-    // As `installDesktop` swaps it.
+    // As `installNative` swaps it.
     session.container.set(UploadAttachmentCommand, uploadParams =>
         session.container.resolve(NativeUploadAttachmentCommand)(uploadParams),
     );

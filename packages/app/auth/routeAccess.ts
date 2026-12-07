@@ -62,10 +62,10 @@ export const AUTH_DESKTOP_PATH = '/auth/desktop';
 export const DESKTOP_APP_ORIGIN = 'https://githq.dev';
 
 /**
- * Which app the guard decides for: the desktop app's signed-out `/` is its sign-in, so its failures stay there and
- * its `/login` leads there too (otherwise `/` and `/login` would send to each other).
+ * Which app the guard decides for: a native app's (desktop or phone) signed-out `/` is its sign-in, so its failures
+ * stay there and its `/login` leads there too (otherwise `/` and `/login` would send to each other).
  */
-export type AppPlatform = 'web' | 'desktop';
+export type AppPlatform = 'web' | 'native';
 
 /** Home: "my work" signed in, the landing page signed out (the sign-in itself in the desktop app). */
 export const HOME_PATH = '/';
@@ -110,7 +110,7 @@ export interface GuardedRoute {
 export function resolveRouteAccess(
     to: GuardedRoute,
     session: GuardedSession,
-    platform: AppPlatform = __DESKTOP__ ? 'desktop' : 'web',
+    platform: AppPlatform = __NATIVE__ ? 'native' : 'web',
 ): RouteLocationRaw | undefined {
     switch (to.meta.auth) {
         case 'home':
@@ -178,7 +178,7 @@ function resolveAppAccess(
 
 /**
  * Where a sign-in failure is explained: a rejected organization app's session on that app's page (G30); any other on
- * the web's sign-in address, on the desktop at `/` — its sign-in.
+ * the web's sign-in address, in a native app at `/` — its sign-in.
  * @__NO_SIDE_EFFECTS__
  */
 export function getSignInFailurePath(failure: SignInFailure, platform: AppPlatform): string {
@@ -186,7 +186,7 @@ export function getSignInFailurePath(failure: SignInFailure, platform: AppPlatfo
         return ORGANIZATION_APP_PATH;
     }
 
-    return platform === 'desktop' ? HOME_PATH : SIGN_IN_PATH;
+    return platform === 'native' ? HOME_PATH : SIGN_IN_PATH;
 }
 
 /**

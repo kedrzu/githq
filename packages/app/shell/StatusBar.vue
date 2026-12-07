@@ -30,7 +30,7 @@ defineSlots<{
   default?(): unknown;
 }>();
 
-// The desktop app's update segment, in the desktop build only (`__DESKTOP__`); the web builds drop it.
+// The desktop app's update segment, in the desktop build only (`__DESKTOP__`); the web and mobile builds drop it.
 const UpdateSegment = __DESKTOP__ ? defineAsyncComponent(() => import('@/desktop/UpdateSegment.vue')) : null;
 const update = __DESKTOP__ ? useService(AppUpdate) : null;
 

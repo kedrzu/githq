@@ -20,6 +20,9 @@ import { cssOptions } from './viteShared.js';
  * - `desktop` (`build:desktop`, and `dev:desktop` for `nuxt dev` under `tauri dev`): the app the desktop app
  *   (`packages/desktop`) bundles, with its desktop code (`desktop/`), into its own `.output-desktop/public`;
  *   `scripts/checkDesktopBuild.ts` checks it.
+ * - `mobile` (`build:mobile`, and `dev:mobile` for `nuxt dev`): the app the phone app bundles, with the native code it
+ *   shares with the desktop app but none of the desktop's own, into its own `.output-mobile/public`;
+ *   `scripts/checkMobileBuild.ts` checks it.
  *
  * Unset (`nuxt dev`, `nuxi typecheck`) it is `production`; `nuxt dev` has the development sign-in on its own
  * (`import.meta.dev`). Any other value fails the build.
@@ -27,6 +30,9 @@ import { cssOptions } from './viteShared.js';
 const TARGET = readTarget(process.env.GITHQ_TARGET);
 const LOCAL_BUILD = TARGET === 'local';
 const DESKTOP = TARGET === 'desktop';
+const MOBILE = TARGET === 'mobile';
+// The desktop and the phone app: a SPA in a native window, with no landing page, docs or beacon (mobile D7).
+const NATIVE = DESKTOP || MOBILE;
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -41,11 +47,11 @@ export default defineNuxtConfig({
     // Server rendering exists only to prerender the landing page at `/` (signed out) into `_landing.html`,
     // which the Worker serves to a visitor without the signed-in hint. Every other route, and `index.html` —
     // the shell every deep link loads — stays a SPA (`routeRules`). `nuxt dev` is a SPA throughout
-    // (`$development`). So is the desktop build: its window has no landing page in front of the sign-in (D21), and
+    // (`$development`). So are the native builds: their window has no landing page in front of the sign-in (D21), and
     // `/` is `index.html`, the shell.
-    ssr: !DESKTOP,
+    ssr: !NATIVE,
     // `/**` matches `/` too (Nitro merges every matching rule), so `/` needs a rule of its own.
-    routeRules: DESKTOP
+    routeRules: NATIVE
         ? {}
         : {
               '/**': { ssr: false },
@@ -103,21 +109,23 @@ export default defineNuxtConfig({
             }
         },
     },
-    // The local and desktop builds go to folders of their own: their output, so a production deploy can never
+    // The local and native builds go to folders of their own: their output, so a production deploy can never
     // pick it up, and their build files, so each can run while `nuxt dev` (which uses `.nuxt`) is up.
     ...(LOCAL_BUILD ? { buildDir: '.nuxt-local' } : {}),
     ...(DESKTOP ? { buildDir: '.nuxt-desktop' } : {}),
+    ...(MOBILE ? { buildDir: '.nuxt-mobile' } : {}),
     nitro: {
         ...(LOCAL_BUILD ? { output: { dir: '.output-local' } } : {}),
         ...(DESKTOP ? { output: { dir: '.output-desktop' } } : {}),
+        ...(MOBILE ? { output: { dir: '.output-mobile' } } : {}),
         // `/` is the landing page. `index.html` is the shell: with `ssr: true` Nuxt adds it to the prerendered routes
-        // only when told to, and renders it with no server rendering whatever the route rules say. The desktop build
-        // is a SPA, whose `index.html` is the shell anyway.
-        prerender: DESKTOP ? {} : { routes: ['/', '/index.html'], crawlLinks: false, failOnError: true },
-        hooks: DESKTOP
+        // only when told to, and renders it with no server rendering whatever the route rules say. The native builds
+        // are a SPA, whose `index.html` is the shell anyway.
+        prerender: NATIVE ? {} : { routes: ['/', '/index.html'], crawlLinks: false, failOnError: true },
+        hooks: NATIVE
             ? {
                   // The landing page's pictures and recording, a few megabytes in every installer for a page the
-                  // desktop app does not have (D21).
+                  // native apps do not have (D21).
                   async compiled(nitro) {
                       await rm(path.join(nitro.options.output.publicDir, 'landing'), { recursive: true, force: true });
                   },
@@ -146,7 +154,7 @@ export default defineNuxtConfig({
     // `wrangler dev` (`bun --cwd packages/worker dev`, port 8788), `/api` prefix kept.
     $development: {
         ssr: false,
-        // `dev:desktop`'s window is on this server itself, which passes `/api/**` on to the Worker.
+        // `dev:desktop`'s and `dev:mobile`'s window is on this server itself, which passes `/api/**` on to the Worker.
         vite: { define: { __WORKER_ORIGIN__: JSON.stringify('') } },
         nitro: {
             routeRules: {
@@ -173,21 +181,23 @@ export default defineNuxtConfig({
         define: {
             // `shims.d.ts`: a literal in the built code, so the production build drops what it guards.
             __LOCAL_BUILD__: JSON.stringify(LOCAL_BUILD),
+            __NATIVE__: JSON.stringify(NATIVE),
             __DESKTOP__: JSON.stringify(DESKTOP),
+            __MOBILE__: JSON.stringify(MOBILE),
             __GITHUB_CLIENT_ID__: JSON.stringify(
-                DESKTOP ? (getOAuthClientId(process.env.GITHQ_ENV ?? 'dev') ?? null) : null,
+                NATIVE ? (getOAuthClientId(process.env.GITHQ_ENV ?? 'dev') ?? null) : null,
             ),
-            __WORKER_ORIGIN__: JSON.stringify(DESKTOP ? readDesktopWorkerOrigin(process.env.GITHQ_ENV) : ''),
+            __WORKER_ORIGIN__: JSON.stringify(NATIVE ? readNativeWorkerOrigin(process.env.GITHQ_ENV) : ''),
         },
     },
 });
 
 /**
- * Where a desktop build reaches the Worker, by the OAuth App it is built for (`GITHQ_ENV`): githq.dev's for
+ * Where a native build (desktop or mobile) reaches the Worker, by the OAuth App it is built for (`GITHQ_ENV`): githq.dev's for
  * production's, whose secret only that Worker has; the app's own origin in the e2e tests, which answer `/api/*` there;
  * the development Worker behind `bun run dev` (`http://localhost:8787`) otherwise, for a local build to sign in with.
  */
-function readDesktopWorkerOrigin(env: string | undefined): string {
+function readNativeWorkerOrigin(env: string | undefined): string {
     switch (env) {
         case 'prod':
             return 'https://githq.dev';
@@ -197,7 +207,7 @@ function readDesktopWorkerOrigin(env: string | undefined): string {
         case 'dev':
             return 'http://localhost:8787';
         default:
-            throw new Error(`GITHQ_ENV=${env} names no OAuth App a desktop build signs in with`);
+            throw new Error(`GITHQ_ENV=${env} names no OAuth App a native build signs in with`);
     }
 }
 
@@ -249,10 +259,16 @@ async function inlineCriticalCss(html: string, publicAssets: readonly { baseURL?
     return (await beasties.process(html)).replace('</head>', `<style>${FONT_FALLBACKS}</style></head>`);
 }
 
-function readTarget(value: string | undefined): 'desktop' | 'local' | 'production' {
-    if (value === undefined || value === 'production' || value === 'local' || value === 'desktop') {
-        return value ?? 'production';
+function readTarget(value: string | undefined): 'desktop' | 'local' | 'mobile' | 'production' {
+    switch (value) {
+        case undefined:
+            return 'production';
+        case 'production':
+        case 'local':
+        case 'desktop':
+        case 'mobile':
+            return value;
+        default:
+            throw new Error(`GITHQ_TARGET must be "production", "local", "desktop" or "mobile", not "${value}"`);
     }
-
-    throw new Error(`GITHQ_TARGET must be "production", "local" or "desktop", not "${value}"`);
 }

@@ -8,12 +8,13 @@ import { readBuiltFiles, readBuiltPaths } from './readBuiltFiles.js';
 import type { BuiltFile } from './readBuiltFiles.js';
 
 // Runs after every production build (`bun --cwd packages/app build`, `GITHQ_TARGET=production`): proves that
-// what the Worker will serve has nothing of local development or of the desktop app in it — the prerendered landing
+// what the Worker will serve has nothing of local development or of the native apps in it — the prerendered landing
 // page (`_landing.html`) included — and that it has the SPA shell, the landing page (`checkPrerenderedPages.ts`) and the
 // docs (`checkDocs.ts`). The markers are looked for in the app's own files: the docs are not built from its code.
 // The sign-in with a pasted token is in `nuxt dev` and the local build only — the landing page imports it under
-// `import.meta.dev || __LOCAL_BUILD__`, which the production build turns into `false`; the desktop code is in the
-// desktop build only, behind `__DESKTOP__`, and the desktop links' web code in the web builds only, behind `!__DESKTOP__`.
+// `import.meta.dev || __LOCAL_BUILD__`, which the production build turns into `false`; the native code is in the
+// native builds only, behind `__NATIVE__` (the desktop app's own behind `__DESKTOP__`), and the desktop links' web code
+// in the web builds only, behind `!__NATIVE__`.
 
 const OUTPUT = path.join(import.meta.dirname, '../.output/public');
 
@@ -30,33 +31,46 @@ export const DEV_SIGN_IN_MARKERS: readonly { text: string; what: string }[] = [
 ];
 
 /**
- * Text only the desktop code (`desktop/`) puts into a build: the native side Tauri injects into the desktop app's
- * window, the command the token is read with, the one its sign-in in the browser starts with, the update notice with the command it restarts with, the toasts of an update ready
- * and after an update, and
- * Settings' Updates and Changelog sections. The production build must have none; the desktop build must have all (`checkDesktopBuild.ts`).
+ * Text only the native code both native apps share (`desktop/installNative.ts`) puts into a build: the native side Tauri
+ * injects into the window and the commands the token is read, a page opened in the system browser, an organization
+ * app's device sign-in started, a job's log read and an attachment uploaded with. The production build must have none;
+ * the desktop and mobile builds must have all (`checkDesktopBuild.ts`, `checkMobileBuild.ts`).
+ */
+export const NATIVE_MARKERS: readonly { text: string; what: string }[] = [
+    { text: '__TAURI_INTERNALS__', what: "Tauri's native side" },
+    { text: 'token_load', what: "the native apps' token vault" },
+    { text: 'open_external', what: "the native apps' links opened in the browser" },
+    { text: 'device_start', what: "the native apps' device sign-in" },
+    { text: 'read_job_log', what: "the native apps' log reader" },
+    { text: 'upload_attachment', what: "the native apps' attachment uploads" },
+];
+
+/**
+ * Text only the desktop app's own code (`desktop/installDesktop.ts` and what is behind `__DESKTOP__`) puts into a build:
+ * the command its sign-in in the browser starts with, the update notice with the command it restarts with, the opened
+ * links, the toasts of an update ready, after an update and of ⌘W's hint, and Settings' Updates and Changelog sections.
+ * The production and mobile builds must have none; the desktop build must have all (`checkDesktopBuild.ts`).
  */
 export const DESKTOP_MARKERS: readonly { text: string; what: string }[] = [
-    { text: '__TAURI_INTERNALS__', what: "Tauri's native side" },
-    { text: 'token_load', what: "the desktop app's token vault" },
     { text: 'loopback_start', what: "the desktop app's sign-in in the browser" },
     { text: 'update_restart', what: "the desktop app's updater" },
-    { text: 'read_job_log', what: "the desktop app's log reader" },
     { text: 'link_take', what: "the desktop app's opened links" },
     { text: 'UpdateSegment', what: "the desktop app's update notice" },
     { text: 'UpdatesSection', what: "Settings' Updates section" },
     { text: 'Official versions, released', what: "the text of Settings' Updates section" },
     { text: 'UpdatedToast', what: 'the toast saying the app updated' },
     { text: 'UpdateReadyToast', what: 'the toast offering an update' },
+    { text: 'QuitHintToast', what: "the toast of ⌘W's hint to quit" },
     { text: 'ChangelogSection', what: "Settings' Changelog section" },
     { text: 'changelog shows', what: "the text of Settings' Changelog section" },
 ];
 
 /**
- * Text only the web's code puts into a build: the toast of a newer deploy, which the desktop app, with its own updater,
- * never shows, and the links to the desktop app (`desktopLinks/`) — the hand-off of a page's link, its screen and the
+ * Text only the web's code puts into a build: the toast of a newer deploy, which the native apps, with their own updates,
+ * never show, and the links to the desktop app (`desktopLinks/`) — the hand-off of a page's link, its screen and the
  * Settings switch — and the page the desktop app's sign-in leaves the system browser on (`/auth/desktop`). Not the command opening the screen there: its title is its definition's, and every build has every
- * definition (commands D2); its binding has no text of its own. The production build must have all; the desktop build
- * must have none (`checkDesktopBuild.ts`).
+ * definition (commands D2); its binding has no text of its own. The production build must have all; the desktop and
+ * mobile builds must have none (`checkDesktopBuild.ts`, `checkMobileBuild.ts`).
  */
 export const WEB_MARKERS: readonly { text: string; what: string }[] = [
     { text: 'NewVersionToast', what: "the web's toast of a newer deploy" },
@@ -86,7 +100,7 @@ async function checkProductionBuild() {
     const association = await readFile(path.join(OUTPUT, '.well-known/apple-app-site-association'), 'utf8');
     problems.push(...checkAppSiteAssociation(association, [...paths]));
     for (const file of files) {
-        for (const { text, what } of [...DEV_SIGN_IN_MARKERS, ...DESKTOP_MARKERS]) {
+        for (const { text, what } of [...DEV_SIGN_IN_MARKERS, ...NATIVE_MARKERS, ...DESKTOP_MARKERS]) {
             if (file.content.includes(text)) {
                 problems.push(`${file.path}: ${what} (${text})`);
             }
@@ -106,7 +120,7 @@ async function checkProductionBuild() {
     }
 
     console.info(
-        `Production build checked: ${files.length} files, the shell, the landing page and the docs, the beacon loader on the landing page and the docs only, no development sign-in, no desktop code, the web's own, the Universal Links file.`,
+        `Production build checked: ${files.length} files, the shell, the landing page and the docs, the beacon loader on the landing page and the docs only, no development sign-in, no native code, the web's own, the Universal Links file.`,
     );
 }
 

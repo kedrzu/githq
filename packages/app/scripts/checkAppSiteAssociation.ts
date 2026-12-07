@@ -6,7 +6,7 @@ const APP_ID = '36227N57ZP.dev.githq.desktop';
 
 /**
  * What stays in the browser whatever else the file says: the docs among it, which the app has no screen for. `/login` is `SIGN_IN_PATH`, spelled out: the module holding it
- * reads `__DESKTOP__`, which only a build defines, and this runs after one.
+ * reads `__NATIVE__`, which only a build defines, and this runs after one.
  */
 const BROWSER_ONLY_PATHS = [
     '/',

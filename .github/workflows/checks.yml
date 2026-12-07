@@ -82,6 +82,10 @@ jobs:
       - name: Build the app
         run: bun --cwd packages/app build
 
+      # The phone app's SPA and its check (`scripts/checkMobileBuild.ts`); no e2e project builds it, unlike the desktop's.
+      - name: Build the mobile app
+        run: bun --cwd packages/app build:mobile
+
       - name: Bundle the Worker
         run: bun --cwd packages/worker bundle
 

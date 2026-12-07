@@ -32,7 +32,9 @@ const config: StorybookConfig = {
             // (`desktop/DesktopSignInPage.spec.ts`), which sign in through githq's own app.
             define: {
                 __LOCAL_BUILD__: 'false',
+                __NATIVE__: 'false',
                 __DESKTOP__: 'false',
+                __MOBILE__: 'false',
                 __GITHUB_CLIENT_ID__: '"Ov23liTestClient0000"',
                 __WORKER_ORIGIN__: '""',
             },

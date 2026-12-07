@@ -79,8 +79,8 @@ const repositoryCommands = useRepositoryCommands();
 const projectCommands = useProjectCommands();
 const runWorkflowCommands = useRunWorkflowCommand();
 const myWorkPlace = useMyWorkPlaces();
-// Opening the screen in the desktop app is for the web builds; the desktop build has none of it.
-const openInDesktopCommand = !__DESKTOP__ ? useOpenInDesktopCommand() : null;
+// Opening the screen in the desktop app is for the web builds; the native builds have none of it.
+const openInDesktopCommand = !__NATIVE__ ? useOpenInDesktopCommand() : null;
 
 /** The repository a new issue starts in: the opened item's, or the one of a repository's view. */
 const repository = computed(() => {

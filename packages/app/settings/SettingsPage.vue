@@ -27,7 +27,7 @@ import { getSettingsPath, readPhoneSettingsSection, readSettingsSection, SETTING
 import { SettingsSync } from './sync/SettingsSync.js';
 import { useSettingsOrigin } from './useSettingsOrigin.js';
 
-// The desktop app's section, in the desktop build only (`__DESKTOP__`); the web builds drop it.
+// The desktop app's section, in the desktop build only (`__DESKTOP__`); the web and mobile builds drop it.
 const UpdatesSection = __DESKTOP__ ? defineAsyncComponent(() => import('./UpdatesSection.vue')) : null;
 
 const tracking = useService(TrackingStore);

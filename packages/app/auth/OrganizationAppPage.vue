@@ -39,9 +39,10 @@ const initialApp = getInitialApp();
 // Signed in through this page, rather than opened signed in: it moves on instead of showing G31.
 const signedInHere = ref(false);
 
-const desktop = __DESKTOP__;
-const origin = desktop ? DESKTOP_APP_ORIGIN : browser.origin;
-const otherWaysLink = { path: desktop ? HOME_PATH : SIGN_IN_PATH, query: returnQuery };
+// A native app's window, the phone's too: its own chrome, the token kept on the device, its sign-in at home.
+const native = __NATIVE__;
+const origin = native ? DESKTOP_APP_ORIGIN : browser.origin;
+const otherWaysLink = { path: native ? HOME_PATH : SIGN_IN_PATH, query: returnQuery };
 const appLink = readSignInReturnPath(route.query) ?? HOME_PATH;
 
 const session = computed((): OrganizationAppSession | null =>
@@ -119,7 +120,7 @@ function readQueryValue(value: (typeof route.query)[string] | undefined) {
 <template>
   <OrganizationAppScreen
     :state="signIn.state"
-    :desktop="desktop"
+    :desktop="native"
     :origin="origin"
     :client-id="initialApp.clientId"
     :organization="initialApp.organization"

@@ -226,10 +226,10 @@ function* getRoutes(): Generator<RouteRecordRaw> {
             meta: { auth: 'signedIn', layout: 'shell', ownTopBar: true },
         };
     }
-    // GitHub's sign-in address. On the web the Sign in page (G32–G35), for signed-out visitors; the desktop app's
+    // GitHub's sign-in address. On the web the Sign in page (G32–G35), for signed-out visitors; a native app's
     // sign-in is its signed-out home, so there it leads home keeping where to go after signing in (`next`, GitHub's
     // `return_to`) and why the last sign-in failed.
-    if (__DESKTOP__) {
+    if (__NATIVE__) {
         yield {
             path: SIGN_IN_PATH,
             redirect: getDesktopSignInRedirect,
@@ -256,8 +256,8 @@ function* getRoutes(): Generator<RouteRecordRaw> {
         component: () => import('@/auth/OrganizationAppPage.vue'),
     };
     // Where the desktop app's sign-in sends the system browser once GitHub came back to it (G36–G38); open to everyone,
-    // signed in or not. A static path, ahead of `/auth`'s hand-off to github.com. The desktop app never opens it.
-    if (!__DESKTOP__) {
+    // signed in or not. A static path, ahead of `/auth`'s hand-off to github.com. The native apps never open it.
+    if (!__NATIVE__) {
         yield {
             path: AUTH_DESKTOP_PATH,
             name: 'desktop-sign-in-done',
@@ -273,8 +273,8 @@ function* getRoutes(): Generator<RouteRecordRaw> {
             component: () => import('@/shell/GitHubHandOffPage.vue'),
         };
     }
-    // Every desktop build, for anyone, signed in or not. The desktop app has no use for it.
-    if (!__DESKTOP__) {
+    // Every desktop build, for anyone, signed in or not. The native apps have no use for it.
+    if (!__NATIVE__) {
         yield {
             path: DOWNLOAD_PATH,
             name: 'download',

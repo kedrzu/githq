@@ -22,8 +22,8 @@ export type SettingsSection =
 
 /**
  * The sections of Settings, in the order of its column, each one's key following from its place; each one's `?tab=`, but the first, which has none. Updates,
- * with the changelog under it, is the desktop app's (`__DESKTOP__`): on the web it isn't, so nothing offers it and its
- * `?tab=` is not known.
+ * with the changelog under it, is the desktop app's (`__DESKTOP__`): on the web and the phone it isn't, so nothing
+ * offers it and its `?tab=` is not known.
  */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     'repositories',

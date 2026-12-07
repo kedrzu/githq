@@ -5,6 +5,7 @@ import { defineNuxtPlugin, useRouter } from 'nuxt/app';
 
 import { CommitPersistence } from '@/commits/CommitPersistence.js';
 import { installDesktop } from '@/desktop/installDesktop.js';
+import { installNative } from '@/desktop/installNative.js';
 import { AppLanguageContext } from '@/i18n/AppLanguageContext.js';
 import { ProjectPersistence } from '@/projects/ProjectPersistence.js';
 import { ProjectViewAnswers } from '@/projects/ProjectViewAnswers.js';
@@ -38,14 +39,21 @@ export default defineNuxtPlugin({
             return undefined;
         }
 
-        // The desktop app's code, in the desktop build only (`__DESKTOP__`); the web builds drop it. It asks the native
-        // side for the token first; Nuxt waits for it before the next plugin and the first route.
-        if (__DESKTOP__) {
-            return installDesktop(container, useRouter()).then(() => startServices(container));
+        // The native apps' code, in the native builds only (`__NATIVE__`), the desktop app's own in the desktop build
+        // only (`__DESKTOP__`); the web builds drop both. It asks the native side for the token first; Nuxt waits for it
+        // before the next plugin and the first route.
+        if (__NATIVE__) {
+            return installNative(container, useRouter()).then(() => {
+                if (__DESKTOP__) {
+                    installDesktop(container);
+                }
+
+                return startServices(container);
+            });
         }
 
         startServices(container);
-        // A newer deploy, which Nuxt polls for: the toast offers to reload. The desktop app has its own updater.
+        // A newer deploy, which Nuxt polls for: the toast offers to reload. The native apps have their own updates.
         nuxtApp.hook('app:manifest:update', () => container.resolve(NewVersion).announce());
         return undefined;
     },

@@ -1,10 +1,12 @@
-# Nuxt's build and output, one pair per target (`GITHQ_TARGET`): production, local, desktop
+# Nuxt's build and output, one pair per target (`GITHQ_TARGET`): production, local, desktop, mobile
 .nuxt/
 .output/
 .nuxt-local/
 .output-local/
 .nuxt-desktop/
 .output-desktop/
+.nuxt-mobile/
+.output-mobile/
 # `nuxt generate`'s symlink to `.output/public`; the root's `dist/` matches only a directory
 /dist
 

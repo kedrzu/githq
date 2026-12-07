@@ -26,7 +26,7 @@ onMounted(async () => {
     result.ok
       ? result.returnTo
       : {
-          path: getSignInFailurePath(result.failure, __DESKTOP__ ? 'desktop' : 'web'),
+          path: getSignInFailurePath(result.failure, __NATIVE__ ? 'native' : 'web'),
           query: { failed: result.failure },
         },
   );
