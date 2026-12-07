@@ -1,6 +1,7 @@
 import { assert } from '@nzyme/utils/assert.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { makeRef } from '@nzyme/vue-utils/reactivity/makeRef.js';
+import { FileText } from 'lucide-vue-next';
 import { computed, h, ref } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
 
@@ -32,7 +33,7 @@ export interface UseGoToFileCommandOptions {
 }
 
 /**
- * "Go to file" (⌘P) of a review: its level of the command menu finds the pull request's files by scattered letters of
+ * "Go to file" (⌘P) of a review, the command menu's Files tab: it finds the pull request's files by scattered letters of
  * their paths, the name ahead of the folders (`findFilePaths`), and picking one reveals it. Nothing is asked of GitHub:
  * the files are the ones the review lists.
  */
@@ -52,6 +53,7 @@ export function useGoToFileCommand(options: UseGoToFileCommandOptions): () => Bo
             goToFile,
             {
                 section: 'view',
+                tab: { title: t(l.tab), icon: FileText },
                 options: getOptions,
                 search: text => {
                     typed.value = text;

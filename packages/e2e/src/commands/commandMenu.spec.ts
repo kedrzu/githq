@@ -17,12 +17,17 @@ import {
     SAMPLE_REPOSITORY,
 } from '../tracking/sampleTrackedWork.js';
 
-test('⌘K jumps to an item found by its title in the local copy, and to a project', async ({ page, github }) => {
+test('⌘K, with no tabs off a review, jumps to an item found by its title in the local copy, and to a project', async ({
+    page,
+    github,
+}) => {
     const sample = createSampleTrackedWork();
     await openTrackedWork(page, github, sample.world);
     const menu = new CommandMenuHarness(page);
 
     await menu.open();
+    // Neither a review nor a pull request of a stack: no tabs.
+    await expect(menu.tabs).toHaveCount(0);
     await menu.field.pressSequentially('remember the side');
     await expect(menu.option(/Remember the sidebar width/)).toBeVisible();
     await page.keyboard.press('Enter');
@@ -113,7 +118,7 @@ test('E13, E14: the empty ⌘K lists no tracked repository or project, nor the a
     // The last two lines: ↑ from the first wraps to "Projects", then "Repositories".
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowUp');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
     await expect(repositories.getByRole('option')).toHaveText([
         new RegExp(`^${login}/api`, 'u'),
         new RegExp(`^${login}/app`, 'u'),
@@ -130,7 +135,7 @@ test('E13, E14: the empty ⌘K lists no tracked repository or project, nor the a
     await expect(menu.root).toBeHidden();
     await menu.open();
     await page.keyboard.press('ArrowUp');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
     await expect(projects.getByRole('option')).toHaveText([/^Billing/u, /^Launch/u, /^Roadmap/u]);
     await expect(menu.field).toHaveAttribute('placeholder', 'Filter projects…');
     await menu.field.pressSequentially('lau');
@@ -463,6 +468,8 @@ test("⌘K on an item's page has its chip and its repository's group, Commits go
     await menu.open();
     await expect(menu.chip(/#1\b/u)).toBeVisible();
     await expect(menu.group(SAMPLE_REPOSITORY)).toBeVisible();
+    // An issue is in no stack: no tabs.
+    await expect(menu.tabs).toHaveCount(0);
 
     await page.keyboard.press('Backspace');
     await expect(menu.chip(SAMPLE_REPOSITORY)).toBeVisible();

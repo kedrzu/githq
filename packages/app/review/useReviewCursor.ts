@@ -314,9 +314,14 @@ export function useReviewCursor(options: UseReviewCursorOptions): ReviewCursorAc
         return box && rowBox ? box.top - rowBox.top : 0;
     }
 
-    /** The row's own element: the pinned header's copy has no key, so a thread's is the only one. */
+    /**
+     * The row's own element: the pinned header's copy has no key, so a thread's is the only one. Compared by value, not by
+     * an attribute selector: the rows' keys are joined by U+0000, which `CSS.escape` turns into U+FFFD, so no selector
+     * ever matches them.
+     */
     function findRowElement(key: string) {
-        return toValue(options.diffColumn)?.querySelector(`[data-cursor-key="${CSS.escape(key)}"]`) ?? null;
+        const elements = toValue(options.diffColumn)?.querySelectorAll('[data-cursor-key]') ?? [];
+        return Array.from(elements).find(element => element.getAttribute('data-cursor-key') === key) ?? null;
     }
 
     function onPointerMove(event: PointerEvent) {

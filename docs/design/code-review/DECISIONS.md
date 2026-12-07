@@ -275,6 +275,9 @@ jumps between threads; a pull request opened for the first time lands on its fir
 the remembered position ([D14](#d14)).** (2026-11-02, owner: `J` / `K` and `[` / `]` for consistency with the pull
 request view; the rest the agent's proposal, confirmed after the rightsize pass; through the stack, owner, 2026-11-04)
 
+**Amended (2026-12-07, owner).** The stack's map is its place in the review's header ([D25](#d25)), and the command
+menu's Stack tab (⌘J) goes to any of its pull requests.
+
 **Why.** Walking pull requests with `J` / `K` already exists and crosses from one stack into the next
 ([stacked-prs D9](../stacked-prs/DECISIONS.md#d9)); review keeps the same meaning, so the end of a stack is not a
 special case.
@@ -465,6 +468,9 @@ with ←/→, from 200 to 480 px, the width kept on this device. It is the same 
 layout: at the left of its half in split, indented to the code in unified, from the file's left edge under a collapsed
 or gone file's header. On a wide screen the text otherwise runs in lines too long to read.
 
+**Amended (2026-12-07, owner).** The toolbar is a two-line header without its grey "Review" label, and the left column
+holds the file list alone: [D25](#d25).
+
 ## D25
 
 **The stack sits at the top of the left column, above the file list: a head with its name and "2 of 4", then one row
@@ -481,6 +487,25 @@ nothing takes height from the diff.
 
 - The Stack bar across the top of the review, above both columns (agent's first recommendation, CR40).
 - The squares in the review's toolbar (CR41) — the stack loses its name and the toolbar crowds on a laptop.
+
+**Amended (2026-12-07, owner).** The stack leaves the left column, pinned bar included; its place moves to the review's
+header, which becomes two lines (`changelog/review-header-and-menu-tabs.md`; CR160, CR162, CR165, CR170, CR172, CR179,
+CR188, CR190–CR195).
+
+- **Line 1:** the repository › the stack's name, a button opening the command menu's Stack tab.
+- **Line 2:** the state icon, `#n`, the pull request's own part of the title, then the stack's place: one bordered group
+  of the stack's icon, a numbered square per pull request coloured by its state (the open one at full strength, the
+  others equally quiet), your pending review's amber dot, and ⌘J. A square opens that pull request's review.
+- **Short of room** the place shows a window around the open pull request, one place fewer at a time, with a chevron
+  where pull requests are hidden, red when a hidden one has failing checks; down to the open one alone before the
+  title is cut. In a stack the walk's stepper drops "2 / 4".
+- **The Stack tab (⌘J,** [githq D52](../githq/DECISIONS.md#d52)) lists the stack's pull requests first to last as
+  two-line rows: the place ("2 of 6") first on line 2, a check on the open one, your pending review's dot. The next
+  one is highlighted (the previous after the last; not on a phone). ↵ opens its review, replacing the address so `J` /
+  `K` and Back keep their list; ↵ on the open one closes the menu. It replaces the review's "Go to #N …" command per
+  pull request.
+
+CR41's objection is answered: the name stands on line 1, and the window keeps the line from crowding.
 
 ## D26
 
@@ -520,6 +545,9 @@ In the app sidebar, "Draft reviews" with a count at the very top, above My work,
 opening a list of them (an amber pencil with a badge on the rail). A refused submission turns the same toolbar
 red.** (2026-11-03, owner: a toolbar at the foot of the diff, one row; the wording states what is, without a negation
 in the title, and doesn't single out one person; CR35, CR36; lists and sidebar CR33, CR34)
+
+**Amended (2026-12-07, owner).** On the review the dot sits on that pull request's square in the header and on its row
+of the command menu's Stack tab ([D25](#d25)): the stack rows and the pinned bar are gone.
 
 **Neither way out is one click.** Discard review… opens a dialog in the middle of the screen naming the comments that go and
 that they can't be brought back; focus starts on Cancel, and only the red button or ⌘↵ deletes (owner, CR39). Submit review…
@@ -933,6 +961,9 @@ their own field, so the search is one more level, not a new component.
   finds, and a path is not what ⌘K is asked for.
 - A separate quick-open dialog — a second menu with its own keys and look beside the command menu.
 - Recently opened files first — no history of visited files exists.
+
+**Amended (2026-12-07, owner).** The level is the command menu's Files tab ([githq D52](../githq/DECISIONS.md#d52)),
+with no crumb; "Go to file ⌘P" at the menu's top switches to it.
 
 ## D49
 

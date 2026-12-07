@@ -20,6 +20,9 @@ const DIFF_SURFACES = ['bg', 'sel', 'diff-bg-added', 'diff-bg-deleted'];
 const CURRENT_MARK_SURFACES = DIFF_SURFACES.map(surface => `find-match-current over ${surface}`);
 const MARK_SURFACES = [...DIFF_SURFACES.map(surface => `find-match over ${surface}`), ...CURRENT_MARK_SURFACES];
 
+/** The numbers of a stack's squares in the review's header, which sit on the header's window. */
+const PLACE_NUMBERS = ['green', 'red', 'amber', 'purple', 'neutral'].map(name => `place-${name}`);
+
 /** Every token against the surfaces it sits on (D30). Axe checks text, not icons, outlines and lines. */
 const PAIRS: readonly (readonly [string, readonly string[], number])[] = [
     ['fg', [...CODE_SURFACES, 'bg-danger', ...MARK_SURFACES], TEXT],
@@ -44,6 +47,7 @@ const PAIRS: readonly (readonly [string, readonly string[], number])[] = [
     ['find-match-outline', CURRENT_MARK_SURFACES, GRAPHICS],
     ['find-match-ring', DIFF_SURFACES, GRAPHICS],
     ...SYNTAX.map(token => [token, [...CODE_SURFACES, ...MARK_SURFACES], TEXT] as const),
+    ...PLACE_NUMBERS.map(token => [token, ['bg'], TEXT] as const),
 ];
 
 /** The Primer dark value (a `#rrggbb`, or `<hex>/<alpha>` composited over the window) each colour is taken from. */
@@ -104,6 +108,12 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
     'find-match-current': 'the current match, stronger than a match and outlined, still AA for every syntax colour',
     'find-match-outline': "the design's outline of the current match",
     'find-match-ring': "a match's light ring (owner, 2026-11-14), drawn outside its text, as faint as keeps 3:1",
+    ...Object.fromEntries(
+        PLACE_NUMBERS.map(token => [
+            token,
+            "a stack's square in the review's header that is not open: its state at 90%",
+        ]),
+    ),
 };
 
 const tokens = readTokens();

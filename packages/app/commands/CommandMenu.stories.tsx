@@ -14,7 +14,9 @@ import type { PropType } from 'vue';
 import type { EditRequest } from '@/edits/EditTypes.js';
 import { getEditPermissions } from '@/edits/getEditPermissions.js';
 import type { ItemEditing } from '@/item/ItemEditing.js';
+import { formatShortReference } from '@/item/itemRoutes.js';
 import ItemView from '@/item/ItemView.vue';
+import { useStackTabCommand } from '@/item/useStackTabCommand.js';
 import type { ReviewFile } from '@/review/ReviewFiles.js';
 import { useGoToFileCommand } from '@/review/useGoToFileCommand.js';
 import type { RepositoryMetadata } from '@/repos/RepositoryTypes.js';
@@ -31,6 +33,7 @@ import {
     SAMPLE_MAINTAINER_EDITING,
     SAMPLE_PORTAL_METADATA,
 } from '@/testing/sampleRepositories.js';
+import { sampleStack, sampleStackDescription } from '@/testing/sampleStacks.js';
 import { SAMPLE_VIEWER } from '@/testing/sampleViewer.js';
 import { setIndexedDbPersistence } from '@/testing/setIndexedDbPersistence.js';
 import { withPhoneLayout } from '@/testing/withPhoneLayout.js';
@@ -50,6 +53,12 @@ import { useRepositorySearchCommand } from './useRepositorySearchCommand.js';
 const PORTAL: ItemRepository = {
     nameWithOwner: 'skyline-labs/portal',
     owner: 'skyline-labs',
+    isPrivate: false,
+    viewerPermission: 'WRITE',
+};
+const HEALED: ItemRepository = {
+    nameWithOwner: 'healedcare/healed',
+    owner: 'healedcare',
     isPrivate: false,
     viewerPermission: 'WRITE',
 };
@@ -171,6 +180,42 @@ const REVIEW_FILES: readonly ReviewFile[] = [
     reviewFile('src/sync/index.ts', 'MODIFIED', 'UNVIEWED'),
 ];
 
+/**
+ * A stack of six pull requests for the Stack tab (design SP94, MB279), in stack order: `healed#728` is the one opened, its
+ * checks running, the viewer's draft review on `healed#730`.
+ */
+const HEALED_STACK = sampleStack({
+    id: 'S_healed',
+    repository: HEALED,
+    number: 699,
+    members: [
+        {
+            number: 699,
+            title: 'Flat log payloads, log lint rules and call-site rewrites',
+            reviewDecision: 'REVIEW_REQUIRED',
+        },
+        {
+            number: 728,
+            title: 'Telemetry id engine and its docs',
+            reviewDecision: 'REVIEW_REQUIRED',
+            checks: { state: 'PENDING', passing: 6, failing: 0, pending: 6 },
+        },
+        { number: 729, title: 'telemetry_id column and insert helpers', reviewDecision: 'REVIEW_REQUIRED' },
+        {
+            number: 730,
+            title: 'Sentry user identified by telemetry id',
+            reviewDecision: 'REVIEW_REQUIRED',
+            pendingReview: { id: 'PRR_730', commentCount: 2, createdAt: new Date(SAMPLE_NOW).toISOString() },
+        },
+        { number: 731, title: 'Key templates and ids inside logged errors', reviewDecision: 'REVIEW_REQUIRED' },
+        {
+            number: 732,
+            title: 'Describe secrets as they are stored today, with examples',
+            reviewDecision: 'REVIEW_REQUIRED',
+        },
+    ],
+});
+
 /** What GitHub's search answers in E8. */
 const FOUND_REPOSITORIES: RepositoryBrowseSearchQuery = {
     search: {
@@ -233,6 +278,10 @@ const Harness = defineComponent({
         recent: { type: Boolean, default: false },
         /** A review's Go to file (⌘P) over {@link REVIEW_FILES}, all listed or 3 of 7 arrived; what it reveals is in `asked`. */
         reviewFiles: { type: String as PropType<'listed' | 'arriving' | null>, default: null },
+        /** A review's Files (⌘P) and Stack (⌘J) as the menu's tabs; Stack starts on the pull request after the one opened. */
+        tabs: { type: Boolean, default: false },
+        /** With `tabs`, the place in {@link HEALED_STACK} of the pull request opened, from 0. */
+        stackOpened: { type: Number, default: 1 },
     },
     setup(props) {
         // The open item keeps what the user chose in their settings, which are kept in the local copy.
@@ -262,7 +311,17 @@ const Harness = defineComponent({
             useCommands(() => createRepositoryWorkflowCommands(say, t));
         }
 
-        if (props.reviewFiles !== null) {
+        if (props.tabs) {
+            const stackTab = useStackTabCommand({
+                place: 'review',
+                stack: sampleStackDescription(HEALED_STACK),
+                currentId: HEALED_STACK[props.stackOpened]?.id ?? '',
+                open: pullRequest => say(`Opened ${formatShortReference(pullRequest)}`),
+            });
+            useCommands(() => [stackTab()]);
+        }
+
+        if (props.reviewFiles !== null || props.tabs) {
             const arriving = props.reviewFiles === 'arriving';
             const goToFile = useGoToFileCommand({
                 files: arriving ? REVIEW_FILES.slice(0, 3) : REVIEW_FILES,
@@ -379,6 +438,7 @@ const Harness = defineComponent({
                     repository={props.repository}
                     navigation={navigation}
                     request={registry.menu}
+                    tabs={registry.tabs}
                     onNavigate={navigate}
                 />
             </div>
@@ -645,6 +705,27 @@ export const PhoneTyping: Story = {
  */
 export const PhoneFoundItems: Story = {
     ...FoundItems,
+    decorators: [withPhoneLayout(true)],
+};
+
+/** A review's tabs under the field: All (⌘K) selected, then Files (⌘P) and Stack (⌘J); "Tab Switch tab" in the footer. */
+export const Tabs: Story = { args: { tabs: true } };
+
+/**
+ * SP94: the Stack tab — the stack's pull requests as two-line rows, the place first on line 2, the one opened checked, the
+ * amber dot of a draft review, the next one highlighted; the tab's crumb not drawn.
+ */
+export const TabsOnStack: Story = { args: { tabs: true, startCommandId: 'review.goToStackPullRequest' } };
+
+/** The tabs on a phone: right over the field, a finger's height, no keys. */
+export const PhoneTabs: Story = { args: { tabs: true }, decorators: [withPhoneLayout(true)] };
+
+/** The Stack tab on the stack's last pull request: the one before it highlighted, there being none after. */
+export const TabsOnStackLast: Story = { args: { ...TabsOnStack.args, stackOpened: 5 } };
+
+/** MB279: the Stack tab on a phone, as the phone's item rows, the age at the end of line 2. */
+export const PhoneTabsOnStack: Story = {
+    args: { tabs: true, startCommandId: 'review.goToStackPullRequest' },
     decorators: [withPhoneLayout(true)],
 };
 

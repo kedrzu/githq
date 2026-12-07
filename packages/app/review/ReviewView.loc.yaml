@@ -80,8 +80,6 @@ previousPullRequest:
   en: Previous pull request
 nextPullRequest:
   en: Next pull request
-goToPullRequest:
-  en: 'Go to #{number} {title}'
 backToPullRequest:
   en: Back to the pull request
 showHiddenLines:
