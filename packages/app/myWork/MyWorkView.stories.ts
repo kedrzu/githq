@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { defineComponent, h } from 'vue';
 
+import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { D1_ITEMS, D1_MEMBERSHIP, sampleMembership, SAMPLE_NOW, sampleMyWork } from '@/testing/sampleMyWork.js';
 import {
     STACK_UNDER_ISSUE_ITEMS,
@@ -27,6 +28,7 @@ const meta = {
         work: sampleMyWork(D1_ITEMS, D1_MEMBERSHIP, 'all'),
         group: null,
         viewerLogin: SAMPLE_VIEWER.login,
+        getStackTitleConvention: () => DEFAULT_STACK_TITLE_CONVENTION,
         now: SAMPLE_NOW,
         waitingCount: 0,
         filter: 'all',

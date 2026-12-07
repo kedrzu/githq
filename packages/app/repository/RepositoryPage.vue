@@ -28,7 +28,6 @@ import { ItemStore } from '@/store/ItemStore.js';
 import type { Item } from '@/store/ItemTypes.js';
 import { describeStack } from '@/store/stacks/describeStack.js';
 import { groupStacks } from '@/store/stacks/groupStacks.js';
-import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { SyncEngine } from '@/sync/SyncEngine.js';
 import { PendingUntracks } from '@/tracking/PendingUntracks.js';
 import { getGitHubUrl, getProjectPath, getRepositoryPath, getRepositorySection } from '@/tracking/trackingRoutes.js';
@@ -248,7 +247,7 @@ const shownList = computed(() => {
           stack,
           viewerLogin: auth.viewer?.login ?? '',
           getItem: id => items.get(id),
-          titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+          titleConvention: tracking.stackTitleConvention(stack.members[0]?.repository.nameWithOwner),
         }),
     }),
   };

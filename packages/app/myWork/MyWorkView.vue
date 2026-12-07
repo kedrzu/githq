@@ -57,7 +57,7 @@ import type { MyWorkGroup } from '@/store/ItemStoreTypes.js';
 import type { Item } from '@/store/ItemTypes.js';
 import { describeStack } from '@/store/stacks/describeStack.js';
 import type { PullRequestStack } from '@/store/stacks/groupStacks.js';
-import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
+import type { StackTitleConvention } from '@/store/stacks/StackTitleConvention.js';
 
 import type { MyWork, MyWorkCounts, MyWorkFilter, MyWorkRow, MyWorkStatus } from './buildMyWork.js';
 import { MY_WORK_FILTERS } from './buildMyWork.js';
@@ -80,6 +80,8 @@ const props = withDefaults(
     viewerLogin: string;
     /** An item of the local copy by id: the issue a stack's entry may be named after. */
     getItem?: (id: string) => Item | undefined;
+    /** The convention naming a stack in a repository (`owner/name`; none: the global one), read per stack so a setting change re-titles it. */
+    getStackTitleConvention: (nameWithOwner?: string) => StackTitleConvention;
     /** Epoch ms the rows' ages are counted to. */
     now: number;
     /** How many of the user's pull requests wait on others, for the empty "Needs me". */
@@ -396,7 +398,7 @@ function describe(stack: PullRequestStack) {
     stack,
     viewerLogin: props.viewerLogin,
     getItem: props.getItem,
-    titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+    titleConvention: props.getStackTitleConvention(stack.members[0]?.repository.nameWithOwner),
   });
 }
 

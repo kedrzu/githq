@@ -15,7 +15,6 @@ import { ItemDetailStore } from '@/store/ItemDetailStore.js';
 import { ItemStore } from '@/store/ItemStore.js';
 import type { PullRequestItem } from '@/store/ItemTypes.js';
 import { describeStackInCopy } from '@/store/stacks/describeStackInCopy.js';
-import { DEFAULT_STACK_TITLE_CONVENTION } from '@/store/stacks/StackTitleConvention.js';
 import { TrackingStore } from '@/tracking/TrackingStore.js';
 
 import MergePanel from './MergePanel.vue';
@@ -73,7 +72,7 @@ const description = computed(() => {
     items: items.all,
     viewerLogin: auth.viewer?.login ?? '',
     getItem: id => details.getItem(id),
-    titleConvention: DEFAULT_STACK_TITLE_CONVENTION,
+    titleConvention: tracking.stackTitleConvention(item.repository.nameWithOwner),
     withoutMerging: sending.value,
   });
 });
