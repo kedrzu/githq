@@ -235,13 +235,19 @@ impl Credentials {
         false
     }
 
-    /// Forgets the token, wherever it is kept.
-    pub fn delete(&self) {
+    /// Forgets the token, wherever it is kept; `false` means the credential store did not delete it, so a token an
+    /// earlier run stored there may still be in it.
+    pub fn delete(&self) -> bool {
         *self.memory() = None;
 
-        if self.store_works() {
-            if let Err(error) = self.store.delete() {
+        if !self.store_works() {
+            return false;
+        }
+        match self.store.delete() {
+            Ok(()) => true,
+            Err(error) => {
                 self.fall_back("delete from", &error);
+                false
             }
         }
     }
@@ -283,7 +289,8 @@ pub fn forget_after_install(app: &tauri::AppHandle) {
     }
 }
 
-/// Forgets the token unless `folder` has the install marker, then writes the marker.
+/// Forgets the token unless `folder` has the install marker, then writes the marker, but only once the credential
+/// store has deleted the token: otherwise the next launch has to try again.
 #[cfg(any(test, target_os = "ios"))]
 fn forget_without_marker(
     credentials: &Credentials,
@@ -294,7 +301,11 @@ fn forget_without_marker(
         return Ok(());
     }
 
-    credentials.delete();
+    if !credentials.delete() {
+        return Err(std::io::Error::other(
+            "the credential store did not delete the token",
+        ));
+    }
     std::fs::create_dir_all(folder)?;
     std::fs::write(marker, b"")
 }
@@ -316,6 +327,7 @@ pub fn token_save(credentials: State<'_, Credentials>, token: String) -> bool {
 /// Forgets the token.
 #[tauri::command(async)]
 pub fn token_delete(credentials: State<'_, Credentials>) {
+    // A store that cannot delete has been left for memory, where the token is gone; nothing more to do about it.
     credentials.delete();
 }
 
@@ -460,6 +472,32 @@ mod tests {
             store.load().ok().flatten().as_deref(),
             Some("gho_signed_in")
         );
+
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn writes_no_install_marker_until_the_store_deletes_the_token() {
+        let folder = std::env::temp_dir().join(format!(
+            "githq-install-marker-failed-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&folder);
+
+        // The first launch after the install cannot delete from the store: no marker.
+        let broken = BrokenStore::default();
+        let first = Credentials::new(Box::new(broken.clone()));
+        assert!(forget_without_marker(&first, &folder).is_err());
+        assert!(!folder.join(INSTALL_MARKER).exists());
+        assert_eq!(broken.attempts(), 1);
+
+        // So the next launch tries again, and marks the install once the token is gone.
+        let store = WorkingStore::default();
+        store.save("gho_before_the_uninstall").ok();
+        let next = Credentials::new(Box::new(store.clone()));
+        forget_without_marker(&next, &folder).expect("the marker is written");
+        assert_eq!(store.load().ok().flatten(), None);
+        assert!(folder.join(INSTALL_MARKER).exists());
 
         let _ = std::fs::remove_dir_all(&folder);
     }
