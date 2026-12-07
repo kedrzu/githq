@@ -1,4 +1,4 @@
-<!-- Signing in through the user's organization's own OAuth App (githq.pen "Own app / Column", G20–G31, S6–S7), in the landing page's top bar on the web and the desktop window's chrome there: three steps — the app, created once by an owner (`OrganizationAppCreateStep`); its client ID (`OrganizationAppClientIdForm`); the code to enter on GitHub (`DeviceCodePanel`) — each folding to one line once done. A failure shows its notice on the step it concerns: the client ID on step 2 (G23), the code on step 3 (G25–G27, G29), the expiring-tokens setting on step 1, unfolded (G28); a session GitHub stopped accepting above the steps (G30). Signed in, it says through which app instead and leads back into githq (G31). Enter runs the main action shown, Esc abandons the code. -->
+<!-- Signing in through the user's organization's own OAuth App (githq.pen "Own app / Column", G20–G31, S6–S7), in the landing page's top bar on the web and the desktop window's chrome there: three steps — the app, created once by an owner (`OrganizationAppCreateStep`); its client ID (`OrganizationAppClientIdForm`); the code to enter on GitHub (`DeviceCodePanel`) — each folding to one line once done. A failure shows its notice on the step it concerns: the client ID on step 2 (G23), the code on step 3 (G25–G27, G29), the expiring-tokens setting on step 1, unfolded (G28); a session GitHub stopped accepting above the steps (G30). Signed in, it says through which app instead and leads back into githq (G31). Enter runs the main action shown, Esc abandons the code. In the phone app (IP13–IP15) it sits under the phone's top bar, back to Sign in, the page's title moving into the bar once scrolled past; the token goes to this iPhone, every field and button is a finger's size, and Continue brings the code into view. -->
 <script lang="ts">
 /** The session the page was opened in (G31). */
 export interface OrganizationAppSession {
@@ -12,8 +12,10 @@ export interface OrganizationAppSession {
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
+import { provideContext } from '@nzyme/vue-utils/context.js';
+import { useIntersectionObserver } from '@nzyme/vue-utils/useIntersectionObserver.js';
 import { ArrowLeft, ArrowUpRight, RotateCw } from 'lucide-vue-next';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { RouterLink, useRouter } from 'vue-router';
 
@@ -23,9 +25,13 @@ import { keyOf } from '@/commands/keyOf.js';
 import { useCommands } from '@/commands/useCommands.js';
 import Avatar from '@/components/Avatar.vue';
 import Button from '@/components/Button.vue';
+import { KeyHintsContext } from '@/components/KeyHintsContext.js';
 import { DOCS_URL } from '@/landing/docsUrl.js';
 import LandingNav from '@/landing/LandingNav.vue';
+import PhoneBackButton from '@/shell/PhoneBackButton.vue';
+import PhoneTopBar from '@/shell/PhoneTopBar.vue';
 import { WINDOW_CONTROLS_OVERLAID } from '@/shell/windowControls.js';
+import { goBack } from '@/utils/goBack.js';
 
 import DeviceCodePanel from './DeviceCodePanel.vue';
 import type { DeviceSignInFailure, DeviceSignInState } from './DeviceSignIn.js';
@@ -41,8 +47,11 @@ const HOW_IT_WORKS_URL = `${DOCS_URL}how-it-works/privacy-and-permissions#your-o
 
 const props = defineProps<{
   state: DeviceSignInState;
-  /** In the desktop app's window (S6, S7): its chrome, and the token going straight to this computer. */
-  desktop?: boolean;
+  /**
+   * In a native app: the desktop's window (S6, S7), its chrome and the token going straight to this computer; or the
+   * phone's (IP13–IP15), its top bar and the token going to this iPhone. On the web without it.
+   */
+  app?: 'desktop' | 'phone';
   /** The origin githq signs in on, which the app's Homepage URL names (`https://githq.dev`), and githq's icon is on. */
   origin: string;
   /** The client ID to start with: a remembered app's (steps 1 and 2 folded), or the last one's after G30. */
@@ -53,7 +62,7 @@ const props = defineProps<{
   rejected?: boolean;
   /** Opened while signed in (G31). */
   session?: OrganizationAppSession | null;
-  /** "Other ways to sign in" (web) or "Back" (desktop). */
+  /** "Other ways to sign in" (web), "Back" (desktop) or back to "Sign in" (phone). */
   otherWaysLink: RouteLocationRaw;
   /** "Open githq" while signed in. */
   appLink: RouteLocationRaw;
@@ -75,6 +84,12 @@ const emit = defineEmits<{
 const t = useTranslate();
 const router = useRouter();
 const clientIdForm = ref<InstanceType<typeof OrganizationAppClientIdForm>>();
+const scroller = useTemplateRef('scroller');
+const headline = useTemplateRef('headline');
+const steps = useTemplateRef('steps');
+
+const desktop = props.app === 'desktop';
+const phone = props.app === 'phone';
 
 const clientId = ref(props.clientId ?? '');
 const organization = ref(props.organization ?? '');
@@ -90,16 +105,39 @@ const codeOpen = computed(() => props.state.kind === 'waiting' || failureStep.va
 const appStepOpen = computed(() => stepsShown.value || failureStep.value === 1);
 const clientIdStepOpen = computed(() => !codeOpen.value && failureStep.value !== 1);
 const showRejected = computed(() => props.rejected && props.state.kind === 'idle');
+// On the phone, the page's title is in the top bar once it is scrolled past, as on iOS.
+const headlineHidden = ref(false);
 const validOrganization = computed(() => {
   const login = organization.value.trim();
   return login !== '' && isGitHubLogin(login) ? login : null;
 });
 
+// A phone has no keyboard to press ↵ or Esc on.
+if (phone) {
+  provideContext(KeyHintsContext, { hidden: true });
+}
+
+useIntersectionObserver({
+  element: () => (phone ? headline.value : null),
+  options: () => ({ root: scroller.value }),
+  onVisible: () => {
+    headlineHidden.value = false;
+  },
+  onHidden: () => {
+    headlineHidden.value = true;
+  },
+});
+
 watch(
   () => props.state.kind,
-  kind => {
+  async kind => {
     if (kind === 'waiting') {
       reachedCode.value = true;
+      // On the phone the code is below the fold: Continue brings it into view, steps 1 and 2 folded above it.
+      if (phone) {
+        await nextTick();
+        steps.value?.scrollIntoView({ block: 'start' });
+      }
     } else if (kind !== 'failed') {
       reachedCode.value = false;
     }
@@ -202,6 +240,44 @@ async function changeClientId() {
   clientIdForm.value?.focus();
 }
 
+function back() {
+  goBack(router, props.otherWaysLink);
+}
+
+function getLead() {
+  switch (props.app) {
+    case 'desktop':
+      return l.leadDesktop;
+    case 'phone':
+      return l.leadPhone;
+    default:
+      return l.lead;
+  }
+}
+
+function getCodeLead() {
+  switch (props.app) {
+    case 'desktop':
+      return l.codeLeadDesktop;
+    case 'phone':
+      return l.codeLeadPhone;
+    default:
+      return l.codeLead;
+  }
+}
+
+function getSignedInLead(session: OrganizationAppSession) {
+  const own = session.clientId === null;
+  switch (props.app) {
+    case 'desktop':
+      return own ? l.signedInOwnLeadDesktop : l.signedInLeadDesktop;
+    case 'phone':
+      return own ? l.signedInOwnLeadPhone : l.signedInLeadPhone;
+    default:
+      return own ? l.signedInOwnLead : l.signedInLead;
+  }
+}
+
 /** Which step a failure is explained on: 1 the app's settings, 2 the client ID, 3 the code. */
 function getFailureStep(value: DeviceSignInFailure) {
   switch (value) {
@@ -244,8 +320,19 @@ function getNotice(value: DeviceSignInFailure) {
 </script>
 
 <template>
-  <div :class="css.organizationAppScreen">
-    <template v-if="desktop">
+  <div :class="[css.organizationAppScreen, phone && css.organizationAppScreen_phone]">
+    <PhoneTopBar
+      v-if="phone"
+      :title="headlineHidden ? t(l.barTitle) : undefined"
+    >
+      <template #start>
+        <PhoneBackButton
+          :place="t(l.signIn)"
+          @click="back()"
+        />
+      </template>
+    </PhoneTopBar>
+    <template v-else-if="desktop">
       <!-- macOS's window controls sit over the window's corner, with no title bar to move the window by. -->
       <div
         v-if="WINDOW_CONTROLS_OVERLAID"
@@ -260,18 +347,19 @@ function getNotice(value: DeviceSignInFailure) {
       :sign-in-link="otherWaysLink"
     />
 
-    <main :class="css.organizationAppScreen_main">
+    <main
+      ref="scroller"
+      :class="css.organizationAppScreen_main"
+    >
       <div :class="css.organizationAppScreen_column">
         <template v-if="session">
-          <h1 :class="css.organizationAppScreen_headline">
+          <h1
+            ref="headline"
+            :class="css.organizationAppScreen_headline"
+          >
             {{ t(session.clientId === null ? l.signedInOwnHeadline : l.signedInHeadline) }}
           </h1>
-          <p :class="css.organizationAppScreen_lead">
-            <template v-if="session.clientId === null">
-              {{ t(desktop ? l.signedInOwnLeadDesktop : l.signedInOwnLead) }}
-            </template>
-            <template v-else>{{ t(desktop ? l.signedInLeadDesktop : l.signedInLead) }}</template>
-          </p>
+          <p :class="css.organizationAppScreen_lead">{{ t(getSignedInLead(session)) }}</p>
 
           <dl :class="css.organizationAppScreen_session">
             <div :class="css.organizationAppScreen_sessionRow">
@@ -315,6 +403,7 @@ function getNotice(value: DeviceSignInFailure) {
 
         <template v-else>
           <RouterLink
+            v-if="!phone"
             :to="otherWaysLink"
             :class="css.organizationAppScreen_back"
           >
@@ -324,8 +413,13 @@ function getNotice(value: DeviceSignInFailure) {
             />
             {{ t(desktop ? l.back : l.otherWays) }}
           </RouterLink>
-          <h1 :class="css.organizationAppScreen_headline">{{ t(l.headline) }}</h1>
-          <p :class="css.organizationAppScreen_lead">{{ t(desktop ? l.leadDesktop : l.lead) }}</p>
+          <h1
+            ref="headline"
+            :class="css.organizationAppScreen_headline"
+          >
+            {{ t(l.headline) }}
+          </h1>
+          <p :class="css.organizationAppScreen_lead">{{ t(getLead()) }}</p>
 
           <OrganizationAppNotice
             v-if="showRejected"
@@ -333,12 +427,16 @@ function getNotice(value: DeviceSignInFailure) {
             :detail="t(l.rejectedDetail)"
           />
 
-          <div :class="css.organizationAppScreen_steps">
+          <div
+            ref="steps"
+            :class="css.organizationAppScreen_steps"
+          >
             <OrganizationAppStep
               :number="1"
               :title="t(l.appStep)"
               :status="appStepOpen ? 'open' : 'done'"
               :summary="appStepOpen ? undefined : t(l.appStepDone)"
+              :phone="phone"
             >
               <template
                 v-if="!appStepOpen"
@@ -370,7 +468,7 @@ function getNotice(value: DeviceSignInFailure) {
               <OrganizationAppCreateStep
                 v-model:organization="organization"
                 :origin="origin"
-                :desktop="desktop"
+                :app="app"
                 @copy="emit('copy', $event)"
                 @open-url="emit('openUrl', $event)"
                 @enter-client-id="enterClientId()"
@@ -383,6 +481,7 @@ function getNotice(value: DeviceSignInFailure) {
               :status="clientIdStepOpen ? 'open' : 'done'"
               :summary="clientIdStepOpen ? undefined : clientId.trim()"
               :summary-mono="!clientIdStepOpen"
+              :phone="phone"
             >
               <template
                 v-if="!clientIdStepOpen"
@@ -402,6 +501,7 @@ function getNotice(value: DeviceSignInFailure) {
                 v-model:client-id="clientId"
                 :busy="state.kind === 'requesting'"
                 :hint="showRejected ? t(l.lastClientId) : undefined"
+                :phone="phone"
                 @submit="start"
               >
                 <template
@@ -434,11 +534,13 @@ function getNotice(value: DeviceSignInFailure) {
               :title="t(l.codeStep)"
               :status="codeOpen ? 'open' : 'later'"
               :summary="codeOpen ? undefined : t(l.codeStepLater)"
+              :phone="phone"
             >
-              <p :class="css.organizationAppScreen_stepLead">{{ t(desktop ? l.codeLeadDesktop : l.codeLead) }}</p>
+              <p :class="css.organizationAppScreen_stepLead">{{ t(getCodeLead()) }}</p>
               <DeviceCodePanel
                 v-if="state.kind === 'waiting'"
                 :code="state.code"
+                :phone="phone"
                 @open="emit('open')"
                 @cancel="emit('cancel')"
               />
@@ -449,8 +551,9 @@ function getNotice(value: DeviceSignInFailure) {
                 />
                 <div>
                   <Button
-                    variant="light"
-                    size="lg"
+                    :variant="phone ? 'primary' : 'light'"
+                    :size="phone ? 'xl' : 'lg'"
+                    :class="phone && css.organizationAppScreen_wide"
                     :icon="RotateCw"
                     :kbd="keyOf(signIn)"
                     :keyshortcuts="keyOf(signIn)"
@@ -650,5 +753,57 @@ function getNotice(value: DeviceSignInFailure) {
   padding: $spacing-16 $spacing-24;
   font-size: $font-size-xs;
   color: $color-fg-dim;
+}
+
+// The phone (IP13–IP15): the top bar stays while the page scrolls under it, the column at a phone's sizes.
+.organizationAppScreen_phone {
+  height: 100%;
+  min-height: 0;
+
+  .organizationAppScreen_main {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    padding: $spacing-24 $spacing-20 calc(#{$spacing-24} + #{$phone-home-indicator-room});
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .organizationAppScreen_column {
+    gap: $spacing-20;
+    width: auto;
+  }
+
+  .organizationAppScreen_headline {
+    font-size: $font-size-phone-heading;
+    letter-spacing: -0.4px;
+  }
+
+  .organizationAppScreen_lead,
+  .organizationAppScreen_stepLead {
+    font-size: $font-size-xl;
+  }
+
+  .organizationAppScreen_steps {
+    padding-top: $spacing-4;
+  }
+
+  .organizationAppScreen_footnote {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: $font-size-lg;
+  }
+
+  .organizationAppScreen_wide {
+    width: 100%;
+  }
+
+  // "How it works" on a line of its own, 36px tall.
+  .organizationAppScreen_howItWorks {
+    min-height: 36px;
+    margin-left: 0;
+    font-size: $font-size-lg;
+  }
 }
 </style>

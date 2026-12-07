@@ -1,4 +1,4 @@
-<!-- One of the three steps of signing in through an organization's own OAuth App (githq.pen "Own app / Step head"): its number — a check once done, dim while it waits for the steps before it — its title, a summary and an action beside them (Change, Show the steps), and its content below while it is open. -->
+<!-- One of the three steps of signing in through an organization's own OAuth App (githq.pen "Own app / Step head"): its number — a check once done, dim while it waits for the steps before it — its title, a summary and an action beside them (Change, Show the steps), and its content below while it is open. On the phone ("Phone app / Org app / Step head") the summary goes under the title, the action is a finger's height at the right and the content is not indented. -->
 <script lang="ts">
 /** `open`: its content shown; `done`: folded to one line with a check; `later`: dim, waiting for the steps before it. */
 export type OrganizationAppStepStatus = 'done' | 'later' | 'open';
@@ -19,6 +19,8 @@ defineProps<{
   summary?: string;
   /** The summary is a value, set in the code font (a client ID). */
   summaryMono?: boolean;
+  /** In the phone app (IP13–IP15). */
+  phone?: boolean;
 }>();
 
 defineSlots<{
@@ -34,7 +36,7 @@ const titleId = useId();
 
 <template>
   <section
-    :class="[css.organizationAppStep, css[`organizationAppStep_${status}`]]"
+    :class="[css.organizationAppStep, css[`organizationAppStep_${status}`], phone && css.organizationAppStep_phone]"
     :aria-labelledby="titleId"
   >
     <div :class="css.organizationAppStep_head">
@@ -48,23 +50,27 @@ const titleId = useId();
         />
         <template v-else>{{ number }}</template>
       </span>
-      <h2
-        :id="titleId"
-        :class="css.organizationAppStep_title"
-      >
-        {{ title }}
-        <span
-          v-if="status === 'done'"
-          :class="css.organizationAppStep_hidden"
-          >{{ t(l.done) }}</span
+      <div :class="css.organizationAppStep_heading">
+        <h2
+          :id="titleId"
+          :class="css.organizationAppStep_title"
         >
-      </h2>
-      <span
-        v-if="summary"
-        :class="[css.organizationAppStep_summary, summaryMono && css.organizationAppStep_summary_mono]"
-        >{{ summary }}</span
-      >
-      <slot name="action" />
+          {{ title }}
+          <span
+            v-if="status === 'done'"
+            :class="css.organizationAppStep_hidden"
+            >{{ t(l.done) }}</span
+          >
+        </h2>
+        <span
+          v-if="summary"
+          :class="[css.organizationAppStep_summary, summaryMono && css.organizationAppStep_summary_mono]"
+          >{{ summary }}</span
+        >
+      </div>
+      <div :class="css.organizationAppStep_action">
+        <slot name="action" />
+      </div>
     </div>
 
     <div
@@ -90,6 +96,12 @@ const titleId = useId();
   flex-wrap: wrap;
   gap: $spacing-6 $spacing-12;
   align-items: center;
+}
+
+// The title and the summary beside it; under it on the phone.
+.organizationAppStep_heading,
+.organizationAppStep_action {
+  display: contents;
 }
 
 .organizationAppStep_badge {
@@ -151,5 +163,54 @@ const titleId = useId();
   flex-direction: column;
   gap: 18px;
   padding-left: 36px;
+}
+
+// The phone (IP13–IP15): a 24px number, the summary under the title, the action a finger's height at the right.
+.organizationAppStep_phone {
+  gap: $spacing-20;
+  padding-block: $spacing-20;
+
+  .organizationAppStep_head {
+    flex-wrap: nowrap;
+    gap: $spacing-14;
+  }
+
+  .organizationAppStep_badge {
+    width: 24px;
+    height: 24px;
+    margin-right: 0;
+    font-size: $font-size-md;
+  }
+
+  .organizationAppStep_heading {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: $spacing-2;
+    min-width: 0;
+  }
+
+  .organizationAppStep_title {
+    font-size: $font-size-phone-input;
+  }
+
+  .organizationAppStep_summary {
+    font-size: $font-size-lg;
+    overflow-wrap: anywhere;
+  }
+
+  .organizationAppStep_action {
+    display: flex;
+    flex: none;
+
+    > * {
+      min-height: $touch-target-size;
+      font-size: $font-size-xl;
+    }
+  }
+
+  .organizationAppStep_body {
+    padding-left: 0;
+  }
 }
 </style>

@@ -10,3 +10,7 @@ signIn:
   en: Sign in
 refused:
   en: GitHub didn't accept this token.
+uncheckedTitle:
+  en: githq can't reach GitHub.
+uncheckedDetail:
+  en: Check your connection and try again.

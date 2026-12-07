@@ -1,9 +1,11 @@
-<!-- The phone app's sign-in with a pasted token (IP7, IP8), Apple's reviewers' way in (mobile D6): back to Sign in in the phone's top bar, what to paste, the token field in the code font at a size iOS does not zoom into, and Sign in, busy while GitHub is asked. A token GitHub refuses turns the field red with "GitHub didn't accept this token." under it, until the token is edited. -->
+<!-- The phone app's sign-in with a pasted token (IP7, IP8), Apple's reviewers' way in (mobile D6): back to Sign in in the phone's top bar, what to paste, the token field in the code font at a size iOS does not zoom into, and Sign in, busy while GitHub is asked. A token GitHub refuses turns the field red with "GitHub didn't accept this token." under it (IP8); GitHub out of reach — no network, a timeout, its 5xx — keeps the field as it is and puts "githq can't reach GitHub." above Sign in (IP12), the notice the organization app's page shows for it (G27). Either lasts until the token is edited or sent again. -->
 <script lang="ts" setup>
 import Form from '@nzyme/vue-forms/components/Form.vue';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
+import { WifiOff } from 'lucide-vue-next';
 import { watch } from 'vue';
 
+import OrganizationAppNotice from '@/auth/OrganizationAppNotice.vue';
 import { useTokenForm } from '@/auth/useTokenForm.js';
 import Button from '@/components/Button.vue';
 import TextField from '@/components/TextField.vue';
@@ -13,7 +15,10 @@ import PhoneTopBar from '@/shell/PhoneTopBar.vue';
 import * as l from './TokenSignIn.loc.js';
 
 const emit = defineEmits<{
-  /** The token; the form stays busy while a returned promise runs, and says GitHub refused it when it rejects. */
+  /**
+   * The token; the form stays busy while a returned promise runs. It says GitHub refused the token when the promise
+   * rejects, and that GitHub can't be reached when it rejects with a `TokenUncheckedError`.
+   */
   signIn: [token: string];
   /** Back to the sign-in. */
   back: [];
@@ -22,11 +27,11 @@ const emit = defineEmits<{
 const tokenForm = useTokenForm();
 const t = useTranslate();
 
-// Editing the token clears the red.
+// Editing the token clears the red, or the notice.
 watch(
   () => tokenForm.form.value.token,
   () => {
-    tokenForm.refused = false;
+    tokenForm.failure = null;
   },
 );
 </script>
@@ -59,10 +64,16 @@ watch(
           :class="css.tokenSignIn_field"
           :field="tokenForm.token"
           :label="t(l.token)"
-          :errors="tokenForm.refused ? [t(l.refused)] : []"
+          :errors="tokenForm.failure === 'refused' ? [t(l.refused)] : []"
           mono
           autocomplete="off"
           spellcheck="false"
+        />
+        <OrganizationAppNotice
+          v-if="tokenForm.failure === 'unchecked'"
+          :icon="WifiOff"
+          :title="t(l.uncheckedTitle)"
+          :detail="t(l.uncheckedDetail)"
         />
         <Button
           :class="css.tokenSignIn_submit"
@@ -118,23 +129,9 @@ watch(
   gap: $spacing-20;
 }
 
-// The phone's token field ("Phone app / Token field"): 48px tall, its text at the size iOS does not zoom into. Over
-// `FormField`'s look, hence the doubled class; its red and focus borders stay its own.
+// The phone's token field ("Phone app / Token field").
 .tokenSignIn_field.tokenSignIn_field {
-  gap: $spacing-8;
-  font-size: $font-size-md;
-
-  input {
-    height: $spacing-48;
-    padding: 0 $spacing-14;
-    font-size: $font-size-phone-input;
-    background: $color-bg-3;
-    border-radius: $radius-xl;
-  }
-
-  input:not([aria-invalid], :focus-visible) {
-    border-color: $color-border-2;
-  }
+  @include phone-text-field;
 }
 
 .tokenSignIn_submit {

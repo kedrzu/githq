@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { fn } from 'storybook/test';
 
 import { SAMPLE_VIEWER } from '@/testing/sampleViewer.js';
+import { withPhoneLayout } from '@/testing/withPhoneLayout.js';
 
 import OrganizationAppScreen from './OrganizationAppScreen.vue';
 
@@ -83,9 +84,39 @@ export const SignedInThroughGithqApp: Story = {
 };
 
 /** S6: in the desktop app's window, the token going straight to this computer. */
-export const Desktop: Story = { args: { desktop: true, otherWaysLink: '/' } };
+export const Desktop: Story = { args: { app: 'desktop', otherWaysLink: '/' } };
 
 /** S7: the code in the desktop app's window. */
 export const DesktopCodeShown: Story = {
-    args: { desktop: true, otherWaysLink: '/', state: { kind: 'waiting', code: CODE }, clientId: CLIENT_ID },
+    args: { app: 'desktop', otherWaysLink: '/', state: { kind: 'waiting', code: CODE }, clientId: CLIENT_ID },
+};
+
+// The phone app's page, as wide and tall as an iPhone, in the phone layout: the page scrolls under its top bar.
+const phoneDecorators = [
+    () => ({ template: '<div style="width: 390px; height: 844px"><story /></div>' }),
+    withPhoneLayout(true),
+];
+
+/** IP13: in the phone app, the whole page: step 1 with each value's copy button, step 2's field. */
+export const Phone: Story = {
+    args: { app: 'phone', otherWaysLink: '/', organization: 'acme-health' },
+    decorators: phoneDecorators,
+};
+
+/** IP14: the code in the phone app, "Copy code and open GitHub" its main action. */
+export const PhoneCodeShown: Story = {
+    args: { app: 'phone', otherWaysLink: '/', state: { kind: 'waiting', code: CODE }, clientId: CLIENT_ID },
+    decorators: phoneDecorators,
+};
+
+/** IP15: GitHub refused the client ID in the phone app: the notice on step 2. */
+export const PhoneUnknownApp: Story = {
+    args: { app: 'phone', otherWaysLink: '/', state: { kind: 'failed', failure: 'unknownApp' }, clientId: CLIENT_ID },
+    decorators: phoneDecorators,
+};
+
+/** G27 in the phone app: GitHub out of reach before a code was given: the notice on step 2, Continue tries again. */
+export const PhoneOffline: Story = {
+    args: { app: 'phone', otherWaysLink: '/', state: { kind: 'failed', failure: 'offline' }, clientId: CLIENT_ID },
+    decorators: phoneDecorators,
 };

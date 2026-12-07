@@ -11,13 +11,25 @@ export interface TokenFormValue {
     token: string;
 }
 
+/**
+ * Why the last token submitted did not sign in: `refused`, GitHub refused it; `unchecked`, GitHub could not be asked
+ * about it (no network, a timeout, its 5xx), so the token may be fine.
+ */
+export type TokenFormFailure = 'refused' | 'unchecked';
+
+/**
+ * What a `signIn` listener of {@link useTokenForm} rejects with when GitHub could not be asked about the token; any
+ * other rejection means GitHub refused it.
+ */
+export class TokenUncheckedError extends Error {}
+
 /** A form signing in with a pasted GitHub token. */
 export interface TokenFormViewModel {
     readonly form: FormModel<TokenFormValue>;
     /** The token's field, required. */
     readonly token: FormField<string>;
-    /** GitHub refused the last token submitted. Writable: a form may clear it before the next submit (on an edit). */
-    refused: boolean;
+    /** Why the last submit did not sign in. Writable: a form may clear it before the next submit (on an edit). */
+    failure: TokenFormFailure | null;
     /** `Form`'s `@submit`: validates, then emits `signIn` with the trimmed token and waits for it. */
     readonly submit: () => Promise<void>;
 }
@@ -25,7 +37,8 @@ export interface TokenFormViewModel {
 /**
  * The core of a form signing in with a pasted token (the dev-only form, the phone app's token sign-in): its required
  * field, and a submit emitting `signIn` — which the calling component declares — with the trimmed token. The form stays
- * busy while the listener's promise runs; a rejection marks the token refused.
+ * busy while the listener's promise runs; a rejection marks the token refused, or unchecked when it is a
+ * {@link TokenUncheckedError}.
  */
 export function useTokenForm(): TokenFormViewModel {
     const emitAsync = useEmitAsync<{ signIn: [token: string] }>();
@@ -34,12 +47,12 @@ export function useTokenForm(): TokenFormViewModel {
     const fields = useFormFields(form, {
         token: [requiredValidator()],
     });
-    const refused = ref(false);
+    const failure = ref<TokenFormFailure | null>(null);
 
     return reactive<TokenFormViewModel>({
         form,
         token: fields.token,
-        refused,
+        failure,
         submit,
     });
 
@@ -48,11 +61,11 @@ export function useTokenForm(): TokenFormViewModel {
             return;
         }
 
-        refused.value = false;
+        failure.value = null;
         try {
             await emitAsync('signIn', form.value.token.trim());
-        } catch {
-            refused.value = true;
+        } catch (error) {
+            failure.value = error instanceof TokenUncheckedError ? 'unchecked' : 'refused';
         }
     }
 }

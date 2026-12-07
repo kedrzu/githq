@@ -573,6 +573,26 @@ $motion-slide-distance: 4px;
     }
 }
 
+// A phone's text field ("Phone app / Token field": the token sign-in's, the organization app's) over a `TextField`:
+// 48px tall, its text at the size iOS does not zoom into. Over `FormField`'s look, so a component applies it to a doubled
+// class; its red and focus borders stay `FormField`'s.
+@mixin phone-text-field {
+    gap: $spacing-8;
+    font-size: $font-size-md;
+
+    input {
+        height: $spacing-48;
+        padding: 0 $spacing-14;
+        font-size: $font-size-phone-input;
+        background: $color-bg-3;
+        border-radius: $radius-xl;
+    }
+
+    input:not([aria-invalid], :focus-visible) {
+        border-color: $color-border-2;
+    }
+}
+
 // A row's dim detail in a phone's menu at the bottom (`MenuSheet`, mobile D45): at the row's end, read at a phone's size.
 @mixin sheet-row-detail {
     margin-left: auto;

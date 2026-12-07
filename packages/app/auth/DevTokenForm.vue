@@ -33,7 +33,7 @@ const t = useTranslate();
         required
       />
       <p
-        v-if="tokenForm.refused"
+        v-if="tokenForm.failure"
         :class="css.devTokenForm_failed"
         role="alert"
       >

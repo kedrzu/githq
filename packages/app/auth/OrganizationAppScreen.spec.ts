@@ -4,7 +4,8 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './OrganizationAppScreen.stories.js';
 
-const { CodeShown, Desktop, Expired, ExpiringToken, Fresh, UnknownApp } = composeStories(stories);
+const { CodeShown, Desktop, Expired, ExpiringToken, Fresh, Phone, PhoneCodeShown, PhoneUnknownApp, UnknownApp } =
+    composeStories(stories);
 
 const CLIENT_ID = 'Ov23liA7kQ2mX9pR4sTe';
 
@@ -124,4 +125,66 @@ test('Back is a 32px hit area with a focus ring, its arrow where the headline st
     expect(document.activeElement).toBe(back);
     expect(getComputedStyle(back).outlineStyle).toBe('solid');
     expect(getComputedStyle(back).outlineWidth).toBe('2px');
+});
+
+test("on the phone, the page is this iPhone's: back to Sign in in the top bar, none of the web's or the desktop's chrome", async () => {
+    await Phone.run();
+
+    await expect.element(page.getByRole('button', { name: 'Back to Sign in' })).toBeVisible();
+    await expect.element(page.getByText('straight to this iPhone, into its Keychain', { exact: false })).toBeVisible();
+    await expect.element(page.getByRole('link', { name: 'Other ways to sign in' })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('link', { name: 'Back' })).not.toBeInTheDocument();
+    await expect.element(page.getByText('Free and open source')).not.toBeInTheDocument();
+});
+
+test("on the phone, each value to type into GitHub has its own copy button, a finger's size", async () => {
+    const { onCopy } = Phone.args;
+    await Phone.run();
+
+    for (const [label, value] of [
+        ['Application name', 'githq'],
+        ['Homepage URL', 'https://githq.dev'],
+        ['Authorization callback URL', 'http://localhost'],
+    ]) {
+        const copy = page.getByRole('button', { name: `Copy ${label}` });
+        const box = copy.element().getBoundingClientRect();
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        await userEvent.click(copy);
+        expect(onCopy).toHaveBeenLastCalledWith(value);
+    }
+
+    await userEvent.click(page.getByRole('button', { name: 'Copy link' }));
+    expect(onCopy).toHaveBeenLastCalledWith('https://github.com/organizations/acme-health/settings/applications/new');
+});
+
+test("on the phone, Save icon opens githq's icon outside the app", async () => {
+    const { onOpenUrl } = Phone.args;
+    await Phone.run();
+
+    await userEvent.click(page.getByRole('button', { name: 'Save icon' }));
+    expect(onOpenUrl).toHaveBeenCalledWith('https://githq.dev/icon-512.png');
+});
+
+test('on the phone, "Copy code and open GitHub" is the code\'s main action, Cancel abandons it; no key hints', async () => {
+    const { onOpen, onCancel } = PhoneCodeShown.args;
+    await PhoneCodeShown.run();
+
+    await expect.element(page.getByText('Waiting for GitHub…')).toBeVisible();
+    const open = page.getByRole('button', { name: 'Copy code and open GitHub' });
+    await expect.element(open).not.toHaveTextContent('↵');
+    await userEvent.click(open);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(page.getByRole('button', { name: 'Cancel' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+});
+
+test('on the phone, GitHub refusing the client ID is explained on step 2; Show the steps opens step 1', async () => {
+    await PhoneUnknownApp.run();
+
+    const clientIdStep = page.getByRole('region', { name: 'Client ID' });
+    await expect.element(clientIdStep).toHaveTextContent("GitHub didn't accept this client ID.");
+    await userEvent.click(clientIdStep.getByRole('button', { name: 'Show the steps' }));
+    await expect.element(page.getByRole('region', { name: "Your organization's app", exact: true })).toBeVisible();
 });

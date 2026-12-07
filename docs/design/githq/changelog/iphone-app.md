@@ -137,11 +137,11 @@ Decisions taken in this round:
 - [ ] Phone app · Sign in and Updates (`isC5Q`): header description (`GtEsZ`) gains a sentence on the organization's
   app; the frame grows 2592 px taller (to 6988), nothing outside it moved.
 
-- [ ] Apple's reviewers' way in (`fZ3L2`): title (`rfTsy`) "IP7–IP8" → "IP7–IP8, IP12"; new
+- [x] Apple's reviewers' way in (`fZ3L2`): title (`rfTsy`) "IP7–IP8" → "IP7–IP8, IP12"; new
   `IP12 · The token couldn't be checked` (`v4u3Eu`, slot `Yd5yp`) after IP8: IP8's layout with the plain
   `Phone app / Token field` and the notice (`yZURk`) above Sign in.
 
-- [ ] Your organization's app on the iPhone (`mdsuT`): new section between the reviewers' and Settings · Updates, with
+- [x] Your organization's app on the iPhone (`mdsuT`): new section between the reviewers' and Settings · Updates, with
   `IP13 · Your organization's app` (`uu1K6`, slot `lBYJq`), drawn whole (2156 px);
   `IP14 · Your organization's app · code shown` (`gvumf`, slot `r9zT4`);
   `IP15 · Your organization's app · GitHub doesn't accept the client ID` (`WMpqE`, slot `P0Rkkz`).
@@ -149,29 +149,29 @@ Decisions taken in this round:
 - [ ] Components · Mobile → Phone app (`o6RyE`): new part `Organization's app` (`kaTSt`) after Updates, three columns;
   the group stays within the frame's widest row and its height, so `App · Mobile` did not grow.
 
-- [ ] Phone app / Org app / Intro (`vnRAJ`): new. "Sign in through your organization's app" at 26 px and the lead ending
+- [x] Phone app / Org app / Intro (`vnRAJ`): new. "Sign in through your organization's app" at 26 px and the lead ending
   "your token goes from GitHub straight to this iPhone, into its Keychain."
 
-- [ ] Phone app / Org app / Footnote (`Z4eK7`): new. "Your organization can revoke access at any time by deleting the
+- [x] Phone app / Org app / Footnote (`Z4eK7`): new. "Your organization can revoke access at any time by deleting the
   app." with a 36 px "How it works ↗" link below it.
 
-- [ ] Phone app / Org app / Value row (`rXwZL`): new. Label above a 15 px mono value, an optional note, and a 44 px copy
+- [x] Phone app / Org app / Value row (`rXwZL`): new. Label above a 15 px mono value, an optional note, and a 44 px copy
   button.
 
-- [ ] Phone app / Org app / Step head (`vlv9D`): new. A 24 px number (or check), the title with an optional summary
+- [x] Phone app / Org app / Step head (`vlv9D`): new. A 24 px number (or check), the title with an optional summary
   below it, and an optional 44 px tall action on the right.
 
-- [ ] Phone app / Org app / Step · folded (`J7qunW`): new. A step head on one line under a top border; variants
+- [x] Phone app / Org app / Step · folded (`J7qunW`): new. A step head on one line under a top border; variants
   `Phone app / Org app / Step 1 · done` (`XBopS`, "Created once, by an owner", Show the steps),
   `Step 2 · done` (`iGTEq`, the client ID, Change), `Step 3 · later` (`cxjQU`, "to enter on GitHub", dim).
 
-- [ ] Phone app / Org app / Client ID field (`y052K1`): new, a `Phone app / Token field` labelled Client ID with the
+- [x] Phone app / Org app / Client ID field (`y052K1`): new, a `Phone app / Token field` labelled Client ID with the
   "Ov23li…" placeholder and the hint "Not the client secret: githq never asks for it."
 
-- [ ] Phone app / Org app / Step 2 · open (`OuPtf`): new. Head, where to find the client ID, the field, a hidden notice
+- [x] Phone app / Org app / Step 2 · open (`OuPtf`): new. Head, where to find the client ID, the field, a hidden notice
   and Continue; variant `· not accepted` (`Y07uz`): the client ID filled and the notice "GitHub didn't accept this
   client ID." with Show the steps.
 
-- [ ] Phone app / Org app / Step 3 · code (`dklKT`): new. Head, "Enter it at github.com/login/device…", a hidden
+- [x] Phone app / Org app / Step 3 · code (`dklKT`): new. Head, "Enter it at github.com/login/device…", a hidden
   notice, the code at 38 px mono, Copy code and open GitHub, "Waiting for GitHub… · the code works for 15 minutes",
   Cancel.
