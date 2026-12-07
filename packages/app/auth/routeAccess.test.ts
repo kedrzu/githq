@@ -270,3 +270,11 @@ function route(
     const path = fullPath.split('?')[0] ?? fullPath;
     return { path, fullPath, query, meta: auth ? { auth, firstSignIn } : {} };
 }
+
+test("the phone's token sign-in opens while a failed sign-in is still explained, so its link under the banner works", () => {
+    expect(resolveRouteAccess(route('/auth/token', 'signedOut'), TOKEN_REJECTED, 'native')).toBeUndefined();
+    expect(resolveRouteAccess(route('/auth/token', 'signedOut'), SIGNED_IN, 'native')).toEqual({
+        path: '/',
+        query: {},
+    });
+});

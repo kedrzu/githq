@@ -135,9 +135,12 @@ export function resolveRouteAccess(
         case 'signedIn':
             return resolveAppAccess(to, session, platform);
         case 'signedOut':
-            return session.signedIn
-                ? { path: HOME_PATH, query: pickSignInReturnQuery(to.query) }
-                : resolveSignedOutFailure(to, session, platform);
+            if (session.signedIn) {
+                return { path: HOME_PATH, query: pickSignInReturnQuery(to.query) };
+            }
+            // Another way in than the one that failed: the token sign-in (IP7) opens with a failure still explained,
+            // or its link under the banner would bring the user back to the banner (mobile D6).
+            return to.path === TOKEN_SIGN_IN_PATH ? undefined : resolveSignedOutFailure(to, session, platform);
         default:
             return undefined;
     }
