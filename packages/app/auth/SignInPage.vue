@@ -1,11 +1,10 @@
 <!-- `/login` on the web, for signed-out visitors only (`meta.auth: 'signedOut'`): the Sign in page (G32–G35) in the landing page's top bar — the sign-in's column (`SignInColumn`) with the organization apps remembered in this browser (`OrganizationApps`). "Sign in with GitHub" leaves for GitHub's consent screen and comes back to `/auth/callback`, then to `next` (or GitHub's `return_to`, see `readSignInReturnPath`); a remembered app's row and "Sign in with your organization's app" open the organization-app page, keeping where to go. After a failure (`failed`, see `readSignInFailure`) the notice under the top bar says what went wrong (G33). Under `nuxt dev` and in the local build also the sign-in with a pasted token. Once signed in — here, or in another tab — the session plugin (`plugins/sessionPlugin.client.ts`) opens the page again, and the guard sends the user on home. -->
 <script lang="ts" setup>
-import { omitProps } from '@nzyme/utils/omitProps.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { useSeoMeta } from 'nuxt/app';
 import { computed, defineAsyncComponent } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 
 import LandingNav from '@/landing/LandingNav.vue';
 
@@ -21,6 +20,7 @@ import {
 import SignInBanner from './SignInBanner.vue';
 import SignInColumn from './SignInColumn.vue';
 import * as l from './SignInPage.loc.js';
+import { useDismissSignInFailure } from './useDismissSignInFailure.js';
 
 // The development sign-in exists under `nuxt dev` and in the local build (`__LOCAL_BUILD__`) only. The
 // production build replaces both with `false`, which drops this import and the form's whole chunk —
@@ -31,8 +31,8 @@ const DevTokenForm =
 const auth = useService(AuthStore);
 const organizationApps = useService(OrganizationApps);
 const route = useRoute();
-const router = useRouter();
 const t = useTranslate();
+const dismissFailure = useDismissSignInFailure();
 
 const returnQuery = computed(() => pickSignInReturnQuery(route.query));
 const failure = computed(() => readSignInFailure(route.query.failed));
@@ -50,11 +50,6 @@ async function signInWithToken(token: string) {
   if (!result.ok) {
     throw new Error(`Sign-in with a token failed: ${result.failure}`);
   }
-}
-
-async function dismissFailure() {
-  auth.dismissFailure();
-  await router.replace({ query: omitProps(route.query, ['failed']) });
 }
 </script>
 
