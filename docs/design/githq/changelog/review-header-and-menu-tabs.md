@@ -189,11 +189,13 @@ Nodes:
     `Review / Header`. Round 4 made it a bordered segmented group and deleted `Squares`.
   - `Review / Stack place · compact` (`kAjoD`), new: a button, 24 px high, radius 6, 1 px `$border`, padding 0 4 0 8,
     gap 6: `layers` 13 `$fg-2`, "1 of 6" (`$font` 12 medium `$fg`), `Kbd / icon + key` ⌘J. Opens the menu on Stack.
-  - `Review / Stack place · compact, hovered` (`pXysH`), new instance: fill `$bg-3`.
+    Deleted in round 6 (a window over the stack replaced it).
+  - `Review / Stack place · compact, hovered` (`pXysH`), new instance: fill `$bg-3`. Deleted in round 6.
   - `Review / Header` (`r704w`): `Stack place` (`H6yItd`) renamed `Stack place slot`; its children are now instances of
-    `Review / Stack place` (`MEQM7`) and `Review / Stack place · compact` (`HuzWs`, hidden). Round 2's hidden `Place`
-    text (`J394sN`) deleted.
-  - `Review / Header · compact place` (`dSA09`), new instance of `r704w`: `MEQM7` hidden, `HuzWs` shown.
+    `Review / Stack place` (`MEQM7`) and `Review / Stack place · compact` (`HuzWs`, hidden; deleted in round 6). Round
+    2's hidden `Place` text (`J394sN`) deleted.
+  - `Review / Header · compact place` (`dSA09`), new instance of `r704w`: `MEQM7` hidden, `HuzWs` shown. Deleted in
+    round 6.
   - `Review / Header · place as text` (`irZgp`): deleted (only CR171 used it).
 - [ ] Components · Command menu (`B7AwZ`):
   - `Command / Item result` (`F0DiHJ`): new hidden slots, nothing that uses it changes: `Before` (`tn3lK`, `$font` 13.5
@@ -217,12 +219,11 @@ Nodes:
     - CR170 (`DmyWZ`, screen `AtID9`): "CR170 · Variant A · The stack's squares after the title (recommended)" →
       "CR170 · The stack's squares after the title", caption rewritten.
     - CR172 (`b8H1c`, screen `j5WGC0`): "CR172 · Variant A · A long title in a 1280 px window" → "CR172 · A long title
-      in a 1280 px window · the place collapses"; header → `Review / Header · compact place` (`tvUmv`), the whole
-      title "Flat log payloads, log lint rules and call-site rewrites across the API and the workers"; caption
-      rewritten.
+      in a 1280 px window · the place collapses"; the whole title "Flat log payloads, log lint rules and call-site
+      rewrites across the API and the workers"; caption rewritten. (Its header became round 6's window form.)
     - CR179 (`jUOsF`, screen `PJFHi`), new, a copy of CR172 at 1024 px: "CR179 · A long title in a 1024 px window ·
       the title is cut"; the title cut "Flat log payloads, log lint rules and call-site rewr…", the stack name "[DEV-516]
-      Remove patient-linkable identifiers from produc…".
+      Remove patient-linkable identifiers from produc…". (Its header became round 6's window form.)
   - CR168 (`B0Lpg`), CR169 (`XM5up`), CR177 (`lPtl8`): the stack rows are `Command / Item result · stack` instances,
     #728 the selected one; CR169's matches "Tele"/"tele" in `$accent`, #730's through `Before`. CR168's caption
     rewritten.
@@ -328,26 +329,93 @@ Nodes:
       `$purple`).
   - `Review / Stack place · state icons` (`IAYlg`), new instance of `W8CeDn` with `Segments` replaced (`iL9iG`): 1
     merged, 2 current, 3 running, 4 draft with the dot, 5 failing, 6 the base (waiting).
-  - `Review / Stack place · state numbers` (`v0cpwq`), new instance of `W8CeDn` with `Segments` replaced (`cwHmM`):
+  - `Review / Stack place · state numbers` (`v0cpwq`, renamed `· state colours` in round 6), new instance of `W8CeDn` with `Segments` replaced (`cwHmM`):
     round 4's segments, numbers `$purple`, `$green` (current), `$amber`, `$fg-2` (draft, dot), `$red`, `$fg-2`.
-  - `Review / Stack place · compact` (`kAjoD`): new hidden `Attention` (`Xv5h6`, gap 4) between `Place` and ⌘J: hidden
-    `Separator` (`O6I9p`, "·" `$fg-3`), `Icon` (`PdEXh`, lucide `circle-x` 12 `$red`), `Label` (`Xeib6`, "1 failing",
-    `$font` 12 medium `$red`). Hidden, so nothing that uses it changes.
-  - `Review / Stack place · compact, failing` (`hTyxV`), new instance: "2 of 6", `Attention` shown.
-  - `Review / Stack place · compact, failing as text` (`U7AhVQ`), new instance: "2 of 6", `Attention` and `Separator`
-    shown, `Icon` hidden.
-  - `Review / Header · compact place` (`dSA09`): `HuzWs` enabled re-set (it resolved hidden).
-- [ ] App · Code review (`CEDLB`): new `Variants · State in the stack segments` (`J1o3aG`, amber) after `Leq0U`, rows
-  `Variant A` (`D7BoSW`) and `Variant B` (`V3S75X`); every screen a copy of CR170, CR172 or CR179 cropped to 240 px,
-  its header on #728:
-  - CR182 (`I2yHBR`, screen `bL25i`) · Variant A · State icons, the full place (recommended): `IAYlg`.
-  - CR183 (`s3V2o`, screen `S3BT9h`) · Variant A · State icons, collapsed in a 1280 px window: `hTyxV`.
-  - CR184 (`K6WQn`, screen `aQf9U`) · Variant A · State icons, collapsed in a 1024 px window: `hTyxV`.
-  - CR185 (`Zn6Vc`, screen `Y0toi`) · Variant B · State in the numbers' colour, the full place: `v0cpwq`.
-  - CR186 (`mq6FY`, screen `CfH6w`) · Variant B · State in the numbers' colour, the full place still fits in a 1280
-    px window: `v0cpwq`.
-  - CR187 (`zIrbO`, screen `fRH8K`) · Variant B · State in the numbers' colour, collapsed in a 1024 px window:
-    `U7AhVQ`.
-  - Group note (`A79HjE`): the open question names CR182–CR187.
+- [ ] App · Code review (`CEDLB`): new `Variants · State in the stack segments` (`J1o3aG`, amber) with CR182–CR187 —
+  deleted in round 6 with its screens, superseded by `Variants · Bordered stack segments`. Group note (`A79HjE`)
+  rewritten in round 6.
 - [ ] Layout: `CEDLB` grew 837 px; the 25 top-level frames from the menus row down moved down 1126 px, which also
   restores the 1200 px between the rows (it had shrunk to 911).
+
+## Round 6 · agent brief
+
+Asked (`.context/review-header-tabs-brief-6.md`): each number in a light border of its own again, as round 2's squares,
+inside the place's outer border, with a new amber question (the number in its state's colour with a tinted border, or a
+state icon in a neutral square), replacing round 5's question; and the compact "2 of 6 · 1 failing" replaced by a
+window of the stack around the current pull request, with edge markers for what lies past each edge and a red dot on an
+edge that hides failing checks. Changed: the base segment became a bordered square, five new segment components, two
+edge components, six new place components, seven new screens (CR188–CR194) in a new amber frame and two new rows,
+CR172 and CR179 redrawn in the window form, the compact place and its header retired, round 5's frame deleted, the
+frames from the menus row down moved.
+
+Where it departs from the brief, and why:
+
+- The bordered square is the base `Review / Stack segment`, not a variant: both variants have it, so the plain place
+  every other screen uses (CR160, CR170, …) has the borders too, neutral until the owner picks how state shows.
+- Current square (Variant A): its state border stays, plus the `$bg-3` fill, a semibold number and the 2 px `$accent`
+  bar laid over its bottom edge. A stronger border was not chosen: next to coloured borders it reads as one more state.
+- Tints: merged `#AB7DF84D` (30 %), passed `#3FB95040` (25 %, the quietest), current passed `#3FB95059` (35 %),
+  running `#D299224D` (30 %), failing `#F8514999` (60 %); draft and waiting keep the neutral `$border`.
+- The amber dot is drawn: an edge that hides your draft with a pending review carries it, and red wins when the same
+  edge also hides failing checks (CR172 amber, CR190 red over #730's amber, CR193 amber left and red right).
+- The window never hides a single pull request behind an edge: "‹ +1" (33 px) is wider than the square it would hide
+  (24 px). So the six-pull-request stack on #728 (second) steps from three straight to "1 2 +4 ›" (CR191) and never
+  shows the current one alone; the brief's "‹ +1 2 +4 ›" is not drawn. The ten-pull-request stack does reach the
+  current one alone (CR194).
+- The rule for fitting: the place keeps at least 24 px before the stepper, or it steps down; every window screen's
+  title is chosen so the next larger window would break that.
+- CR172's long title at 1280 px leaves room for #699 alone ("1 +5 ›"; a window of two would leave 1 px), so CR172
+  shows a window of one and CR179 at 1024 px cuts the title further ("…call-site…").
+- The ten-pull-request stack is its own, "[DEV-540] Rotate telemetry ids across the API, the workers and the docs", the
+  review on #815, fifth: 1 merged, 2 a draft with your pending review, 3, 4 ready, 5 current, 6 ready, 7 running, 8
+  waiting, 9 failing, 10 waiting.
+- Widths, Variant A: 206 px for six, 302 for ten; windows 177 (three of six), 153 (two of six), 220 (three of ten),
+  172 (one of ten), 129 (one of six, plain). Variant B: 289 for six.
+- One variant screen each (the whole place at 1440 px); the window screens use Variant A, the recommended one.
+
+Nodes:
+
+- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+  - `Review / Stack segment` (`EcPxn`): 22 × 20 borderless → 20 × 20 with a 1 px `$border` stroke; `Draft` (`s9uDaz`)
+    6 px at 15, 2 → 5 px at 13, 3; `Marker` (`T0Y00X`) at 6, 17 → 5, 18 (over the bottom edge).
+  - `Review / Stack place` (`W8CeDn`): `Segments` (`bt11Y`) gap 2 → 4.
+  - `Review / Stack segment · with icon` (`Sb0mC`): new 1 px `$border` stroke (Variant B's neutral squares).
+  - `Review / Stack place · state icons` (`IAYlg`): `Segments` (`iL9iG`) gap 2 → 4.
+  - New row `Stack segments · state colours` (`I0SqA`) after `havKo`, instances of `EcPxn` with the number in the
+    state's colour and a tinted stroke: `· merged` (`Ec3YC`, `$purple`), `· passed` (`aExq3`, `$green`), `· running`
+    (`NH4OC`, `$amber`), `· failing` (`BE8le`, `$red`); `· current, passed` (`JiBGe`), instance of `pGU1s`, `$green`.
+  - New row `Stack edges` (`oqFT6`): `Review / Stack edge · before` (`Z0zZut`): 20 px high, radius 4, padding 0 3 0 1,
+    gap 1; `Before` (`zNYUx`, lucide `chevron-left` 12 `$fg-3`), `Count` (`SEUvW`, gap 1: `Hidden` `nXQvE` "+2" `$font`
+    12 `$fg-2`, hidden `Dot` `RQ3cW` 5 px `$red`, top-aligned), hidden `After` (`PQ9th`, `chevron-right`).
+    `Review / Stack edge · after` (`FpIRU`), instance: padding 0 1 0 3, `Before` hidden, `After` shown, "+3".
+  - `Review / Stack place · state numbers` (`v0cpwq`) renamed `Review / Stack place · state colours`; its `Segments`
+    replaced (`CrOdO`, gap 4): merged, current passed, running, draft with the dot, failing, waiting.
+  - New instances of `W8CeDn` with `Segments` replaced: `· state colours, ten` (`efbP9`), `· window of 3` (`p8lV2y`:
+    1 2 3 "+3 ›" red), `· window of 2` (`LuNQw`: 1 2 "+4 ›" red), `· ten, window of 3` (`EOkbz`: "‹ +3" amber, 4 5 6,
+    "+4 ›" red), `· ten, window of 1` (`v0VhA`: "‹ +4" amber, 5, "+5 ›" red), `· window of 1, plain` (`b1ZVF`: plain
+    current 1, "+5 ›" amber).
+  - Deleted: `Review / Stack place · compact` (`kAjoD`), `· compact, hovered` (`pXysH`), `· compact, failing`
+    (`hTyxV`), `· compact, failing as text` (`U7AhVQ`), `Review / Header · compact place` (`dSA09`), and the hidden
+    `Stack place · compact` (`HuzWs`) in `Review / Header`'s `Stack place slot`.
+- [ ] App · Code review (`CEDLB`):
+  - `Variants · State in the stack segments` (`J1o3aG`) deleted with CR182–CR187.
+  - New `Variants · Bordered stack segments` (`ngoTe`, amber) after `Leq0U`, rows `Variant A` (`JolvV`) and
+    `Variant B` (`eyUhj`), copies of CR182 cropped to 240 px, header on #728:
+    - CR188 (`rtd9V`, screen `K90so`) · Variant A · Coloured numbers, tinted borders (recommended): `v0cpwq`.
+    - CR189 (`qJPNc`, screen `s9MbcH`) · Variant B · State icons, neutral borders: `IAYlg`.
+  - New `Row of screens · A window over a stack of six` (`C6LQMQ`):
+    - CR190 (`HH5VQ`, screen `WNqlr`, 1280) · Six pull requests in a 1280 px window · a window of three: `p8lV2y`.
+    - CR191 (`c1yoPX`, screen `PtiVc`, 1024) · Six pull requests in a 1024 px window · the narrowest window: `LuNQw`.
+  - New `Row of screens · A window over a stack of ten` (`nFuPg`), header on #815:
+    - CR192 (`M5jT85`, screen `UMfrf`, 1440) · Ten pull requests in a wide window · the whole stack: `efbP9`.
+    - CR193 (`I4ZHn`, screen `z4L1jN`, 1280) · Ten pull requests in a 1280 px window · a window of three: `EOkbz`.
+    - CR194 (`UfkJX`, screen `BjtB5`, 1024) · Ten pull requests in a 1024 px window · the current one alone, then the
+      title is cut: `v0VhA`.
+  - CR172 (`b8H1c`, screen `j5WGC0`): renamed "… · the place collapses" → "… · a window of one"; header `tvUmv` →
+    `T1iCt` (`Review / Header`, place `b1ZVF`); caption `iDaLF` rewritten.
+  - CR179 (`jUOsF`, screen `PJFHi`): header `u5SG2` → `FXvGw` (`Review / Header`, place `b1ZVF`), title cut "Flat log
+    payloads, log lint rules and call-site…"; caption `NdvYw` rewritten.
+  - CR170 caption (`C4pSio`) and the group note (`A79HjE`): bordered squares, the window, the open question on
+    CR188–CR189.
+- [ ] Layout: `CEDLB` grew 786 px; the 25 top-level frames from the menus row down moved down 786 px (1200 px between
+  the rows again).
