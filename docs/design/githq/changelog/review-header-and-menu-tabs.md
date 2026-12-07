@@ -40,24 +40,14 @@ Nodes:
 
 - [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
   - `Review / Header` (`r704w`), new: 58 px, two lines in `$font`. Line 1 (12, `$fg-2`): Repository, a chevron, and
-    `Stack button` (`jlGsA`: layers, the stack's name, "1 of 6" in `$fg-dim`, `Kbd / icon + key` ⌘J; radius 5,
-    padding 2 6). Line 2 (14, medium): State icon, Number in `$fg-dim`, Title in `$fg`. Then a spacer and copies of
+    `Stack button` (`jlGsA`: layers and the stack's name; radius 5, padding 2 6). Line 2 (14, medium): State icon,
+    Number in `$fg-dim`, Title in `$fg`, then the stack's place (round 2). Then a spacer and copies of
     `Review / Toolbar`'s stepper, divider, View options, Panels and Open on GitHub (that toolbar has no component for
     them).
   - `Review / Header · stack hovered` (`XcS6b`), instance: the stack button in `$bg-3`, its name in `$fg`. Not used
     on a screen yet.
   - `Review / Header · outside a stack` (`rh7Uj`), instance: chevron and stack button hidden, #702 "Show the clinic's
     opening hours on the booking page", stepper `3 / 12`.
-  - `Review / Header · one line` (`ywNs8`), new (Variant B): 48 px, everything `$font` 13; state, repository `$fg-3`,
-    `Stack chip` (`A5VSrr`: 1 px `$border`, radius 6, layers, name, "1/6", ⌘J), number `$fg-dim`, title `$fg`.
-- [ ] Components · Code review (`crvke`), Chrome parts › Left column parts (`c9jmMT`):
-  - `Review / Stack row` (`e5Bf7w`), new: the rows of `Review / Stack` as a component (24 px, radius 5, state 12 px,
-    `$mono` 11 number, title `$fg-2` 12 in a clipped one-line box, hidden amber `Draft` dot).
-  - `Review / Stack row · current` (`W7jspv`), instance: `$sel`, title `$fg`.
-  - `Review / Stack · without its name` (`DPNlB`), new (Variant A): head `layers`, "Stack" (`$fg-2` 12 medium), "1 of
-    6" (`$mono` 11.5 `$fg-dim`), ⌘J, following each other; six row instances.
-  - `Review / Stack strip · without its name` (`BZB0M`), new: layers, six `Stack bar / Place` squares (1 current
-    green, 2 amber, 3–6 grey), "1 of 6", ⌘J.
 - [ ] Components · Command menu (`B7AwZ`):
   - Parts · Tabs (`l4wmG`): `Command / Tab` (`h5xRa`: radius 14, padding 4 6 4 10, gap 8, label `$font` 12.5
     `$fg-2`, a `Kbd / icon + key`), `Command / Tab · selected` (`dYwo0`, instance: `$bg-3`, label `$fg` medium) and
@@ -71,17 +61,11 @@ Nodes:
   `Hint Close`. Hidden, so nothing that uses the footer changes.
 - [ ] App · Code review (`CEDLB`): new group "Header and stack tabs" (`aYhkJ`) at its end. Every screen is a copy of
   CR47 (`TOHX8`) with its toolbar and stack replaced; the diff, the file list and the conversation are CR47's.
-  - Variants · The review's header (`DvQM3`, amber):
-    - CR160 (`AfiCV`, screen `pJE1o`) Variant A, recommended: `Review / Header`, the stack as `DPNlB`.
-    - CR161 (`cfw3E`, screen `mm2rr`) Variant B: `Review / Header · one line`.
-    - CR162 (`iqWfE`, screen `wz0oF`) Variant A outside a stack: `Review / Header · outside a stack`, no stack
-      section.
-  - Variants · The stack in the left column (`UTeri`, amber), each on Variant A's header:
-    - CR163 (`UhsFc`, screen `OFfLZ`) Variant A, recommended: `Review / Stack · without its name`.
-    - CR164 (`ovcsK`, screen `ocVsc`) Variant A scrolled: `Review / Stack strip · without its name` over CR48's
-      scrolled file list.
-    - CR165 (`zd7Ww`, screen `aGYb2`) Variant B: no stack section, the column starts with Files.
-  - Row `hIoTg`, the menu over CR160 (scrim `#05060899`, 680 px card at 380, 96), chip `healed#699`, tabs under the
+  - Row `vCIHU` (round 2; was the amber frames `DvQM3` and `UTeri`):
+    - CR160 (`AfiCV`, screen `pJE1o`): `Review / Header`, no stack section in the left column.
+    - CR162 (`iqWfE`, screen `wz0oF`) outside a stack: `Review / Header · outside a stack`, no stack section.
+    - CR165 (`AULW3`, screen `tOhYp`): no stack in the left column, the column starts with Files.
+  - Row `hIoTg`, the menu over CR160 with no stack in the left column (scrim `#05060899`, 680 px card at 380, 96), chip `healed#699`, tabs under the
     input row:
     - CR166 (`MmE4j`, screen `Rua3b`) ⌘K, All: CR148's rows for #699, Go to file without its chevron, the new "Go to
       a pull request of the stack ⌘J" row; footer as ⌘K's plus Switch tab.
@@ -98,3 +82,87 @@ Nodes:
 Not done: CR29's key sheet (`GOlGu`) doesn't list ⌘J, and code review's D16 and D25 and githq's D36/D42 aren't amended:
 both wait for the owner's picks. The new header leaves `Review / Toolbar` (`Tt0Pa`) and `Review / Stack` (`d1GzBA`)
 as they were; once a variant is picked, the screens that use them move over.
+
+## Round 2 · agent brief
+
+Asked (`.context/review-header-tabs-brief-2.md`): the owner picked the two-line header; the place ("1 of 6") moves
+from the stack on line 1 to after the pull request's title on line 2; the stack leaves the left column, its place
+shown in the header instead (a new amber question: squares or text); round 1's left-column variants go; the menu's
+tabs had too little contrast and didn't read as tabs (a new amber question with three ways to draw them). Changed: the
+header component, one new header variant, six new tab components, nine new screens (CR170–CR178), the round-1
+screens on the new header with no stack in the left column, and the frames from the menus row down moved again.
+
+Where it departs from the brief, and why:
+
+- The stepper's "1 / 6" is hidden on a stack's header: the place now follows the title in the same header, so it
+  said the same thing twice. K and J stay. Outside a stack it still shows the position in the list (3 / 12).
+- Variant A shows no "1/6" before the squares: each square carries its number and the open one has the full outline and
+  the mark under it, so a count would repeat it.
+- The squares' tints follow the stack bar: #699 green (checks passing, open), #728 amber (checks running), the rest
+  grey (waiting for their base); #730 carries the amber draft dot (`Stack bar / Place · soft, draft`).
+- Variant B's "1 of 6" takes line 1's style (`$font` 12, `$fg-dim`), so the header keeps two type styles.
+- CR172's title is cut by hand with "…" where it leaves 24 px before the stepper; the canvas has no ellipsis.
+- CR165 was deleted with its round-1 frame by mistake and redrawn from CR160 (identical once the stack left the left
+  column): new ids `AULW3` / `tOhYp`.
+- The tab question has a Variant C (underlined tabs on the separator). Variant A is recommended: its selected tab has a
+  `$fg-3` outline at 3.3:1 against the card's `$bg-2`, a `$bg-3` fill and a `$fg` label (14.8:1), and the boxed tab
+  holds its key chip as one unit, like the app's buttons. Variant B reuses the repository view's segmented group as
+  asked, but its current segment differs from the card only by a `$bg-3` fill (1.1:1), round 1's weakness again. C
+  reads most plainly as tabs (a 2 px `$accent` line, 5.5:1) but puts a second accent "selected" mark next to the
+  selected row's accent outline.
+- `Review / Stack row` and `Review / Stack row · current` were deleted with `Review / Stack · without its name`: they
+  were its rows and nothing else used them.
+
+Nodes:
+
+- [ ] Components · Code review (`crvke`), Chrome parts › Bars (`RM6JQ`):
+  - `Review / Header` (`r704w`): Line 1's stack button loses "1 of 6" and ⌘J (layers and the name remain). Line 2 gains
+    `Stack place` (`H6yItd`: gap 10, 6 px left padding) after the title: `Squares` (`XK15P`, gap 6, six stack-bar
+    places: `Stack bar / Place · soft, current` for #699, `· soft` amber for #728, grey for the rest, `· soft, draft`
+    grey for #730), a hidden `Place` text "1 of 6" (`J394sN`, `$font` 12 `$fg-dim`) and `Kbd ⌘J` (`t93AW`). The
+    stepper's `Position` (`ItzlF`) hidden.
+  - `Review / Header · outside a stack` (`rh7Uj`): `Stack place` hidden, `Position` shown ("3 / 12").
+  - `Review / Header · place as text` (`irZgp`), new instance of `r704w`: `Squares` hidden, `Place` shown.
+  - `Review / Header · one line` (`ywNs8`): deleted.
+- [ ] Components · Code review (`crvke`), Chrome parts › Left column parts (`c9jmMT`): `Review / Stack · without its
+  name` (`DPNlB`), `Review / Stack strip · without its name` (`BZB0M`), `Review / Stack row` (`e5Bf7w`) and
+  `Review / Stack row · current` (`W7jspv`) deleted.
+- [ ] Components · Command menu (`B7AwZ`), three new parts frames after Parts · Tabs:
+  - Parts · Tabs, outlined (`dBsJe`): `Command / Tab · outlined` (`yB8PM`: radius 6, 1 px `$border`, padding 4 5 4 10,
+    gap 8, label `$font` 12.5 `$fg-2`, a `Kbd / icon + key`), `Command / Tab · outlined, selected` (`Z3D3g`,
+    instance: stroke `$fg-3`, fill `$bg-3`, label `$fg` medium), `Command / Tabs · outlined` (`ad4rf`: 680 px, padding
+    8 12, gap 6, 1 px `$border` under it).
+  - Parts · Tabs, segmented (`X0Yoar`): `Command / Tabs · segmented` (`NGobc`: 680 px, padding 8 10, 1 px `$border`
+    under it) holding a `Tabs / group` whose slot has `Tab / segment · current` All and `Tab / segment` Files and
+    Stack, each with a `Kbd / icon + key` in place of the count; the group's fourth tab hidden.
+  - Parts · Tabs, underlined (`a545A3`): `Command / Tab · underlined` (`ztLOA`: padding 10 2, gap 8, a 2 px bottom
+    stroke transparent, label `$font` 12.5 `$fg-2`, a `Kbd / icon + key`), `Command / Tab · underlined, selected`
+    (`LN4IB`, instance: stroke `$accent`, label `$fg` medium), `Command / Tabs · underlined` (`F7Iu6`: 680 px, padding
+    0 14, gap 20, 1 px `$border` under it).
+- [ ] App · Code review (`CEDLB`):
+  - Variants · The review's header (`DvQM3`) deleted; CR161 (`cfw3E`) deleted; CR160 and CR162 moved to the new row
+    `vCIHU` and renamed: "CR160 · Variant A · Two-line header (recommended)" → "CR160 · Two-line header", "CR162 ·
+    Variant A · Outside a stack" → "CR162 · Outside a stack", captions rewritten.
+  - Variants · The stack in the left column (`UTeri`) deleted with CR163 (`UhsFc`) and CR164 (`ovcsK`); CR165 ·
+    Variant B · No stack in the left column redrawn in `vCIHU` as "CR165 · No stack in the left column" (`AULW3`,
+    screen `tOhYp`).
+  - CR160, CR166, CR167, CR168, CR169: the left column's stack (`DPNlB` instances) removed, the file list takes the
+    column; their headers follow `Review / Header`.
+  - Group note (`A79HjE`) rewritten for the settled header and the open questions.
+  - Variants · The stack's place in the header (`AmMOk`, amber), new, after `vCIHU`, screens copied from CR160:
+    - CR170 (`DmyWZ`, screen `AtID9`) Variant A, recommended: `Review / Header`, squares and ⌘J after the title.
+    - CR171 (`HAV9I`, screen `fCggk`) Variant B: `Review / Header · place as text`, "1 of 6" and ⌘J.
+    - CR172 (`b8H1c`, screen `j5WGC0`) Variant A at 1280 px: the title overridden to a long one cut with "…".
+  - Variants · Tabs in the command menu (`H37Jj1`, amber), new, at the end; one row per variant, each with copies of
+    CR168 (Stack) and CR167 (Files) whose `Command / Tabs` is replaced:
+    - Row `T8Nx0v`: CR173 (`D9miLd`, screen `bvdAC`) and CR174 (`ovQ9w`, screen `Vi2wB`), Variant A, recommended:
+      `Command / Tabs · outlined`.
+    - Row `r3JRH`: CR175 (`QI7cp`, screen `WJ4YX`) and CR176 (`pJ7TO`, screen `pgWfA`), Variant B:
+      `Command / Tabs · segmented`.
+    - Row `V5Ac24`: CR177 (`EGWvV`, screen `lPtl8`) and CR178 (`u4zCM`, screen `j6NoS`), Variant C:
+      `Command / Tabs · underlined`.
+- [ ] Layout: `CEDLB` grew 3123 px more; the 25 top-level frames from the menus row down moved down 3123 px.
+
+Not done: SP94 shows an opened pull request, not a review, so it has no review header and stays as it was. The
+round-1 screens CR166–CR169 keep round 1's `Command / Tabs` until the tab question is settled. A tooltip on a square is
+not drawn (the browser's own, as SP83).
