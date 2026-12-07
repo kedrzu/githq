@@ -271073,7 +271073,7 @@
                               "content": "Use title prefixes as stack names"
                             },
                             "SScER": {
-                              "content": "When this is off, a stack takes the title of the issue it closes, or of its first pull request, and every pull request shows its full title."
+                              "content": "A stack is named once, by the start its pull requests' titles share, and each pull request shows only the rest of its title, so its rows say what each step does instead of repeating the same name."
                             }
                           }
                         },
@@ -271131,7 +271131,7 @@
                       "name": "Stack titles / Settings · off",
                       "descendants": {
                         "ak2r4/SScER": {
-                          "content": "When this is off, a stack takes the title of the issue it closes, or of its first pull request, and every pull request shows its full title."
+                          "content": "A stack is named once, by the start its pull requests' titles share, and each pull request shows only the rest of its title, so its rows say what each step does instead of repeating the same name."
                         },
                         "ak2r4/dBU9c": {
                           "id": "AhOsJ",
@@ -538692,7 +538692,7 @@
                                       "content": "Use title prefixes as stack names"
                                     },
                                     "Kb3zO": {
-                                      "content": "When this is off, a stack takes the title of the issue it closes, or of its first pull request, and every pull request shows its full title."
+                                      "content": "A stack is named once, by the start its pull requests' titles share, and each pull request shows only the rest of its title, so its rows say what each step does instead of repeating the same name."
                                     }
                                   }
                                 },

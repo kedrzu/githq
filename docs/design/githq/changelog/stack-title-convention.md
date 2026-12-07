@@ -68,3 +68,13 @@ sits right under the switch.
 - [ ] T37, T38: the block's text (`nWg89`); T38 (`g6OnSl`) custom-separators preview; captions updated.
 - [ ] MB278 (`op7t8`): intro, switch, Preview header (`E5Fpo`) and instance (`KwRVC`) under the switch, separators
   note (`XFfy6`) below; MB279 (`I8NY5`): "Same as in Settings" description; captions updated.
+
+## Round 3 · owner feedback, agent brief
+
+Asked (`.context/stack-title-convention-brief-3.md`): describe the switch by what it does when on and what it gains,
+not by what happens when off. The owner accepted the preview as drawn in round 2.
+
+- [ ] Stack titles / Settings (`AQZaW`) switch card description (`ak2r4/SScER`), the same in `· off` (`DnXgA`), and
+  MB278's switch row (`rkY47/Kb3zO`): "When this is off, …" → "A stack is named once, by the start its pull requests'
+  titles share, and each pull request shows only the rest of its title, so its rows say what each step does instead
+  of repeating the same name."
