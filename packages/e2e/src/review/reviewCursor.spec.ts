@@ -195,6 +195,9 @@ test('a single ↓ moves the cursor exactly one stop, also right after a hold th
     page,
     github,
 }) => {
+    // The page's clock, so the hold's timing is the test's, not how fast the machine renders a move (#410).
+    await page.clock.install();
+
     // Every line changed: each row is a stop, the next stop the next line.
     const review = await openCursor(page, github, [LONG_FILE]);
     await review.pointAt(review.code('const line5 = 5; // changed'));
@@ -205,13 +208,17 @@ test('a single ↓ moves the cursor exactly one stop, also right after a hold th
     await page.waitForTimeout(200);
     expect(await getCursorLine(review)).toBe(6);
 
-    // Held for longer than the speed-up waits: the repeats move more than a stop each.
+    // Held for longer than the speed-up waits: the repeats move more than a stop each. The clock stands still between
+    // them, as a slow render longer than the gap that ends a hold would otherwise break it up into presses.
+    // A second ahead, since `pauseAt` cannot go back and the page's time runs on while the call travels.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
     for (let repeat = 0; repeat < 12; repeat++) {
         await page.keyboard.down('ArrowDown');
-        await page.waitForTimeout(60);
+        await page.clock.runFor(60);
     }
 
     await expect.poll(() => getCursorLine(review)).toBeGreaterThan(6 + 12);
+    await page.clock.resume();
 
     // ⌘Tab away while held: the key's release goes elsewhere, and the next press is a press, not the hold going on.
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
