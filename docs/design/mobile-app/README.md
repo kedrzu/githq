@@ -75,20 +75,6 @@ phone skips that version and gets the fix with the next one.
 The versions are the desktop's: an iPhone only accepts three numbers as a version, so the desktop's
 `0.3.0-dev.214` becomes version `0.3.0`, build `214`.
 
-## What gets built first
-
-Every screen is drawn in `githq.pen` and accepted before it is built, so the drawing comes first: the phone's
-sign-in while the sheet is open and when it fails, the reviewer's token link, and what Settings · Updates shows on a
-phone, where there is a version and a changelog but no stream to choose and no update to install.
-
-Then each step is something the owner can try:
-
-1. **githq on the owner's iPhone.** The phone build, the iOS project, the sign-in sheet, the token in the Keychain
-   and the reviewer's token link, installed from Xcode. Before it, the owner adds the phone's return address to
-   githq's OAuth Apps on GitHub.
-2. **Every merge on the iPhone.** CI sends each Development build to TestFlight.
-3. **In the App Store.** The demo account, the first submission, and Stable releases going to the App Store.
-
 ## Left for later
 
 - Android: the same app and the same build for phones; its token store needs a little Kotlin at start-up.
