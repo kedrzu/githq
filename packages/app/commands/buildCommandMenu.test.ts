@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'bun:test';
+import { FileText } from 'lucide-vue-next';
 
 import { sampleIssue } from '@/testing/sampleItems.js';
 
@@ -96,6 +97,26 @@ test('a search is offered as an action, but its answers are not looked through o
     expect(found('search rep')).toEqual(['app.searchRepositories']);
     expect(options).not.toHaveBeenCalled();
     expect(search).not.toHaveBeenCalled();
+});
+
+test("a tab's action is found as a row, but its options are not looked through from the top level", () => {
+    const options = mock(() => ({
+        options: [{ value: 'src/sync/engine.ts', label: 'engine.ts', pick: () => undefined }],
+    }));
+    const files: Command = {
+        id: 'review.goToFile',
+        title: 'Go to file',
+        section: 'view',
+        options,
+        tab: { title: 'Files', icon: FileText },
+    };
+
+    const found = (query: string) =>
+        ids(buildCommandMenu({ query, commands: [files], subject: null, repository: null, navigation: NOTHING }));
+
+    expect(found('engine')).toEqual([]);
+    expect(found('go to file')).toEqual(['review.goToFile']);
+    expect(options).not.toHaveBeenCalled();
 });
 
 test('E4: options are found from two letters on, at most 3 per action, the best first', () => {

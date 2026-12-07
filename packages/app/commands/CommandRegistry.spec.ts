@@ -1,6 +1,7 @@
 import { LanguageContext } from '@nzyme/i18n/LanguageContext.js';
 import { Translator } from '@nzyme/i18n/Translator.js';
 import { createContainer } from '@nzyme/vue-ioc/createContainer.js';
+import { FileText } from 'lucide-vue-next';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
@@ -156,6 +157,36 @@ test("D15: with the menu open a screen's Mod key closes it and runs, one with a 
     expect(ran).toEqual(['list:Mod+F']);
     expect(registry.menu).not.toBeNull();
     sheet.remove();
+});
+
+test("the tabs: one per definition, the panel's over the review's, by priority; `openTab` opens the menu on the winner's", () => {
+    const icon = FileText;
+    const files = defineAppCommand({ id: 'files', title: () => 'Files', key: 'Mod+P', places: ['review', 'item'] });
+    const stack = defineAppCommand({
+        id: 'stack',
+        title: () => 'Stack',
+        key: 'Mod+J',
+        places: ['review'],
+        priority: 1,
+    });
+    const hidden = defineAppCommand({ id: 'hidden', title: () => 'Hidden', key: 'Mod+H', places: ['review'] });
+    const plain = defineAppCommand({ id: 'plain', title: () => 'Plain', key: 'Mod+L', places: ['review'] });
+    const options = () => ({ options: [] });
+    const registry = register([
+        bindCommand(files, { place: 'review', section: 'view', options, tab: { title: 'Files', icon } }, t),
+        bindCommand(stack, { section: 'view', options, tab: { title: 'Stack', icon } }, t),
+        bindCommand(files, { place: 'item', section: 'item', options, tab: { title: 'Files', icon } }, t),
+        bindCommand(hidden, { section: 'view', options, when: () => false, tab: { title: 'Hidden', icon } }, t),
+        bindCommand(plain, { section: 'view', options }, t),
+    ]);
+
+    expect(registry.tabs.map(tab => tab.id)).toEqual(['review.stack', 'item.files']);
+
+    registry.openTab(files);
+    expect(registry.menu?.commandId).toBe('item.files');
+    registry.closeMenu();
+    registry.openTab(plain);
+    expect(registry.menu).toBeNull();
 });
 
 /** The registry of a fresh container, with these commands registered for the test. */

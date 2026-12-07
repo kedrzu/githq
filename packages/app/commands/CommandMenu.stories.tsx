@@ -6,7 +6,17 @@ import { useService } from '@nzyme/vue-ioc/useService.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import type { LucideIcon } from 'lucide-vue-next';
-import { CircleDot, Eye, GitCommitHorizontal, GitPullRequest, Link, Play, Workflow } from 'lucide-vue-next';
+import {
+    CircleDot,
+    Eye,
+    FileText,
+    GitCommitHorizontal,
+    GitPullRequest,
+    Layers,
+    Link,
+    Play,
+    Workflow,
+} from 'lucide-vue-next';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { defineComponent, ref } from 'vue';
 import type { PropType } from 'vue';
@@ -171,6 +181,16 @@ const REVIEW_FILES: readonly ReviewFile[] = [
     reviewFile('src/sync/index.ts', 'MODIFIED', 'UNVIEWED'),
 ];
 
+/** A stack of pull requests for the Stack tab, in stack order: `healed#728` is the one opened. */
+const STACK: readonly { readonly reference: string; readonly title: string }[] = [
+    { reference: 'healed#699', title: 'Flat log payloads, log lint rules and call-site rewrites' },
+    { reference: 'healed#728', title: 'Telemetry id engine and its docs' },
+    { reference: 'healed#729', title: 'telemetry_id column and insert helpers' },
+    { reference: 'healed#730', title: 'Sentry user identified by telemetry id' },
+    { reference: 'healed#731', title: 'Key templates and ids inside logged errors' },
+    { reference: 'healed#732', title: 'Describe secrets as they are stored today, with examples' },
+];
+
 /** What GitHub's search answers in E8. */
 const FOUND_REPOSITORIES: RepositoryBrowseSearchQuery = {
     search: {
@@ -233,6 +253,8 @@ const Harness = defineComponent({
         recent: { type: Boolean, default: false },
         /** A review's Go to file (⌘P) over {@link REVIEW_FILES}, all listed or 3 of 7 arrived; what it reveals is in `asked`. */
         reviewFiles: { type: String as PropType<'listed' | 'arriving' | null>, default: null },
+        /** A review's Files (⌘P) and Stack (⌘J) as the menu's tabs; Stack starts on the pull request opened. */
+        tabs: { type: Boolean, default: false },
     },
     setup(props) {
         // The open item keeps what the user chose in their settings, which are kept in the local copy.
@@ -260,6 +282,10 @@ const Harness = defineComponent({
 
         if (props.repositoryWorkflows) {
             useCommands(() => createRepositoryWorkflowCommands(say, t));
+        }
+
+        if (props.tabs) {
+            useCommands(() => createTabCommands(say, t));
         }
 
         if (props.reviewFiles !== null) {
@@ -379,6 +405,7 @@ const Harness = defineComponent({
                     repository={props.repository}
                     navigation={navigation}
                     request={registry.menu}
+                    tabs={registry.tabs}
                     onNavigate={navigate}
                 />
             </div>
@@ -648,6 +675,21 @@ export const PhoneFoundItems: Story = {
     decorators: [withPhoneLayout(true)],
 };
 
+/** A review's tabs under the field: All (⌘K) selected, then Files (⌘P) and Stack (⌘J); "Tab Switch tab" in the footer. */
+export const Tabs: Story = { args: { tabs: true } };
+
+/** The Stack tab: the stack's pull requests, the one opened highlighted; the tab's crumb not drawn. */
+export const TabsOnStack: Story = { args: { tabs: true, startCommandId: 'review.storyStack' } };
+
+/** The tabs on a phone: right over the field, a finger's height, no keys. */
+export const PhoneTabs: Story = { args: { tabs: true }, decorators: [withPhoneLayout(true)] };
+
+/** The Stack tab on a phone. */
+export const PhoneTabsOnStack: Story = {
+    args: { tabs: true, startCommandId: 'review.storyStack' },
+    decorators: [withPhoneLayout(true)],
+};
+
 /** E13, E15: nothing typed — "Recent" before "Go to": a project, an issue, a repository and a pull request opened lately. */
 export const Recent: Story = { args: { subject: 'none', recent: true } };
 
@@ -905,6 +947,54 @@ function createLevelCommands(say: (text: string) => void, t: Translator): BoundC
                         { value: 'ada', label: 'Ada', pick: () => say('Ada') },
                         { value: 'grace', label: 'Grace', pick: () => say('Grace') },
                     ],
+                }),
+            },
+            t,
+        ),
+    ];
+}
+
+/** A review's Files (⌘P) and Stack (⌘J), pickers shown as the menu's tabs; picking says what was picked. */
+function createTabCommands(say: (text: string) => void, t: Translator): BoundCommand[] {
+    return [
+        bindCommand(
+            defineAppCommand({ id: 'storyFiles', title: () => 'Go to file', key: 'Mod+P', places: ['review'] }),
+            {
+                section: 'view',
+                icon: FileText,
+                tab: { title: 'Files', icon: FileText },
+                options: () => ({
+                    placeholder: 'Find a file…',
+                    options: REVIEW_FILES.map(file => ({
+                        value: file.path,
+                        label: file.path,
+                        pick: () => say(`Revealed ${file.path}`),
+                    })),
+                }),
+            },
+            t,
+        ),
+        bindCommand(
+            defineAppCommand({
+                id: 'storyStack',
+                title: () => 'Go to a pull request in the stack',
+                key: 'Mod+J',
+                places: ['review'],
+            }),
+            {
+                section: 'view',
+                icon: Layers,
+                tab: { title: 'Stack', icon: Layers },
+                options: () => ({
+                    placeholder: 'Find a pull request in the stack…',
+                    highlighted: 'healed#728',
+                    options: STACK.map(pull => ({
+                        value: pull.reference,
+                        label: pull.title,
+                        detail: pull.reference,
+                        icon: GitPullRequest,
+                        pick: () => say(`Opened ${pull.reference}`),
+                    })),
                 }),
             },
             t,

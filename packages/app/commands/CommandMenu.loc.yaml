@@ -50,3 +50,7 @@ changed:
   en: changed on this device
 external:
   en: opens on github.com
+all:
+  en: All
+switchTab:
+  en: Switch tab

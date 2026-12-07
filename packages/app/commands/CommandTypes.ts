@@ -176,7 +176,7 @@ export interface Command extends CommandMarks {
      */
     readonly unavailable?: string;
     /**
-     * The id of one of its `children` to go straight into (the repository a screen is in, W36): Enter, Tab or → open that
+     * The id of one of its `children` to go straight into (the repository a screen is in, W36): Enter or → open that
      * child's level, and a step back from there shows the others.
      */
     readonly start?: string;
@@ -202,8 +202,14 @@ export interface Command extends CommandMarks {
      * in, ⌘K opening the menu) that a held key must not take again and again.
      */
     readonly once?: true;
-    /** Its second step (a picker's options): the menu opens it on Enter, Tab or →; typing finds its options. */
+    /** Its second step (a picker's options): the menu opens it on Enter or →; typing finds its options. */
     readonly options?: () => CommandOptions;
+    /**
+     * Its picker is a tab of the command menu (beside "All", under the field), only with `options`: Tab and ⇧Tab cycle
+     * the tabs, its key switches to it, and the menu's top neither looks through its options nor enters it, but switches.
+     * Of several places binding one definition, the one whose key wins has the tab (`CommandRegistry.tabs`).
+     */
+    readonly tab?: CommandTab;
     /** Called as its submenu or level is shown, coming back to it too: what it offers may still have to be read. */
     readonly prepare?: () => void;
     /**
@@ -237,11 +243,18 @@ export interface Command extends CommandMarks {
     /** The rows found when the text does not name it; leaving it out means `children`. */
     readonly foundAlone?: () => readonly Command[];
     /**
-     * Its last step, a form in place of the list (W37): Enter, Tab or → open it. Asked again with what has been entered as
+     * Its last step, a form in place of the list (W37): Enter or → open it. Asked again with what has been entered as
      * that changes, so the fields may follow it (a ref decides a workflow's inputs). What was entered stays with the
      * menu's step while it is open — a field taken away and given back, or the form left and opened again, keeps it.
      */
     readonly form?: (values: CommandFormValues) => CommandForm;
+}
+
+/** How a {@link Command}'s tab in the command menu is drawn: its icon, then its title, then its key. */
+export interface CommandTab {
+    /** Shorter than the command's title ("Files" for "Go to file"). */
+    readonly title: string;
+    readonly icon: LucideIcon;
 }
 
 /**
@@ -374,6 +387,8 @@ export interface CommandOptions {
     readonly message?: string;
     /** Quiet text at the footer's end: where the options come from. */
     readonly hint?: string;
+    /** The `value` of the option highlighted as its submenu or tab is entered with nothing typed (the place shown). */
+    readonly highlighted?: string;
 }
 
 /** One thing a submenu offers. */

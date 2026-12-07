@@ -32,6 +32,9 @@ const {
     PhonePartsOfProject,
     PhoneStatusInTwoProjects,
     PhoneTyping,
+    Tabs,
+    TabsOnStack,
+    PhoneTabs,
 } = composeStories(stories);
 
 /** The texts a line draws marked, in order. */
@@ -55,7 +58,7 @@ test("E1/E2: Enter opens an action's submenu — both projects' status — and p
     await userEvent.keyboard('{Backspace}');
 
     await userEvent.keyboard('set stat');
-    await userEvent.keyboard('{Tab}');
+    await userEvent.keyboard('{ArrowRight}');
     const statuses = page.getByRole('listbox', { name: 'Set status' });
     await expect.element(statuses.getByRole('group', { name: 'Platform Q4' })).toBeInTheDocument();
     await expect.element(statuses.getByRole('group', { name: 'Bug triage' })).toBeInTheDocument();
@@ -313,7 +316,7 @@ test('E5: a found option marks its value, not the action leading it; a submenu m
     expect(getMarks(found)).toEqual(['In', 'rev']);
 
     await userEvent.clear(page.getByRole('textbox', { name: 'Type a command or search…' }));
-    await userEvent.keyboard('set stat{Tab}rev');
+    await userEvent.keyboard('set stat{ArrowRight}rev');
     const statuses = page.getByRole('listbox', { name: 'Set status' });
     const option = statuses
         .getByRole('group', { name: 'Platform Q4' })
@@ -483,7 +486,7 @@ test('CR146, CR147: nothing found names what was typed; while files arrive, thos
 test("another action's submenu still filters what it offers", async () => {
     await OnOpenItem.run();
 
-    await userEvent.keyboard('set stat{Tab}zzzz');
+    await userEvent.keyboard('set stat{ArrowRight}zzzz');
     await expect.element(page.getByText('Nothing matches')).toBeInTheDocument();
     await expect.element(page.getByRole('option', { name: 'In review' })).not.toBeInTheDocument();
 });
@@ -591,7 +594,7 @@ test('stepping back to the top brings back the text typed and the row picked amo
     await userEvent.keyboard('set{ArrowDown}{ArrowDown}');
     await expect.element(page.getByRole('option').nth(2)).toHaveAttribute('data-highlighted');
     const picked = page.getByRole('option').nth(2).element().textContent;
-    await userEvent.keyboard('{Tab}');
+    await userEvent.keyboard('{ArrowRight}');
     await expect.element(page.getByRole('listbox', { name: 'Command menu' })).not.toBeInTheDocument();
 
     await userEvent.keyboard('{ArrowLeft}');
@@ -981,4 +984,114 @@ test("on a phone a picker's field finds only its values, under the way back and 
     await userEvent.click(page.getByRole('button', { name: 'Back' }));
     await expect.element(page.getByRole('textbox', { name: 'Do or find…' })).toBeInTheDocument();
     await expect.element(page.getByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+});
+
+test('Tab and ⇧Tab cycle All, Files and Stack round, keeping the text; a menu without tabs has no Tab', async () => {
+    await Tabs.run();
+    const field = page.getByRole('dialog', { name: 'Command menu' }).getByRole('textbox');
+    const all = page.getByRole('tab', { name: 'All' });
+    const files = page.getByRole('tab', { name: 'Files' });
+    const stack = page.getByRole('tab', { name: 'Stack' });
+
+    await expect.element(all).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('read{Tab}');
+    await expect.element(files).toHaveAttribute('aria-selected', 'true');
+    await expect
+        .element(page.getByRole('listbox', { name: 'Go to file' }).getByRole('option').first())
+        .toHaveTextContent('README.md');
+    await expect.element(field).toHaveValue('read');
+    await userEvent.keyboard('{Tab}');
+    await expect.element(stack).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{Tab}');
+    await expect.element(all).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    await expect.element(stack).toHaveAttribute('aria-selected', 'true');
+    await expect.element(field).toHaveValue('read');
+
+    // No tabs: Tab enters nothing and leaves the focus in the field.
+    await OnOpenItem.run();
+    await userEvent.keyboard('label{Tab}');
+    await expect.element(page.getByRole('listbox', { name: 'Command menu' })).toBeInTheDocument();
+    await expect.element(page.getByRole('textbox')).toHaveFocus();
+    await expect.element(page.getByRole('tablist')).not.toBeInTheDocument();
+});
+
+test('inside a level the tabs are gone and Tab does nothing; stepping back brings them', async () => {
+    await Tabs.run();
+    const labels = page.getByRole('listbox', { name: 'Add or remove labels' });
+
+    await userEvent.keyboard('label{ArrowRight}');
+    await expect.element(labels).toBeInTheDocument();
+    await expect.element(page.getByRole('tablist')).not.toBeInTheDocument();
+    await userEvent.keyboard('bu{Tab}');
+    await expect.element(labels).toBeInTheDocument();
+    await expect.element(page.getByRole('textbox')).toHaveValue('bu');
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    await expect.element(page.getByRole('textbox')).toHaveValue('label');
+});
+
+test("a tab's key switches to it, from inside a level too, and closes the menu on its tab; ⌘K from a tab goes to All", async () => {
+    await Tabs.run();
+    const dialog = page.getByRole('dialog', { name: 'Command menu' });
+    const stack = page.getByRole('tab', { name: 'Stack' });
+
+    await userEvent.keyboard('label{ArrowRight}');
+    await userEvent.keyboard('{ControlOrMeta>}j{/ControlOrMeta}');
+    await expect.element(stack).toHaveAttribute('aria-selected', 'true');
+    // The tab names its level: no crumb of it beside the chip.
+    await expect
+        .element(dialog.getByText('Go to a pull request in the stack', { exact: true }))
+        .not.toBeInTheDocument();
+    await userEvent.keyboard('{ControlOrMeta>}j{/ControlOrMeta}');
+    await expect.element(dialog).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{ControlOrMeta>}p{/ControlOrMeta}');
+    await expect.element(page.getByRole('tab', { name: 'Files' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
+    await expect.element(page.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
+    await expect.element(dialog).not.toBeInTheDocument();
+});
+
+test('a tab starts on its highlighted option; ← in its empty field goes to All, and Esc on a tab closes the menu', async () => {
+    await runWithPointerAway(TabsOnStack);
+    const dialog = page.getByRole('dialog', { name: 'Command menu' });
+
+    await expect
+        .element(page.getByRole('option', { name: /Telemetry id engine and its docs/u }))
+        .toHaveAttribute('data-highlighted');
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(page.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.keyboard('{Tab}');
+    await expect.element(page.getByRole('tab', { name: 'Files' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{Escape}');
+    await expect.element(dialog).not.toBeInTheDocument();
+});
+
+test("picking a tab's line at the top switches to it with the field empty; ← brings the top back as it was", async () => {
+    await Tabs.run();
+    const field = page.getByRole('dialog', { name: 'Command menu' }).getByRole('textbox');
+
+    await userEvent.keyboard('in the stack');
+    await userEvent.click(page.getByRole('option', { name: /Go to a pull request in the stack/u }));
+    await expect.element(page.getByRole('tab', { name: 'Stack' })).toHaveAttribute('aria-selected', 'true');
+    await expect.element(field).toHaveValue('');
+    await expect.element(field).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(page.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    await expect.element(field).toHaveValue('in the stack');
+});
+
+test('on a phone the tabs sit right over the field, under the rows', async () => {
+    await PhoneTabs.run();
+
+    const tabs = page.getByRole('tablist').element().getBoundingClientRect();
+    const field = page.getByRole('textbox', { name: 'Do or find…' }).element().getBoundingClientRect();
+    const rows = page.getByRole('listbox', { name: 'Command menu' }).element().getBoundingClientRect();
+    expect(tabs.top).toBeGreaterThanOrEqual(rows.bottom);
+    expect(field.top).toBeGreaterThanOrEqual(tabs.bottom);
 });

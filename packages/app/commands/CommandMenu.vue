@@ -1,4 +1,4 @@
-<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and Tab or → enter what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), to it as it was left — the text, the row, the scroll; at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. ⌘K closes it at the top and starts it over from a level. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, or closes it when it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
+<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and → enters what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), to it as it was left — the text, the row, the scroll; at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. ⌘K closes it at the top and starts it over from a level or a tab. Where the screen offers pickers as tabs (`tabs`: a review's Files ⌘P and Stack ⌘J), a row of tabs sits under the field — "All" (the menu's top, ⌘K), then each, with its icon and key — at the top and on a tab, not inside a level: Tab and ⇧Tab cycle them keeping the text typed (Tab does nothing else, in a level or with no tabs; a form keeps its own Tab), a tab's key switches to it — from inside a level too — and closes the menu when it is the tab shown, picking a tab's line at the top switches to it with the field empty (← comes back to the top as it was), ← or ⌫ in an empty field on a tab goes to "All", and Esc on a tab closes the menu; a tab is its action's picker, its crumb not drawn, and the top does not look through its options. A picker may start on one of its options (`highlighted`, the place shown) when entered with nothing typed. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, or closes it when it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows, the tabs (a finger's height, right over the field) or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
 <script lang="ts">
 /** The most options a submenu draws: one may offer every item of the local copy; typing finds the rest. */
 export const SUBMENU_LIMIT = 100;
@@ -61,8 +61,12 @@ import CommandForm from './CommandForm.vue';
 import * as l from './CommandMenu.loc.js';
 import CommandMenuItem from './CommandMenuItem.vue';
 import type { CommandMenuRequest } from './CommandRegistry.js';
+import CommandTabs from './CommandTabs.vue';
+import type { CommandMenuTab } from './CommandTabs.vue';
 import type { Command, CommandFormValues, CommandMarks, CommandOption, CommandSubject } from './CommandTypes.js';
+import { commandMenu } from './definitions/index.js';
 import type { CommandMenuMatch } from './findMenuRows.js';
+import { keyOf } from './keyOf.js';
 import type { NavigationData, NavigationPlace, NavigationResult } from './searchNavigation.js';
 
 const props = withDefaults(
@@ -81,8 +85,13 @@ const props = withDefaults(
      * open moves it to that action's level, the top for none, or closes it when that level is shown (commands D15).
      */
     request?: CommandMenuRequest | null;
+    /**
+     * The actions whose pickers are tabs after "All" (`CommandRegistry.tabs`); none, no tabs. A request for one of them
+     * switches to its tab.
+     */
+    tabs?: readonly Command[];
   }>(),
-  { subject: null, repository: null, request: null },
+  { subject: null, repository: null, request: null, tabs: () => [] },
 );
 
 const emit = defineEmits<{
@@ -129,7 +138,7 @@ interface Row extends FilterListRow {
   readonly match?: CommandMenuMatch | null;
   /** Enter. */
   activate(): void;
-  /** Tab or →, on a line with a submenu. */
+  /** →, on a line with a submenu. */
   enter?: () => void;
 }
 
@@ -170,6 +179,20 @@ const steps = computed(() =>
 );
 /** The level shown; `null` at the top. */
 const step = computed(() => steps.value.at(-1) ?? null);
+/** The tab shown: its action's level, entered from nowhere else; `null` at the top ("All") and in any other level. */
+const tab = computed(() => {
+  const [id, ...deeper] = path.value;
+  return deeper.length === 0 ? (props.tabs.find(candidate => candidate.id === id) ?? null) : null;
+});
+/** The tabs are there at the top and on a tab, not inside a level, where the field's keys are the level's. */
+const tabsShown = computed(() => props.tabs.length > 0 && (path.value.length === 0 || tab.value !== null));
+/** "All", then the tabs. */
+const menuTabs = computed((): CommandMenuTab[] => [
+  { id: null, title: t(l.all), icon: Search, keys: keyOf(commandMenu) },
+  ...props.tabs.flatMap(command => (command.tab ? [{ id: command.id, ...command.tab, keys: command.key }] : [])),
+]);
+/** A level entered, not a tab: the way back is shown and steps back. */
+const level = computed(() => (tab.value ? null : step.value));
 /** What the chip names: the subject, else the repository; nothing inside a place or a repository, which it is not about. */
 const chip = computed(() => {
   if (steps.value[0]?.command === null) {
@@ -202,6 +225,11 @@ const crumbs = computed((): CommandCrumb[] => {
   }
 
   for (const [index, crumb] of steps.value.entries()) {
+    // The tab names its own level.
+    if (index === 0 && tab.value) {
+      continue;
+    }
+
     const label = withoutEllipsis(crumb.title);
     // A level named already — the repository in the chip that "Run workflow" starts in (W36) — is not named again.
     if (shown.some(candidate => candidate.label === label)) {
@@ -290,8 +318,11 @@ const message = computed(() => {
   return options?.message ?? levelMessage ?? (options?.loading ? t(l.loading) : t(l.noMatch));
 });
 const hints = computed((): FilterListHint[] => {
+  // On a tab, Esc closes the menu and ← is only "All" again; Tab is there wherever the tabs are.
+  const switching: FilterListHint[] = tabsShown.value ? [{ keys: 'Tab', label: t(l.switchTab) }] : [];
   const leaving: FilterListHint[] = [
-    { keys: 'ArrowLeft', label: t(l.back) },
+    ...(level.value ? [{ keys: 'ArrowLeft', label: t(l.back) }] : []),
+    ...switching,
     { keys: 'Escape', label: t(l.close) },
   ];
   if (submenu.value) {
@@ -317,7 +348,7 @@ const hints = computed((): FilterListHint[] => {
     shown.push({ keys: 'Backspace', label: t(l.removeContext) });
   }
 
-  return shown;
+  return [...shown, ...switching];
 });
 
 watch(
@@ -330,8 +361,9 @@ watch(
   { immediate: true },
 );
 
-// ⌘K or an action's key pressed while open (commands D15): the key of the level shown closes the menu, the way it
-// opened it; ⌘K below the top starts the menu over, and an action's key enters its level.
+// ⌘K or an action's key pressed while open (commands D15): the key of the level or tab shown closes the menu, the way it
+// opened it; ⌘K below the top — on a tab too — starts the menu over, a tab's key switches to its tab, from inside a
+// level too, and any other action's key enters its level.
 watch(
   () => props.request,
   (request, before) => {
@@ -344,6 +376,12 @@ watch(
       open.value = false;
     } else if (start === null) {
       startAt(null);
+    } else if (props.tabs.some(candidate => candidate.id === start)) {
+      // Text typed inside a level (a picker's) is about that level, not the tab; at "All" or a tab it carries over.
+      if (!tabsShown.value) {
+        query.value = '';
+      }
+      switchTab(start);
     } else {
       enterLevel([start]);
     }
@@ -413,6 +451,21 @@ function toRow(entry: CommandMenuEntry): Row {
           match: entry.match,
           disabled: true,
           activate: () => {},
+        };
+      }
+
+      // A tab's line is no level to walk into: picking it switches to the tab, from which ← comes back here.
+      if (entry.ancestors.length === 0 && props.tabs.some(candidate => candidate.id === command.id)) {
+        return {
+          value: entry.id,
+          icon: command.icon ?? Zap,
+          title: command.title,
+          detail: command.detail,
+          keys: command.key,
+          marks: command,
+          hint: command.hint,
+          match: entry.match,
+          activate: () => chooseTab(command.id),
         };
       }
 
@@ -614,6 +667,7 @@ function startAt(commandId: string | null) {
   pendingView.value = null;
   // Straight into an action's level: the top was never shown, so there is nothing of it to come back to.
   path.value = commandId ? [commandId] : [];
+  pendingView.value = readStartView();
 }
 
 function enterLevel(target: readonly string[]) {
@@ -625,6 +679,38 @@ function enterLevel(target: readonly string[]) {
   leftLevels.value = [...leftLevels.value, left];
   path.value = target;
   query.value = '';
+  pendingView.value = readStartView();
+}
+
+/** To a tab (`null`: "All"), with the text typed kept: no level is left for it, so ← goes to "All" fresh. */
+function switchTab(id: string | null) {
+  leftLevels.value = [];
+  path.value = id === null ? [] : [id];
+  pendingView.value = query.value === '' ? readStartView() : null;
+}
+
+/**
+ * A tab's line picked at the top: the tab with the field empty, the top left for it as a level is. The field keeps the
+ * keys after a click too, but on a phone, where it would bring up the keyboard.
+ */
+function chooseTab(id: string) {
+  enterLevel([id]);
+  if (!phoneLayout.active) {
+    filterList.value?.focusFilter();
+  }
+}
+
+/** Tab and ⇧Tab: the next tab or the one before, round from the last to "All". */
+function cycleTab(by: 1 | -1) {
+  const ids = menuTabs.value.map(candidate => candidate.id);
+  const index = ids.indexOf(tab.value?.id ?? null);
+  switchTab(ids[(index + by + ids.length) % ids.length] ?? null);
+}
+
+/** The option a picker just entered starts on (`CommandOptions.highlighted`, the place shown), read once it is entered. */
+function readStartView(): FilterListView | null {
+  const value = submenuOptions.value?.highlighted;
+  return value === undefined ? null : { highlighted: `option:${value}`, scrollTop: null };
 }
 
 /**
@@ -649,20 +735,28 @@ function activate(value: AcceptableValue | AcceptableValue[]) {
   rows.value.find(row => row.value === value)?.activate();
 }
 
-/** Tab or → at the end of the text enters the highlighted line's submenu; ← or ⌫ in an empty field steps back one level (← only there: with text it moves the caret, and the top level's chip stays ⌫'s). */
+/**
+ * → at the end of the text enters the highlighted line's submenu; Tab and ⇧Tab switch tabs, keeping the text (nothing
+ * inside a level); ← or ⌫ in an empty field steps back one level, from a tab to "All" (← only there: with text it moves
+ * the caret, and the top level's chip stays ⌫'s).
+ */
 function onFilterKeydown(event: KeyboardEvent) {
   const input = event.target instanceof HTMLInputElement ? event.target : null;
   switch (event.key) {
     case 'Tab':
+      // Focus stays in the field: the list is moved through with the arrows.
+      event.preventDefault();
+      if (tabsShown.value) {
+        cycleTab(event.shiftKey ? -1 : 1);
+      }
+
+      return;
     case 'ArrowRight': {
       const atEnd = input === null || input.selectionStart === input.value.length;
       const row = highlightedRow.value;
-      if (row?.enter && (event.key === 'Tab' || atEnd)) {
+      if (row?.enter && atEnd) {
         event.preventDefault();
         row.enter();
-      } else if (event.key === 'Tab') {
-        // Focus stays in the field: the list is moved through with the arrows.
-        event.preventDefault();
       }
 
       return;
@@ -699,8 +793,9 @@ function onOpenAutoFocus(event: Event) {
   }
 }
 
+/** Esc steps back out of a level; at the top and on a tab it closes the menu. */
 function onEscape(event: KeyboardEvent) {
-  if (step.value) {
+  if (level.value) {
     event.preventDefault();
     back();
   }
@@ -753,7 +848,7 @@ function onEscape(event: KeyboardEvent) {
       @filter-keydown="onFilterKeydown"
     >
       <template
-        v-if="phoneLayout.active && step"
+        v-if="phoneLayout.active && level"
         #header
       >
         <div :class="css.commandMenu_stepHead">
@@ -767,12 +862,12 @@ function onEscape(event: KeyboardEvent) {
             :class="css.commandMenu_stepChip"
             >{{ chip.label }}</span
           >
-          <span :class="css.commandMenu_stepTitle">{{ withoutEllipsis(step.title) }}</span>
+          <span :class="css.commandMenu_stepTitle">{{ withoutEllipsis(level.title) }}</span>
         </div>
       </template>
       <template #beforeFilter>
         <Search
-          v-if="phoneLayout.active && step"
+          v-if="phoneLayout.active && level"
           :class="css.commandMenu_search"
           aria-hidden="true"
         />
@@ -796,13 +891,24 @@ function onEscape(event: KeyboardEvent) {
         />
       </template>
       <template
-        v-if="phoneLayout.active && !step"
+        v-if="phoneLayout.active && !level"
         #afterFilter
       >
         <IconButton
           :icon="X"
           :label="t(l.close)"
           @click="open = false"
+        />
+      </template>
+      <template
+        v-if="tabsShown"
+        #beforeList
+      >
+        <CommandTabs
+          :tabs="menuTabs"
+          :selected="tab?.id ?? null"
+          :phone="phoneLayout.active"
+          @select="switchTab"
         />
       </template>
       <template #row="{ row }">
