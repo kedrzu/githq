@@ -1,6 +1,6 @@
 import { composeStories } from '@storybook/vue3';
 import { expect, test } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './MobileSignIn.stories.js';
 
@@ -16,12 +16,14 @@ test('the token sign-in is one link away, keeping where to go; the data stays on
     await expect.element(page.getByText('On this iPhone, and nowhere else.', { exact: false })).toBeVisible();
 });
 
-test('while signing in, Sign in with GitHub is busy and the token link and the organization app are disabled', async () => {
+test('while signing in (IP4), Sign in with GitHub says so and ignores taps, and the token link and the organization app are disabled', async () => {
+    const { onSignIn } = SigningIn.args;
     await SigningIn.run();
 
-    await expect
-        .element(page.getByRole('button', { name: 'Sign in with GitHub' }))
-        .toHaveAttribute('aria-busy', 'true');
+    const signIn = page.getByRole('button', { name: 'Signing in…' });
+    await expect.element(signIn).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(signIn);
+    expect(onSignIn).not.toHaveBeenCalled();
     await expect
         .element(page.getByRole('link', { name: 'Sign in with a token' }))
         .toHaveAttribute('aria-disabled', 'true');

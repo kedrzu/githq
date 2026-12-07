@@ -35,7 +35,7 @@ const props = defineProps<{
   returnQuery?: LocationQueryRaw;
   /**
    * "Sign in with GitHub" is busy — the desktop app opening GitHub in the browser, the phone app trading GitHub's code
-   * (IP4) — and the organization's app disabled meanwhile.
+   * (IP4, where it says "Signing in…") — and the other ways in disabled meanwhile.
    */
   busy?: boolean;
 }>();
@@ -72,6 +72,8 @@ const dataDetail = computed(() => {
       return l.asksDataDetail;
   }
 });
+// The phone's IP4 says what is under way; the desktop's and the web's busy button shows the spinner alone.
+const busyLabel = computed(() => (props.app === 'phone' ? t(l.signingIn) : undefined));
 const otherAppLink = computed(() => ({ path: ORGANIZATION_APP_PATH, query: props.returnQuery ?? {} }));
 
 // A phone has no keyboard to press ↵ on.
@@ -212,6 +214,7 @@ function moveHighlight(step: number) {
             size="lg"
             :icon="Github"
             :busy="busy"
+            :busy-label="busyLabel"
             :block="phone.active"
             @click="emit('signIn')"
           >
@@ -237,6 +240,7 @@ function moveHighlight(step: number) {
           :kbd="keyOf(signIn)"
           :keyshortcuts="keyOf(signIn)"
           :busy="busy"
+          :busy-label="busyLabel"
           @click="emit('signIn')"
         >
           {{ t(l.signIn) }}

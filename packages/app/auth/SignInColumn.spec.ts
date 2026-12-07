@@ -41,7 +41,7 @@ test("a remembered app's row starts its sign-in, keeping where to go; GitHub's o
     expect(onSignIn).toHaveBeenCalledTimes(1);
 });
 
-test('while signing in, the remembered apps are disabled with the other way in', async () => {
+test('while signing in, the remembered apps are disabled with the other way in, and off the phone the busy button shows the spinner alone', async () => {
     await DesktopSigningIn.run();
 
     for (const name of ['acme-health Ov23liA7fQk2mZ9xWb4e', 'Ov23liKd3sP8vYt1nQ6r', 'Use another app']) {
@@ -50,6 +50,7 @@ test('while signing in, the remembered apps are disabled with the other way in',
     await expect
         .element(page.getByRole('button', { name: 'Sign in with GitHub', exact: false }))
         .toHaveAttribute('aria-busy', 'true');
+    await expect.element(page.getByText('Signing in…')).not.toBeInTheDocument();
 });
 
 test('↑↓ move between the remembered apps and Enter opens the highlighted one, not GitHub', async () => {

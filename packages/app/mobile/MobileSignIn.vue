@@ -97,7 +97,7 @@ const tokenLink = computed(() => ({ path: TOKEN_SIGN_IN_PATH, query: props.retur
   color: $color-fg-dim;
 
   &[aria-disabled='true'] {
-    opacity: 0.5;
+    opacity: 0.4;
   }
 }
 </style>
