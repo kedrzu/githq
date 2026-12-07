@@ -35,7 +35,7 @@ codeLead:
 codeLeadDesktop:
   en: Enter it at github.com/login/device. GitHub then asks you to authorize your organization's app, under the name its owners gave it. Approve it, and githq carries on by itself.
 codeLeadPhone:
-  en: 'Enter it at github.com/login/device. GitHub then asks you to authorize your organization''s app, under the name its owners gave it. Approve it and come back: githq carries on by itself.'
+  en: "Enter it at github.com/login/device. GitHub then asks you to authorize your organization's app, under the name its owners gave it. Approve it and come back: githq carries on by itself."
 copyAndOpen:
   en: Copy code and open GitHub
 newCode:

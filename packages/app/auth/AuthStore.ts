@@ -24,7 +24,7 @@ import { GitHubSdkFactory } from '@/services/GitHubSdkFactory.js';
 
 import { safeNextPath } from './routeAccess.js';
 import { TokenVault } from './TokenVault.js';
-import { encodeBase64Url } from './utils/encodeBase64Url.js';
+import { createOAuthRandom } from './utils/createOAuthRandom.js';
 import { readOAuthTokenAnswer } from './utils/readOAuthTokenAnswer.js';
 import { withUsageStatisticsChoice } from './utils/withUsageStatisticsChoice.js';
 
@@ -263,7 +263,7 @@ export const AuthStore = defineService({
          * `sessionStorage`, with `returnTo` (a path of the app), for {@link completeSignIn} to check.
          */
         function startSignIn(returnTo: string) {
-            const pending: PendingSignIn = { state: createState(), returnTo };
+            const pending: PendingSignIn = { state: createOAuthRandom(browser), returnTo };
             browser.sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pending));
             failureRef.value = null;
             browser.navigate(`${OAUTH_AUTHORIZE_PATH}?state=${pending.state}`);
@@ -755,13 +755,6 @@ export const AuthStore = defineService({
             const { name, value, maxAgeSeconds } = SIGNED_IN_HINT_COOKIE;
             const secure = browser.origin.startsWith('https:') ? '; Secure' : '';
             return `${name}=${set ? value : ''}; Path=/; SameSite=Lax; Max-Age=${set ? maxAgeSeconds : 0}${secure}`;
-        }
-
-        function createState() {
-            const bytes = new Uint8Array(32);
-            browser.getRandomValues(bytes);
-            // base64url, 43 characters: what the Worker accepts as `state` (`OAUTH_STATE_PATTERN`).
-            return encodeBase64Url(bytes);
         }
     },
 });
