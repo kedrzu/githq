@@ -139,7 +139,7 @@ const minutes = computed(() => Math.max(1, Math.round(props.code.expiresIn / 60)
 
 .deviceCodePanel_codeValue {
   font-family: $font-family-mono;
-  font-size: 40px;
+  font-size: $font-size-device-code;
   font-weight: $font-weight-medium;
   line-height: $line-height-tight;
   letter-spacing: 6px;
@@ -206,9 +206,8 @@ const minutes = computed(() => Math.max(1, Math.round(props.code.expiresIn / 60)
     font-size: $font-size-lg;
   }
 
-  // 38px: the code's eight characters and its spacing across a phone's column.
   .deviceCodePanel_codeValue {
-    font-size: 38px;
+    font-size: $font-size-phone-device-code;
   }
 
   .deviceCodePanel_actions {

@@ -204,6 +204,8 @@ $font-size-display: 30px;
 $font-size-row-title: 13.5px;
 // The title at the head of a column that says what one thing is: a workflow run's (`Workflow / Run head`).
 $font-size-head-title: 16px;
+// The code a device sign-in shows to type on GitHub (`DeviceCodePanel`).
+$font-size-device-code: 40px;
 
 // What people wrote in an item's thread: a description, a comment (the Reading role).
 $font-size-reading: var(--font-size-reading, 13.5px);
@@ -302,6 +304,8 @@ $font-size-phone-input: 16px;
 $font-size-phone-title: 18px;
 // A phone screen's heading over its form: the token sign-in's (IP7).
 $font-size-phone-heading: 26px;
+// The device sign-in's code on a phone: its eight characters and their spacing across a phone's column.
+$font-size-phone-device-code: 38px;
 // The bar along a phone screen's top: the places button or back, the title, the screen's actions (mobile D14).
 $phone-top-bar-height: 48px;
 // The strip under it while something holds the whole app back (mobile D12).
