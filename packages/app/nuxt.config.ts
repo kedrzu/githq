@@ -214,8 +214,8 @@ function readNativeWorkerOrigin(env: string | undefined): string {
 
 /**
  * Which build of the phone app this is, for Settings · Updates (mobile D5): set by `.github/workflows/ios-build.yml`
- * (`GITHQ_APP_VERSION`, `GITHQ_APP_BUILD`, `GITHQ_APP_STREAM`, `GITHQ_COMMIT`), which `tauri ios build` passes on to the
- * web build. A local build, with none of them, is a Development build `0.0.0 (local)` from `main`.
+ * (`GITHQ_APP_VERSION`, `GITHQ_APP_BUILD`, `GITHQ_APP_STREAM`, `GITHQ_COMMIT`) for its `build:mobile`. A local build,
+ * with none of them, is a Development build `0.0.0 (local)` from `main`.
  */
 function readMobileBuild(env: NodeJS.ProcessEnv) {
     const version = env.GITHQ_APP_VERSION;

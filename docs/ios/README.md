@@ -75,9 +75,13 @@ desktop's build. The desktop's Development build is published whether or not the
 
 - **The version:** the desktop's split in two, as iOS takes only three numbers: `0.3.0-dev.214` is version `0.3.0`,
   build `214`, the commit count (`release.ts development-plan` outputs both). The workflow passes them to
-  `tauri ios build` as a config merged over `tauri.ios.conf.json` (`version`, `bundle.iOS.bundleVersion`).
+  `tauri ios build` as a config merged over `tauri.ios.conf.json` (`version`, `bundle.iOS.bundleVersion`), which also
+  empties `beforeBuildCommand`.
+- **Two jobs, as for the desktop:** the `mobile` web build runs in a job without the signing key, and the macOS job that
+  signs gets its files as an artifact and installs nothing from npm but the Tauri CLI. The key is written only right
+  before `tauri ios build` and removed after the upload, whatever the outcome.
 - **What the app knows of itself:** the workflow sets `GITHQ_APP_VERSION`, `GITHQ_APP_BUILD`, `GITHQ_APP_STREAM`
-  (`development` or `stable`) and `GITHQ_COMMIT`; the `mobile` web build, which `tauri ios build` runs, bakes them in
+  (`development` or `stable`) and `GITHQ_COMMIT` for the `mobile` web build, which bakes them in
   (`__MOBILE_BUILD__`, `nuxt.config.ts`) for Settings · Updates. A local build, with none of them set, says
   `0.0.0 (local)` and reads its changelog from `main`.
 - **Signing:** Xcode's automatic signing with the App Store Connect API key (`APPLE_API_KEY_P8`, the one-time setup in

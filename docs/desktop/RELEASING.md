@@ -238,7 +238,8 @@ Without it the iOS build skips with a notice and the desktop builds as before.
    ```
 
    Then delete the downloaded file. The workflow writes the key to `~/private_keys` on the runner, readable by its user
-   only, and never prints it.
+   only, right before the steps that sign and upload, in a job that runs nothing from npm but the Tauri CLI; it never
+   prints it and removes it after them.
 
 The app record for `dev.githq.mobile` must exist in App Store Connect (Apps → +), and testers are added in TestFlight
 (`docs/ios/README.md`).

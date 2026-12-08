@@ -6,9 +6,13 @@
 # The version is the desktop's split in two, as iOS takes only three numbers: `0.3.0-dev.214` is version `0.3.0`, build
 # `214` (the commit count).
 #
+# As in `desktop-build.yml`, the SPA is built in a job without the secret (`spa`, which runs whether or not the secret is
+# set, so the `mobile` build and its check run on every Development build), and the job holding the secret (`bundle`)
+# installs nothing from npm but the Tauri CLI that `packages/desktop` pins.
+#
 # Secret: `APPLE_API_KEY_P8`, the App Store Connect API key (Admin access), the `.p8` file base64. It signs the app through
 # Xcode's automatic signing (the distribution certificate and profile are Apple's, made on the fly) and uploads it. Its Key
-# ID and Issuer ID are not secret and are below. Without the secret the run skips with a notice.
+# ID and Issuer ID are not secret and are below. Without the secret `bundle` skips with a notice.
 name: iOS build
 
 on:
@@ -48,12 +52,46 @@ env:
   APPLE_API_ISSUER: ac142eb6-e772-4d50-8064-803568e1635c
 
 jobs:
-  build:
+  # The app the phone's web view loads, with what Settings · Updates says of the build baked in (`nuxt.config.ts`).
+  spa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          submodules: recursive
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Build
+        run: bash setup.build.sh
+
+      - name: Build the iPhone app's SPA
+        run: bun --cwd packages/app build:mobile
+        env:
+          # The production OAuth App and Worker.
+          GITHQ_ENV: prod
+          GITHQ_APP_VERSION: ${{ inputs.app-version }}
+          GITHQ_APP_BUILD: ${{ inputs.build-number }}
+          GITHQ_APP_STREAM: ${{ inputs.stream }}
+          GITHQ_COMMIT: ${{ inputs.ref }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-spa
+          path: packages/app/.output-mobile/public
+          if-no-files-found: error
+
+  bundle:
+    needs: spa
     # The image whose default Xcode builds with the SDK the App Store asks for (Xcode 26 and iOS 26 since April 2026).
     runs-on: macos-26
     timeout-minutes: 60
     steps:
-      # First, so that a repository without the key spends nothing.
+      # First, so that a repository without the key spends nothing more here.
       - name: Check for the App Store Connect key
         id: key
         run: |
@@ -70,16 +108,19 @@ jobs:
         if: steps.key.outputs.present == 'true'
         with:
           ref: ${{ inputs.ref }}
-          submodules: recursive
 
+      - uses: actions/download-artifact@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          name: mobile-spa
+          path: packages/app/.output-mobile/public
+
+      # Bun alone, no `bun install`: the Xcode project's "Build Rust Code" phase runs `bun tauri ios xcode-script`, which
+      # finds the CLI the build step puts on its `PATH`.
       - uses: oven-sh/setup-bun@v2
         if: steps.key.outputs.present == 'true'
         with:
           bun-version-file: package.json
-
-      - name: Build
-        if: steps.key.outputs.present == 'true'
-        run: bash setup.build.sh
 
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         if: steps.key.outputs.present == 'true'
@@ -98,7 +139,23 @@ jobs:
         if: steps.key.outputs.present == 'true'
         run: brew install xcodegen
 
-      # Readable by the runner's user only, never printed. `altool` looks for it under this name in `~/private_keys`.
+      # A config merged over `tauri.ios.conf.json`: the version and build number, and no `beforeBuildCommand`, as the SPA
+      # is already built. The Tauri CLI is the version `packages/desktop` pins, run through npx: no `bun install` of the
+      # whole workspace for it.
+      - name: Configure the build
+        id: configure
+        if: steps.key.outputs.present == 'true'
+        run: |
+          jq -n --arg version "$APP_VERSION" --arg build "$BUILD_NUMBER" \
+            '{version: $version, build: {beforeBuildCommand: ""}, bundle: {iOS: {bundleVersion: $build}}}' \
+            > "$RUNNER_TEMP/tauri.ios.build.json"
+          echo "cli=$(jq -r '.devDependencies["@tauri-apps/cli"]' packages/desktop/package.json)" >> "$GITHUB_OUTPUT"
+        env:
+          APP_VERSION: ${{ inputs.app-version }}
+          BUILD_NUMBER: ${{ inputs.build-number }}
+
+      # Only now, after everything else is installed. Readable by the runner's user only, never printed. `altool` looks
+      # for it under this name in `~/private_keys`.
       - name: Write the App Store Connect key
         if: steps.key.outputs.present == 'true'
         run: |
@@ -110,22 +167,16 @@ jobs:
         env:
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
 
-      # The version and build number through a config merged over `tauri.ios.conf.json`, which runs the `mobile` web
-      # build (`beforeBuildCommand`) with this step's environment.
       - name: Build the iPhone app
         if: steps.key.outputs.present == 'true'
+        working-directory: packages/desktop
         run: |
-          jq -n --arg version "$GITHQ_APP_VERSION" --arg build "$GITHQ_APP_BUILD" \
-            '{version: $version, bundle: {iOS: {bundleVersion: $build}}}' > "$RUNNER_TEMP/tauri.ios.version.json"
-          bun --cwd packages/desktop tauri ios build --ci --export-method app-store-connect \
-            --config "$RUNNER_TEMP/tauri.ios.version.json"
+          npx --yes "@tauri-apps/cli@$CLI" ios build --ci --export-method app-store-connect \
+            --config "$RUNNER_TEMP/tauri.ios.build.json"
         env:
-          # The production OAuth App and Worker (`nuxt.config.ts`, `build.rs`).
+          CLI: ${{ steps.configure.outputs.cli }}
+          # The account the token is kept under (`build.rs`), as in the SPA.
           GITHQ_ENV: prod
-          # What Settings · Updates shows (`nuxt.config.ts`).
-          GITHQ_APP_VERSION: ${{ inputs.app-version }}
-          GITHQ_APP_BUILD: ${{ inputs.build-number }}
-          GITHQ_APP_STREAM: ${{ inputs.stream }}
           GITHQ_COMMIT: ${{ inputs.ref }}
 
       - name: Upload to App Store Connect
