@@ -1,17 +1,20 @@
-import { appendFileSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { AppStoreVersion } from './appStoreSubmission.js';
 import {
     createToken,
     describeFailure,
-    getField,
     isAppVersionState,
     isFirstRelease,
     parseStableVersion,
     planVersion,
     shapeWhatsNew,
 } from './appStoreSubmission.js';
+import { fail } from './fail.js';
+import { getField } from './getField.js';
+import { option } from './option.js';
+import { report } from './report.js';
 
 // Submits a Stable release of the iPhone app to the App Store (mobile D5), run by `.github/workflows/ios-submit.yml` with
 // plain bun, without `bun install`:
@@ -407,23 +410,4 @@ function readBuild({ id, attributes }: Resource): Build {
 function readString(value: unknown, key: string): string {
     const field = getField(value, key);
     return typeof field === 'string' ? field : '';
-}
-
-function option(args: string[], name: string): string | undefined {
-    const index = args.indexOf(name);
-    return index === -1 ? undefined : args[index + 1];
-}
-
-/** One line in the form GitHub Actions reports as an error, and a non-zero exit. */
-function fail(message: string): never {
-    console.info(`::error::${message}`);
-    process.exit(1);
-}
-
-/** Prints the outcome, and shows it on the run's summary page too. */
-function report(text: string) {
-    console.info(text);
-    if (process.env.GITHUB_STEP_SUMMARY) {
-        appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
-    }
 }

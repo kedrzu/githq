@@ -1,6 +1,8 @@
 import { DOWNLOAD_PATH } from '@/landing/desktopBuilds.js';
 import { OAUTH_CALLBACK_PATH } from '@githq/github/oauth.js';
 
+import { getField } from './getField.js';
+
 /** The app the file names: the Team ID of the Developer ID the app is signed with, and its bundle identifier. */
 const APP_ID = '36227N57ZP.dev.githq.desktop';
 
@@ -117,10 +119,4 @@ function readDetails(content: string) {
             return typeof path === 'string' ? [{ path, exclude: getField(component, 'exclude') === true }] : [];
         }),
     };
-}
-
-function getField(value: unknown, key: string): unknown {
-    return typeof value === 'object' && value !== null && key in value
-        ? Object.entries(value).find(([name]) => name === key)?.[1]
-        : undefined;
 }

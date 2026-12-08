@@ -352,7 +352,11 @@ function applyBump(version: Version, bump: Bump): Version {
     return { major, minor, patch: patch + 1 };
 }
 
-function parseStableTag(tag: string): Version | undefined {
+/**
+ * The version a stable tag (`v0.7.0`) names, or `undefined` for anything else, a prerelease tag included.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function parseStableTag(tag: string): Version | undefined {
     const match = STABLE_TAG.exec(tag);
     if (!match) {
         return undefined;

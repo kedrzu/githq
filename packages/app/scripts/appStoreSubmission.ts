@@ -5,7 +5,8 @@
 
 import { sign } from 'node:crypto';
 
-import { INSTALLERS_NOTE } from './releasePlan.js';
+import { getField } from './getField.js';
+import { INSTALLERS_NOTE, parseStableTag } from './releasePlan.js';
 
 /** The most App Store Connect accepts in "What's New". */
 export const WHATS_NEW_LIMIT = 4000;
@@ -34,7 +35,6 @@ export const APP_VERSION_STATES = [
 
 // Apple takes a token for up to 20 minutes; a few short of that leaves room for a slow clock.
 const TOKEN_LIFETIME_SECONDS = 15 * 60;
-const STABLE_VERSION = /^v?(\d+\.\d+\.\d+)$/;
 // What a release note's line ends with for GitHub's readers, meaningless in the App Store: ` #12 by @login`.
 const LINE_REFERENCE = /(?: #\d+)?(?: by @[\w-]+)?$/;
 const ELLIPSIS = '…';
@@ -113,7 +113,8 @@ export function createToken({ keyId, issuerId, privateKey, now }: CreateTokenPar
  * @__NO_SIDE_EFFECTS__
  */
 export function parseStableVersion(value: string): string | undefined {
-    return STABLE_VERSION.exec(value)?.[1];
+    const tag = value.startsWith('v') ? value : `v${value}`;
+    return parseStableTag(tag) && tag.slice(1);
 }
 
 /** @__NO_SIDE_EFFECTS__ */
@@ -235,13 +236,6 @@ export function describeFailure(request: string, status: number, body: unknown):
           })
         : [];
     return details.length > 0 ? `${request} answered ${status}: ${details.join(' ')}` : `${request} answered ${status}`;
-}
-
-/** A field of a parsed JSON value, `undefined` where there is none. */
-export function getField(value: unknown, key: string): unknown {
-    return typeof value === 'object' && value !== null && key in value
-        ? Object.entries(value).find(([name]) => name === key)?.[1]
-        : undefined;
 }
 
 function encodePart(value: object) {

@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { fail } from './fail.js';
+import { option } from './option.js';
 import type { ReleaseCommit, ReleaseMode } from './releasePlan.js';
 import {
     checkTitle,
@@ -13,6 +15,7 @@ import {
     planRelease,
     renderNotes,
 } from './releasePlan.js';
+import { report } from './report.js';
 
 // The release CLI that CI runs with plain bun, without `bun install`:
 //   release.ts check-title <title> --files <file>
@@ -35,25 +38,6 @@ const USAGE =
 function git(...args: string[]): string[] {
     const output = execFileSync('git', args, { encoding: 'utf8' });
     return output.split('\n').filter(line => line !== '');
-}
-
-/** One line in the form GitHub Actions reports as an error, and a non-zero exit. */
-function fail(message: string): never {
-    console.info(`::error::${message}`);
-    process.exit(1);
-}
-
-/** Prints the outcome, and shows it on the run's summary page too. */
-function report(text: string) {
-    console.info(text);
-    if (process.env.GITHUB_STEP_SUMMARY) {
-        appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
-    }
-}
-
-function option(args: string[], name: string): string | undefined {
-    const index = args.indexOf(name);
-    return index === -1 ? undefined : args[index + 1];
 }
 
 function isMode(value: string | undefined): value is ReleaseMode {
