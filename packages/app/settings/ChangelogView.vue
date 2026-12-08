@@ -423,7 +423,8 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
     line-height: 1.4;
   }
 
-  // Release notes as a Development build's changes: each change's `#N by @login` on a line of its own, `#N · by @login`.
+  // Release notes as a Development build's changes: each change's trailing `#N by @login`, marked by
+  // `markReleaseAuthorBy`, on a line of its own, `#N · by @login`; a `#N` inside the description stays in its line.
   .changelogView_release.changelogView_release {
     font-size: $font-size-lg;
     line-height: 1.5;
@@ -443,7 +444,7 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
         line-height: 1.4;
       }
 
-      li a.issue-link::before {
+      li .changelog-meta::before {
         white-space: pre;
         content: '\A';
       }

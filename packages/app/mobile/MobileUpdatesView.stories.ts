@@ -14,7 +14,7 @@ const NOTES = `<p>githq is on the iPhone, from the App Store: the phone layout w
 <h2>Features</h2>
 <ul><li>githq for iPhone, on the App Store ${sampleIssueLink(420)}</li><li>Reach WCAG 2.2 AA and check it in stories and e2e ${sampleIssueLink(132)}</li><li>Show pull request sizes in green and red, the same in every list ${sampleByLine(115, 'octocat')}</li></ul>
 <h2>Fixes</h2>
-<ul><li>Close the command menu's level with the key that opened it ${sampleIssueLink(414)}</li><li>Say Workflows section where the app still said tab ${sampleIssueLink(135)}</li></ul>`;
+<ul><li>Restore the filter lost in ${sampleIssueLink(412)} ${sampleByLine(418)}</li><li>Close the command menu's level with the key that opened it ${sampleIssueLink(414)}</li><li>Say Workflows section where the app still said tab ${sampleIssueLink(135)}</li></ul>`;
 
 const RELEASE: ChangelogRelease = {
     kind: 'release',
