@@ -312,6 +312,8 @@ carries over from version to version.
   GitHub's own sign-in page would stop a reviewer, so the notes tell them to tap "Sign in with a token" under the main
   sign-in and give the demo account's token, `APP_REVIEW_GITHUB_TOKEN` in the secret store. Copy it there by hand and
   replace it whenever it is rotated: a token that no longer works gets the version rejected.
+  The account's repositories, issues, pull requests and project are made by `bun --cwd packages/app app-review-demo`
+  (`packages/app/scripts/appReviewDemo.ts`), which creates only what is missing.
 
 ### Windows signing through SignPath Foundation (follow-up)
 

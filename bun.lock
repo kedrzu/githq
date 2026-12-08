@@ -1046,9 +1046,11 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
+        "@githq/secrets": "workspace:*",
         "@nzyme/crypto": "workspace:*",
         "@nzyme/ioc-testing": "workspace:*",
         "@nzyme/nuxt-tools": "workspace:*",
+        "@nzyme/secrets": "workspace:*",
         "@playwright/test": "1.65.2",
         "@resvg/resvg-js": "2.6.2",
         "@storybook/addon-a11y": "11.0.3",
