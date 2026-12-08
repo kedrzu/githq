@@ -284,7 +284,8 @@ it both skip with a notice and the desktop builds as before.
    → Team Keys, generate a key with **Admin** access: Xcode's automatic signing in CI creates the distribution
    certificate and profiles with it, which App Manager can't. Download the `.p8`; Apple offers it once.
 2. Its Key ID and the Issuer ID (on the same page) are not secret: they are `APPLE_API_KEY` and `APPLE_API_ISSUER` at
-   the top of `ios-build.yml`. A new key means changing the Key ID there.
+   the top of `ios-build.yml` and of `ios-submit.yml`, and in the `status` command further down. A new key means
+   changing the Key ID in all three.
 3. Put the `.p8` in the secret store, base64, and copy it to the repository secrets:
 
    ```sh
@@ -313,6 +314,8 @@ carries over from version to version.
 - **Pricing and Availability:** free, the countries.
 - **App Privacy:** the privacy policy URL, `https://githq.dev/docs/how-it-works/privacy-and-permissions`, and the data
   collection answers, which follow that page: the token and the cache stay on the phone, and the app talks to GitHub.
+  Sign-ins, token renewals and sign-outs are counted anonymously unless turned off, so declare **Usage Data → Product
+  Interaction**: not linked to the user, not used for tracking, for Analytics.
 - **App Review Information:** a contact, and the reviewer's sign-in (mobile [D6](../design/mobile-app/DECISIONS.md#d6)):
   GitHub's own sign-in page would stop a reviewer, so the notes tell them to tap "Sign in with a token" under the main
   sign-in and give the demo account's token, `APP_REVIEW_GITHUB_TOKEN` in the secret store under `GITHQ_ENV=review`
