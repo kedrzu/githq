@@ -86,8 +86,9 @@ desktop's build. The desktop's Development build is published whether or not the
 - **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist` (and `project.yml`): the app uses
   only HTTPS and the system's encryption, so App Store Connect asks nothing per build.
 - **By hand, on a branch:** Actions → iOS build → Run workflow, on the branch. It names the version as a Development
-  build would, from that branch's history. App Store Connect refuses a build number it already has for a version, so the
-  branch's count, ahead of `main`'s, holds off `main`'s uploads of that version until `main` passes it.
+  build would, from that branch's history. App Store Connect takes only a build number above every earlier one of that
+  version, so the build is numbered `<main's count>.<run number>` (`214.3`), not by the branch's own count, which runs
+  ahead of `main`'s: `main`'s next build, `215`, still goes above it.
 
 A build shows in TestFlight once App Store Connect has processed it, usually within half an hour.
 
