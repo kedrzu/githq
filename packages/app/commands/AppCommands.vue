@@ -451,7 +451,7 @@ function getSectionChildren(section: SettingsSection): (() => Command[]) | undef
     case 'updates':
       // Not on the state: it is `null` until the native side first tells it, and the section is there all the same. The
       // phone app's has nothing to do: iOS updates it.
-      return __DESKTOP__ ? getUpdateChildren : undefined;
+      return __MOBILE__ ? undefined : getUpdateChildren;
     default:
       return undefined;
   }
