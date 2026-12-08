@@ -79,6 +79,16 @@ export const APPLE_API_KEY_P8 = defineSecret('APPLE_API_KEY_P8', {
 });
 
 /**
+ * The token of the GitHub account Apple's reviewers sign in with (mobile D6): no expiry, `repo`, `project` and `read:org`.
+ * It goes into the review notes in App Store Connect; kept here so the demo account's data can be set up again and the
+ * token replaced before it stops working.
+ */
+export const APP_REVIEW_GITHUB_TOKEN = defineSecret('APP_REVIEW_GITHUB_TOKEN', {
+    description: "The App Review demo account's GitHub token (classic, no expiry)",
+    enabled: inProd,
+});
+
+/**
  * Its own environment: `secrets run` refuses to start with an enabled secret missing, so the token must not join
  * `dev` or `prod`, where it would stop `bun run dev` and the release builds until it is stored.
  */
