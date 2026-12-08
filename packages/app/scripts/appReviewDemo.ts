@@ -29,6 +29,9 @@ const MUTATION_PAUSE_MS = 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PROJECT_TITLE = 'Weather station';
 const BOARD_VIEW = 'Board';
+// GitHub names a new project's first view "View 1"; the script renames it.
+const DEFAULT_VIEW = 'View 1';
+const TABLE_VIEW = 'All items';
 const PRIORITY_FIELD = 'Priority';
 const SPRINT_FIELD = 'Sprint';
 const SPRINTS = ['Sprint 1', 'Sprint 2', 'Sprint 3'];
@@ -1017,6 +1020,19 @@ async function setUpProject(repositoryIds: string[], projectEntries: ProjectEntr
                 }
             `,
             { input: { projectId: project.id, name: BOARD_VIEW, layout: 'BOARD_LAYOUT' } },
+        );
+    }
+    const defaultViewId = project.views.get(DEFAULT_VIEW);
+    if (defaultViewId !== undefined && !project.views.has(TABLE_VIEW)) {
+        await graphql(
+            `
+                mutation ($input: UpdateProjectV2ViewInput!) {
+                    updateProjectV2View(input: $input) {
+                        clientMutationId
+                    }
+                }
+            `,
+            { input: { viewId: defaultViewId, name: TABLE_VIEW } },
         );
     }
     project = await readProject();
