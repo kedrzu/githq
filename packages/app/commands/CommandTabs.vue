@@ -1,4 +1,4 @@
-<!-- The command menu's tabs, under its field (or on a phone right over it): "All", then the screen's actions whose pickers are tabs (a review's Files and Stack), each an icon, a title and its key's chip (none on a phone). The selected one in full colour over an accent bar lying on the line under the row. The field keeps the focus: a click switches, Tab and ⇧Tab are the menu's (`CommandMenu`). -->
+<!-- The command menu's tabs, under its field (or on a phone right over it): "All", then the screen's actions whose pickers are tabs (a review's Files and Stack), each an icon, a title and its key's chip (none on a phone), and at the row's end the hint "Tab Switch tab" (not on a phone). The selected one in full colour over an accent bar lying on the line under the row. The field keeps the focus: a click switches, Tab and ⇧Tab are the menu's (`CommandMenu`). -->
 <script lang="ts">
 import type { LucideIcon } from 'lucide-vue-next';
 
@@ -70,6 +70,12 @@ const t = useTranslate();
         :keys="tab.keys"
       />
     </button>
+    <span
+      v-if="!phone"
+      :class="css.commandTabs_hint"
+      aria-hidden="true"
+      ><Kbd keys="Tab" />{{ t(l.switchTab) }}</span
+    >
   </div>
 </template>
 
@@ -78,6 +84,16 @@ const t = useTranslate();
   display: flex;
   gap: $spacing-4;
   padding: 0 $spacing-10;
+}
+
+.commandTabs_hint {
+  display: inline-flex;
+  gap: $spacing-6;
+  align-items: center;
+  margin-inline-start: auto;
+  font-size: $font-size-xs;
+  color: $color-fg-dim;
+  white-space: nowrap;
 }
 
 .commandTabs_tab {

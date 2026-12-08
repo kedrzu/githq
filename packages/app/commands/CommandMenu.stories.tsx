@@ -708,7 +708,7 @@ export const PhoneFoundItems: Story = {
     decorators: [withPhoneLayout(true)],
 };
 
-/** A review's tabs under the field: All (⌘K) selected, then Files (⌘P) and Stack (⌘J); "Tab Switch tab" in the footer. */
+/** A review's tabs under the field: All (⌘K) selected, then Files (⌘P) and Stack (⌘J); "Tab Switch tab" at the tabs' end. */
 export const Tabs: Story = { args: { tabs: true } };
 
 /**

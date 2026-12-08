@@ -320,11 +320,9 @@ const message = computed(() => {
   return options?.message ?? levelMessage ?? (options?.loading ? t(l.loading) : t(l.noMatch));
 });
 const hints = computed((): FilterListHint[] => {
-  // On a tab, Esc closes the menu and ← is only "All" again; Tab is there wherever the tabs are.
-  const switching: FilterListHint[] = tabsShown.value ? [{ keys: 'Tab', label: t(l.switchTab) }] : [];
+  // On a tab, Esc closes the menu and ← is only "All" again; Tab's hint sits in the tabs' row (`CommandTabs`).
   const leaving: FilterListHint[] = [
     ...(level.value ? [{ keys: 'ArrowLeft', label: t(l.back) }] : []),
-    ...switching,
     { keys: 'Escape', label: t(l.close) },
   ];
   if (submenu.value) {
@@ -351,7 +349,7 @@ const hints = computed((): FilterListHint[] => {
     shown.push({ keys: 'Backspace', label: t(l.removeContext) });
   }
 
-  return [...shown, ...switching];
+  return shown;
 });
 
 watch(
