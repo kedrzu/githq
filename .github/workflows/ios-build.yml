@@ -142,7 +142,7 @@ jobs:
 
       # A config merged over `tauri.ios.conf.json`: the version and build number, and no `beforeBuildCommand`, as the SPA
       # is already built. The Tauri CLI is the version `packages/desktop` pins, run through npx: no `bun install` of the
-      # whole workspace for it.
+      # whole workspace for it. Fetched here, before the key is written, so the build's npx runs it from npx's cache.
       - name: Configure the build
         id: configure
         if: steps.key.outputs.present == 'true'
@@ -150,13 +150,15 @@ jobs:
           jq -n --arg version "$APP_VERSION" --arg build "$BUILD_NUMBER" \
             '{version: $version, build: {beforeBuildCommand: ""}, bundle: {iOS: {bundleVersion: $build}}}' \
             > "$RUNNER_TEMP/tauri.ios.build.json"
-          echo "cli=$(jq -r '.devDependencies["@tauri-apps/cli"]' packages/desktop/package.json)" >> "$GITHUB_OUTPUT"
+          cli=$(jq -r '.devDependencies["@tauri-apps/cli"]' packages/desktop/package.json)
+          npx --yes "@tauri-apps/cli@$cli" --version
+          echo "cli=$cli" >> "$GITHUB_OUTPUT"
         env:
           APP_VERSION: ${{ inputs.app-version }}
           BUILD_NUMBER: ${{ inputs.build-number }}
 
-      # Only now, after everything else is installed. Readable by the runner's user only, never printed. `altool` looks
-      # for it under this name in `~/private_keys`.
+      # Only now, after everything else is installed, the Tauri CLI included. Readable by the runner's user only, never
+      # printed. `altool` looks for it under this name in `~/private_keys`.
       - name: Write the App Store Connect key
         if: steps.key.outputs.present == 'true'
         run: |
