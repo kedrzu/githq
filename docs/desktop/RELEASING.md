@@ -86,7 +86,8 @@ Every Stable release goes to the App Store and is released by Apple as soon as i
    App Store Connect to finish processing the build, makes the App Store version `0.7.0` (or renames the one not yet
    submitted: the `1.0` App Store Connect made with the app, or a rejected one), sets it to be released after approval,
    writes the release's notes as plain text into the `en-US` "What's New" (not on the app's first version, where Apple
-   refuses it), attaches the build and submits it for review. The run's summary says what it did.
+   refuses it), attaches the build and submits it for review: through the review submission Apple sent back holding
+   the rejected version, a stopped run's draft, or a new one. The run's summary says what it did.
 3. **Apple reviews it**, usually within a day or two, and releases it to the App Store on approval. Phones update
    through the App Store.
 
@@ -94,7 +95,9 @@ When it goes wrong:
 
 - **Apple rejects the version:** the phone skips it; there is no resubmission of the same version. Read Apple's reason
   in App Store Connect → Apps → githq → App Review, fix it, and the fix goes out with the next Stable release, which
-  reuses the rejected version under its own number. A rejection about the listing rather than the app (a screenshot,
+  reuses the rejected version under its own number. Apple keeps a rejected version in the review submission it sent
+  back (Unresolved Issues), moves it to no other submission and takes no new items into that one, so `ios-submit`
+  marks the version's item resolved and sends that same submission again. A rejection about the listing rather than the app (a screenshot,
   the review notes) can be fixed in App Store Connect and resubmitted there by hand.
 - **`ios-submit` says the version is still with Apple:** an earlier release is waiting for review, and App Store
   Connect takes no new version until it is released or rejected. Once it is, re-run the `ios-submit` run.
@@ -103,7 +106,8 @@ When it goes wrong:
   holder saying why; that fix is a code change and goes out with the next release.
 - **Anything else** (a refused request): the run's error names the request and Apple's own explanation. A re-run is
   safe: a version already submitted is left alone, and a stopped run's half-made version and review submission are
-  reused.
+  reused. A submission Apple sent back holding a version other than the one being released blocks the run: resubmit or
+  remove that version in App Store Connect → App Review, then re-run.
 
 To see where App Store Connect stands without changing anything (the key written to a temporary file, as in CI):
 

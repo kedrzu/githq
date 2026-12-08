@@ -1,6 +1,7 @@
 // The rules of submitting a Stable release of the iPhone app to the App Store (mobile D5), pure: the token App Store
-// Connect takes, which versions may be submitted, what the App Store version found there means for the submission, the
-// "What's New" text made from the release notes, and Apple's errors made readable. `appStoreSubmit.ts` does the requests.
+// Connect takes, which versions may be submitted, what the App Store version found there means for the submission, which
+// review submission takes it, the "What's New" text made from the release notes, and Apple's errors made readable.
+// `appStoreSubmit.ts` does the requests.
 // CI runs this with bun and without `bun install`, so it imports only Node's built-ins and its sibling.
 
 import { sign } from 'node:crypto';
@@ -75,6 +76,41 @@ export type VersionPlan =
     | { kind: 'done'; state: AppVersionState }
     | { kind: 'rejected'; state: AppVersionState }
     | { kind: 'blocked'; versionString: string; state: AppVersionState };
+
+/**
+ * A review submission of the app still open to this script: `READY_FOR_REVIEW` is a draft not yet sent (what a run that
+ * stopped halfway leaves), `UNRESOLVED_ISSUES` is one Apple sent back with a rejected item.
+ */
+export interface OpenReviewSubmission {
+    id: string;
+    state: 'READY_FOR_REVIEW' | 'UNRESOLVED_ISSUES';
+    items: readonly ReviewSubmissionItem[];
+}
+
+/** An item of a review submission, as the submission reads it. */
+export interface ReviewSubmissionItem {
+    id: string;
+    /** `READY_FOR_REVIEW`, `ACCEPTED`, `APPROVED`, `REJECTED` or `REMOVED` (API 4.6, 2026-12-08). */
+    state: string;
+    /** The App Store version the item is, if it is one. */
+    versionId: string | undefined;
+}
+
+/**
+ * How the version goes to App Review, from the app's open review submissions (`OpenReviewSubmission`):
+ * - `create`: there is none, so a new one is made, the version added to it and sent;
+ * - `add`: the version is added to this draft, which is then sent;
+ * - `send`: this submission holds the version already, so it is only sent, after its item is marked resolved when
+ *   `resolveItemId` (Apple rejected it: the submission was sent back, and a rejected item must be resolved before the
+ *   submission is sent again);
+ * - `blocked`: Apple sent back a submission holding another version: it takes no new items, and the version can't be
+ *   sent for review while it is open.
+ */
+export type SubmissionPlan =
+    | { kind: 'create' }
+    | { kind: 'add'; submissionId: string }
+    | { kind: 'send'; submissionId: string; resolveItemId: string | undefined }
+    | { kind: 'blocked'; submissionId: string };
 
 export interface CreateTokenParams {
     /** The API key's Key ID. */
@@ -186,6 +222,33 @@ export function planVersion(versions: readonly AppStoreVersion[], versionString:
         return stage === 'editable' || stage === 'rejected';
     });
     return unreleased ? { kind: 'reuse', id: unreleased.id, rename: true } : { kind: 'create' };
+}
+
+/**
+ * How `versionId` goes to App Review given the app's open review submissions (`SubmissionPlan`). A rejected version
+ * stays an item of the submission Apple sent back (`UNRESOLVED_ISSUES`): Apple moves it to no other submission and
+ * takes no new items into that one, so the next release, which reuses that version, sends that same submission again.
+ * @__NO_SIDE_EFFECTS__
+ */
+export function planSubmission(submissions: readonly OpenReviewSubmission[], versionId: string): SubmissionPlan {
+    for (const submission of submissions) {
+        const item = submission.items.find(candidate => candidate.versionId === versionId);
+        if (item) {
+            return {
+                kind: 'send',
+                submissionId: submission.id,
+                resolveItemId: item.state === 'REJECTED' ? item.id : undefined,
+            };
+        }
+    }
+
+    const sentBack = submissions.find(submission => submission.state === 'UNRESOLVED_ISSUES');
+    if (sentBack) {
+        return { kind: 'blocked', submissionId: sentBack.id };
+    }
+
+    const draft = submissions.find(submission => submission.state === 'READY_FOR_REVIEW');
+    return draft ? { kind: 'add', submissionId: draft.id } : { kind: 'create' };
 }
 
 /**

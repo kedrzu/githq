@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { generateKeyPairSync, verify } from 'node:crypto';
 
-import type { AppStoreVersion } from './appStoreSubmission.js';
+import type { AppStoreVersion, OpenReviewSubmission, SubmissionPlan } from './appStoreSubmission.js';
 import {
     WHATS_NEW_FALLBACK,
     WHATS_NEW_LIMIT,
@@ -9,6 +9,7 @@ import {
     describeFailure,
     isFirstRelease,
     parseStableVersion,
+    planSubmission,
     planVersion,
     shapeWhatsNew,
 } from './appStoreSubmission.js';
@@ -107,6 +108,45 @@ describe('planVersion', () => {
             versionString: '0.6.0',
             state: 'WAITING_FOR_REVIEW',
         });
+    });
+});
+
+describe('planSubmission', () => {
+    const draft: OpenReviewSubmission = { id: 'draft', state: 'READY_FOR_REVIEW', items: [] };
+    const sentBack: OpenReviewSubmission = {
+        id: 'sent-back',
+        state: 'UNRESOLVED_ISSUES',
+        items: [{ id: 'item', state: 'REJECTED', versionId: 'v' }],
+    };
+
+    test('creates a submission when none is open', () => {
+        const expected: SubmissionPlan = { kind: 'create' };
+        expect(planSubmission([], 'v')).toEqual(expected);
+    });
+
+    test("adds the version to a stopped run's draft", () => {
+        const expected: SubmissionPlan = { kind: 'add', submissionId: 'draft' };
+        expect(planSubmission([draft], 'v')).toEqual(expected);
+    });
+
+    test('resolves the rejected version in the submission Apple sent back and sends that one again', () => {
+        // The draft an older run made after the rejection can't take the version: it stays in its own submission.
+        const expected: SubmissionPlan = { kind: 'send', submissionId: 'sent-back', resolveItemId: 'item' };
+        expect(planSubmission([draft, sentBack], 'v')).toEqual(expected);
+    });
+
+    test('only sends a submission already holding the version', () => {
+        const holding: OpenReviewSubmission = {
+            ...draft,
+            items: [{ id: 'item', state: 'READY_FOR_REVIEW', versionId: 'v' }],
+        };
+        const expected: SubmissionPlan = { kind: 'send', submissionId: 'draft', resolveItemId: undefined };
+        expect(planSubmission([holding], 'v')).toEqual(expected);
+    });
+
+    test('is blocked by a submission Apple sent back with another version', () => {
+        const expected: SubmissionPlan = { kind: 'blocked', submissionId: 'sent-back' };
+        expect(planSubmission([draft, sentBack], 'other')).toEqual(expected);
     });
 });
 

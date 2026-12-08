@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import type { AppStoreVersion } from './appStoreSubmission.js';
+import type { AppStoreVersion, OpenReviewSubmission } from './appStoreSubmission.js';
 import {
     createToken,
     describeFailure,
     isAppVersionState,
     isFirstRelease,
     parseStableVersion,
+    planSubmission,
     planVersion,
     shapeWhatsNew,
 } from './appStoreSubmission.js';
@@ -316,46 +317,91 @@ async function setWhatsNew({ api, versionId, whatsNew }: SetWhatsNewParams) {
 }
 
 /**
- * Sends the version to App Review: into the app's unsent review submission (one a stopped run left, or a new one)
- * unless it is already there, then the submission is sent.
+ * Sends the version to App Review through the review submission `planSubmission` picks: a new one, the draft a stopped
+ * run left, or the one Apple sent back holding this version after rejecting it.
  */
 async function submitForReview({ api, appId, versionId }: SubmitForReviewParams) {
-    const query = new URLSearchParams({ 'filter[platform]': 'IOS', 'filter[state]': 'READY_FOR_REVIEW' });
-    const draft = readResources(await api.request('GET', `/v1/apps/${appId}/reviewSubmissions?${query}`))[0];
-    const submission =
-        draft ??
-        readResource(
-            await api.request('POST', '/v1/reviewSubmissions', {
-                data: {
-                    type: 'reviewSubmissions',
-                    attributes: { platform: 'IOS' },
-                    relationships: { app: { data: { type: 'apps', id: appId } } },
-                },
-            }),
-        );
+    const plan = planSubmission(await listOpenSubmissions(api, appId), versionId);
 
-    const items = readResources(
-        await api.request('GET', `/v1/reviewSubmissions/${submission.id}/items?include=appStoreVersion`),
-    );
-    const listed = items.some(
-        ({ relationships }) =>
-            getField(getField(getField(relationships, 'appStoreVersion'), 'data'), 'id') === versionId,
-    );
-    if (!listed) {
-        await api.request('POST', '/v1/reviewSubmissionItems', {
-            data: {
-                type: 'reviewSubmissionItems',
-                relationships: {
-                    reviewSubmission: { data: { type: 'reviewSubmissions', id: submission.id } },
-                    appStoreVersion: { data: { type: 'appStoreVersions', id: versionId } },
+    let submissionId: string;
+    switch (plan.kind) {
+        case 'blocked':
+            throw new AppStoreConnectError(
+                `Review submission ${plan.submissionId} holds another version Apple rejected, and App Store Connect takes nothing new until it is resolved: resubmit or remove that version in App Store Connect → App Review, then re-run this workflow`,
+            );
+        case 'send':
+            submissionId = plan.submissionId;
+            if (plan.resolveItemId) {
+                // App Store Connect's "Update Review": without it, sending answers that the version isn't ready.
+                await api.request('PATCH', `/v1/reviewSubmissionItems/${plan.resolveItemId}`, {
+                    data: { type: 'reviewSubmissionItems', id: plan.resolveItemId, attributes: { resolved: true } },
+                });
+                console.info(`Resubmitting the review submission ${submissionId} Apple sent back`);
+            }
+            break;
+        case 'create':
+        case 'add':
+            submissionId =
+                plan.kind === 'add'
+                    ? plan.submissionId
+                    : readResource(
+                          await api.request('POST', '/v1/reviewSubmissions', {
+                              data: {
+                                  type: 'reviewSubmissions',
+                                  attributes: { platform: 'IOS' },
+                                  relationships: { app: { data: { type: 'apps', id: appId } } },
+                              },
+                          }),
+                      ).id;
+            await api.request('POST', '/v1/reviewSubmissionItems', {
+                data: {
+                    type: 'reviewSubmissionItems',
+                    relationships: {
+                        reviewSubmission: { data: { type: 'reviewSubmissions', id: submissionId } },
+                        appStoreVersion: { data: { type: 'appStoreVersions', id: versionId } },
+                    },
                 },
-            },
-        });
+            });
+            break;
+        default: {
+            const unknown: never = plan;
+            throw new Error(`Unknown submission plan ${String(unknown)}`);
+        }
     }
 
-    await api.request('PATCH', `/v1/reviewSubmissions/${submission.id}`, {
-        data: { type: 'reviewSubmissions', id: submission.id, attributes: { submitted: true } },
+    await api.request('PATCH', `/v1/reviewSubmissions/${submissionId}`, {
+        data: { type: 'reviewSubmissions', id: submissionId, attributes: { submitted: true } },
     });
+}
+
+/** The app's iOS review submissions not yet with Apple, each with its items. */
+async function listOpenSubmissions(api: Api, appId: string): Promise<OpenReviewSubmission[]> {
+    const query = new URLSearchParams({
+        'filter[platform]': 'IOS',
+        'filter[state]': 'READY_FOR_REVIEW,UNRESOLVED_ISSUES',
+    });
+    const submissions = readResources(await api.request('GET', `/v1/apps/${appId}/reviewSubmissions?${query}`));
+    const open: OpenReviewSubmission[] = [];
+    for (const { id, attributes } of submissions) {
+        const state = readString(attributes, 'state');
+        if (state !== 'READY_FOR_REVIEW' && state !== 'UNRESOLVED_ISSUES') {
+            throw new AppStoreConnectError(`Review submission ${id} is ${state}, which the filter left out`);
+        }
+        const items = readResources(
+            await api.request('GET', `/v1/reviewSubmissions/${id}/items?include=appStoreVersion`),
+        );
+        open.push({
+            id,
+            state,
+            items: items.map(item => ({
+                id: item.id,
+                state: readString(item.attributes, 'state'),
+                versionId:
+                    readString(getField(getField(item.relationships, 'appStoreVersion'), 'data'), 'id') || undefined,
+            })),
+        });
+    }
+    return open;
 }
 
 function readApiKey(): ApiKey {
