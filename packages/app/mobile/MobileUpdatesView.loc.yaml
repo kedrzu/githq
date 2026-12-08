@@ -1,0 +1,6 @@
+version:
+  en: githq {version}
+fromAppStore:
+  en: Updates come from the App Store.
+fromTestFlight:
+  en: A Development build from TestFlight. Updates come from TestFlight.

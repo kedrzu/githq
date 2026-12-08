@@ -9,6 +9,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AccountSection from '@/account/AccountSection.vue';
 import { AuthStore } from '@/auth/AuthStore.js';
 import IconButton from '@/components/IconButton.vue';
+import { formatMobileVersion } from '@/mobile/formatMobileVersion.js';
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
 import TrackedProjectsSection from '@/tracking/TrackedProjectsSection.vue';
 import TrackedRepositoriesSection from '@/tracking/TrackedRepositoriesSection.vue';
@@ -28,8 +29,14 @@ import { getSettingsPath, readPhoneSettingsSection, readSettingsSection, SETTING
 import { SettingsSync } from './sync/SettingsSync.js';
 import { useSettingsOrigin } from './useSettingsOrigin.js';
 
-// The desktop app's section, in the desktop build only (`__DESKTOP__`); the web and mobile builds drop it.
-const UpdatesSection = __DESKTOP__ ? defineAsyncComponent(() => import('./UpdatesSection.vue')) : null;
+// The native apps' Updates, each its own (`__DESKTOP__`, `__MOBILE__`); the web build drops both.
+const UpdatesSection = __DESKTOP__
+  ? defineAsyncComponent(() => import('./UpdatesSection.vue'))
+  : __MOBILE__
+    ? defineAsyncComponent(() => import('@/mobile/MobileUpdates.vue'))
+    : null;
+/** The phone app's version, which the list of the sections says on Updates (mobile IP9). */
+const appVersion = __MOBILE_BUILD__ ? formatMobileVersion(__MOBILE_BUILD__) : undefined;
 
 const tracking = useService(TrackingStore);
 const sync = useService(SettingsSync);
@@ -82,6 +89,7 @@ function add() {
       :usage-statistics="tracking.usageStatistics"
       :saving="sync.state.state"
       :login="auth.viewer?.login ?? null"
+      :app-version="appVersion"
     />
   </PhoneSettingsScreen>
   <!-- On a phone, a section's own screen (`section` is the `?tab=` there too), remounted with each. -->

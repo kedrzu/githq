@@ -50,3 +50,21 @@ declare const __GITHUB_CLIENT_ID__: string | null;
  * development Worker behind `bun run dev`, `http://localhost:8787`, otherwise (`nuxt.config.ts`).
  */
 declare const __WORKER_ORIGIN__: string;
+
+/** Which build of the phone app runs, as Settings · Updates shows it (mobile D5). */
+interface MobileBuild {
+    /** Three numbers, as iOS takes them: `0.3.0` of the desktop's `0.3.0-dev.214`. */
+    readonly version: string;
+    /** The build number, the commit count: `214`; `local` in a local build. */
+    readonly build: string;
+    /** TestFlight's (`development`) or the App Store's (`stable`). */
+    readonly stream: 'development' | 'stable';
+    /** The commit it was built from; `null` in a local build. */
+    readonly commit: string | null;
+}
+
+/**
+ * The phone app's build, baked in by `nuxt.config.ts` from what `.github/workflows/ios-build.yml` sets, in the mobile
+ * build only; `null` in every other build.
+ */
+declare const __MOBILE_BUILD__: MobileBuild | null;

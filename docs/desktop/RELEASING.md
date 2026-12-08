@@ -90,6 +90,9 @@ the published release and publishes the draft. The tag never moves; the descript
 The version is the last stable version with its minor raised plus the commit count: `0.3.0-dev.214` after `0.2.0`, `0.1.0-dev.N`
 before any stable release. Apps on the stream read `releases/download/development/latest.json`. Windows has no Development builds.
 
+The same run builds the iPhone app and uploads it to TestFlight (`ios-build.yml`, `docs/ios/README.md`): version
+`0.3.0`, build `214` for `0.3.0-dev.214`. Its failure doesn't hold back the desktop's publishing.
+
 A failed build leaves the last published one in place, and the next run builds everything since it. A newer build cancels an older one,
 and the draft it left is removed by the next run. A run never publishes a commit older than the published build.
 
@@ -216,6 +219,29 @@ Links and everything else works. Only the workflows use it: `bun run build:deskt
    Click a `https://githq.dev/<owner>/<repo>/issues/1` link in Notes: the app opens on that issue. Also try it with the
    app closed; delivery on a cold start has not been tried on a signed build yet. Apple's CDN can take a while to pick up
    a change to `/.well-known/apple-app-site-association`.
+
+### The iPhone app's App Store Connect key
+
+The iPhone app is signed and uploaded to TestFlight with an App Store Connect API key (`.github/workflows/ios-build.yml`).
+Without it the iOS build skips with a notice and the desktop builds as before.
+
+1. In [App Store Connect](https://appstoreconnect.apple.com) → Users and Access → Integrations → App Store Connect API
+   → Team Keys, generate a key with **Admin** access: Xcode's automatic signing in CI creates the distribution
+   certificate and profiles with it, which App Manager can't. Download the `.p8`; Apple offers it once.
+2. Its Key ID and the Issuer ID (on the same page) are not secret: they are `APPLE_API_KEY` and `APPLE_API_ISSUER` at
+   the top of `ios-build.yml`. A new key means changing the Key ID there.
+3. Put the `.p8` in the secret store, base64, and copy it to the repository secrets:
+
+   ```sh
+   base64 -i AuthKey_H8K8649WSP.p8 | GITHQ_ENV=prod bun secrets set APPLE_API_KEY_P8 --no-prompt
+   GITHQ_ENV=prod bun secrets run -- sh -c 'printf %s "$APPLE_API_KEY_P8" | gh secret set APPLE_API_KEY_P8'
+   ```
+
+   Then delete the downloaded file. The workflow writes the key to `~/private_keys` on the runner, readable by its user
+   only, and never prints it.
+
+The app record for `dev.githq.mobile` must exist in App Store Connect (Apps → +), and testers are added in TestFlight
+(`docs/ios/README.md`).
 
 ### Windows signing through SignPath Foundation (follow-up)
 

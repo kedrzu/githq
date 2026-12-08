@@ -70,6 +70,15 @@ export const APPLE_PROVISIONING_PROFILE = defineSecret('APPLE_PROVISIONING_PROFI
 });
 
 /**
+ * Read by the iOS workflow only (`.github/workflows/ios-build.yml`): it signs the iPhone app and uploads it to TestFlight.
+ * Its Key ID and Issuer ID are not secret and sit in the workflow.
+ */
+export const APPLE_API_KEY_P8 = defineSecret('APPLE_API_KEY_P8', {
+    description: 'The App Store Connect API key (Admin), the .p8 file, base64',
+    enabled: inProd,
+});
+
+/**
  * Its own environment: `secrets run` refuses to start with an enabled secret missing, so the token must not join
  * `dev` or `prod`, where it would stop `bun run dev` and the release builds until it is stored.
  */

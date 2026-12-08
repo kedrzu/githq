@@ -41,6 +41,7 @@ const config: StorybookConfig = {
                 __MOBILE__: 'false',
                 __GITHUB_CLIENT_ID__: '"Ov23liTestClient0000"',
                 __WORKER_ORIGIN__: '""',
+                __MOBILE_BUILD__: 'null',
             },
             resolve: {
                 alias: {

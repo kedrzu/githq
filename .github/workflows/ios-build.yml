@@ -1,0 +1,180 @@
+# Builds the iPhone app (packages/desktop, Tauri's iOS target, around the app's `mobile` build) for the App Store and
+# uploads it to App Store Connect, where it lands in TestFlight (mobile D5). Called by `development.yml` for every
+# Development build; run by hand (Actions → iOS build → Run workflow) on any branch, which names the version the way a
+# Development build does, from that branch's history.
+#
+# The version is the desktop's split in two, as iOS takes only three numbers: `0.3.0-dev.214` is version `0.3.0`, build
+# `214` (the commit count). App Store Connect takes only a build number above every earlier one of that version, so a
+# run on a branch, whose own count runs ahead of `main`'s, numbers its build `<main's count>.<run number>` (`214.3`):
+# `main`'s next build, `215`, still goes above it.
+#
+# Secret: `APPLE_API_KEY_P8`, the App Store Connect API key (Admin access), the `.p8` file base64. It signs the app through
+# Xcode's automatic signing (the distribution certificate and profile are Apple's, made on the fly) and uploads it. Its Key
+# ID and Issuer ID are not secret and are below. Without the secret the run skips with a notice.
+name: iOS build
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to build
+        type: string
+        required: true
+      app-version:
+        description: The version, three numbers (`0.3.0`)
+        type: string
+        required: true
+      build-number:
+        description: The build number, the commit count (`214`)
+        type: string
+        required: true
+      stream:
+        description: Which stream the build is on, `development` (TestFlight) or `stable` (the App Store)
+        type: string
+        required: true
+    secrets:
+      APPLE_API_KEY_P8:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The App Store Connect API key's IDs (App Store Connect → Users and Access → Integrations). `tauri ios build` signs
+  # with them (`APPLE_API_KEY_PATH` is set once the key is written); `altool` finds the key in `~/private_keys`.
+  APPLE_API_KEY: H8K8649WSP
+  APPLE_API_ISSUER: ac142eb6-e772-4d50-8064-803568e1635c
+
+jobs:
+  build:
+    # The image whose default Xcode builds with the SDK the App Store asks for (Xcode 26 and iOS 26 since April 2026).
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      # First, so that a repository without the key spends nothing.
+      - name: Check for the App Store Connect key
+        id: key
+        run: |
+          if [ -z "$APPLE_API_KEY_P8" ]; then
+            echo "::notice::No APPLE_API_KEY_P8 secret: the iPhone app is not built or uploaded (docs/desktop/RELEASING.md)."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+
+      # The whole history, `main` included: run by hand, the build number counts `main`'s commits.
+      - uses: actions/checkout@v5
+        if: steps.key.outputs.present == 'true'
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.key.outputs.present == 'true'
+        with:
+          bun-version-file: package.json
+
+      - name: Name the version
+        id: version
+        if: steps.key.outputs.present == 'true'
+        run: |
+          if [ -n "$APP_VERSION" ]; then
+            {
+              echo "app-version=$APP_VERSION"
+              echo "build-number=$BUILD_NUMBER"
+              echo "stream=$STREAM"
+              echo "commit=$REF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            : > "$RUNNER_TEMP/files"
+            bun packages/app/scripts/release.ts development-plan --files "$RUNNER_TEMP/files"
+            # After the plan's own `build-number`, so this one wins.
+            {
+              echo "build-number=$(git rev-list --count origin/main).$RUN_NUMBER"
+              echo "stream=development"
+              echo "commit=$(git rev-parse HEAD)"
+            } >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          APP_VERSION: ${{ inputs.app-version }}
+          BUILD_NUMBER: ${{ inputs.build-number }}
+          STREAM: ${{ inputs.stream }}
+          REF: ${{ inputs.ref }}
+          RUN_NUMBER: ${{ github.run_number }}
+
+      - name: Build
+        if: steps.key.outputs.present == 'true'
+        run: bash setup.build.sh
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        if: steps.key.outputs.present == 'true'
+        with:
+          toolchain: stable
+          targets: aarch64-apple-ios
+
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: steps.key.outputs.present == 'true'
+        with:
+          workspaces: packages/desktop/src-tauri -> target
+          key: aarch64-apple-ios
+
+      # `tauri ios build` checks for XcodeGen, which the image lacks, though the Xcode project is committed.
+      - name: Install XcodeGen
+        if: steps.key.outputs.present == 'true'
+        run: brew install xcodegen
+
+      # Readable by the runner's user only, never printed. `altool` looks for it under this name in `~/private_keys`.
+      - name: Write the App Store Connect key
+        if: steps.key.outputs.present == 'true'
+        run: |
+          umask 077
+          mkdir -p "$HOME/private_keys"
+          key="$HOME/private_keys/AuthKey_$APPLE_API_KEY.p8"
+          printf %s "$APPLE_API_KEY_P8" | base64 --decode > "$key"
+          echo "APPLE_API_KEY_PATH=$key" >> "$GITHUB_ENV"
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+
+      # The version and build number through a config merged over `tauri.ios.conf.json`, which runs the `mobile` web
+      # build (`beforeBuildCommand`) with this step's environment.
+      - name: Build the iPhone app
+        if: steps.key.outputs.present == 'true'
+        run: |
+          jq -n --arg version "$GITHQ_APP_VERSION" --arg build "$GITHQ_APP_BUILD" \
+            '{version: $version, bundle: {iOS: {bundleVersion: $build}}}' > "$RUNNER_TEMP/tauri.ios.version.json"
+          bun --cwd packages/desktop tauri ios build --ci --export-method app-store-connect \
+            --config "$RUNNER_TEMP/tauri.ios.version.json"
+        env:
+          # The production OAuth App and Worker (`nuxt.config.ts`, `build.rs`).
+          GITHQ_ENV: prod
+          # What Settings · Updates shows (`nuxt.config.ts`).
+          GITHQ_APP_VERSION: ${{ steps.version.outputs.app-version }}
+          GITHQ_APP_BUILD: ${{ steps.version.outputs.build-number }}
+          GITHQ_APP_STREAM: ${{ steps.version.outputs.stream }}
+          GITHQ_COMMIT: ${{ steps.version.outputs.commit }}
+
+      - name: Upload to App Store Connect
+        if: steps.key.outputs.present == 'true'
+        run: |
+          ipa=$(find packages/desktop/src-tauri/gen/apple/build -name '*.ipa' | head -n 1)
+          if [ -z "$ipa" ]; then
+            echo "::error::The build left no .ipa"
+            exit 1
+          fi
+          xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
+          echo "Uploaded githq $APP_VERSION ($BUILD_NUMBER). It shows in TestFlight once App Store Connect has processed it." >> "$GITHUB_STEP_SUMMARY"
+        env:
+          APP_VERSION: ${{ steps.version.outputs.app-version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build-number }}
+
+      - name: Remove the App Store Connect key
+        if: always() && steps.key.outputs.present == 'true'
+        run: rm -f "$HOME/private_keys/AuthKey_$APPLE_API_KEY.p8"

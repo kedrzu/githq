@@ -47,6 +47,9 @@ watchEffect(() => {
     @restart="update.restart()"
     @set-stream="update.setStream($event)"
   >
-    <ChangelogSection />
+    <ChangelogSection
+      :build="update.state"
+      :previous-version="update.previousVersion"
+    />
   </UpdatesView>
 </template>

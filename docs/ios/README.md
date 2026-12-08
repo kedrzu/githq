@@ -66,3 +66,39 @@ Signing is Xcode's automatic signing with the team `36227N57ZP`; the developer a
   network: the dev server is served on the computer's address, which the phone loads.
 - `bun --cwd packages/desktop tauri ios build --config src-tauri/tauri.local.conf.json`, or open the project in Xcode
   (`bun --cwd packages/desktop tauri ios open`) and run it on the phone from there.
+
+## Builds to TestFlight
+
+Every Development build of the desktop app also builds the iPhone app and uploads it to App Store Connect, where it
+lands in TestFlight (mobile D5): `.github/workflows/development.yml` calls `.github/workflows/ios-build.yml` beside the
+desktop's build. The desktop's Development build is published whether or not the iPhone's succeeds.
+
+- **The version:** the desktop's split in two, as iOS takes only three numbers: `0.3.0-dev.214` is version `0.3.0`,
+  build `214`, the commit count (`release.ts development-plan` outputs both). The workflow passes them to
+  `tauri ios build` as a config merged over `tauri.ios.conf.json` (`version`, `bundle.iOS.bundleVersion`).
+- **What the app knows of itself:** the workflow sets `GITHQ_APP_VERSION`, `GITHQ_APP_BUILD`, `GITHQ_APP_STREAM`
+  (`development` or `stable`) and `GITHQ_COMMIT`; the `mobile` web build, which `tauri ios build` runs, bakes them in
+  (`__MOBILE_BUILD__`, `nuxt.config.ts`) for Settings · Updates. A local build, with none of them set, says
+  `0.0.0 (local)` and reads its changelog from `main`.
+- **Signing:** Xcode's automatic signing with the App Store Connect API key (`APPLE_API_KEY_P8`, the one-time setup in
+  `docs/desktop/RELEASING.md`): Apple makes the distribution certificate and profile on the fly. Without the secret the
+  workflow skips with a notice.
+- **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist` (and `project.yml`): the app uses
+  only HTTPS and the system's encryption, so App Store Connect asks nothing per build.
+- **By hand, on a branch:** Actions → iOS build → Run workflow, on the branch. It names the version as a Development
+  build would, from that branch's history. App Store Connect refuses a build number it already has for a version, so the
+  branch's count, ahead of `main`'s, holds off `main`'s uploads of that version until `main` passes it.
+
+A build shows in TestFlight once App Store Connect has processed it, usually within half an hour.
+
+### Getting the builds on your iPhone
+
+Once, in [App Store Connect](https://appstoreconnect.apple.com) → Apps → githq → TestFlight:
+
+1. Under Internal Testing, add a group (for example "Team") and add yourself; internal testers are members of the team
+   in Users and Access, with any role. Turn on automatic distribution for the group, so every new build reaches it.
+2. Accept the invitation email on the iPhone, which opens the TestFlight app (install it from the App Store), and
+   install githq there.
+
+TestFlight then offers each new build, and installs it by itself if automatic updates are on in its settings. Internal
+testing needs no review by Apple.

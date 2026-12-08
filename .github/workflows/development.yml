@@ -2,7 +2,8 @@
 # deploy passed, unless only documentation changed since the published build, a build for macOS and Linux replaces the one prerelease under the
 # tag `development`. Apps on the stream read `releases/download/development/latest.json`. Windows gets no Development builds
 # (D2). A build makes a complete draft and checks it before touching the published release, so an app never reads a
-# half-replaced set of files.
+# half-replaced set of files. The same build of the iPhone app goes to TestFlight (`ios-build.yml`, mobile D5), beside the
+# desktop's and apart from it: its failure never holds back the desktop's publishing, which doesn't wait for it.
 name: Development build
 
 on:
@@ -39,6 +40,8 @@ jobs:
       build: ${{ steps.plan.outputs.build }}
       commit: ${{ steps.commit.outputs.sha }}
       version: ${{ steps.plan.outputs.version }}
+      app-version: ${{ steps.plan.outputs.app-version }}
+      build-number: ${{ steps.plan.outputs.build-number }}
       release-id: ${{ steps.release.outputs.id }}
     steps:
       # After `workflow_run` the event's own commit is main's tip at that moment, which may be a newer push.
@@ -130,6 +133,19 @@ jobs:
           {"runner": "macos-latest", "target": "x86_64-apple-darwin", "args": "--target x86_64-apple-darwin"},
           {"runner": "ubuntu-22.04", "target": "x86_64-unknown-linux-gnu", "args": "--bundles deb,appimage"}
         ]
+
+  # Not among `publish`'s needs: the desktop's Development build is published whatever happens to the iPhone's.
+  ios:
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    uses: ./.github/workflows/ios-build.yml
+    secrets:
+      APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+    with:
+      ref: ${{ needs.prepare.outputs.commit }}
+      app-version: ${{ needs.prepare.outputs.app-version }}
+      build-number: ${{ needs.prepare.outputs.build-number }}
+      stream: development
 
   publish:
     needs: [prepare, build]

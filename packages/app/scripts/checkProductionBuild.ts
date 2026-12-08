@@ -34,7 +34,8 @@ export const DEV_SIGN_IN_MARKERS: readonly BuildMarker[] = [
 /**
  * Text only the native code both native apps share (`desktop/installNative.ts`) puts into a build: the native side Tauri
  * injects into the window and the commands the token is read, a page opened in the system browser, an organization
- * app's device sign-in started, a job's log read and an attachment uploaded with. The production build must have none;
+ * app's device sign-in started, a job's log read and an attachment uploaded with; and Settings' changelog, under each
+ * app's own Updates. The production build must have none;
  * the desktop and mobile builds must have all (`checkDesktopBuild.ts`, `checkMobileBuild.ts`).
  */
 export const NATIVE_MARKERS: readonly BuildMarker[] = [
@@ -44,13 +45,15 @@ export const NATIVE_MARKERS: readonly BuildMarker[] = [
     { text: 'device_start', what: "the native apps' device sign-in" },
     { text: 'read_job_log', what: "the native apps' log reader" },
     { text: 'upload_attachment', what: "the native apps' attachment uploads" },
+    { text: 'ChangelogSection', what: "Settings' Changelog section" },
+    { text: 'changelog shows', what: "the text of Settings' Changelog section" },
 ];
 
 /**
  * Text only the desktop app's own code (`desktop/installDesktop.ts` and what is behind `__DESKTOP__`) puts into a build:
  * the command its sign-in in the browser starts with, the update notice with the command it restarts with, the opened
- * links, the toasts of an update ready, after an update and of ⌘W's hint, Settings' Updates and Changelog sections, and
- * the window controls' full-screen query. The production and mobile builds must have none; the desktop build must have
+ * links, the toasts of an update ready, after an update and of ⌘W's hint, Settings' Updates section, and the window
+ * controls' full-screen query. The production and mobile builds must have none; the desktop build must have
  * all (`checkDesktopBuild.ts`).
  */
 export const DESKTOP_MARKERS: readonly BuildMarker[] = [
@@ -63,15 +66,13 @@ export const DESKTOP_MARKERS: readonly BuildMarker[] = [
     { text: 'UpdatedToast', what: 'the toast saying the app updated' },
     { text: 'UpdateReadyToast', what: 'the toast offering an update' },
     { text: 'QuitHintToast', what: "the toast of ⌘W's hint to quit" },
-    { text: 'ChangelogSection', what: "Settings' Changelog section" },
-    { text: 'changelog shows', what: "the text of Settings' Changelog section" },
     { text: 'is_fullscreen', what: "the desktop app's window controls" },
 ];
 
 /**
  * Text only the phone app's own code (what is behind `__MOBILE__`) puts into a build: its sign-in, with the command
  * opening iOS's sign-in sheet and the link to the sign-in with a pasted token, and that sign-in's page and its text
- * (mobile D6, Apple's reviewers' way in). Pieces without one- or two-letter words, which the translation compiler glues
+ * (mobile D6, Apple's reviewers' way in); Settings' Updates in the phone app and its text (mobile IP10, IP11). Pieces without one- or two-letter words, which the translation compiler glues
  * with no-break spaces. The production and desktop builds must have none; the mobile build must have all
  * (`checkMobileBuild.ts`).
  */
@@ -80,6 +81,8 @@ export const MOBILE_MARKERS: readonly BuildMarker[] = [
     { text: 'plugin:auth-session|start', what: "the phone app's sign-in sheet" },
     { text: 'TokenSignInPage', what: "the phone app's sign-in with a token" },
     { text: 'project and read:org scopes.', what: "the text of the phone app's sign-in with a token" },
+    { text: 'MobileUpdates', what: "the phone app's Updates section" },
+    { text: 'Updates come from', what: "the text of the phone app's Updates section" },
 ];
 
 /**

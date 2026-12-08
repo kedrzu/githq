@@ -52,7 +52,7 @@ Decisions taken in this round:
 - [ ] Apple's reviewers' way in (`fZ3L2`): new section, `IP7 · Sign in with a token` (`T4BeX`),
   `IP8 · The token was refused` (`R8v8M`).
 
-- [ ] Settings · Updates on a phone (`GzJVa`): new section, `IP9 · Settings · The list of sections, in the app`
+- [x] Settings · Updates on a phone (`GzJVa`): new section, `IP9 · Settings · The list of sections, in the app`
   (`KNYzE`), `IP10 · Settings · Updates · App Store` (`NkXI2`), `IP11 · Settings · Updates · TestFlight` (`S5utX2`).
 
 - [ ] Components · Mobile (`F3mZHt`): new group `Phone app` (`o6RyE`) at the end, with parts `Sign in`, `Token` and
@@ -77,19 +77,19 @@ Decisions taken in this round:
 - [ ] Phone app / Token field (`TAfQW`), `· focused` (`g8V7dv`), `· refused` (`N5ceV`): new. The refused variant has a
   red border and "GitHub didn't accept this token."
 
-- [ ] Phone app / Updates / Version (`l7Syv5`), `· TestFlight` (`WOfmG`): new. `githq 0.3.0` with "Updates come from
+- [x] Phone app / Updates / Version (`l7Syv5`), `· TestFlight` (`WOfmG`): new. `githq 0.3.0` with "Updates come from
   the App Store."; `githq 0.3.0 (214)` with "A Development build from TestFlight. Updates come from TestFlight."
 
-- [ ] Phone app / Changelog / Change (`gYyuS`): new. A wrapping change title with `#n · by @author` below it.
+- [x] Phone app / Changelog / Change (`gYyuS`): new. A wrapping change title with `#n · by @author` below it.
 
-- [ ] Phone app / Changelog / Release · 0.3.0 (`FjcyV`), Phone app / Changelog / Development · list (`B3ENZ`): new.
+- [x] Phone app / Changelog / Release · 0.3.0 (`FjcyV`), Phone app / Changelog / Development · list (`B3ENZ`): new.
   The contents of the open fold.
 
-- [ ] Phone app / Changelog / Block (`KkQu3`), `· Development` (`lENDl`): new. A `Changelog` group header with "All
+- [x] Phone app / Changelog / Block (`KkQu3`), `· Development` (`lENDl`): new. A `Changelog` group header with "All
   releases on GitHub" (or "All commits on GitHub"), then the version cards: 0.3.0 open and Running, followed by
   0.2.0, 0.1.2 and 0.1.1; or Development since 0.2.0 open, followed by 0.2.0 and 0.1.2.
 
-- [ ] Phone app / Settings / Sections (`O0Cgk`): new. `Phone / Settings / Sections`, then a `This app` group with an
+- [x] Phone app / Settings / Sections (`O0Cgk`): new. `Phone / Settings / Sections`, then a `This app` group with an
   Updates row (`circle-arrow-down`, value `0.3.0`).
 
 ## Round 2 · agent brief

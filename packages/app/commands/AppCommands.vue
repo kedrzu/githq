@@ -449,8 +449,9 @@ function getSectionChildren(section: SettingsSection): (() => Command[]) | undef
     case 'account':
       return () => [{ id: 'signOut', title: t(l.signOut), section: 'app', icon: LogOut, run: () => auth.signOut() }];
     case 'updates':
-      // Not on the state: it is `null` until the native side first tells it, and the section is there all the same.
-      return getUpdateChildren;
+      // Not on the state: it is `null` until the native side first tells it, and the section is there all the same. The
+      // phone app's has nothing to do: iOS updates it.
+      return __DESKTOP__ ? getUpdateChildren : undefined;
     default:
       return undefined;
   }

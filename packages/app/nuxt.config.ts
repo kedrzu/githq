@@ -188,6 +188,7 @@ export default defineNuxtConfig({
                 NATIVE ? (getOAuthClientId(process.env.GITHQ_ENV ?? 'dev') ?? null) : null,
             ),
             __WORKER_ORIGIN__: JSON.stringify(NATIVE ? readNativeWorkerOrigin(process.env.GITHQ_ENV) : ''),
+            __MOBILE_BUILD__: JSON.stringify(MOBILE ? readMobileBuild(process.env) : null),
         },
     },
 });
@@ -209,6 +210,28 @@ function readNativeWorkerOrigin(env: string | undefined): string {
         default:
             throw new Error(`GITHQ_ENV=${env} names no OAuth App a native build signs in with`);
     }
+}
+
+/**
+ * Which build of the phone app this is, for Settings · Updates (mobile D5): set by `.github/workflows/ios-build.yml`
+ * (`GITHQ_APP_VERSION`, `GITHQ_APP_BUILD`, `GITHQ_APP_STREAM`, `GITHQ_COMMIT`), which `tauri ios build` passes on to the
+ * web build. A local build, with none of them, is a Development build `0.0.0 (local)` from `main`.
+ */
+function readMobileBuild(env: NodeJS.ProcessEnv) {
+    const version = env.GITHQ_APP_VERSION;
+    if (!version) {
+        return { version: '0.0.0', build: 'local', stream: 'development', commit: null };
+    }
+
+    const build = env.GITHQ_APP_BUILD;
+    const stream = env.GITHQ_APP_STREAM;
+    if (!build || (stream !== 'development' && stream !== 'stable')) {
+        throw new Error(
+            `GITHQ_APP_VERSION=${version} needs GITHQ_APP_BUILD and GITHQ_APP_STREAM (development or stable)`,
+        );
+    }
+
+    return { version, build, stream, commit: env.GITHQ_COMMIT || null };
 }
 
 /**

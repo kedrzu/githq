@@ -19,7 +19,8 @@ import {
 //     <file> is the PR's changed paths, the output of `git diff -z --name-only --no-renames`. Outputs `code=true|false`.
 //   release.ts plan --mode <preview|stable> --notes <file>
 //   release.ts development-plan --files <file>
-//     <file> is as for check-title. Outputs `version=<version>` of the Development build, and `build=true|false`, false
+//     <file> is as for check-title. Outputs `version=<version>` of the Development build, the same split as the iPhone
+//     app takes it (mobile D5: `app-version=0.3.0`, `build-number=214` for `0.3.0-dev.214`), and `build=true|false`, false
 //     only when the changed paths are all documentation.
 //   release.ts updater-manifest --version <version> --download-url <url> --assets <file> --signatures <dir> --out <file>
 //     <file> is the release's assets as GitHub lists them, <dir> holds its `.sig` files. Writes `latest.json` to --out.
@@ -161,7 +162,11 @@ function developmentPlan(args: string[]) {
             : `No Development build: only documentation changed since the published build.`,
     );
     if (process.env.GITHUB_OUTPUT) {
-        appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\nbuild=${build}\n`);
+        const [appVersion] = version.split('-', 1);
+        appendFileSync(
+            process.env.GITHUB_OUTPUT,
+            `version=${version}\napp-version=${appVersion}\nbuild-number=${count}\nbuild=${build}\n`,
+        );
     }
 }
 
