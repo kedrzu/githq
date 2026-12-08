@@ -8,7 +8,8 @@
 #
 # As in `desktop-build.yml`, the SPA is built in a job without the secret (`spa`, which runs whether or not the secret is
 # set, so the `mobile` build and its check run on every Development build), and the job holding the secret (`bundle`)
-# installs nothing from npm but the Tauri CLI that `packages/desktop` pins.
+# installs nothing from npm but the Tauri CLI that `packages/desktop` pins. Its actions are pinned by commit, because a
+# moved tag would reach a key that can sign and publish as the team.
 #
 # Secret: `APPLE_API_KEY_P8`, the App Store Connect API key (Admin access), the `.p8` file base64. It signs the app through
 # Xcode's automatic signing (the distribution certificate and profile are Apple's, made on the fly) and uploads it. Its Key
@@ -104,12 +105,12 @@ jobs:
         env:
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         if: steps.key.outputs.present == 'true'
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: steps.key.outputs.present == 'true'
         with:
           name: mobile-spa
@@ -117,7 +118,7 @@ jobs:
 
       # Bun alone, no `bun install`: the Xcode project's "Build Rust Code" phase runs `bun tauri ios xcode-script`, which
       # finds the CLI the build step puts on its `PATH`.
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         if: steps.key.outputs.present == 'true'
         with:
           bun-version-file: package.json
