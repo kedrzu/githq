@@ -178,7 +178,6 @@ jobs:
           CLI: ${{ steps.configure.outputs.cli }}
           # The account the token is kept under (`build.rs`), as in the SPA.
           GITHQ_ENV: prod
-          GITHQ_COMMIT: ${{ inputs.ref }}
 
       - name: Upload to App Store Connect
         if: steps.key.outputs.present == 'true'
