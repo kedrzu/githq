@@ -219,12 +219,12 @@ describe('describeFailure', () => {
             ],
         };
 
-        expect(describeFailure('PATCH /v1/reviewSubmissions/1', 409, body)).toBe(
+        expect(describeFailure({ request: 'PATCH /v1/reviewSubmissions/1', status: 409, body: body })).toBe(
             'PATCH /v1/reviewSubmissions/1 answered 409: The version is already in review. Invalid',
         );
     });
 
     test('names the status when the body says nothing', () => {
-        expect(describeFailure('GET /v1/apps', 502, null)).toBe('GET /v1/apps answered 502');
+        expect(describeFailure({ request: 'GET /v1/apps', status: 502, body: null })).toBe('GET /v1/apps answered 502');
     });
 });

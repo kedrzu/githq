@@ -23,6 +23,8 @@ import { loadSecretsConfig } from '@nzyme/secrets/loadSecretsConfig.js';
 import { assert } from '@nzyme/utils/assert.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 
+import { capitalize } from '@/utils/capitalize.js';
+
 const API = 'https://api.github.com';
 // GitHub's secondary rate limit counts content-creating requests; a fresh account is flagged quickly when it bursts.
 const MUTATION_PAUSE_MS = 1000;
@@ -678,8 +680,8 @@ async function setUpRepo(repo: DemoRepo) {
 
     for (const [name, label] of Object.entries(LABELS)) {
         if (!state.labels.has(name)) {
-            const created = await graphql<{ createLabel: { label: { id: string } } }>(
-                `
+            const created = await graphql<{ createLabel: { label: { id: string } } }>({
+                query: `
                     mutation ($input: CreateLabelInput!) {
                         createLabel(input: $input) {
                             label {
@@ -688,8 +690,10 @@ async function setUpRepo(repo: DemoRepo) {
                         }
                     }
                 `,
-                { input: { repositoryId: state.id, name, color: label.color, description: label.description } },
-            );
+                variables: {
+                    input: { repositoryId: state.id, name, color: label.color, description: label.description },
+                },
+            });
             state.labels.set(name, created.createLabel.label.id);
         }
     }
@@ -727,8 +731,8 @@ async function setUpIssue({ issue, repo, numbers }: SetUpIssueParams) {
     let state = repo.issues.get(issue.title);
     if (!state) {
         const milestoneId = issue.milestone === undefined ? undefined : repo.milestones.get(issue.milestone);
-        const created = await graphql<{ createIssue: { issue: { id: string; number: number } } }>(
-            `
+        const created = await graphql<{ createIssue: { issue: { id: string; number: number } } }>({
+            query: `
                 mutation ($input: CreateIssueInput!) {
                     createIssue(input: $input) {
                         issue {
@@ -738,7 +742,7 @@ async function setUpIssue({ issue, repo, numbers }: SetUpIssueParams) {
                     }
                 }
             `,
-            {
+            variables: {
                 input: {
                     repositoryId: repo.id,
                     title: issue.title,
@@ -748,42 +752,42 @@ async function setUpIssue({ issue, repo, numbers }: SetUpIssueParams) {
                     milestoneId,
                 },
             },
-        );
+        });
         state = { ...created.createIssue.issue, state: 'OPEN', commentCount: 0 };
         repo.issues.set(issue.title, state);
     }
 
     if (state.commentCount === 0) {
         for (const body of issue.comments ?? []) {
-            await graphql(
-                `
+            await graphql({
+                query: `
                     mutation ($input: AddCommentInput!) {
                         addComment(input: $input) {
                             clientMutationId
                         }
                     }
                 `,
-                {
+                variables: {
                     input: { subjectId: state.id, body },
                 },
-            );
+            });
         }
         state.commentCount = issue.comments?.length ?? 0;
     }
 
     if (issue.status === 'Done' && state.state === 'OPEN' && !isClosedByPull(issue.key)) {
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: CloseIssueInput!) {
                     closeIssue(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            {
+            variables: {
                 input: { issueId: state.id, stateReason: 'COMPLETED' },
             },
-        );
+        });
         state.state = 'CLOSED';
     }
     return state;
@@ -799,18 +803,18 @@ interface SetUpPullParams {
 async function setUpPull({ pull, repoName, repo, numbers }: SetUpPullParams) {
     let headOid = await readBranchOid(repoName, pull.branch);
     if (headOid === null) {
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: CreateRefInput!) {
                     createRef(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            {
+            variables: {
                 input: { repositoryId: repo.id, name: `refs/heads/${pull.branch}`, oid: repo.mainOid },
             },
-        );
+        });
         headOid = repo.mainOid;
     }
     if (headOid === repo.mainOid) {
@@ -825,8 +829,8 @@ async function setUpPull({ pull, repoName, repo, numbers }: SetUpPullParams) {
 
     let state = repo.pulls.get(pull.branch);
     if (!state) {
-        const created = await graphql<{ createPullRequest: { pullRequest: { id: string; number: number } } }>(
-            `
+        const created = await graphql<{ createPullRequest: { pullRequest: { id: string; number: number } } }>({
+            query: `
                 mutation ($input: CreatePullRequestInput!) {
                     createPullRequest(input: $input) {
                         pullRequest {
@@ -836,7 +840,7 @@ async function setUpPull({ pull, repoName, repo, numbers }: SetUpPullParams) {
                     }
                 }
             `,
-            {
+            variables: {
                 input: {
                     repositoryId: repo.id,
                     baseRefName: 'main',
@@ -846,19 +850,19 @@ async function setUpPull({ pull, repoName, repo, numbers }: SetUpPullParams) {
                     draft: pull.state === 'draft',
                 },
             },
-        );
+        });
         state = { ...created.createPullRequest.pullRequest, state: 'OPEN', reviewCount: 0, headOid };
         repo.pulls.set(pull.branch, state);
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: AddAssigneesToAssignableInput!) {
                     addAssigneesToAssignable(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            { input: { assignableId: state.id, assigneeIds: [viewer.id] } },
-        );
+            variables: { input: { assignableId: state.id, assigneeIds: [viewer.id] } },
+        });
     }
 
     await setCheck({ repoName, oid: state.headOid, state: pull.check });
@@ -866,15 +870,15 @@ async function setUpPull({ pull, repoName, repo, numbers }: SetUpPullParams) {
     if (pull.review && state.reviewCount === 0) {
         const line = pull.files[pull.review.path]?.split('\n').indexOf(pull.review.lineText);
         assert(line !== undefined && line >= 0, `"${pull.review.lineText}" is not in ${pull.review.path}`);
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: AddPullRequestReviewInput!) {
                     addPullRequestReview(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            {
+            variables: {
                 input: {
                     pullRequestId: state.id,
                     event: 'COMMENT',
@@ -882,23 +886,23 @@ async function setUpPull({ pull, repoName, repo, numbers }: SetUpPullParams) {
                     threads: [{ path: pull.review.path, line: line + 1, side: 'RIGHT', body: pull.review.comment }],
                 },
             },
-        );
+        });
         state.reviewCount = 1;
     }
 
     if (pull.state === 'merged' && state.state === 'OPEN') {
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: MergePullRequestInput!) {
                     mergePullRequest(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            {
+            variables: {
                 input: { pullRequestId: state.id, mergeMethod: 'SQUASH' },
             },
-        );
+        });
         state.state = 'MERGED';
     }
 }
@@ -927,48 +931,48 @@ async function setCheck({ repoName, oid, state }: SetCheckParams) {
 async function setUpProject(repositoryIds: string[], projectEntries: ProjectEntry[]) {
     let project = await readProject();
     if (!project) {
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: CreateProjectV2Input!) {
                     createProjectV2(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            {
+            variables: {
                 input: { ownerId: viewer.id, title: PROJECT_TITLE },
             },
-        );
+        });
         project = await readProject();
         assert(project);
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: UpdateProjectV2Input!) {
                     updateProjectV2(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            {
+            variables: {
                 input: {
                     projectId: project.id,
                     public: true,
                     shortDescription: 'Firmware and dashboard of the backyard weather station',
                 },
             },
-        );
+        });
     }
 
     if (!project.fields.has(PRIORITY_FIELD)) {
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: CreateProjectV2FieldInput!) {
                     createProjectV2Field(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            {
+            variables: {
                 input: {
                     projectId: project.id,
                     dataType: 'SINGLE_SELECT',
@@ -980,19 +984,19 @@ async function setUpProject(repositoryIds: string[], projectEntries: ProjectEntr
                     ],
                 },
             },
-        );
+        });
     }
     if (!project.fields.has(SPRINT_FIELD)) {
         const start = startOfWeek(Date.now() - SPRINT_DAYS * DAY_MS);
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: CreateProjectV2FieldInput!) {
                     createProjectV2Field(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            {
+            variables: {
                 input: {
                     projectId: project.id,
                     dataType: 'ITERATION',
@@ -1008,55 +1012,55 @@ async function setUpProject(repositoryIds: string[], projectEntries: ProjectEntr
                     },
                 },
             },
-        );
+        });
     }
     if (!project.views.has(BOARD_VIEW)) {
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: CreateProjectV2ViewInput!) {
                     createProjectV2View(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            { input: { projectId: project.id, name: BOARD_VIEW, layout: 'BOARD_LAYOUT' } },
-        );
+            variables: { input: { projectId: project.id, name: BOARD_VIEW, layout: 'BOARD_LAYOUT' } },
+        });
     }
     const defaultViewId = project.views.get(DEFAULT_VIEW);
     if (defaultViewId !== undefined && !project.views.has(TABLE_VIEW)) {
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: UpdateProjectV2ViewInput!) {
                     updateProjectV2View(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            { input: { viewId: defaultViewId, name: TABLE_VIEW } },
-        );
+            variables: { input: { viewId: defaultViewId, name: TABLE_VIEW } },
+        });
     }
     project = await readProject();
     assert(project);
 
     for (const repositoryId of repositoryIds) {
-        await graphql(
-            `
+        await graphql({
+            query: `
                 mutation ($input: LinkProjectV2ToRepositoryInput!) {
                     linkProjectV2ToRepository(input: $input) {
                         clientMutationId
                     }
                 }
             `,
-            { input: { projectId: project.id, repositoryId } },
-        );
+            variables: { input: { projectId: project.id, repositoryId } },
+        });
     }
 
     const values = await readProjectItemValues(project.id);
     for (const entry of projectEntries) {
         let item = values.get(entry.contentId);
         if (!item) {
-            const added = await graphql<{ addProjectV2ItemById: { item: { id: string } } }>(
-                `
+            const added = await graphql<{ addProjectV2ItemById: { item: { id: string } } }>({
+                query: `
                     mutation ($input: AddProjectV2ItemByIdInput!) {
                         addProjectV2ItemById(input: $input) {
                             item {
@@ -1065,8 +1069,8 @@ async function setUpProject(repositoryIds: string[], projectEntries: ProjectEntr
                         }
                     }
                 `,
-                { input: { projectId: project.id, contentId: entry.contentId } },
-            );
+                variables: { input: { projectId: project.id, contentId: entry.contentId } },
+            });
             item = { id: added.addProjectV2ItemById.item.id, fields: new Set() };
         }
         const wanted: [string, string][] = [
@@ -1082,16 +1086,16 @@ async function setUpProject(repositoryIds: string[], projectEntries: ProjectEntr
             const optionId = field?.options.get(optionName);
             assert(field && optionId, `The project has no ${fieldName} "${optionName}"`);
             const value = fieldName === SPRINT_FIELD ? { iterationId: optionId } : { singleSelectOptionId: optionId };
-            await graphql(
-                `
+            await graphql({
+                query: `
                     mutation ($input: UpdateProjectV2ItemFieldValueInput!) {
                         updateProjectV2ItemFieldValue(input: $input) {
                             clientMutationId
                         }
                     }
                 `,
-                { input: { projectId: project.id, itemId: item.id, fieldId: field.id, value } },
-            );
+                variables: { input: { projectId: project.id, itemId: item.id, fieldId: field.id, value } },
+            });
         }
     }
     return project;
@@ -1119,14 +1123,16 @@ function isClosedByPull(issueKey: string) {
 }
 
 async function readViewer() {
-    const data = await graphql<{ viewer: Viewer }>(`
+    const data = await graphql<{ viewer: Viewer }>({
+        query: `
         query {
             viewer {
                 id
                 login
             }
         }
-    `);
+    `,
+    });
     return data.viewer;
 }
 
@@ -1147,8 +1153,8 @@ async function readRepo(name: string): Promise<RepoState | null> {
             };
         } | null;
     }
-    const data = await graphql<Data>(
-        `
+    const data = await graphql<Data>({
+        query: `
             query ($owner: String!, $name: String!) {
                 repository(owner: $owner, name: $name) {
                     id
@@ -1196,9 +1202,9 @@ async function readRepo(name: string): Promise<RepoState | null> {
                 }
             }
         `,
-        { owner: viewer.login, name },
-        { allowNotFound: true },
-    );
+        variables: { owner: viewer.login, name },
+        allowNotFound: true,
+    });
     const repository = data.repository;
     if (!repository?.defaultBranchRef) {
         return null;
@@ -1247,8 +1253,8 @@ async function waitForRepo(name: string) {
 
 /** Whether the object exists, given as `<branch>:<path>`. */
 async function readFileExists(repo: string, expression: string) {
-    const data = await graphql<{ repository: { object: { id: string } | null } }>(
-        `
+    const data = await graphql<{ repository: { object: { id: string } | null } }>({
+        query: `
             query ($owner: String!, $name: String!, $expression: String!) {
                 repository(owner: $owner, name: $name) {
                     object(expression: $expression) {
@@ -1257,14 +1263,14 @@ async function readFileExists(repo: string, expression: string) {
                 }
             }
         `,
-        { owner: viewer.login, name: repo, expression },
-    );
+        variables: { owner: viewer.login, name: repo, expression },
+    });
     return data.repository.object !== null;
 }
 
 async function readBranchOid(repo: string, branch: string) {
-    const data = await graphql<{ repository: { ref: { target: { oid: string } } | null } }>(
-        `
+    const data = await graphql<{ repository: { ref: { target: { oid: string } } | null } }>({
+        query: `
             query ($owner: String!, $name: String!, $ref: String!) {
                 repository(owner: $owner, name: $name) {
                     ref(qualifiedName: $ref) {
@@ -1275,8 +1281,8 @@ async function readBranchOid(repo: string, branch: string) {
                 }
             }
         `,
-        { owner: viewer.login, name: repo, ref: `refs/heads/${branch}` },
-    );
+        variables: { owner: viewer.login, name: repo, ref: `refs/heads/${branch}` },
+    });
     return data.repository.ref?.target.oid ?? null;
 }
 
@@ -1290,8 +1296,8 @@ interface CommitFilesParams {
 
 /** Commits the files to the branch in one commit and returns the commit's oid. */
 async function commitFiles({ repo, branch, headOid, message, files }: CommitFilesParams) {
-    const data = await graphql<{ createCommitOnBranch: { commit: { oid: string } } }>(
-        `
+    const data = await graphql<{ createCommitOnBranch: { commit: { oid: string } } }>({
+        query: `
             mutation ($input: CreateCommitOnBranchInput!) {
                 createCommitOnBranch(input: $input) {
                     commit {
@@ -1300,7 +1306,7 @@ async function commitFiles({ repo, branch, headOid, message, files }: CommitFile
                 }
             }
         `,
-        {
+        variables: {
             input: {
                 branch: { repositoryNameWithOwner: `${viewer.login}/${repo}`, branchName: branch },
                 expectedHeadOid: headOid,
@@ -1313,7 +1319,7 @@ async function commitFiles({ repo, branch, headOid, message, files }: CommitFile
                 },
             },
         },
-    );
+    });
     return data.createCommitOnBranch.commit.oid;
 }
 
@@ -1340,7 +1346,8 @@ async function readProject(): Promise<Project | null> {
             };
         };
     }
-    const data = await graphql<Data>(`
+    const data = await graphql<Data>({
+        query: `
         query {
             viewer {
                 projectsV2(first: 20) {
@@ -1384,7 +1391,8 @@ async function readProject(): Promise<Project | null> {
                 }
             }
         }
-    `);
+    `,
+    });
     const node = data.viewer.projectsV2.nodes.find(project => project.title === PROJECT_TITLE);
     if (!node) {
         return null;
@@ -1423,8 +1431,8 @@ async function readProjectItemValues(projectId: string) {
             };
         };
     }
-    const data = await graphql<Data>(
-        `
+    const data = await graphql<Data>({
+        query: `
             query ($id: ID!) {
                 node(id: $id) {
                     ... on ProjectV2 {
@@ -1463,8 +1471,8 @@ async function readProjectItemValues(projectId: string) {
                 }
             }
         `,
-        { id: projectId },
-    );
+        variables: { id: projectId },
+    });
     const items = new Map<string, { id: string; fields: Set<string> }>();
     for (const item of data.node.items.nodes) {
         if (item.content?.id === undefined) {
@@ -1495,17 +1503,15 @@ function toDate(time: number) {
     return new Date(time).toISOString().slice(0, 10);
 }
 
-function capitalize(text: string) {
-    return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-interface GraphqlOptions {
+export interface GraphqlParams {
+    query: string;
+    variables?: object;
     /** Answers a `NOT_FOUND` error with the partial data instead of throwing, for a lookup that may find nothing. */
     allowNotFound?: boolean;
 }
 
 /** Runs a GraphQL operation as the demo account; a mutation is followed by a pause (`MUTATION_PAUSE_MS`). */
-async function graphql<T>(query: string, variables: object = {}, options: GraphqlOptions = {}): Promise<T> {
+async function graphql<T>({ query, variables = {}, allowNotFound = false }: GraphqlParams): Promise<T> {
     const response = await fetch(`${API}/graphql`, {
         method: 'POST',
         headers: { Authorization: `bearer ${token}`, 'Content-Type': 'application/json' },
@@ -1515,7 +1521,7 @@ async function graphql<T>(query: string, variables: object = {}, options: Graphq
         throw new Error(`GitHub's GraphQL API answered ${response.status}`);
     }
     const result = (await response.json()) as { data: T; errors?: { type?: string; message: string }[] };
-    const errors = (result.errors ?? []).filter(error => !(options.allowNotFound && error.type === 'NOT_FOUND'));
+    const errors = (result.errors ?? []).filter(error => !(allowNotFound && error.type === 'NOT_FOUND'));
     if (errors.length > 0) {
         throw new Error(`GitHub's GraphQL API refused it: ${errors.map(error => error.message).join('; ')}`);
     }

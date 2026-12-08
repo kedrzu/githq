@@ -285,12 +285,20 @@ export function shapeWhatsNew(notes: string): string {
     return text === '' ? WHATS_NEW_FALLBACK : fitLimit(text);
 }
 
+export interface DescribeFailureParams {
+    /** The request as the log names it, such as `GET /v1/apps`. */
+    request: string;
+    status: number;
+    /** The response's parsed JSON body. */
+    body: unknown;
+}
+
 /**
  * One line about a failed request: the request, the status and each of Apple's `errors[].detail` (its `title` where a
  * detail is missing), so that a run's log says what Apple refused and why.
  * @__NO_SIDE_EFFECTS__
  */
-export function describeFailure(request: string, status: number, body: unknown): string {
+export function describeFailure({ request, status, body }: DescribeFailureParams): string {
     const errors = getField(body, 'errors');
     const details = Array.isArray(errors)
         ? errors.flatMap((error: unknown) => {

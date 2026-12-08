@@ -47,7 +47,13 @@ interface Resource {
 }
 
 interface Api {
-    request(method: string, path: string, body?: object): Promise<unknown>;
+    request(params: RequestParams): Promise<unknown>;
+}
+
+export interface RequestParams {
+    method: string;
+    path: string;
+    body?: object;
 }
 
 interface ApiKey {
@@ -147,22 +153,30 @@ async function submit(args: string[]) {
 
     let versionId: string;
     if (plan.kind === 'create') {
-        const created = await api.request('POST', '/v1/appStoreVersions', {
-            data: {
-                type: 'appStoreVersions',
-                attributes: { platform: 'IOS', versionString: version, releaseType: 'AFTER_APPROVAL' },
-                relationships: { app: { data: { type: 'apps', id: app.id } } },
+        const created = await api.request({
+            method: 'POST',
+            path: '/v1/appStoreVersions',
+            body: {
+                data: {
+                    type: 'appStoreVersions',
+                    attributes: { platform: 'IOS', versionString: version, releaseType: 'AFTER_APPROVAL' },
+                    relationships: { app: { data: { type: 'apps', id: app.id } } },
+                },
             },
         });
         versionId = readResource(created).id;
         console.info(`Created the App Store version ${version}`);
     } else {
         versionId = plan.id;
-        await api.request('PATCH', `/v1/appStoreVersions/${versionId}`, {
-            data: {
-                type: 'appStoreVersions',
-                id: versionId,
-                attributes: { ...(plan.rename ? { versionString: version } : {}), releaseType: 'AFTER_APPROVAL' },
+        await api.request({
+            method: 'PATCH',
+            path: `/v1/appStoreVersions/${versionId}`,
+            body: {
+                data: {
+                    type: 'appStoreVersions',
+                    id: versionId,
+                    attributes: { ...(plan.rename ? { versionString: version } : {}), releaseType: 'AFTER_APPROVAL' },
+                },
             },
         });
         console.info(`Reusing the unsubmitted App Store version ${versionId} as ${version}`);
@@ -174,8 +188,12 @@ async function submit(args: string[]) {
         await setWhatsNew({ api, versionId, whatsNew: shapeWhatsNew(readFileSync(notesFile, 'utf8')) });
     }
 
-    await api.request('PATCH', `/v1/appStoreVersions/${versionId}/relationships/build`, {
-        data: { type: 'builds', id: build.id },
+    await api.request({
+        method: 'PATCH',
+        path: `/v1/appStoreVersions/${versionId}/relationships/build`,
+        body: {
+            data: { type: 'builds', id: build.id },
+        },
     });
     console.info(`Attached build ${build.version}`);
 
@@ -200,7 +218,7 @@ async function status(args: string[]) {
     if (version) {
         query.set('filter[preReleaseVersion.version]', version);
     }
-    for (const build of readResources(await api.request('GET', `/v1/builds?${query}`))) {
+    for (const build of readResources(await api.request({ method: 'GET', path: `/v1/builds?${query}` }))) {
         const attributes = build.attributes;
         console.info(
             `Build ${readString(attributes, 'version')}: ${readString(attributes, 'processingState')}, uploaded ${readString(attributes, 'uploadedDate')}`,
@@ -216,7 +234,7 @@ async function status(args: string[]) {
 function createApi(key: ApiKey): Api {
     return { request };
 
-    async function request(method: string, path: string, body?: object): Promise<unknown> {
+    async function request({ method, path, body }: RequestParams): Promise<unknown> {
         const token = createToken({ ...key, now: Math.floor(Date.now() / 1000) });
         const response = await fetch(`${API}${path}`, {
             method,
@@ -230,7 +248,9 @@ function createApi(key: ApiKey): Api {
         const json = readJson(text);
         if (!response.ok) {
             // The path without its query: the request is named, not every filter.
-            throw new AppStoreConnectError(describeFailure(`${method} ${path.split('?')[0]}`, response.status, json));
+            throw new AppStoreConnectError(
+                describeFailure({ request: `${method} ${path.split('?')[0]}`, status: response.status, body: json }),
+            );
         }
         return json;
     }
@@ -238,7 +258,7 @@ function createApi(key: ApiKey): Api {
 
 async function findApp(api: Api) {
     const query = new URLSearchParams({ 'filter[bundleId]': BUNDLE_ID, 'fields[apps]': 'name,bundleId' });
-    const apps = readResources(await api.request('GET', `/v1/apps?${query}`));
+    const apps = readResources(await api.request({ method: 'GET', path: `/v1/apps?${query}` }));
     // The filter matches more than the exact identifier (`dev.githq.mobile.widget` would match too).
     const app = apps.find(({ attributes }) => readString(attributes, 'bundleId') === BUNDLE_ID);
     if (!app) {
@@ -253,7 +273,9 @@ async function listVersions(api: Api, appId: string): Promise<AppStoreVersion[]>
         'fields[appStoreVersions]': 'versionString,appVersionState',
         limit: '200',
     });
-    const resources = readResources(await api.request('GET', `/v1/apps/${appId}/appStoreVersions?${query}`));
+    const resources = readResources(
+        await api.request({ method: 'GET', path: `/v1/apps/${appId}/appStoreVersions?${query}` }),
+    );
     return resources.map(({ id, attributes }) => {
         const state = readString(attributes, 'appVersionState');
         if (!isAppVersionState(state)) {
@@ -274,7 +296,9 @@ async function waitForBuild({ api, appId, version, buildNumber }: WaitForBuildPa
     });
     const deadline = Date.now() + BUILD_WAIT_MS;
     for (;;) {
-        const build = readResources(await api.request('GET', `/v1/builds?${query}`)).map(readBuild)[0];
+        const build = readResources(await api.request({ method: 'GET', path: `/v1/builds?${query}` })).map(
+            readBuild,
+        )[0];
         if (build?.processingState === 'VALID') {
             return build;
         }
@@ -298,18 +322,29 @@ async function waitForBuild({ api, appId, version, buildNumber }: WaitForBuildPa
 async function setWhatsNew({ api, versionId, whatsNew }: SetWhatsNewParams) {
     const query = new URLSearchParams({ 'filter[locale]': LOCALE });
     const localization = readResources(
-        await api.request('GET', `/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations?${query}`),
+        await api.request({
+            method: 'GET',
+            path: `/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations?${query}`,
+        }),
     )[0];
     if (localization) {
-        await api.request('PATCH', `/v1/appStoreVersionLocalizations/${localization.id}`, {
-            data: { type: 'appStoreVersionLocalizations', id: localization.id, attributes: { whatsNew } },
+        await api.request({
+            method: 'PATCH',
+            path: `/v1/appStoreVersionLocalizations/${localization.id}`,
+            body: {
+                data: { type: 'appStoreVersionLocalizations', id: localization.id, attributes: { whatsNew } },
+            },
         });
     } else {
-        await api.request('POST', '/v1/appStoreVersionLocalizations', {
-            data: {
-                type: 'appStoreVersionLocalizations',
-                attributes: { locale: LOCALE, whatsNew },
-                relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: versionId } } },
+        await api.request({
+            method: 'POST',
+            path: '/v1/appStoreVersionLocalizations',
+            body: {
+                data: {
+                    type: 'appStoreVersionLocalizations',
+                    attributes: { locale: LOCALE, whatsNew },
+                    relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: versionId } } },
+                },
             },
         });
     }
@@ -333,8 +368,12 @@ async function submitForReview({ api, appId, versionId }: SubmitForReviewParams)
             submissionId = plan.submissionId;
             if (plan.resolveItemId) {
                 // App Store Connect's "Update Review": without it, sending answers that the version isn't ready.
-                await api.request('PATCH', `/v1/reviewSubmissionItems/${plan.resolveItemId}`, {
-                    data: { type: 'reviewSubmissionItems', id: plan.resolveItemId, attributes: { resolved: true } },
+                await api.request({
+                    method: 'PATCH',
+                    path: `/v1/reviewSubmissionItems/${plan.resolveItemId}`,
+                    body: {
+                        data: { type: 'reviewSubmissionItems', id: plan.resolveItemId, attributes: { resolved: true } },
+                    },
                 });
                 console.info(`Resubmitting the review submission ${submissionId} Apple sent back`);
             }
@@ -345,20 +384,28 @@ async function submitForReview({ api, appId, versionId }: SubmitForReviewParams)
                 plan.kind === 'add'
                     ? plan.submissionId
                     : readResource(
-                          await api.request('POST', '/v1/reviewSubmissions', {
-                              data: {
-                                  type: 'reviewSubmissions',
-                                  attributes: { platform: 'IOS' },
-                                  relationships: { app: { data: { type: 'apps', id: appId } } },
+                          await api.request({
+                              method: 'POST',
+                              path: '/v1/reviewSubmissions',
+                              body: {
+                                  data: {
+                                      type: 'reviewSubmissions',
+                                      attributes: { platform: 'IOS' },
+                                      relationships: { app: { data: { type: 'apps', id: appId } } },
+                                  },
                               },
                           }),
                       ).id;
-            await api.request('POST', '/v1/reviewSubmissionItems', {
-                data: {
-                    type: 'reviewSubmissionItems',
-                    relationships: {
-                        reviewSubmission: { data: { type: 'reviewSubmissions', id: submissionId } },
-                        appStoreVersion: { data: { type: 'appStoreVersions', id: versionId } },
+            await api.request({
+                method: 'POST',
+                path: '/v1/reviewSubmissionItems',
+                body: {
+                    data: {
+                        type: 'reviewSubmissionItems',
+                        relationships: {
+                            reviewSubmission: { data: { type: 'reviewSubmissions', id: submissionId } },
+                            appStoreVersion: { data: { type: 'appStoreVersions', id: versionId } },
+                        },
                     },
                 },
             });
@@ -369,8 +416,12 @@ async function submitForReview({ api, appId, versionId }: SubmitForReviewParams)
         }
     }
 
-    await api.request('PATCH', `/v1/reviewSubmissions/${submissionId}`, {
-        data: { type: 'reviewSubmissions', id: submissionId, attributes: { submitted: true } },
+    await api.request({
+        method: 'PATCH',
+        path: `/v1/reviewSubmissions/${submissionId}`,
+        body: {
+            data: { type: 'reviewSubmissions', id: submissionId, attributes: { submitted: true } },
+        },
     });
 }
 
@@ -380,7 +431,9 @@ async function listOpenSubmissions(api: Api, appId: string): Promise<OpenReviewS
         'filter[platform]': 'IOS',
         'filter[state]': 'READY_FOR_REVIEW,UNRESOLVED_ISSUES',
     });
-    const submissions = readResources(await api.request('GET', `/v1/apps/${appId}/reviewSubmissions?${query}`));
+    const submissions = readResources(
+        await api.request({ method: 'GET', path: `/v1/apps/${appId}/reviewSubmissions?${query}` }),
+    );
     const open: OpenReviewSubmission[] = [];
     for (const { id, attributes } of submissions) {
         const state = readString(attributes, 'state');
@@ -388,7 +441,7 @@ async function listOpenSubmissions(api: Api, appId: string): Promise<OpenReviewS
             throw new AppStoreConnectError(`Review submission ${id} is ${state}, which the filter left out`);
         }
         const items = readResources(
-            await api.request('GET', `/v1/reviewSubmissions/${id}/items?include=appStoreVersion`),
+            await api.request({ method: 'GET', path: `/v1/reviewSubmissions/${id}/items?include=appStoreVersion` }),
         );
         open.push({
             id,

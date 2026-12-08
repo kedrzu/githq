@@ -3,6 +3,7 @@ import { translateToString } from '@nzyme/i18n/translateToString.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 
 import type { ProjectField } from '@/store/ItemDetailTypes.js';
+import { capitalize } from '@/utils/capitalize.js';
 
 import * as l from './describeProjectFilter.loc.js';
 import { getProjectFieldsNamed } from './getProjectFieldsNamed.js';
@@ -78,10 +79,8 @@ export function describeProjectFilter({ filter, fields, lang }: DescribeProjectF
             case 'title':
             case 'is':
                 return translateToString(l[lower], lang);
-            default: {
-                const words = qualifier.replaceAll('-', ' ');
-                return words.charAt(0).toUpperCase() + words.slice(1);
-            }
+            default:
+                return capitalize(qualifier.replaceAll('-', ' '));
         }
     }
 }
