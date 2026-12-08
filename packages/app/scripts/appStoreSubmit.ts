@@ -327,27 +327,19 @@ async function setWhatsNew({ api, versionId, whatsNew }: SetWhatsNewParams) {
             path: `/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations?${query}`,
         }),
     )[0];
-    if (localization) {
-        await api.request({
-            method: 'PATCH',
-            path: `/v1/appStoreVersionLocalizations/${localization.id}`,
-            body: {
-                data: { type: 'appStoreVersionLocalizations', id: localization.id, attributes: { whatsNew } },
-            },
-        });
-    } else {
-        await api.request({
-            method: 'POST',
-            path: '/v1/appStoreVersionLocalizations',
-            body: {
-                data: {
-                    type: 'appStoreVersionLocalizations',
-                    attributes: { locale: LOCALE, whatsNew },
-                    relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: versionId } } },
-                },
-            },
-        });
+    if (!localization) {
+        // Adding one here would add a language with nothing but "What's New", which blocks the submission.
+        throw new AppStoreConnectError(
+            `App Store version ${versionId} has no ${LOCALE} localization: add ${LOCALE} to the app in App Store Connect, then re-run this workflow`,
+        );
     }
+    await api.request({
+        method: 'PATCH',
+        path: `/v1/appStoreVersionLocalizations/${localization.id}`,
+        body: {
+            data: { type: 'appStoreVersionLocalizations', id: localization.id, attributes: { whatsNew } },
+        },
+    });
     console.info(`Set the ${LOCALE} "What's New" (${whatsNew.length} characters)`);
 }
 
