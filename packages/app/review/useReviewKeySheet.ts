@@ -1,6 +1,8 @@
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
+import { makeRef } from '@nzyme/vue-utils/reactivity/makeRef.js';
 import { onScopeDispose } from 'vue';
+import type { MaybeRefOrGetter } from 'vue';
 
 import { CommandRegistry } from '@/commands/CommandRegistry.js';
 import * as definitions from '@/commands/definitions/index.js';
@@ -11,13 +13,20 @@ import { FIND_FIELD_KEYS } from './find/ReviewFindBar.vue';
 import * as l from './useReviewKeySheet.loc.js';
 import { COMMENT_BOX_KEYS } from './writing/ReviewCommentBox.vue';
 
+/** Options of `useReviewKeySheet()`. */
+export interface UseReviewKeySheetOptions {
+    /** The pull request is in a stack: ⌘J, the command menu's Stack tab, is listed. */
+    readonly inStack: MaybeRefOrGetter<boolean>;
+}
+
 /**
  * Has `?` show the keys of a review while the component is shown (CR29): every row whatever can run at the moment, none of
- * them a key that does something else here (D32).
+ * them a key that does something else here (D32) — but ⌘J, which only a pull request in a stack has.
  */
-export function useReviewKeySheet(): void {
+export function useReviewKeySheet(options: UseReviewKeySheetOptions): void {
     const registry = useService(CommandRegistry);
     const t = useTranslate();
+    const inStack = makeRef(options.inStack);
 
     onScopeDispose(
         registry.showKeySheet(() => ({
@@ -77,6 +86,14 @@ export function useReviewKeySheet(): void {
                     rows: [
                         { keys: [keyOf(definitions.find)], label: t(l.find) },
                         { keys: [keyOf(definitions.goToFile)], label: t(definitions.goToFile.title) },
+                        ...(inStack.value
+                            ? [
+                                  {
+                                      keys: [keyOf(definitions.goToStackPullRequest)],
+                                      label: t(definitions.goToStackPullRequest.title),
+                                  },
+                              ]
+                            : []),
                         { keys: [keyOf(definitions.findNext), keyOf(definitions.findPrevious)], label: t(l.findSteps) },
                         {
                             keys: [

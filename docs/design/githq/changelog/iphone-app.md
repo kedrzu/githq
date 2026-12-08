@@ -175,3 +175,14 @@ Decisions taken in this round:
 - [x] Phone app / Org app / Step 3 · code (`dklKT`): new. Head, "Enter it at github.com/login/device…", a hidden
   notice, the code at 38 px mono, Copy code and open GitHub, "Waiting for GitHub… · the code works for 15 minutes",
   Cancel.
+
+## Round 4 · merge with main
+
+Asked: finish the merge with `main`, layout only. `main` moved the platforms row from y = 100470 to 108500 and the
+web-and-brand row from 143498 to 151528; this branch had added `Phone app · Sign in and Updates` to the platforms row
+at the old y and made `App · Mobile` about 1051 px taller. The merge driver kept this branch's y on the 9 web-and-brand
+frames. Changed: the new frame joins the moved row, and the web-and-brand row sits 1200 px below the platforms row's
+tallest frame (`App · Mobile`, bottom at 151456), as the layout rule asks.
+
+- [ ] Layout (top-level frames): `Phone app · Sign in and Updates` (`isC5Q`) y 100470 → 108500; the web-and-brand row
+  (`JJOFX`, `ucqck`, `XCfAD`, `S5J7kt`, `nCTdq`, `PiKGF`, `jv9Tp`, `ykYxo`, `I5wWZ`) y 144549 → 152656, x unchanged.

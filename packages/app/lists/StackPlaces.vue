@@ -1,11 +1,10 @@
-<!-- A stack's places as a row of numbered squares (stacked PRs D25, `Stack bar / Place`), shared by the review's stack strip and the panel's stack bar: one per pull request, labelled with its title inside the stack, soft in its state, the open one outlined with a mark under it, one with the viewer's draft review with an amber dot on its corner. Given a path for a pull request, a square is a link replacing the address (D2); without one, a button asking to open it. A place the copy doesn't hold yet is a hollow square going nowhere. Too long for the room, the squares scroll sideways, the open one brought into view, again whenever another one is opened. -->
+<!-- A stack's places as a row of numbered squares (stacked PRs D25, `Stack bar / Place`), in the panel's stack bar: one per pull request, labelled with its title inside the stack, soft in its state, the open one outlined with a mark under it, one with the viewer's draft review with an amber dot on its corner. Each square is a button asking to open its pull request. A place the copy doesn't hold yet is a hollow square going nowhere. Too long for the room, the squares scroll sideways, the open one brought into view, again whenever another one is opened. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { computed, onMounted, useTemplateRef, watch } from 'vue';
 
 import { getPullRequestLook } from '@/lists/utils/getPullRequestLook.js';
 import { getStackMemberKind } from '@/lists/utils/getStackMemberKind.js';
-import type { PullRequestItem } from '@/store/ItemTypes.js';
 import type { StackName, StackPip } from '@/store/stacks/describeStack.js';
 import { getStackMemberTitle } from '@/store/stacks/getStackMemberTitle.js';
 
@@ -18,12 +17,10 @@ const props = defineProps<{
   pips: readonly StackPip[];
   /** The id of the pull request open now, outlined and marked. */
   currentId: string | null;
-  /** Where a square leads: given, the squares are links replacing the address; without it, buttons emitting `open`. */
-  getPath?: (pullRequest: PullRequestItem) => string;
 }>();
 
 const emit = defineEmits<{
-  /** A square clicked, when the squares are buttons: open that pull request. */
+  /** A square clicked: open that pull request. */
   open: [id: string];
 }>();
 
@@ -42,7 +39,6 @@ const squares = computed(() =>
       position,
       place: {
         id: pullRequest.id,
-        path: props.getPath?.(pullRequest) ?? null,
         label: t(pullRequest.pendingReview ? l.pullRequestWithDraft : l.pullRequest, {
           position,
           number: pullRequest.number,
@@ -81,23 +77,7 @@ watch(() => props.currentId, showCurrent, { flush: 'post' });
       :key="square.position"
     >
       <template v-if="square.place">
-        <RouterLink
-          v-if="square.place.path !== null"
-          :to="square.place.path"
-          replace
-          :class="[css.stackPlaces_place, css[`stackPlaces_place_${square.place.tone}`]]"
-          :aria-label="square.place.label"
-          :aria-current="square.place.current ? 'true' : undefined"
-          :title="square.place.label"
-        >
-          {{ square.position }}
-          <span
-            v-if="square.place.draft"
-            :class="css.stackPlaces_draft"
-          />
-        </RouterLink>
         <button
-          v-else
           type="button"
           :class="[css.stackPlaces_place, css[`stackPlaces_place_${square.place.tone}`]]"
           :aria-label="square.place.label"

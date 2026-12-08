@@ -1,4 +1,4 @@
-<!-- A keyboard-first list to pick from, inline (reka-ui's `Listbox`): an optional filter field on top — type to narrow, ↑/↓ to move (wrapping at the ends), Enter to pick — rows in groups under their headings, a quiet line under them, and a footer of keyboard hints. Only a mouse or pen highlights the row it hovers: a finger scrolling the list moves neither the highlight nor, as it lifts, the scroll. The rows are the caller's (its slot draws each); with a filter the best match is highlighted as the rows change, the highlight staying as the pointer leaves the list, and Enter typed before the highlight caught up picks it; coming back to a list, the caller can have it shown as it was left (`readView`, `pendingView`): the same row highlighted, the same scroll. `Picker` puts it in a popover, or on a phone in a menu at the bottom (`touch`: rows a finger's height, and the list, not the filter, takes the focus, so no on-screen keyboard comes until the filter is tapped); the command menu and the new issue's choosers show it in place. Or rising from below (`fromBelow`, a phone's command menu, mobile D16): the filter under the rows, nothing focusing it until it is tapped — the list holds the focus, the highlighted row its active descendant — the row nearest the filter highlighted as the rows change; ↑/↓ follow the screen, and a key typed while the list holds the focus goes into the filter, focusing it. -->
+<!-- A keyboard-first list to pick from, inline (reka-ui's `Listbox`): an optional filter field on top — type to narrow, ↑/↓ to move (wrapping at the ends), Enter to pick — rows in groups under their headings, a quiet line under them, and a footer of keyboard hints; a bar between the filter and the rows when the caller gives one (the command menu's tabs). Only a mouse or pen highlights the row it hovers: a finger scrolling the list moves neither the highlight nor, as it lifts, the scroll. The rows are the caller's (its slot draws each); with a filter the best match is highlighted as the rows change, the highlight staying as the pointer leaves the list, and Enter typed before the highlight caught up picks it; coming back to a list, the caller can have it shown as it was left (`readView`, `pendingView`): the same row highlighted, the same scroll. `Picker` puts it in a popover, or on a phone in a menu at the bottom (`touch`: rows a finger's height, and the list, not the filter, takes the focus, so no on-screen keyboard comes until the filter is tapped); the command menu and the new issue's choosers show it in place. Or rising from below (`fromBelow`, a phone's command menu, mobile D16): the filter under the rows, nothing focusing it until it is tapped — the list holds the focus, the highlighted row its active descendant — the row nearest the filter highlighted as the rows change; ↑/↓ follow the screen, and a key typed while the list holds the focus goes into the filter, focusing it. -->
 <script lang="ts" setup generic="TRow extends FilterListRow">
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { ListboxContent, ListboxFilter, ListboxGroup, ListboxGroupLabel, ListboxItem, ListboxRoot } from 'reka-ui';
@@ -35,13 +35,16 @@ export interface FilterListHint {
 /** Where the list was left: the highlighted row and the scroll, for coming back to it as it was. */
 export interface FilterListView {
   readonly highlighted: string | null;
-  readonly scrollTop: number;
+  /** `null`: where highlighting the row scrolled it (a row to start on, not a list left). */
+  readonly scrollTop: number | null;
 }
 
 /** What a caller reaches through a template ref. */
 export interface FilterListHandle {
   /** Where the list is now, for `pendingView` to bring it back to. */
   readView(): FilterListView;
+  /** Puts the focus in the filter: a row clicked takes it, and goes as the rows change. */
+  focusFilter(): void;
 }
 
 /** What the list calls on reka-ui's `ListboxRoot`. */
@@ -110,6 +113,11 @@ defineSlots<{
   beforeFilter?(): unknown;
   /** In the filter's line, after the field (a phone's close button). */
   afterFilter?(): unknown;
+  /**
+   * Between the filter's line and the rows (the command menu's tabs), drawing the line under it; from below, over the
+   * filter's line, whose top line it lies on.
+   */
+  beforeList?(): unknown;
   /** Between the list and the footer (a quiet note). */
   afterList?(): unknown;
   /** At the footer's end, after the hints. */
@@ -207,11 +215,15 @@ onBeforeUnmount(() => {
   cancelView();
 });
 
-defineExpose<FilterListHandle>({ readView });
+defineExpose<FilterListHandle>({ readView, focusFilter });
 
 /** Where the list is now, for {@link pendingView} to bring it back to. */
 function readView(): FilterListView {
   return { highlighted: highlighted.value, scrollTop: getListbox()?.scrollTop ?? 0 };
+}
+
+function focusFilter() {
+  filterRef.value?.querySelector('input')?.focus();
 }
 
 /**
@@ -228,7 +240,7 @@ function showView(view: FilterListView) {
 
   rootRef.value?.highlightItem(row.value);
   const list = getListbox();
-  if (list) {
+  if (list && view.scrollTop !== null) {
     list.scrollTop = view.scrollTop;
   }
 }
@@ -385,7 +397,7 @@ function onListKeydown(event: KeyboardEvent) {
   if (event.key.length === 1 && !spaceWithNothingTyped && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault();
     query.value += event.key;
-    filterRef.value?.querySelector('input')?.focus();
+    focusFilter();
     return;
   }
 
@@ -397,7 +409,12 @@ function onListKeydown(event: KeyboardEvent) {
   <ListboxRoot
     ref="root"
     v-model="model"
-    :class="[css.filterList, css[`filterList_${size}`], fromBelow && css.filterList_fromBelow]"
+    :class="[
+      css.filterList,
+      css[`filterList_${size}`],
+      fromBelow && css.filterList_fromBelow,
+      $slots.beforeList && css.filterList_withBar,
+    ]"
     :multiple="multiple"
     :selection-behavior="multiple ? 'toggle' : 'replace'"
     highlight-on-hover
@@ -427,6 +444,12 @@ function onListKeydown(event: KeyboardEvent) {
         @keydown="emit('filterKeydown', $event)"
       />
       <slot name="afterFilter" />
+    </div>
+    <div
+      v-if="$slots.beforeList"
+      :class="css.filterList_bar"
+    >
+      <slot name="beforeList" />
     </div>
     <div
       ref="list"
@@ -617,6 +640,16 @@ $scrollbar-reserve: 8px;
   white-space: nowrap;
 }
 
+// A bar between the filter's line and the rows takes the line under the filter's.
+.filterList_bar {
+  flex: none;
+  border-bottom: 1px solid $color-border;
+}
+
+.filterList_withBar .filterList_input {
+  border-bottom: none;
+}
+
 // In a popover: the picker's.
 .filterList_sm {
   gap: $spacing-6;
@@ -747,6 +780,17 @@ $scrollbar-reserve: 8px;
     padding-block: $spacing-4;
     border-top: 1px solid $color-border;
     border-bottom: none;
+  }
+
+  // Right over the filter's line, under the rows: the filter's top line is its own lower one.
+  .filterList_bar {
+    order: 1;
+    border-top: 1px solid $color-border;
+    border-bottom: none;
+  }
+
+  &.filterList_withBar .filterList_input {
+    order: 2;
   }
 
   .filterList_filter {

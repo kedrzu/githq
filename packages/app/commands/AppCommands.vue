@@ -416,7 +416,7 @@ function getPlaces(): NavigationPlace[] {
   return places;
 }
 
-/** A place as a row of a level: Enter goes there, Tab or → enter what it holds, as on its own line. */
+/** A place as a row of a level: Enter goes there, → enters what it holds, as on its own line. */
 function toPlaceRow(place: NavigationPlace, icon: LucideIcon): Command {
   const { path } = place;
   return {
@@ -506,6 +506,7 @@ function navigate(result: NavigationResult) {
     :repository="contextRepository"
     :navigation="navigationData"
     :request="registry.menu"
+    :tabs="registry.tabs"
     @navigate="navigate"
   />
   <KeyHelp

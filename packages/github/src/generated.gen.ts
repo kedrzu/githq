@@ -1,9 +1,4 @@
-// @ts-nocheck
 // GENERATED FILE — do not edit. See codegen.yml.
-
-class TypedDocumentString<TResult, TVariables> extends String {
-    __apiType?: (variables: TVariables) => TResult;
-}
 /** Internal type. DO NOT USE DIRECTLY. */
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
@@ -1073,7 +1068,7 @@ export type ItemByNumberQueryVariables = Exact<{
     number: number;
 }>;
 
-export type ItemByNumberQuery = { repository: { issueOrPullRequest: { id: string } | { id: string } | null } | null };
+export type ItemByNumberQuery = { repository: { issueOrPullRequest: { id: string } | null } | null };
 
 export type ItemDetailQueryVariables = Exact<{
     id: string;
@@ -1116,13 +1111,7 @@ export type ItemDetailQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
               firstComments: {
@@ -1135,13 +1124,7 @@ export type ItemDetailQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
               firstEvents: {
@@ -1153,32 +1136,15 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BlockedByAddedEvent' }
                       | { __typename: 'BlockedByRemovedEvent' }
@@ -1189,13 +1155,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -1232,13 +1192,7 @@ export type ItemDetailQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -1281,13 +1235,7 @@ export type ItemDetailQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -1311,25 +1259,13 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -1375,26 +1311,14 @@ export type ItemDetailQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -1402,26 +1326,14 @@ export type ItemDetailQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -1429,13 +1341,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -1444,26 +1350,14 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -1477,13 +1371,7 @@ export type ItemDetailQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -1497,13 +1385,7 @@ export type ItemDetailQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -1511,26 +1393,14 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -1540,13 +1410,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -1555,37 +1419,19 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -1599,13 +1445,7 @@ export type ItemDetailQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -1620,70 +1460,35 @@ export type ItemDetailQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -1700,32 +1505,15 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BlockedByAddedEvent' }
                       | { __typename: 'BlockedByRemovedEvent' }
@@ -1736,13 +1524,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -1779,13 +1561,7 @@ export type ItemDetailQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -1828,13 +1604,7 @@ export type ItemDetailQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -1858,25 +1628,13 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -1922,26 +1680,14 @@ export type ItemDetailQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -1949,26 +1695,14 @@ export type ItemDetailQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -1976,13 +1710,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -1991,26 +1719,14 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -2024,13 +1740,7 @@ export type ItemDetailQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -2044,13 +1754,7 @@ export type ItemDetailQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -2058,26 +1762,14 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -2087,13 +1779,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -2102,37 +1788,19 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -2146,13 +1814,7 @@ export type ItemDetailQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -2167,70 +1829,35 @@ export type ItemDetailQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -2352,7 +1979,7 @@ export type ItemDetailQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldDateValue';
                                     date: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldIterationValue';
@@ -2360,13 +1987,13 @@ export type ItemDetailQuery = {
                                     title: string;
                                     startDate: string;
                                     duration: number;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldLabelValue' }
                               | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                               | {
                                     __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                     options: Array<{
                                         id: string;
                                         name: string;
@@ -2376,7 +2003,7 @@ export type ItemDetailQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldNumberValue';
                                     number: number | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                               | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
@@ -2386,12 +2013,12 @@ export type ItemDetailQuery = {
                                     optionId: string | null;
                                     name: string | null;
                                     color: ProjectV2SingleSelectFieldOptionColor;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldTextValue';
                                     text: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldUserValue' }
                               | { __typename: 'ProjectV2ItemIssueFieldValue' }
@@ -2400,13 +2027,7 @@ export type ItemDetailQuery = {
                       };
                   } | null> | null;
               } | null;
-              author:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              author: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
               milestone: { title: string; dueOn: string | null } | null;
@@ -2417,7 +2038,7 @@ export type ItemDetailQuery = {
                   nameWithOwner: string;
                   isPrivate: boolean;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
               };
           }
         | {
@@ -2467,13 +2088,7 @@ export type ItemDetailQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
               firstComments: {
@@ -2486,13 +2101,7 @@ export type ItemDetailQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
               firstEvents: {
@@ -2505,13 +2114,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'AddedToStackEvent' }
@@ -2519,19 +2122,8 @@ export type ItemDetailQuery = {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'AutoMergeDisabledEvent' }
                       | { __typename: 'AutoMergeEnabledEvent' }
@@ -2545,13 +2137,7 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             previousRefName: string;
                             currentRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BaseRefDeletedEvent' }
                       | { __typename: 'BaseRefForcePushedEvent' }
@@ -2564,13 +2150,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -2607,13 +2187,7 @@ export type ItemDetailQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -2653,13 +2227,7 @@ export type ItemDetailQuery = {
                             __typename: 'ConvertToDraftEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'ConvertedFromDraftEvent' }
                       | { __typename: 'ConvertedNoteToIssueEvent' }
@@ -2668,13 +2236,7 @@ export type ItemDetailQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -2698,13 +2260,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'DeployedEvent' }
                       | { __typename: 'DeploymentEnvironmentChangedEvent' }
@@ -2712,13 +2268,7 @@ export type ItemDetailQuery = {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -2759,25 +2309,13 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             headRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'HeadRefForcePushedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             beforeCommit: { abbreviatedOid: string } | null;
                             afterCommit: { abbreviatedOid: string } | null;
                         }
@@ -2792,26 +2330,14 @@ export type ItemDetailQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -2819,26 +2345,14 @@ export type ItemDetailQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -2846,13 +2360,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -2861,13 +2369,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             mergeRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string } | null;
                         }
                       | {
@@ -2875,26 +2377,14 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -2908,13 +2398,7 @@ export type ItemDetailQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -2928,13 +2412,7 @@ export type ItemDetailQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -2942,13 +2420,7 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -2974,25 +2446,13 @@ export type ItemDetailQuery = {
                             __typename: 'ReadyForReviewEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -3003,13 +2463,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'RemovedFromStackEvent' }
@@ -3019,25 +2473,13 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReviewDismissedEvent';
@@ -3045,35 +2487,14 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             dismissalMessage: string | null;
                             previousReviewState: PullRequestReviewState;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            review: {
-                                id: string;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
-                            } | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            review: { id: string; author: { login: string; avatarUrl: string } | null } | null;
                         }
                       | {
                             __typename: 'ReviewRequestRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -3084,13 +2505,7 @@ export type ItemDetailQuery = {
                             __typename: 'ReviewRequestedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -3101,13 +2516,7 @@ export type ItemDetailQuery = {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -3121,13 +2530,7 @@ export type ItemDetailQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -3142,70 +2545,35 @@ export type ItemDetailQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -3223,13 +2591,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'AddedToStackEvent' }
@@ -3237,19 +2599,8 @@ export type ItemDetailQuery = {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'AutoMergeDisabledEvent' }
                       | { __typename: 'AutoMergeEnabledEvent' }
@@ -3263,13 +2614,7 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             previousRefName: string;
                             currentRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BaseRefDeletedEvent' }
                       | { __typename: 'BaseRefForcePushedEvent' }
@@ -3282,13 +2627,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -3325,13 +2664,7 @@ export type ItemDetailQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -3371,13 +2704,7 @@ export type ItemDetailQuery = {
                             __typename: 'ConvertToDraftEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'ConvertedFromDraftEvent' }
                       | { __typename: 'ConvertedNoteToIssueEvent' }
@@ -3386,13 +2713,7 @@ export type ItemDetailQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -3416,13 +2737,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'DeployedEvent' }
                       | { __typename: 'DeploymentEnvironmentChangedEvent' }
@@ -3430,13 +2745,7 @@ export type ItemDetailQuery = {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -3477,25 +2786,13 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             headRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'HeadRefForcePushedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             beforeCommit: { abbreviatedOid: string } | null;
                             afterCommit: { abbreviatedOid: string } | null;
                         }
@@ -3510,26 +2807,14 @@ export type ItemDetailQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -3537,26 +2822,14 @@ export type ItemDetailQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -3564,13 +2837,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -3579,13 +2846,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             mergeRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string } | null;
                         }
                       | {
@@ -3593,26 +2854,14 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -3626,13 +2875,7 @@ export type ItemDetailQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -3646,13 +2889,7 @@ export type ItemDetailQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -3660,13 +2897,7 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -3692,25 +2923,13 @@ export type ItemDetailQuery = {
                             __typename: 'ReadyForReviewEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -3721,13 +2940,7 @@ export type ItemDetailQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'RemovedFromStackEvent' }
@@ -3737,25 +2950,13 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReviewDismissedEvent';
@@ -3763,35 +2964,14 @@ export type ItemDetailQuery = {
                             createdAt: string;
                             dismissalMessage: string | null;
                             previousReviewState: PullRequestReviewState;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            review: {
-                                id: string;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
-                            } | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            review: { id: string; author: { login: string; avatarUrl: string } | null } | null;
                         }
                       | {
                             __typename: 'ReviewRequestRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -3802,13 +2982,7 @@ export type ItemDetailQuery = {
                             __typename: 'ReviewRequestedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -3819,13 +2993,7 @@ export type ItemDetailQuery = {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -3839,13 +3007,7 @@ export type ItemDetailQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -3860,70 +3022,35 @@ export type ItemDetailQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -3970,13 +3097,7 @@ export type ItemDetailQuery = {
                   nodes: Array<{
                       state: PullRequestReviewState;
                       submittedAt: string | null;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               } | null;
               reviews: {
@@ -3988,13 +3109,7 @@ export type ItemDetailQuery = {
                       body: string;
                       bodyHTML: string;
                       submittedAt: string | null;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               } | null;
               reviewRequests: {
@@ -4076,7 +3191,7 @@ export type ItemDetailQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldDateValue';
                                     date: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldIterationValue';
@@ -4084,13 +3199,13 @@ export type ItemDetailQuery = {
                                     title: string;
                                     startDate: string;
                                     duration: number;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldLabelValue' }
                               | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                               | {
                                     __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                     options: Array<{
                                         id: string;
                                         name: string;
@@ -4100,7 +3215,7 @@ export type ItemDetailQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldNumberValue';
                                     number: number | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                               | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
@@ -4110,12 +3225,12 @@ export type ItemDetailQuery = {
                                     optionId: string | null;
                                     name: string | null;
                                     color: ProjectV2SingleSelectFieldOptionColor;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldTextValue';
                                     text: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldUserValue' }
                               | { __typename: 'ProjectV2ItemIssueFieldValue' }
@@ -4124,13 +3239,7 @@ export type ItemDetailQuery = {
                       };
                   } | null> | null;
               } | null;
-              author:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              author: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
               milestone: { title: string; dueOn: string | null } | null;
@@ -4140,7 +3249,7 @@ export type ItemDetailQuery = {
                   nameWithOwner: string;
                   isPrivate: boolean;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
               };
               stack: { id: string; number: number; size: number } | null;
               stackEntry: { position: number } | null;
@@ -4150,37 +3259,17 @@ export type ItemDetailQuery = {
                   state: MergeQueueEntryState;
                   estimatedTimeToMerge: number | null;
                   enqueuedAt: string;
-                  enqueuer:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string };
+                  enqueuer: { login: string };
               } | null;
               autoMergeRequest: {
                   mergeMethod: PullRequestMergeMethod;
                   enabledAt: string | null;
                   commitHeadline: string | null;
-                  enabledBy:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | null;
+                  enabledBy: { login: string } | null;
               } | null;
-              baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+              baseRef: { target: { oid: string } | null } | null;
               latestOpinionatedReviews: {
-                  nodes: Array<{
-                      state: PullRequestReviewState;
-                      author:
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | null;
-                  } | null> | null;
+                  nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
               } | null;
               pendingReviews: {
                   nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -4231,13 +3320,7 @@ export type ItemDetailsQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
               firstComments: {
@@ -4250,13 +3333,7 @@ export type ItemDetailsQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
               firstEvents: {
@@ -4268,32 +3345,15 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BlockedByAddedEvent' }
                       | { __typename: 'BlockedByRemovedEvent' }
@@ -4304,13 +3364,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -4347,13 +3401,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -4396,13 +3444,7 @@ export type ItemDetailsQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -4426,25 +3468,13 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -4490,26 +3520,14 @@ export type ItemDetailsQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -4517,26 +3535,14 @@ export type ItemDetailsQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -4544,13 +3550,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -4559,26 +3559,14 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -4592,13 +3580,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -4612,13 +3594,7 @@ export type ItemDetailsQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -4626,26 +3602,14 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -4655,13 +3619,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -4670,37 +3628,19 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -4714,13 +3654,7 @@ export type ItemDetailsQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -4735,70 +3669,35 @@ export type ItemDetailsQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -4815,32 +3714,15 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BlockedByAddedEvent' }
                       | { __typename: 'BlockedByRemovedEvent' }
@@ -4851,13 +3733,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -4894,13 +3770,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -4943,13 +3813,7 @@ export type ItemDetailsQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -4973,25 +3837,13 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -5037,26 +3889,14 @@ export type ItemDetailsQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -5064,26 +3904,14 @@ export type ItemDetailsQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -5091,13 +3919,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -5106,26 +3928,14 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -5139,13 +3949,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -5159,13 +3963,7 @@ export type ItemDetailsQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -5173,26 +3971,14 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -5202,13 +3988,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -5217,37 +3997,19 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -5261,13 +4023,7 @@ export type ItemDetailsQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -5282,70 +4038,35 @@ export type ItemDetailsQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -5467,7 +4188,7 @@ export type ItemDetailsQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldDateValue';
                                     date: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldIterationValue';
@@ -5475,13 +4196,13 @@ export type ItemDetailsQuery = {
                                     title: string;
                                     startDate: string;
                                     duration: number;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldLabelValue' }
                               | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                               | {
                                     __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                     options: Array<{
                                         id: string;
                                         name: string;
@@ -5491,7 +4212,7 @@ export type ItemDetailsQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldNumberValue';
                                     number: number | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                               | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
@@ -5501,12 +4222,12 @@ export type ItemDetailsQuery = {
                                     optionId: string | null;
                                     name: string | null;
                                     color: ProjectV2SingleSelectFieldOptionColor;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldTextValue';
                                     text: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldUserValue' }
                               | { __typename: 'ProjectV2ItemIssueFieldValue' }
@@ -5515,13 +4236,7 @@ export type ItemDetailsQuery = {
                       };
                   } | null> | null;
               } | null;
-              author:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              author: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
               milestone: { title: string; dueOn: string | null } | null;
@@ -5532,7 +4247,7 @@ export type ItemDetailsQuery = {
                   nameWithOwner: string;
                   isPrivate: boolean;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
               };
           }
         | {
@@ -5582,13 +4297,7 @@ export type ItemDetailsQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
               firstComments: {
@@ -5601,13 +4310,7 @@ export type ItemDetailsQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
               firstEvents: {
@@ -5620,13 +4323,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'AddedToStackEvent' }
@@ -5634,19 +4331,8 @@ export type ItemDetailsQuery = {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'AutoMergeDisabledEvent' }
                       | { __typename: 'AutoMergeEnabledEvent' }
@@ -5660,13 +4346,7 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             previousRefName: string;
                             currentRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BaseRefDeletedEvent' }
                       | { __typename: 'BaseRefForcePushedEvent' }
@@ -5679,13 +4359,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -5722,13 +4396,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -5768,13 +4436,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ConvertToDraftEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'ConvertedFromDraftEvent' }
                       | { __typename: 'ConvertedNoteToIssueEvent' }
@@ -5783,13 +4445,7 @@ export type ItemDetailsQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -5813,13 +4469,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'DeployedEvent' }
                       | { __typename: 'DeploymentEnvironmentChangedEvent' }
@@ -5827,13 +4477,7 @@ export type ItemDetailsQuery = {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -5874,25 +4518,13 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             headRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'HeadRefForcePushedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             beforeCommit: { abbreviatedOid: string } | null;
                             afterCommit: { abbreviatedOid: string } | null;
                         }
@@ -5907,26 +4539,14 @@ export type ItemDetailsQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -5934,26 +4554,14 @@ export type ItemDetailsQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -5961,13 +4569,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -5976,13 +4578,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             mergeRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string } | null;
                         }
                       | {
@@ -5990,26 +4586,14 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -6023,13 +4607,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -6043,13 +4621,7 @@ export type ItemDetailsQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -6057,13 +4629,7 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -6089,25 +4655,13 @@ export type ItemDetailsQuery = {
                             __typename: 'ReadyForReviewEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -6118,13 +4672,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'RemovedFromStackEvent' }
@@ -6134,25 +4682,13 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReviewDismissedEvent';
@@ -6160,35 +4696,14 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             dismissalMessage: string | null;
                             previousReviewState: PullRequestReviewState;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            review: {
-                                id: string;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
-                            } | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            review: { id: string; author: { login: string; avatarUrl: string } | null } | null;
                         }
                       | {
                             __typename: 'ReviewRequestRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -6199,13 +4714,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ReviewRequestedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -6216,13 +4725,7 @@ export type ItemDetailsQuery = {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -6236,13 +4739,7 @@ export type ItemDetailsQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -6257,70 +4754,35 @@ export type ItemDetailsQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -6338,13 +4800,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'AddedToStackEvent' }
@@ -6352,19 +4808,8 @@ export type ItemDetailsQuery = {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'AutoMergeDisabledEvent' }
                       | { __typename: 'AutoMergeEnabledEvent' }
@@ -6378,13 +4823,7 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             previousRefName: string;
                             currentRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BaseRefDeletedEvent' }
                       | { __typename: 'BaseRefForcePushedEvent' }
@@ -6397,13 +4836,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -6440,13 +4873,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -6486,13 +4913,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ConvertToDraftEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'ConvertedFromDraftEvent' }
                       | { __typename: 'ConvertedNoteToIssueEvent' }
@@ -6501,13 +4922,7 @@ export type ItemDetailsQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -6531,13 +4946,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'DeployedEvent' }
                       | { __typename: 'DeploymentEnvironmentChangedEvent' }
@@ -6545,13 +4954,7 @@ export type ItemDetailsQuery = {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -6592,25 +4995,13 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             headRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'HeadRefForcePushedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             beforeCommit: { abbreviatedOid: string } | null;
                             afterCommit: { abbreviatedOid: string } | null;
                         }
@@ -6625,26 +5016,14 @@ export type ItemDetailsQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -6652,26 +5031,14 @@ export type ItemDetailsQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -6679,13 +5046,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -6694,13 +5055,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             mergeRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string } | null;
                         }
                       | {
@@ -6708,26 +5063,14 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -6741,13 +5084,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -6761,13 +5098,7 @@ export type ItemDetailsQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -6775,13 +5106,7 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -6807,25 +5132,13 @@ export type ItemDetailsQuery = {
                             __typename: 'ReadyForReviewEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -6836,13 +5149,7 @@ export type ItemDetailsQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'RemovedFromStackEvent' }
@@ -6852,25 +5159,13 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReviewDismissedEvent';
@@ -6878,35 +5173,14 @@ export type ItemDetailsQuery = {
                             createdAt: string;
                             dismissalMessage: string | null;
                             previousReviewState: PullRequestReviewState;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            review: {
-                                id: string;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
-                            } | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            review: { id: string; author: { login: string; avatarUrl: string } | null } | null;
                         }
                       | {
                             __typename: 'ReviewRequestRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -6917,13 +5191,7 @@ export type ItemDetailsQuery = {
                             __typename: 'ReviewRequestedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -6934,13 +5202,7 @@ export type ItemDetailsQuery = {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -6954,13 +5216,7 @@ export type ItemDetailsQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -6975,70 +5231,35 @@ export type ItemDetailsQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -7085,13 +5306,7 @@ export type ItemDetailsQuery = {
                   nodes: Array<{
                       state: PullRequestReviewState;
                       submittedAt: string | null;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               } | null;
               reviews: {
@@ -7103,13 +5318,7 @@ export type ItemDetailsQuery = {
                       body: string;
                       bodyHTML: string;
                       submittedAt: string | null;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               } | null;
               reviewRequests: {
@@ -7191,7 +5400,7 @@ export type ItemDetailsQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldDateValue';
                                     date: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldIterationValue';
@@ -7199,13 +5408,13 @@ export type ItemDetailsQuery = {
                                     title: string;
                                     startDate: string;
                                     duration: number;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldLabelValue' }
                               | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                               | {
                                     __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                     options: Array<{
                                         id: string;
                                         name: string;
@@ -7215,7 +5424,7 @@ export type ItemDetailsQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldNumberValue';
                                     number: number | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                               | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
@@ -7225,12 +5434,12 @@ export type ItemDetailsQuery = {
                                     optionId: string | null;
                                     name: string | null;
                                     color: ProjectV2SingleSelectFieldOptionColor;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldTextValue';
                                     text: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldUserValue' }
                               | { __typename: 'ProjectV2ItemIssueFieldValue' }
@@ -7239,13 +5448,7 @@ export type ItemDetailsQuery = {
                       };
                   } | null> | null;
               } | null;
-              author:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              author: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
               milestone: { title: string; dueOn: string | null } | null;
@@ -7255,7 +5458,7 @@ export type ItemDetailsQuery = {
                   nameWithOwner: string;
                   isPrivate: boolean;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
               };
               stack: { id: string; number: number; size: number } | null;
               stackEntry: { position: number } | null;
@@ -7265,37 +5468,17 @@ export type ItemDetailsQuery = {
                   state: MergeQueueEntryState;
                   estimatedTimeToMerge: number | null;
                   enqueuedAt: string;
-                  enqueuer:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string };
+                  enqueuer: { login: string };
               } | null;
               autoMergeRequest: {
                   mergeMethod: PullRequestMergeMethod;
                   enabledAt: string | null;
                   commitHeadline: string | null;
-                  enabledBy:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | null;
+                  enabledBy: { login: string } | null;
               } | null;
-              baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+              baseRef: { target: { oid: string } | null } | null;
               latestOpinionatedReviews: {
-                  nodes: Array<{
-                      state: PullRequestReviewState;
-                      author:
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | null;
-                  } | null> | null;
+                  nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
               } | null;
               pendingReviews: {
                   nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -7323,13 +5506,7 @@ export type ItemsByIdsQuery = {
               updatedAt: string;
               closedAt: string | null;
               issueState: IssueState;
-              author:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              author: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
               milestone: { title: string; dueOn: string | null } | null;
@@ -7340,7 +5517,7 @@ export type ItemsByIdsQuery = {
                   nameWithOwner: string;
                   isPrivate: boolean;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
               };
               projectItems: {
                   nodes: Array<{
@@ -7384,13 +5561,7 @@ export type ItemsByIdsQuery = {
               isCrossRepository: boolean;
               viewerCanDeleteHeadRef: boolean;
               isMergeQueueEnabled: boolean;
-              author:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              author: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
               milestone: { title: string; dueOn: string | null } | null;
@@ -7400,7 +5571,7 @@ export type ItemsByIdsQuery = {
                   nameWithOwner: string;
                   isPrivate: boolean;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
               };
               projectItems: {
                   nodes: Array<{
@@ -7426,26 +5597,15 @@ export type ItemsByIdsQuery = {
                   state: MergeQueueEntryState;
                   estimatedTimeToMerge: number | null;
                   enqueuedAt: string;
-                  enqueuer:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string };
+                  enqueuer: { login: string };
               } | null;
               autoMergeRequest: {
                   mergeMethod: PullRequestMergeMethod;
                   enabledAt: string | null;
                   commitHeadline: string | null;
-                  enabledBy:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | null;
+                  enabledBy: { login: string } | null;
               } | null;
-              baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+              baseRef: { target: { oid: string } | null } | null;
               statusCheckRollup: {
                   state: StatusState;
                   contexts: {
@@ -7463,16 +5623,7 @@ export type ItemsByIdsQuery = {
                   } | null> | null;
               } | null;
               latestOpinionatedReviews: {
-                  nodes: Array<{
-                      state: PullRequestReviewState;
-                      author:
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | null;
-                  } | null> | null;
+                  nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
               } | null;
               pendingReviews: {
                   nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -7504,37 +5655,7 @@ export type MoreCommentsQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
-                  } | null> | null;
-              };
-          }
-        | {
-              id: string;
-              commentPage: {
-                  totalCount: number;
-                  pageInfo: { hasPreviousPage: boolean; startCursor: string | null };
-                  nodes: Array<{
-                      id: string;
-                      url: string;
-                      createdAt: string;
-                      lastEditedAt: string | null;
-                      body: string;
-                      bodyHTML: string;
-                      viewerCanUpdate: boolean;
-                      viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
           }
@@ -7560,13 +5681,7 @@ export type MoreReviewsQuery = {
                       body: string;
                       bodyHTML: string;
                       submittedAt: string | null;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               } | null;
           }
@@ -7591,7 +5706,7 @@ export type OrganizationRepositoriesQuery = {
                 isArchived: boolean;
                 pushedAt: string | null;
                 viewerPermission: RepositoryPermission | null;
-                owner: { login: string } | { login: string };
+                owner: { login: string };
                 issues: { totalCount: number };
                 pullRequests: { totalCount: number };
             } | null> | null;
@@ -7605,40 +5720,22 @@ export type ProjectForTrackingQueryVariables = Exact<{
 }>;
 
 export type ProjectForTrackingQuery = {
-    repositoryOwner:
-        | {
-              projectV2: {
-                  id: string;
-                  title: string;
-                  number: number;
-                  url: string;
-                  closed: boolean;
-                  updatedAt: string;
-                  items: { totalCount: number };
-                  owner:
-                      | { __typename: 'Issue' }
-                      | { __typename: 'Organization'; login: string }
-                      | { __typename: 'PullRequest' }
-                      | { __typename: 'User'; login: string };
-              } | null;
-          }
-        | {
-              projectV2: {
-                  id: string;
-                  title: string;
-                  number: number;
-                  url: string;
-                  closed: boolean;
-                  updatedAt: string;
-                  items: { totalCount: number };
-                  owner:
-                      | { __typename: 'Issue' }
-                      | { __typename: 'Organization'; login: string }
-                      | { __typename: 'PullRequest' }
-                      | { __typename: 'User'; login: string };
-              } | null;
-          }
-        | null;
+    repositoryOwner: {
+        projectV2: {
+            id: string;
+            title: string;
+            number: number;
+            url: string;
+            closed: boolean;
+            updatedAt: string;
+            items: { totalCount: number };
+            owner:
+                | { __typename: 'Issue' }
+                | { __typename: 'Organization'; login: string }
+                | { __typename: 'PullRequest' }
+                | { __typename: 'User'; login: string };
+        } | null;
+    } | null;
 };
 
 export type ProjectFullQueryVariables = Exact<{
@@ -7703,43 +5800,15 @@ export type ProjectFullQuery = {
                       name: string;
                       layout: ProjectV2ViewLayout;
                       filter: string | null;
-                      groupByFields: {
-                          nodes: Array<
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | null
-                          > | null;
-                      } | null;
-                      verticalGroupByFields: {
-                          nodes: Array<
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | null
-                          > | null;
-                      } | null;
+                      groupByFields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
+                      verticalGroupByFields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
                       sortByFields: {
                           nodes: Array<{
                               direction: OrderDirection;
-                              field:
-                                  | { id: string; name: string }
-                                  | { id: string; name: string }
-                                  | { id: string; name: string }
-                                  | { id: string; name: string };
+                              field: { id: string; name: string };
                           } | null> | null;
                       } | null;
-                      fields: {
-                          nodes: Array<
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | null
-                          > | null;
-                      } | null;
+                      fields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
                   } | null> | null;
               };
               items: {
@@ -7758,13 +5827,7 @@ export type ProjectFullQuery = {
                                 body: string;
                                 createdAt: string;
                                 updatedAt: string;
-                                creator:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
+                                creator: { login: string; avatarUrl: string } | null;
                                 assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                             }
                           | {
@@ -7778,13 +5841,7 @@ export type ProjectFullQuery = {
                                 updatedAt: string;
                                 closedAt: string | null;
                                 issueState: IssueState;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
+                                author: { login: string; avatarUrl: string } | null;
                                 assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                                 labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                                 milestone: { title: string; dueOn: string | null } | null;
@@ -7795,7 +5852,7 @@ export type ProjectFullQuery = {
                                     nameWithOwner: string;
                                     isPrivate: boolean;
                                     viewerPermission: RepositoryPermission | null;
-                                    owner: { login: string } | { login: string };
+                                    owner: { login: string };
                                 };
                                 projectItems: {
                                     nodes: Array<{
@@ -7839,13 +5896,7 @@ export type ProjectFullQuery = {
                                 isCrossRepository: boolean;
                                 viewerCanDeleteHeadRef: boolean;
                                 isMergeQueueEnabled: boolean;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
+                                author: { login: string; avatarUrl: string } | null;
                                 assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                                 labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                                 milestone: { title: string; dueOn: string | null } | null;
@@ -7855,7 +5906,7 @@ export type ProjectFullQuery = {
                                     nameWithOwner: string;
                                     isPrivate: boolean;
                                     viewerPermission: RepositoryPermission | null;
-                                    owner: { login: string } | { login: string };
+                                    owner: { login: string };
                                 };
                                 projectItems: {
                                     nodes: Array<{
@@ -7881,33 +5932,15 @@ export type ProjectFullQuery = {
                                     state: MergeQueueEntryState;
                                     estimatedTimeToMerge: number | null;
                                     enqueuedAt: string;
-                                    enqueuer:
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string };
+                                    enqueuer: { login: string };
                                 } | null;
                                 autoMergeRequest: {
                                     mergeMethod: PullRequestMergeMethod;
                                     enabledAt: string | null;
                                     commitHeadline: string | null;
-                                    enabledBy:
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | null;
+                                    enabledBy: { login: string } | null;
                                 } | null;
-                                baseRef: {
-                                    target:
-                                        | { oid: string }
-                                        | { oid: string }
-                                        | { oid: string }
-                                        | { oid: string }
-                                        | null;
-                                } | null;
+                                baseRef: { target: { oid: string } | null } | null;
                                 statusCheckRollup: {
                                     state: StatusState;
                                     contexts: {
@@ -7927,13 +5960,7 @@ export type ProjectFullQuery = {
                                 latestOpinionatedReviews: {
                                     nodes: Array<{
                                         state: PullRequestReviewState;
-                                        author:
-                                            | { login: string }
-                                            | { login: string }
-                                            | { login: string }
-                                            | { login: string }
-                                            | { login: string }
-                                            | null;
+                                        author: { login: string } | null;
                                     } | null> | null;
                                 } | null;
                                 pendingReviews: {
@@ -7950,7 +5977,7 @@ export type ProjectFullQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldDateValue';
                                     date: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldIterationValue';
@@ -7958,13 +5985,13 @@ export type ProjectFullQuery = {
                                     title: string;
                                     startDate: string;
                                     duration: number;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldLabelValue' }
                               | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                               | {
                                     __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                     options: Array<{
                                         id: string;
                                         name: string;
@@ -7974,7 +6001,7 @@ export type ProjectFullQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldNumberValue';
                                     number: number | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                               | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
@@ -7984,12 +6011,12 @@ export type ProjectFullQuery = {
                                     optionId: string | null;
                                     name: string | null;
                                     color: ProjectV2SingleSelectFieldOptionColor;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldTextValue';
                                     text: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldUserValue' }
                               | { __typename: 'ProjectV2ItemIssueFieldValue' }
@@ -8029,13 +6056,7 @@ export type ProjectItemsQuery = {
                                 body: string;
                                 createdAt: string;
                                 updatedAt: string;
-                                creator:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
+                                creator: { login: string; avatarUrl: string } | null;
                                 assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                             }
                           | {
@@ -8049,13 +6070,7 @@ export type ProjectItemsQuery = {
                                 updatedAt: string;
                                 closedAt: string | null;
                                 issueState: IssueState;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
+                                author: { login: string; avatarUrl: string } | null;
                                 assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                                 labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                                 milestone: { title: string; dueOn: string | null } | null;
@@ -8066,7 +6081,7 @@ export type ProjectItemsQuery = {
                                     nameWithOwner: string;
                                     isPrivate: boolean;
                                     viewerPermission: RepositoryPermission | null;
-                                    owner: { login: string } | { login: string };
+                                    owner: { login: string };
                                 };
                                 projectItems: {
                                     nodes: Array<{
@@ -8110,13 +6125,7 @@ export type ProjectItemsQuery = {
                                 isCrossRepository: boolean;
                                 viewerCanDeleteHeadRef: boolean;
                                 isMergeQueueEnabled: boolean;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
+                                author: { login: string; avatarUrl: string } | null;
                                 assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                                 labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                                 milestone: { title: string; dueOn: string | null } | null;
@@ -8126,7 +6135,7 @@ export type ProjectItemsQuery = {
                                     nameWithOwner: string;
                                     isPrivate: boolean;
                                     viewerPermission: RepositoryPermission | null;
-                                    owner: { login: string } | { login: string };
+                                    owner: { login: string };
                                 };
                                 projectItems: {
                                     nodes: Array<{
@@ -8152,33 +6161,15 @@ export type ProjectItemsQuery = {
                                     state: MergeQueueEntryState;
                                     estimatedTimeToMerge: number | null;
                                     enqueuedAt: string;
-                                    enqueuer:
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string };
+                                    enqueuer: { login: string };
                                 } | null;
                                 autoMergeRequest: {
                                     mergeMethod: PullRequestMergeMethod;
                                     enabledAt: string | null;
                                     commitHeadline: string | null;
-                                    enabledBy:
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | { login: string }
-                                        | null;
+                                    enabledBy: { login: string } | null;
                                 } | null;
-                                baseRef: {
-                                    target:
-                                        | { oid: string }
-                                        | { oid: string }
-                                        | { oid: string }
-                                        | { oid: string }
-                                        | null;
-                                } | null;
+                                baseRef: { target: { oid: string } | null } | null;
                                 statusCheckRollup: {
                                     state: StatusState;
                                     contexts: {
@@ -8198,13 +6189,7 @@ export type ProjectItemsQuery = {
                                 latestOpinionatedReviews: {
                                     nodes: Array<{
                                         state: PullRequestReviewState;
-                                        author:
-                                            | { login: string }
-                                            | { login: string }
-                                            | { login: string }
-                                            | { login: string }
-                                            | { login: string }
-                                            | null;
+                                        author: { login: string } | null;
                                     } | null> | null;
                                 } | null;
                                 pendingReviews: {
@@ -8221,7 +6206,7 @@ export type ProjectItemsQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldDateValue';
                                     date: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldIterationValue';
@@ -8229,13 +6214,13 @@ export type ProjectItemsQuery = {
                                     title: string;
                                     startDate: string;
                                     duration: number;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldLabelValue' }
                               | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                               | {
                                     __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                     options: Array<{
                                         id: string;
                                         name: string;
@@ -8245,7 +6230,7 @@ export type ProjectItemsQuery = {
                               | {
                                     __typename: 'ProjectV2ItemFieldNumberValue';
                                     number: number | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                               | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
@@ -8255,12 +6240,12 @@ export type ProjectItemsQuery = {
                                     optionId: string | null;
                                     name: string | null;
                                     color: ProjectV2SingleSelectFieldOptionColor;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | {
                                     __typename: 'ProjectV2ItemFieldTextValue';
                                     text: string | null;
-                                    field: { id: string } | { id: string } | { id: string } | { id: string };
+                                    field: { id: string };
                                 }
                               | { __typename: 'ProjectV2ItemFieldUserValue' }
                               | { __typename: 'ProjectV2ItemIssueFieldValue' }
@@ -8327,43 +6312,15 @@ export type ProjectSchemaQuery = {
                       name: string;
                       layout: ProjectV2ViewLayout;
                       filter: string | null;
-                      groupByFields: {
-                          nodes: Array<
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | null
-                          > | null;
-                      } | null;
-                      verticalGroupByFields: {
-                          nodes: Array<
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | null
-                          > | null;
-                      } | null;
+                      groupByFields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
+                      verticalGroupByFields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
                       sortByFields: {
                           nodes: Array<{
                               direction: OrderDirection;
-                              field:
-                                  | { id: string; name: string }
-                                  | { id: string; name: string }
-                                  | { id: string; name: string }
-                                  | { id: string; name: string };
+                              field: { id: string; name: string };
                           } | null> | null;
                       } | null;
-                      fields: {
-                          nodes: Array<
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | { id: string; name: string }
-                              | null
-                          > | null;
-                      } | null;
+                      fields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
                   } | null> | null;
               };
               items: { totalCount: number };
@@ -8438,7 +6395,7 @@ export type PullRequestMergeOptionsQuery = {
                       } | null> | null;
                   } | null;
                   branchProtectionRule: { requiresLinearHistory: boolean } | null;
-                  target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null;
+                  target: { oid: string } | null;
               } | null;
               statusCheckRollup: {
                   state: StatusState;
@@ -8485,24 +6442,13 @@ export type PullRequestMergeOptionsQuery = {
                   state: MergeQueueEntryState;
                   estimatedTimeToMerge: number | null;
                   enqueuedAt: string;
-                  enqueuer:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string };
+                  enqueuer: { login: string };
               } | null;
               autoMergeRequest: {
                   mergeMethod: PullRequestMergeMethod;
                   enabledAt: string | null;
                   commitHeadline: string | null;
-                  enabledBy:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | null;
+                  enabledBy: { login: string } | null;
               } | null;
               reviewRequests: {
                   nodes: Array<{
@@ -8514,16 +6460,7 @@ export type PullRequestMergeOptionsQuery = {
                   } | null> | null;
               } | null;
               latestOpinionatedReviews: {
-                  nodes: Array<{
-                      state: PullRequestReviewState;
-                      author:
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | null;
-                  } | null> | null;
+                  nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
               } | null;
               pendingReviews: {
                   nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -8619,13 +6556,7 @@ export type PullRequestReviewThreadsQuery = {
                             diffHunk: string;
                             outdated: boolean;
                             state: PullRequestReviewCommentState;
-                            author:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            author: { login: string; avatarUrl: string } | null;
                             originalCommit: { oid: string; abbreviatedOid: string } | null;
                             pullRequestReview: { id: string } | null;
                         } | null> | null;
@@ -8673,13 +6604,7 @@ export type PullRequestStacksQuery = {
                           isCrossRepository: boolean;
                           viewerCanDeleteHeadRef: boolean;
                           isMergeQueueEnabled: boolean;
-                          author:
-                              | { login: string; avatarUrl: string }
-                              | { login: string; avatarUrl: string }
-                              | { login: string; avatarUrl: string }
-                              | { login: string; avatarUrl: string }
-                              | { login: string; avatarUrl: string }
-                              | null;
+                          author: { login: string; avatarUrl: string } | null;
                           assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                           labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                           milestone: { title: string; dueOn: string | null } | null;
@@ -8689,7 +6614,7 @@ export type PullRequestStacksQuery = {
                               nameWithOwner: string;
                               isPrivate: boolean;
                               viewerPermission: RepositoryPermission | null;
-                              owner: { login: string } | { login: string };
+                              owner: { login: string };
                           };
                           projectItems: {
                               nodes: Array<{
@@ -8715,28 +6640,15 @@ export type PullRequestStacksQuery = {
                               state: MergeQueueEntryState;
                               estimatedTimeToMerge: number | null;
                               enqueuedAt: string;
-                              enqueuer:
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string };
+                              enqueuer: { login: string };
                           } | null;
                           autoMergeRequest: {
                               mergeMethod: PullRequestMergeMethod;
                               enabledAt: string | null;
                               commitHeadline: string | null;
-                              enabledBy:
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string }
-                                  | null;
+                              enabledBy: { login: string } | null;
                           } | null;
-                          baseRef: {
-                              target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null;
-                          } | null;
+                          baseRef: { target: { oid: string } | null } | null;
                           statusCheckRollup: {
                               state: StatusState;
                               contexts: {
@@ -8756,13 +6668,7 @@ export type PullRequestStacksQuery = {
                           latestOpinionatedReviews: {
                               nodes: Array<{
                                   state: PullRequestReviewState;
-                                  author:
-                                      | { login: string }
-                                      | { login: string }
-                                      | { login: string }
-                                      | { login: string }
-                                      | { login: string }
-                                      | null;
+                                  author: { login: string } | null;
                               } | null> | null;
                           } | null;
                           pendingReviews: {
@@ -8810,26 +6716,15 @@ export type PullRequestStatusesQuery = {
                   state: MergeQueueEntryState;
                   estimatedTimeToMerge: number | null;
                   enqueuedAt: string;
-                  enqueuer:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string };
+                  enqueuer: { login: string };
               } | null;
               autoMergeRequest: {
                   mergeMethod: PullRequestMergeMethod;
                   enabledAt: string | null;
                   commitHeadline: string | null;
-                  enabledBy:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | null;
+                  enabledBy: { login: string } | null;
               } | null;
-              baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+              baseRef: { target: { oid: string } | null } | null;
               statusCheckRollup: {
                   state: StatusState;
                   contexts: {
@@ -8847,16 +6742,7 @@ export type PullRequestStatusesQuery = {
                   } | null> | null;
               } | null;
               latestOpinionatedReviews: {
-                  nodes: Array<{
-                      state: PullRequestReviewState;
-                      author:
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | null;
-                  } | null> | null;
+                  nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
               } | null;
               pendingReviews: {
                   nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -8925,7 +6811,7 @@ export type RepositoryBrowseSearchQuery = {
                   isArchived: boolean;
                   pushedAt: string | null;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
                   issues: { totalCount: number };
                   pullRequests: { totalCount: number };
               }
@@ -9006,7 +6892,7 @@ export type RepositoryForTrackingQuery = {
         isArchived: boolean;
         pushedAt: string | null;
         viewerPermission: RepositoryPermission | null;
-        owner: { login: string } | { login: string };
+        owner: { login: string };
         issues: { totalCount: number };
         pullRequests: { totalCount: number };
     } | null;
@@ -9067,13 +6953,7 @@ export type RepositoryIssuesQuery = {
                 updatedAt: string;
                 closedAt: string | null;
                 issueState: IssueState;
-                author:
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | null;
+                author: { login: string; avatarUrl: string } | null;
                 assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                 labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                 milestone: { title: string; dueOn: string | null } | null;
@@ -9084,7 +6964,7 @@ export type RepositoryIssuesQuery = {
                     nameWithOwner: string;
                     isPrivate: boolean;
                     viewerPermission: RepositoryPermission | null;
-                    owner: { login: string } | { login: string };
+                    owner: { login: string };
                 };
                 projectItems: {
                     nodes: Array<{
@@ -9216,13 +7096,7 @@ export type RepositoryPullRequestsQuery = {
                 isCrossRepository: boolean;
                 viewerCanDeleteHeadRef: boolean;
                 isMergeQueueEnabled: boolean;
-                author:
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | null;
+                author: { login: string; avatarUrl: string } | null;
                 assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                 labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                 milestone: { title: string; dueOn: string | null } | null;
@@ -9232,7 +7106,7 @@ export type RepositoryPullRequestsQuery = {
                     nameWithOwner: string;
                     isPrivate: boolean;
                     viewerPermission: RepositoryPermission | null;
-                    owner: { login: string } | { login: string };
+                    owner: { login: string };
                 };
                 projectItems: {
                     nodes: Array<{
@@ -9258,28 +7132,15 @@ export type RepositoryPullRequestsQuery = {
                     state: MergeQueueEntryState;
                     estimatedTimeToMerge: number | null;
                     enqueuedAt: string;
-                    enqueuer:
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | { login: string };
+                    enqueuer: { login: string };
                 } | null;
                 autoMergeRequest: {
                     mergeMethod: PullRequestMergeMethod;
                     enabledAt: string | null;
                     commitHeadline: string | null;
-                    enabledBy:
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | null;
+                    enabledBy: { login: string } | null;
                 } | null;
-                baseRef: {
-                    target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null;
-                } | null;
+                baseRef: { target: { oid: string } | null } | null;
                 statusCheckRollup: {
                     state: StatusState;
                     contexts: {
@@ -9297,16 +7158,7 @@ export type RepositoryPullRequestsQuery = {
                     } | null> | null;
                 } | null;
                 latestOpinionatedReviews: {
-                    nodes: Array<{
-                        state: PullRequestReviewState;
-                        author:
-                            | { login: string }
-                            | { login: string }
-                            | { login: string }
-                            | { login: string }
-                            | { login: string }
-                            | null;
-                    } | null> | null;
+                    nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
                 } | null;
                 pendingReviews: {
                     nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -9401,13 +7253,7 @@ export type ReviewThreadCommentsQuery = {
                       diffHunk: string;
                       outdated: boolean;
                       state: PullRequestReviewCommentState;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                       originalCommit: { oid: string; abbreviatedOid: string } | null;
                       pullRequestReview: { id: string } | null;
                   } | null> | null;
@@ -9442,32 +7288,15 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BlockedByAddedEvent' }
                       | { __typename: 'BlockedByRemovedEvent' }
@@ -9478,13 +7307,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -9521,13 +7344,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -9570,13 +7387,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -9600,25 +7411,13 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -9664,26 +7463,14 @@ export type ThreadMiddleQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -9691,26 +7478,14 @@ export type ThreadMiddleQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -9718,13 +7493,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -9733,26 +7502,14 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -9766,13 +7523,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -9786,13 +7537,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -9800,26 +7545,14 @@ export type ThreadMiddleQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -9829,13 +7562,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -9844,37 +7571,19 @@ export type ThreadMiddleQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -9888,13 +7597,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -9909,70 +7612,35 @@ export type ThreadMiddleQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -9991,13 +7659,7 @@ export type ThreadMiddleQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
           }
@@ -10014,13 +7676,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'AddedToStackEvent' }
@@ -10028,19 +7684,8 @@ export type ThreadMiddleQuery = {
                             __typename: 'AssignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'AutoMergeDisabledEvent' }
                       | { __typename: 'AutoMergeEnabledEvent' }
@@ -10054,13 +7699,7 @@ export type ThreadMiddleQuery = {
                             createdAt: string;
                             previousRefName: string;
                             currentRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'BaseRefDeletedEvent' }
                       | { __typename: 'BaseRefForcePushedEvent' }
@@ -10073,13 +7712,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             stateReason: IssueStateReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             closer:
                                 | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                                 | { __typename: 'ProjectV2' }
@@ -10116,13 +7749,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'ConnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -10162,13 +7789,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'ConvertToDraftEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'ConvertedFromDraftEvent' }
                       | { __typename: 'ConvertedNoteToIssueEvent' }
@@ -10177,13 +7798,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'CrossReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -10207,13 +7822,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'DeployedEvent' }
                       | { __typename: 'DeploymentEnvironmentChangedEvent' }
@@ -10221,13 +7830,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'DisconnectedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             source:
                                 | {
                                       __typename: 'Issue';
@@ -10268,25 +7871,13 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             headRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'HeadRefForcePushedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             beforeCommit: { abbreviatedOid: string } | null;
                             afterCommit: { abbreviatedOid: string } | null;
                         }
@@ -10301,26 +7892,14 @@ export type ThreadMiddleQuery = {
                             __typename: 'IssueTypeAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'IssueTypeChangedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                             prevIssueType: { name: string; color: IssueTypeColor } | null;
                         }
@@ -10328,26 +7907,14 @@ export type ThreadMiddleQuery = {
                             __typename: 'IssueTypeRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             issueType: { name: string; color: IssueTypeColor } | null;
                         }
                       | {
                             __typename: 'LabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
@@ -10355,13 +7922,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             lockReason: LockReason | null;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MarkedAsDuplicateEvent' }
                       | { __typename: 'MentionedEvent' }
@@ -10370,13 +7931,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             mergeRefName: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string } | null;
                         }
                       | {
@@ -10384,26 +7939,14 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             milestoneTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'MovedColumnsInProjectEvent' }
                       | {
                             __typename: 'ParentIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -10417,13 +7960,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'ParentIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             parent: {
                                 __typename: 'Issue';
                                 id: string;
@@ -10437,13 +7974,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'PinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -10451,13 +7982,7 @@ export type ThreadMiddleQuery = {
                             createdAt: string;
                             wasAutomated: boolean;
                             status: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | {
@@ -10483,25 +8008,13 @@ export type ThreadMiddleQuery = {
                             __typename: 'ReadyForReviewEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReferencedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                             commitRepository: { nameWithOwner: string };
                         }
@@ -10512,13 +8025,7 @@ export type ThreadMiddleQuery = {
                             id: string;
                             createdAt: string;
                             wasAutomated: boolean;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             project: { title: string; url: string } | null;
                         }
                       | { __typename: 'RemovedFromStackEvent' }
@@ -10528,25 +8035,13 @@ export type ThreadMiddleQuery = {
                             createdAt: string;
                             previousTitle: string;
                             currentTitle: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReopenedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'ReviewDismissedEvent';
@@ -10554,35 +8049,14 @@ export type ThreadMiddleQuery = {
                             createdAt: string;
                             dismissalMessage: string | null;
                             previousReviewState: PullRequestReviewState;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            review: {
-                                id: string;
-                                author:
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | { login: string; avatarUrl: string }
-                                    | null;
-                            } | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            review: { id: string; author: { login: string; avatarUrl: string } | null } | null;
                         }
                       | {
                             __typename: 'ReviewRequestRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -10593,13 +8067,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'ReviewRequestedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             requestedReviewer:
                                 | { slug: string; name: string }
                                 | { login: string; avatarUrl: string }
@@ -10610,13 +8078,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'SubIssueAddedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -10630,13 +8092,7 @@ export type ThreadMiddleQuery = {
                             __typename: 'SubIssueRemovedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             subIssue: {
                                 __typename: 'Issue';
                                 id: string;
@@ -10651,70 +8107,35 @@ export type ThreadMiddleQuery = {
                             __typename: 'TransferredEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             fromRepository: { nameWithOwner: string } | null;
                         }
                       | {
                             __typename: 'UnassignedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
-                            assignee:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
+                            assignee: { login: string; avatarUrl: string } | null;
                         }
                       | {
                             __typename: 'UnlabeledEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                             label: { name: string; color: string };
                         }
                       | {
                             __typename: 'UnlockedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnmarkedAsDuplicateEvent' }
                       | {
                             __typename: 'UnpinnedEvent';
                             id: string;
                             createdAt: string;
-                            actor:
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | { login: string; avatarUrl: string }
-                                | null;
+                            actor: { login: string; avatarUrl: string } | null;
                         }
                       | { __typename: 'UnsubscribedEvent' }
                       | { __typename: 'UserBlockedEvent' }
@@ -10733,13 +8154,7 @@ export type ThreadMiddleQuery = {
                       bodyHTML: string;
                       viewerCanUpdate: boolean;
                       viewerCanDelete: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                   } | null> | null;
               };
           }
@@ -10762,7 +8177,7 @@ export type TrackingCandidatesQuery = {
                 isArchived: boolean;
                 pushedAt: string | null;
                 viewerPermission: RepositoryPermission | null;
-                owner: { login: string } | { login: string };
+                owner: { login: string };
                 issues: { totalCount: number };
                 pullRequests: { totalCount: number };
             } | null> | null;
@@ -10781,7 +8196,7 @@ export type TrackingCandidatesQuery = {
                         isArchived: boolean;
                         pushedAt: string | null;
                         viewerPermission: RepositoryPermission | null;
-                        owner: { login: string } | { login: string };
+                        owner: { login: string };
                         issues: { totalCount: number };
                         pullRequests: { totalCount: number };
                     } | null> | null;
@@ -10887,7 +8302,7 @@ export type ViewerRepositoriesQuery = {
                 isArchived: boolean;
                 pushedAt: string | null;
                 viewerPermission: RepositoryPermission | null;
-                owner: { login: string } | { login: string };
+                owner: { login: string };
                 issues: { totalCount: number };
                 pullRequests: { totalCount: number };
             } | null> | null;
@@ -10925,13 +8340,7 @@ export type CommentPageFieldsFragment = {
         bodyHTML: string;
         viewerCanUpdate: boolean;
         viewerCanDelete: boolean;
-        author:
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | null;
+        author: { login: string; avatarUrl: string } | null;
     } | null> | null;
 };
 
@@ -10975,13 +8384,7 @@ export type DraftIssueFieldsFragment = {
     body: string;
     createdAt: string;
     updatedAt: string;
-    creator:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    creator: { login: string; avatarUrl: string } | null;
     assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
 };
 
@@ -10994,13 +8397,7 @@ export type IssueCommentFieldsFragment = {
     bodyHTML: string;
     viewerCanUpdate: boolean;
     viewerCanDelete: boolean;
-    author:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    author: { login: string; avatarUrl: string } | null;
 };
 
 export type IssueDetailFieldsFragment = {
@@ -11036,13 +8433,7 @@ export type IssueDetailFieldsFragment = {
             bodyHTML: string;
             viewerCanUpdate: boolean;
             viewerCanDelete: boolean;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
         } | null> | null;
     };
     firstComments: {
@@ -11055,13 +8446,7 @@ export type IssueDetailFieldsFragment = {
             bodyHTML: string;
             viewerCanUpdate: boolean;
             viewerCanDelete: boolean;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
         } | null> | null;
     };
     firstEvents: {
@@ -11073,32 +8458,15 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   wasAutomated: boolean;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | {
                   __typename: 'AssignedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  assignee:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  assignee: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'BlockedByAddedEvent' }
             | { __typename: 'BlockedByRemovedEvent' }
@@ -11109,13 +8477,7 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   stateReason: IssueStateReason | null;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   closer:
                       | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                       | { __typename: 'ProjectV2' }
@@ -11152,13 +8514,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'ConnectedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -11201,13 +8557,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'CrossReferencedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -11231,25 +8581,13 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   milestoneTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'DisconnectedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -11295,26 +8633,14 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'IssueTypeAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
               }
             | {
                   __typename: 'IssueTypeChangedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
                   prevIssueType: { name: string; color: IssueTypeColor } | null;
               }
@@ -11322,26 +8648,14 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'IssueTypeRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
               }
             | {
                   __typename: 'LabeledEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   label: { name: string; color: string };
               }
             | {
@@ -11349,13 +8663,7 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   lockReason: LockReason | null;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'MarkedAsDuplicateEvent' }
             | { __typename: 'MentionedEvent' }
@@ -11364,26 +8672,14 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   milestoneTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'MovedColumnsInProjectEvent' }
             | {
                   __typename: 'ParentIssueAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   parent: {
                       __typename: 'Issue';
                       id: string;
@@ -11397,13 +8693,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'ParentIssueRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   parent: {
                       __typename: 'Issue';
                       id: string;
@@ -11417,13 +8707,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'PinnedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -11431,26 +8715,14 @@ export type IssueDetailFieldsFragment = {
                   createdAt: string;
                   wasAutomated: boolean;
                   status: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | {
                   __typename: 'ReferencedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                   commitRepository: { nameWithOwner: string };
               }
@@ -11460,13 +8732,7 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   wasAutomated: boolean;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | {
@@ -11475,37 +8741,19 @@ export type IssueDetailFieldsFragment = {
                   createdAt: string;
                   previousTitle: string;
                   currentTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ReopenedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'SubIssueAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   subIssue: {
                       __typename: 'Issue';
                       id: string;
@@ -11519,13 +8767,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'SubIssueRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   subIssue: {
                       __typename: 'Issue';
                       id: string;
@@ -11540,70 +8782,35 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'TransferredEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   fromRepository: { nameWithOwner: string } | null;
               }
             | {
                   __typename: 'UnassignedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  assignee:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  assignee: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'UnlabeledEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   label: { name: string; color: string };
               }
             | {
                   __typename: 'UnlockedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'UnmarkedAsDuplicateEvent' }
             | {
                   __typename: 'UnpinnedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'UnsubscribedEvent' }
             | { __typename: 'UserBlockedEvent' }
@@ -11620,32 +8827,15 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   wasAutomated: boolean;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | {
                   __typename: 'AssignedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  assignee:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  assignee: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'BlockedByAddedEvent' }
             | { __typename: 'BlockedByRemovedEvent' }
@@ -11656,13 +8846,7 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   stateReason: IssueStateReason | null;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   closer:
                       | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                       | { __typename: 'ProjectV2' }
@@ -11699,13 +8883,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'ConnectedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -11748,13 +8926,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'CrossReferencedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -11778,25 +8950,13 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   milestoneTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'DisconnectedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -11842,26 +9002,14 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'IssueTypeAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
               }
             | {
                   __typename: 'IssueTypeChangedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
                   prevIssueType: { name: string; color: IssueTypeColor } | null;
               }
@@ -11869,26 +9017,14 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'IssueTypeRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
               }
             | {
                   __typename: 'LabeledEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   label: { name: string; color: string };
               }
             | {
@@ -11896,13 +9032,7 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   lockReason: LockReason | null;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'MarkedAsDuplicateEvent' }
             | { __typename: 'MentionedEvent' }
@@ -11911,26 +9041,14 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   milestoneTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'MovedColumnsInProjectEvent' }
             | {
                   __typename: 'ParentIssueAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   parent: {
                       __typename: 'Issue';
                       id: string;
@@ -11944,13 +9062,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'ParentIssueRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   parent: {
                       __typename: 'Issue';
                       id: string;
@@ -11964,13 +9076,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'PinnedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -11978,26 +9084,14 @@ export type IssueDetailFieldsFragment = {
                   createdAt: string;
                   wasAutomated: boolean;
                   status: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | {
                   __typename: 'ReferencedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                   commitRepository: { nameWithOwner: string };
               }
@@ -12007,13 +9101,7 @@ export type IssueDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   wasAutomated: boolean;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | {
@@ -12022,37 +9110,19 @@ export type IssueDetailFieldsFragment = {
                   createdAt: string;
                   previousTitle: string;
                   currentTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ReopenedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'SubIssueAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   subIssue: {
                       __typename: 'Issue';
                       id: string;
@@ -12066,13 +9136,7 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'SubIssueRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   subIssue: {
                       __typename: 'Issue';
                       id: string;
@@ -12087,70 +9151,35 @@ export type IssueDetailFieldsFragment = {
                   __typename: 'TransferredEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   fromRepository: { nameWithOwner: string } | null;
               }
             | {
                   __typename: 'UnassignedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  assignee:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  assignee: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'UnlabeledEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   label: { name: string; color: string };
               }
             | {
                   __typename: 'UnlockedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'UnmarkedAsDuplicateEvent' }
             | {
                   __typename: 'UnpinnedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'UnsubscribedEvent' }
             | { __typename: 'UserBlockedEvent' }
@@ -12260,35 +9289,27 @@ export type IssueDetailFieldsFragment = {
                 | null;
             fieldValues: {
                 nodes: Array<
-                    | {
-                          __typename: 'ProjectV2ItemFieldDateValue';
-                          date: string | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
                     | {
                           __typename: 'ProjectV2ItemFieldIterationValue';
                           iterationId: string;
                           title: string;
                           startDate: string;
                           duration: number;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                       }
                     | { __typename: 'ProjectV2ItemFieldLabelValue' }
                     | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                     | {
                           __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                           options: Array<{
                               id: string;
                               name: string;
                               color: ProjectV2SingleSelectFieldOptionColor;
                           }> | null;
                       }
-                    | {
-                          __typename: 'ProjectV2ItemFieldNumberValue';
-                          number: number | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
                     | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                     | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
                     | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -12297,13 +9318,9 @@ export type IssueDetailFieldsFragment = {
                           optionId: string | null;
                           name: string | null;
                           color: ProjectV2SingleSelectFieldOptionColor;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                       }
-                    | {
-                          __typename: 'ProjectV2ItemFieldTextValue';
-                          text: string | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
                     | { __typename: 'ProjectV2ItemFieldUserValue' }
                     | { __typename: 'ProjectV2ItemIssueFieldValue' }
                     | null
@@ -12311,13 +9328,7 @@ export type IssueDetailFieldsFragment = {
             };
         } | null> | null;
     } | null;
-    author:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    author: { login: string; avatarUrl: string } | null;
     assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
     labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
     milestone: { title: string; dueOn: string | null } | null;
@@ -12328,7 +9339,7 @@ export type IssueDetailFieldsFragment = {
         nameWithOwner: string;
         isPrivate: boolean;
         viewerPermission: RepositoryPermission | null;
-        owner: { login: string } | { login: string };
+        owner: { login: string };
     };
 };
 
@@ -12343,13 +9354,7 @@ export type IssueFieldsFragment = {
     updatedAt: string;
     closedAt: string | null;
     issueState: IssueState;
-    author:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    author: { login: string; avatarUrl: string } | null;
     assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
     labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
     milestone: { title: string; dueOn: string | null } | null;
@@ -12360,7 +9365,7 @@ export type IssueFieldsFragment = {
         nameWithOwner: string;
         isPrivate: boolean;
         viewerPermission: RepositoryPermission | null;
-        owner: { login: string } | { login: string };
+        owner: { login: string };
     };
     projectItems: {
         nodes: Array<{
@@ -12473,7 +9478,7 @@ export type ItemRepositoryFieldsFragment = {
     nameWithOwner: string;
     isPrivate: boolean;
     viewerPermission: RepositoryPermission | null;
-    owner: { login: string } | { login: string };
+    owner: { login: string };
 };
 
 type LabelableResultFields_Discussion_Fragment = {
@@ -12624,31 +9629,23 @@ export type ProjectItemDetailFieldsFragment = {
         | null;
     fieldValues: {
         nodes: Array<
-            | {
-                  __typename: 'ProjectV2ItemFieldDateValue';
-                  date: string | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
             | {
                   __typename: 'ProjectV2ItemFieldIterationValue';
                   iterationId: string;
                   title: string;
                   startDate: string;
                   duration: number;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
               }
             | { __typename: 'ProjectV2ItemFieldLabelValue' }
             | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
             | {
                   __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
                   options: Array<{ id: string; name: string; color: ProjectV2SingleSelectFieldOptionColor }> | null;
               }
-            | {
-                  __typename: 'ProjectV2ItemFieldNumberValue';
-                  number: number | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
             | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
             | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
             | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -12657,13 +9654,9 @@ export type ProjectItemDetailFieldsFragment = {
                   optionId: string | null;
                   name: string | null;
                   color: ProjectV2SingleSelectFieldOptionColor;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
               }
-            | {
-                  __typename: 'ProjectV2ItemFieldTextValue';
-                  text: string | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
             | { __typename: 'ProjectV2ItemFieldUserValue' }
             | { __typename: 'ProjectV2ItemIssueFieldValue' }
             | null
@@ -12675,31 +9668,23 @@ export type ProjectItemFieldResultFieldsFragment = {
     id: string;
     updatedAt: string;
     fieldValueByName:
-        | {
-              __typename: 'ProjectV2ItemFieldDateValue';
-              date: string | null;
-              field: { id: string } | { id: string } | { id: string } | { id: string };
-          }
+        | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
         | {
               __typename: 'ProjectV2ItemFieldIterationValue';
               iterationId: string;
               title: string;
               startDate: string;
               duration: number;
-              field: { id: string } | { id: string } | { id: string } | { id: string };
+              field: { id: string };
           }
         | { __typename: 'ProjectV2ItemFieldLabelValue' }
         | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
         | {
               __typename: 'ProjectV2ItemFieldMultiSelectValue';
-              field: { id: string } | { id: string } | { id: string } | { id: string };
+              field: { id: string };
               options: Array<{ id: string; name: string; color: ProjectV2SingleSelectFieldOptionColor }> | null;
           }
-        | {
-              __typename: 'ProjectV2ItemFieldNumberValue';
-              number: number | null;
-              field: { id: string } | { id: string } | { id: string } | { id: string };
-          }
+        | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
         | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
         | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
         | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -12708,13 +9693,9 @@ export type ProjectItemFieldResultFieldsFragment = {
               optionId: string | null;
               name: string | null;
               color: ProjectV2SingleSelectFieldOptionColor;
-              field: { id: string } | { id: string } | { id: string } | { id: string };
+              field: { id: string };
           }
-        | {
-              __typename: 'ProjectV2ItemFieldTextValue';
-              text: string | null;
-              field: { id: string } | { id: string } | { id: string } | { id: string };
-          }
+        | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
         | { __typename: 'ProjectV2ItemFieldUserValue' }
         | { __typename: 'ProjectV2ItemIssueFieldValue' }
         | null;
@@ -12723,7 +9704,7 @@ export type ProjectItemFieldResultFieldsFragment = {
 type ProjectItemFieldValueFields_ProjectV2ItemFieldDateValue_Fragment = {
     __typename: 'ProjectV2ItemFieldDateValue';
     date: string | null;
-    field: { id: string } | { id: string } | { id: string } | { id: string };
+    field: { id: string };
 };
 
 type ProjectItemFieldValueFields_ProjectV2ItemFieldIterationValue_Fragment = {
@@ -12732,7 +9713,7 @@ type ProjectItemFieldValueFields_ProjectV2ItemFieldIterationValue_Fragment = {
     title: string;
     startDate: string;
     duration: number;
-    field: { id: string } | { id: string } | { id: string } | { id: string };
+    field: { id: string };
 };
 
 type ProjectItemFieldValueFields_ProjectV2ItemFieldLabelValue_Fragment = { __typename: 'ProjectV2ItemFieldLabelValue' };
@@ -12743,14 +9724,14 @@ type ProjectItemFieldValueFields_ProjectV2ItemFieldMilestoneValue_Fragment = {
 
 type ProjectItemFieldValueFields_ProjectV2ItemFieldMultiSelectValue_Fragment = {
     __typename: 'ProjectV2ItemFieldMultiSelectValue';
-    field: { id: string } | { id: string } | { id: string } | { id: string };
+    field: { id: string };
     options: Array<{ id: string; name: string; color: ProjectV2SingleSelectFieldOptionColor }> | null;
 };
 
 type ProjectItemFieldValueFields_ProjectV2ItemFieldNumberValue_Fragment = {
     __typename: 'ProjectV2ItemFieldNumberValue';
     number: number | null;
-    field: { id: string } | { id: string } | { id: string } | { id: string };
+    field: { id: string };
 };
 
 type ProjectItemFieldValueFields_ProjectV2ItemFieldPullRequestValue_Fragment = {
@@ -12770,13 +9751,13 @@ type ProjectItemFieldValueFields_ProjectV2ItemFieldSingleSelectValue_Fragment = 
     optionId: string | null;
     name: string | null;
     color: ProjectV2SingleSelectFieldOptionColor;
-    field: { id: string } | { id: string } | { id: string } | { id: string };
+    field: { id: string };
 };
 
 type ProjectItemFieldValueFields_ProjectV2ItemFieldTextValue_Fragment = {
     __typename: 'ProjectV2ItemFieldTextValue';
     text: string | null;
-    field: { id: string } | { id: string } | { id: string } | { id: string };
+    field: { id: string };
 };
 
 type ProjectItemFieldValueFields_ProjectV2ItemFieldUserValue_Fragment = { __typename: 'ProjectV2ItemFieldUserValue' };
@@ -12814,13 +9795,7 @@ export type ProjectItemPageFieldsFragment = {
                   body: string;
                   createdAt: string;
                   updatedAt: string;
-                  creator:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  creator: { login: string; avatarUrl: string } | null;
                   assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               }
             | {
@@ -12834,13 +9809,7 @@ export type ProjectItemPageFieldsFragment = {
                   updatedAt: string;
                   closedAt: string | null;
                   issueState: IssueState;
-                  author:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  author: { login: string; avatarUrl: string } | null;
                   assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                   labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                   milestone: { title: string; dueOn: string | null } | null;
@@ -12851,7 +9820,7 @@ export type ProjectItemPageFieldsFragment = {
                       nameWithOwner: string;
                       isPrivate: boolean;
                       viewerPermission: RepositoryPermission | null;
-                      owner: { login: string } | { login: string };
+                      owner: { login: string };
                   };
                   projectItems: {
                       nodes: Array<{
@@ -12895,13 +9864,7 @@ export type ProjectItemPageFieldsFragment = {
                   isCrossRepository: boolean;
                   viewerCanDeleteHeadRef: boolean;
                   isMergeQueueEnabled: boolean;
-                  author:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  author: { login: string; avatarUrl: string } | null;
                   assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                   labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                   milestone: { title: string; dueOn: string | null } | null;
@@ -12911,7 +9874,7 @@ export type ProjectItemPageFieldsFragment = {
                       nameWithOwner: string;
                       isPrivate: boolean;
                       viewerPermission: RepositoryPermission | null;
-                      owner: { login: string } | { login: string };
+                      owner: { login: string };
                   };
                   projectItems: {
                       nodes: Array<{
@@ -12937,28 +9900,15 @@ export type ProjectItemPageFieldsFragment = {
                       state: MergeQueueEntryState;
                       estimatedTimeToMerge: number | null;
                       enqueuedAt: string;
-                      enqueuer:
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string };
+                      enqueuer: { login: string };
                   } | null;
                   autoMergeRequest: {
                       mergeMethod: PullRequestMergeMethod;
                       enabledAt: string | null;
                       commitHeadline: string | null;
-                      enabledBy:
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | null;
+                      enabledBy: { login: string } | null;
                   } | null;
-                  baseRef: {
-                      target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null;
-                  } | null;
+                  baseRef: { target: { oid: string } | null } | null;
                   statusCheckRollup: {
                       state: StatusState;
                       contexts: {
@@ -12976,16 +9926,7 @@ export type ProjectItemPageFieldsFragment = {
                       } | null> | null;
                   } | null;
                   latestOpinionatedReviews: {
-                      nodes: Array<{
-                          state: PullRequestReviewState;
-                          author:
-                              | { login: string }
-                              | { login: string }
-                              | { login: string }
-                              | { login: string }
-                              | { login: string }
-                              | null;
-                      } | null> | null;
+                      nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
                   } | null;
                   pendingReviews: {
                       nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -12994,31 +9935,23 @@ export type ProjectItemPageFieldsFragment = {
             | null;
         fieldValues: {
             nodes: Array<
-                | {
-                      __typename: 'ProjectV2ItemFieldDateValue';
-                      date: string | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
                 | {
                       __typename: 'ProjectV2ItemFieldIterationValue';
                       iterationId: string;
                       title: string;
                       startDate: string;
                       duration: number;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                   }
                 | { __typename: 'ProjectV2ItemFieldLabelValue' }
                 | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                 | {
                       __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                       options: Array<{ id: string; name: string; color: ProjectV2SingleSelectFieldOptionColor }> | null;
                   }
-                | {
-                      __typename: 'ProjectV2ItemFieldNumberValue';
-                      number: number | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
                 | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                 | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
                 | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -13027,13 +9960,9 @@ export type ProjectItemPageFieldsFragment = {
                       optionId: string | null;
                       name: string | null;
                       color: ProjectV2SingleSelectFieldOptionColor;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                   }
-                | {
-                      __typename: 'ProjectV2ItemFieldTextValue';
-                      text: string | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
                 | { __typename: 'ProjectV2ItemFieldUserValue' }
                 | { __typename: 'ProjectV2ItemIssueFieldValue' }
                 | null
@@ -13055,13 +9984,7 @@ export type ProjectItemRowFieldsFragment = {
               body: string;
               createdAt: string;
               updatedAt: string;
-              creator:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              creator: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
           }
         | {
@@ -13075,13 +9998,7 @@ export type ProjectItemRowFieldsFragment = {
               updatedAt: string;
               closedAt: string | null;
               issueState: IssueState;
-              author:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              author: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
               milestone: { title: string; dueOn: string | null } | null;
@@ -13092,7 +10009,7 @@ export type ProjectItemRowFieldsFragment = {
                   nameWithOwner: string;
                   isPrivate: boolean;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
               };
               projectItems: {
                   nodes: Array<{
@@ -13136,13 +10053,7 @@ export type ProjectItemRowFieldsFragment = {
               isCrossRepository: boolean;
               viewerCanDeleteHeadRef: boolean;
               isMergeQueueEnabled: boolean;
-              author:
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | { login: string; avatarUrl: string }
-                  | null;
+              author: { login: string; avatarUrl: string } | null;
               assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
               labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
               milestone: { title: string; dueOn: string | null } | null;
@@ -13152,7 +10063,7 @@ export type ProjectItemRowFieldsFragment = {
                   nameWithOwner: string;
                   isPrivate: boolean;
                   viewerPermission: RepositoryPermission | null;
-                  owner: { login: string } | { login: string };
+                  owner: { login: string };
               };
               projectItems: {
                   nodes: Array<{
@@ -13178,26 +10089,15 @@ export type ProjectItemRowFieldsFragment = {
                   state: MergeQueueEntryState;
                   estimatedTimeToMerge: number | null;
                   enqueuedAt: string;
-                  enqueuer:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string };
+                  enqueuer: { login: string };
               } | null;
               autoMergeRequest: {
                   mergeMethod: PullRequestMergeMethod;
                   enabledAt: string | null;
                   commitHeadline: string | null;
-                  enabledBy:
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | { login: string }
-                      | null;
+                  enabledBy: { login: string } | null;
               } | null;
-              baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+              baseRef: { target: { oid: string } | null } | null;
               statusCheckRollup: {
                   state: StatusState;
                   contexts: {
@@ -13215,16 +10115,7 @@ export type ProjectItemRowFieldsFragment = {
                   } | null> | null;
               } | null;
               latestOpinionatedReviews: {
-                  nodes: Array<{
-                      state: PullRequestReviewState;
-                      author:
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | { login: string }
-                          | null;
-                  } | null> | null;
+                  nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
               } | null;
               pendingReviews: {
                   nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -13233,31 +10124,23 @@ export type ProjectItemRowFieldsFragment = {
         | null;
     fieldValues: {
         nodes: Array<
-            | {
-                  __typename: 'ProjectV2ItemFieldDateValue';
-                  date: string | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
             | {
                   __typename: 'ProjectV2ItemFieldIterationValue';
                   iterationId: string;
                   title: string;
                   startDate: string;
                   duration: number;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
               }
             | { __typename: 'ProjectV2ItemFieldLabelValue' }
             | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
             | {
                   __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
                   options: Array<{ id: string; name: string; color: ProjectV2SingleSelectFieldOptionColor }> | null;
               }
-            | {
-                  __typename: 'ProjectV2ItemFieldNumberValue';
-                  number: number | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
             | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
             | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
             | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -13266,13 +10149,9 @@ export type ProjectItemRowFieldsFragment = {
                   optionId: string | null;
                   name: string | null;
                   color: ProjectV2SingleSelectFieldOptionColor;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
               }
-            | {
-                  __typename: 'ProjectV2ItemFieldTextValue';
-                  text: string | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
             | { __typename: 'ProjectV2ItemFieldUserValue' }
             | { __typename: 'ProjectV2ItemIssueFieldValue' }
             | null
@@ -13285,31 +10164,23 @@ export type ProjectItemValuesFieldsFragment = {
     updatedAt: string;
     fieldValues: {
         nodes: Array<
-            | {
-                  __typename: 'ProjectV2ItemFieldDateValue';
-                  date: string | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
             | {
                   __typename: 'ProjectV2ItemFieldIterationValue';
                   iterationId: string;
                   title: string;
                   startDate: string;
                   duration: number;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
               }
             | { __typename: 'ProjectV2ItemFieldLabelValue' }
             | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
             | {
                   __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
                   options: Array<{ id: string; name: string; color: ProjectV2SingleSelectFieldOptionColor }> | null;
               }
-            | {
-                  __typename: 'ProjectV2ItemFieldNumberValue';
-                  number: number | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
             | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
             | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
             | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -13318,13 +10189,9 @@ export type ProjectItemValuesFieldsFragment = {
                   optionId: string | null;
                   name: string | null;
                   color: ProjectV2SingleSelectFieldOptionColor;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
+                  field: { id: string };
               }
-            | {
-                  __typename: 'ProjectV2ItemFieldTextValue';
-                  text: string | null;
-                  field: { id: string } | { id: string } | { id: string } | { id: string };
-              }
+            | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
             | { __typename: 'ProjectV2ItemFieldUserValue' }
             | { __typename: 'ProjectV2ItemIssueFieldValue' }
             | null
@@ -13340,43 +10207,12 @@ export type ProjectViewFieldsFragment = {
     name: string;
     layout: ProjectV2ViewLayout;
     filter: string | null;
-    groupByFields: {
-        nodes: Array<
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | null
-        > | null;
-    } | null;
-    verticalGroupByFields: {
-        nodes: Array<
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | null
-        > | null;
-    } | null;
+    groupByFields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
+    verticalGroupByFields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
     sortByFields: {
-        nodes: Array<{
-            direction: OrderDirection;
-            field:
-                | { id: string; name: string }
-                | { id: string; name: string }
-                | { id: string; name: string }
-                | { id: string; name: string };
-        } | null> | null;
+        nodes: Array<{ direction: OrderDirection; field: { id: string; name: string } } | null> | null;
     } | null;
-    fields: {
-        nodes: Array<
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | { id: string; name: string }
-            | null
-        > | null;
-    } | null;
+    fields: { nodes: Array<{ id: string; name: string } | null> | null } | null;
 };
 
 type PullRequestCheckFields_CheckRun_Fragment = {
@@ -13452,13 +10288,7 @@ export type PullRequestDetailFieldsFragment = {
             bodyHTML: string;
             viewerCanUpdate: boolean;
             viewerCanDelete: boolean;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
         } | null> | null;
     };
     firstComments: {
@@ -13471,13 +10301,7 @@ export type PullRequestDetailFieldsFragment = {
             bodyHTML: string;
             viewerCanUpdate: boolean;
             viewerCanDelete: boolean;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
         } | null> | null;
     };
     firstEvents: {
@@ -13490,13 +10314,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   wasAutomated: boolean;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | { __typename: 'AddedToStackEvent' }
@@ -13504,19 +10322,8 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'AssignedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  assignee:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  assignee: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'AutoMergeDisabledEvent' }
             | { __typename: 'AutoMergeEnabledEvent' }
@@ -13530,13 +10337,7 @@ export type PullRequestDetailFieldsFragment = {
                   createdAt: string;
                   previousRefName: string;
                   currentRefName: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'BaseRefDeletedEvent' }
             | { __typename: 'BaseRefForcePushedEvent' }
@@ -13549,13 +10350,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   stateReason: IssueStateReason | null;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   closer:
                       | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                       | { __typename: 'ProjectV2' }
@@ -13592,13 +10387,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ConnectedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -13638,13 +10427,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ConvertToDraftEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'ConvertedFromDraftEvent' }
             | { __typename: 'ConvertedNoteToIssueEvent' }
@@ -13653,13 +10436,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'CrossReferencedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -13683,13 +10460,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   milestoneTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'DeployedEvent' }
             | { __typename: 'DeploymentEnvironmentChangedEvent' }
@@ -13697,13 +10468,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'DisconnectedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -13744,25 +10509,13 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   headRefName: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'HeadRefForcePushedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   beforeCommit: { abbreviatedOid: string } | null;
                   afterCommit: { abbreviatedOid: string } | null;
               }
@@ -13777,26 +10530,14 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'IssueTypeAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
               }
             | {
                   __typename: 'IssueTypeChangedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
                   prevIssueType: { name: string; color: IssueTypeColor } | null;
               }
@@ -13804,26 +10545,14 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'IssueTypeRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
               }
             | {
                   __typename: 'LabeledEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   label: { name: string; color: string };
               }
             | {
@@ -13831,13 +10560,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   lockReason: LockReason | null;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'MarkedAsDuplicateEvent' }
             | { __typename: 'MentionedEvent' }
@@ -13846,13 +10569,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   mergeRefName: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   commit: { abbreviatedOid: string; url: string } | null;
               }
             | {
@@ -13860,26 +10577,14 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   milestoneTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'MovedColumnsInProjectEvent' }
             | {
                   __typename: 'ParentIssueAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   parent: {
                       __typename: 'Issue';
                       id: string;
@@ -13893,13 +10598,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ParentIssueRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   parent: {
                       __typename: 'Issue';
                       id: string;
@@ -13913,13 +10612,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'PinnedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -13927,13 +10620,7 @@ export type PullRequestDetailFieldsFragment = {
                   createdAt: string;
                   wasAutomated: boolean;
                   status: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | {
@@ -13956,25 +10643,13 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ReadyForReviewEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ReferencedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                   commitRepository: { nameWithOwner: string };
               }
@@ -13985,13 +10660,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   wasAutomated: boolean;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | { __typename: 'RemovedFromStackEvent' }
@@ -14001,25 +10670,13 @@ export type PullRequestDetailFieldsFragment = {
                   createdAt: string;
                   previousTitle: string;
                   currentTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ReopenedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ReviewDismissedEvent';
@@ -14027,35 +10684,14 @@ export type PullRequestDetailFieldsFragment = {
                   createdAt: string;
                   dismissalMessage: string | null;
                   previousReviewState: PullRequestReviewState;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  review: {
-                      id: string;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
-                  } | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  review: { id: string; author: { login: string; avatarUrl: string } | null } | null;
               }
             | {
                   __typename: 'ReviewRequestRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   requestedReviewer:
                       | { slug: string; name: string }
                       | { login: string; avatarUrl: string }
@@ -14066,13 +10702,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ReviewRequestedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   requestedReviewer:
                       | { slug: string; name: string }
                       | { login: string; avatarUrl: string }
@@ -14083,13 +10713,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'SubIssueAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   subIssue: {
                       __typename: 'Issue';
                       id: string;
@@ -14103,13 +10727,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'SubIssueRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   subIssue: {
                       __typename: 'Issue';
                       id: string;
@@ -14124,70 +10742,35 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'TransferredEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   fromRepository: { nameWithOwner: string } | null;
               }
             | {
                   __typename: 'UnassignedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  assignee:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  assignee: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'UnlabeledEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   label: { name: string; color: string };
               }
             | {
                   __typename: 'UnlockedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'UnmarkedAsDuplicateEvent' }
             | {
                   __typename: 'UnpinnedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'UnsubscribedEvent' }
             | { __typename: 'UserBlockedEvent' }
@@ -14205,13 +10788,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   wasAutomated: boolean;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | { __typename: 'AddedToStackEvent' }
@@ -14219,19 +10796,8 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'AssignedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  assignee:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  assignee: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'AutoMergeDisabledEvent' }
             | { __typename: 'AutoMergeEnabledEvent' }
@@ -14245,13 +10811,7 @@ export type PullRequestDetailFieldsFragment = {
                   createdAt: string;
                   previousRefName: string;
                   currentRefName: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'BaseRefDeletedEvent' }
             | { __typename: 'BaseRefForcePushedEvent' }
@@ -14264,13 +10824,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   stateReason: IssueStateReason | null;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   closer:
                       | { __typename: 'Commit'; abbreviatedOid: string; url: string }
                       | { __typename: 'ProjectV2' }
@@ -14307,13 +10861,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ConnectedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -14353,13 +10901,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ConvertToDraftEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'ConvertedFromDraftEvent' }
             | { __typename: 'ConvertedNoteToIssueEvent' }
@@ -14368,13 +10910,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'CrossReferencedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -14398,13 +10934,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   milestoneTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'DeployedEvent' }
             | { __typename: 'DeploymentEnvironmentChangedEvent' }
@@ -14412,13 +10942,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'DisconnectedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   source:
                       | {
                             __typename: 'Issue';
@@ -14459,25 +10983,13 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   headRefName: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'HeadRefForcePushedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   beforeCommit: { abbreviatedOid: string } | null;
                   afterCommit: { abbreviatedOid: string } | null;
               }
@@ -14492,26 +11004,14 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'IssueTypeAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
               }
             | {
                   __typename: 'IssueTypeChangedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
                   prevIssueType: { name: string; color: IssueTypeColor } | null;
               }
@@ -14519,26 +11019,14 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'IssueTypeRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   issueType: { name: string; color: IssueTypeColor } | null;
               }
             | {
                   __typename: 'LabeledEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   label: { name: string; color: string };
               }
             | {
@@ -14546,13 +11034,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   lockReason: LockReason | null;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'MarkedAsDuplicateEvent' }
             | { __typename: 'MentionedEvent' }
@@ -14561,13 +11043,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   mergeRefName: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   commit: { abbreviatedOid: string; url: string } | null;
               }
             | {
@@ -14575,26 +11051,14 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   milestoneTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'MovedColumnsInProjectEvent' }
             | {
                   __typename: 'ParentIssueAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   parent: {
                       __typename: 'Issue';
                       id: string;
@@ -14608,13 +11072,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ParentIssueRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   parent: {
                       __typename: 'Issue';
                       id: string;
@@ -14628,13 +11086,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'PinnedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ProjectV2ItemStatusChangedEvent';
@@ -14642,13 +11094,7 @@ export type PullRequestDetailFieldsFragment = {
                   createdAt: string;
                   wasAutomated: boolean;
                   status: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | {
@@ -14671,25 +11117,13 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ReadyForReviewEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ReferencedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
                   commitRepository: { nameWithOwner: string };
               }
@@ -14700,13 +11134,7 @@ export type PullRequestDetailFieldsFragment = {
                   id: string;
                   createdAt: string;
                   wasAutomated: boolean;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   project: { title: string; url: string } | null;
               }
             | { __typename: 'RemovedFromStackEvent' }
@@ -14716,25 +11144,13 @@ export type PullRequestDetailFieldsFragment = {
                   createdAt: string;
                   previousTitle: string;
                   currentTitle: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ReopenedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'ReviewDismissedEvent';
@@ -14742,35 +11158,14 @@ export type PullRequestDetailFieldsFragment = {
                   createdAt: string;
                   dismissalMessage: string | null;
                   previousReviewState: PullRequestReviewState;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  review: {
-                      id: string;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
-                  } | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  review: { id: string; author: { login: string; avatarUrl: string } | null } | null;
               }
             | {
                   __typename: 'ReviewRequestRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   requestedReviewer:
                       | { slug: string; name: string }
                       | { login: string; avatarUrl: string }
@@ -14781,13 +11176,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'ReviewRequestedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   requestedReviewer:
                       | { slug: string; name: string }
                       | { login: string; avatarUrl: string }
@@ -14798,13 +11187,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'SubIssueAddedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   subIssue: {
                       __typename: 'Issue';
                       id: string;
@@ -14818,13 +11201,7 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'SubIssueRemovedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   subIssue: {
                       __typename: 'Issue';
                       id: string;
@@ -14839,70 +11216,35 @@ export type PullRequestDetailFieldsFragment = {
                   __typename: 'TransferredEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   fromRepository: { nameWithOwner: string } | null;
               }
             | {
                   __typename: 'UnassignedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
-                  assignee:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
+                  assignee: { login: string; avatarUrl: string } | null;
               }
             | {
                   __typename: 'UnlabeledEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
                   label: { name: string; color: string };
               }
             | {
                   __typename: 'UnlockedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'UnmarkedAsDuplicateEvent' }
             | {
                   __typename: 'UnpinnedEvent';
                   id: string;
                   createdAt: string;
-                  actor:
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | { login: string; avatarUrl: string }
-                      | null;
+                  actor: { login: string; avatarUrl: string } | null;
               }
             | { __typename: 'UnsubscribedEvent' }
             | { __typename: 'UserBlockedEvent' }
@@ -14949,13 +11291,7 @@ export type PullRequestDetailFieldsFragment = {
         nodes: Array<{
             state: PullRequestReviewState;
             submittedAt: string | null;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
         } | null> | null;
     } | null;
     reviews: {
@@ -14967,13 +11303,7 @@ export type PullRequestDetailFieldsFragment = {
             body: string;
             bodyHTML: string;
             submittedAt: string | null;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
         } | null> | null;
     } | null;
     reviewRequests: {
@@ -15043,35 +11373,27 @@ export type PullRequestDetailFieldsFragment = {
                 | null;
             fieldValues: {
                 nodes: Array<
-                    | {
-                          __typename: 'ProjectV2ItemFieldDateValue';
-                          date: string | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
                     | {
                           __typename: 'ProjectV2ItemFieldIterationValue';
                           iterationId: string;
                           title: string;
                           startDate: string;
                           duration: number;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                       }
                     | { __typename: 'ProjectV2ItemFieldLabelValue' }
                     | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                     | {
                           __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                           options: Array<{
                               id: string;
                               name: string;
                               color: ProjectV2SingleSelectFieldOptionColor;
                           }> | null;
                       }
-                    | {
-                          __typename: 'ProjectV2ItemFieldNumberValue';
-                          number: number | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
                     | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                     | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
                     | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -15080,13 +11402,9 @@ export type PullRequestDetailFieldsFragment = {
                           optionId: string | null;
                           name: string | null;
                           color: ProjectV2SingleSelectFieldOptionColor;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                       }
-                    | {
-                          __typename: 'ProjectV2ItemFieldTextValue';
-                          text: string | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
                     | { __typename: 'ProjectV2ItemFieldUserValue' }
                     | { __typename: 'ProjectV2ItemIssueFieldValue' }
                     | null
@@ -15094,13 +11412,7 @@ export type PullRequestDetailFieldsFragment = {
             };
         } | null> | null;
     } | null;
-    author:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    author: { login: string; avatarUrl: string } | null;
     assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
     labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
     milestone: { title: string; dueOn: string | null } | null;
@@ -15110,7 +11422,7 @@ export type PullRequestDetailFieldsFragment = {
         nameWithOwner: string;
         isPrivate: boolean;
         viewerPermission: RepositoryPermission | null;
-        owner: { login: string } | { login: string };
+        owner: { login: string };
     };
     stack: { id: string; number: number; size: number } | null;
     stackEntry: { position: number } | null;
@@ -15120,32 +11432,17 @@ export type PullRequestDetailFieldsFragment = {
         state: MergeQueueEntryState;
         estimatedTimeToMerge: number | null;
         enqueuedAt: string;
-        enqueuer: { login: string } | { login: string } | { login: string } | { login: string } | { login: string };
+        enqueuer: { login: string };
     } | null;
     autoMergeRequest: {
         mergeMethod: PullRequestMergeMethod;
         enabledAt: string | null;
         commitHeadline: string | null;
-        enabledBy:
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | null;
+        enabledBy: { login: string } | null;
     } | null;
-    baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+    baseRef: { target: { oid: string } | null } | null;
     latestOpinionatedReviews: {
-        nodes: Array<{
-            state: PullRequestReviewState;
-            author:
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | null;
-        } | null> | null;
+        nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
     } | null;
     pendingReviews: {
         nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -15177,13 +11474,7 @@ export type PullRequestFieldsFragment = {
     isCrossRepository: boolean;
     viewerCanDeleteHeadRef: boolean;
     isMergeQueueEnabled: boolean;
-    author:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    author: { login: string; avatarUrl: string } | null;
     assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
     labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
     milestone: { title: string; dueOn: string | null } | null;
@@ -15193,7 +11484,7 @@ export type PullRequestFieldsFragment = {
         nameWithOwner: string;
         isPrivate: boolean;
         viewerPermission: RepositoryPermission | null;
-        owner: { login: string } | { login: string };
+        owner: { login: string };
     };
     projectItems: {
         nodes: Array<{
@@ -15215,21 +11506,15 @@ export type PullRequestFieldsFragment = {
         state: MergeQueueEntryState;
         estimatedTimeToMerge: number | null;
         enqueuedAt: string;
-        enqueuer: { login: string } | { login: string } | { login: string } | { login: string } | { login: string };
+        enqueuer: { login: string };
     } | null;
     autoMergeRequest: {
         mergeMethod: PullRequestMergeMethod;
         enabledAt: string | null;
         commitHeadline: string | null;
-        enabledBy:
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | null;
+        enabledBy: { login: string } | null;
     } | null;
-    baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+    baseRef: { target: { oid: string } | null } | null;
     statusCheckRollup: {
         state: StatusState;
         contexts: {
@@ -15243,16 +11528,7 @@ export type PullRequestFieldsFragment = {
         } | null> | null;
     } | null;
     latestOpinionatedReviews: {
-        nodes: Array<{
-            state: PullRequestReviewState;
-            author:
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | null;
-        } | null> | null;
+        nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
     } | null;
     pendingReviews: {
         nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -15296,21 +11572,15 @@ export type PullRequestStatusFieldsFragment = {
         state: MergeQueueEntryState;
         estimatedTimeToMerge: number | null;
         enqueuedAt: string;
-        enqueuer: { login: string } | { login: string } | { login: string } | { login: string } | { login: string };
+        enqueuer: { login: string };
     } | null;
     autoMergeRequest: {
         mergeMethod: PullRequestMergeMethod;
         enabledAt: string | null;
         commitHeadline: string | null;
-        enabledBy:
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | { login: string }
-            | null;
+        enabledBy: { login: string } | null;
     } | null;
-    baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+    baseRef: { target: { oid: string } | null } | null;
     statusCheckRollup: {
         state: StatusState;
         contexts: {
@@ -15324,16 +11594,7 @@ export type PullRequestStatusFieldsFragment = {
         } | null> | null;
     } | null;
     latestOpinionatedReviews: {
-        nodes: Array<{
-            state: PullRequestReviewState;
-            author:
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | { login: string }
-                | null;
-        } | null> | null;
+        nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
     } | null;
     pendingReviews: {
         nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -15359,13 +11620,7 @@ export type ReviewPageFieldsFragment = {
         body: string;
         bodyHTML: string;
         submittedAt: string | null;
-        author:
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | null;
+        author: { login: string; avatarUrl: string } | null;
     } | null> | null;
 };
 
@@ -15381,13 +11636,7 @@ export type ReviewThreadCommentFieldsFragment = {
     diffHunk: string;
     outdated: boolean;
     state: PullRequestReviewCommentState;
-    author:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    author: { login: string; avatarUrl: string } | null;
     originalCommit: { oid: string; abbreviatedOid: string } | null;
     pullRequestReview: { id: string } | null;
 };
@@ -15401,13 +11650,7 @@ type ThreadEventFields_AddedToProjectV2Event_Fragment = {
     id: string;
     createdAt: string;
     wasAutomated: boolean;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     project: { title: string; url: string } | null;
 };
 
@@ -15417,19 +11660,8 @@ type ThreadEventFields_AssignedEvent_Fragment = {
     __typename: 'AssignedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
-    assignee:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
+    assignee: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_AutoMergeDisabledEvent_Fragment = { __typename: 'AutoMergeDisabledEvent' };
@@ -15450,13 +11682,7 @@ type ThreadEventFields_BaseRefChangedEvent_Fragment = {
     createdAt: string;
     previousRefName: string;
     currentRefName: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_BaseRefDeletedEvent_Fragment = { __typename: 'BaseRefDeletedEvent' };
@@ -15476,13 +11702,7 @@ type ThreadEventFields_ClosedEvent_Fragment = {
     id: string;
     createdAt: string;
     stateReason: IssueStateReason | null;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     closer:
         | { __typename: 'Commit'; abbreviatedOid: string; url: string }
         | { __typename: 'ProjectV2' }
@@ -15521,13 +11741,7 @@ type ThreadEventFields_ConnectedEvent_Fragment = {
     __typename: 'ConnectedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     source:
         | {
               __typename: 'Issue';
@@ -15568,13 +11782,7 @@ type ThreadEventFields_ConvertToDraftEvent_Fragment = {
     __typename: 'ConvertToDraftEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_ConvertedFromDraftEvent_Fragment = { __typename: 'ConvertedFromDraftEvent' };
@@ -15587,13 +11795,7 @@ type ThreadEventFields_CrossReferencedEvent_Fragment = {
     __typename: 'CrossReferencedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     source:
         | {
               __typename: 'Issue';
@@ -15618,13 +11820,7 @@ type ThreadEventFields_DemilestonedEvent_Fragment = {
     id: string;
     createdAt: string;
     milestoneTitle: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_DeployedEvent_Fragment = { __typename: 'DeployedEvent' };
@@ -15635,13 +11831,7 @@ type ThreadEventFields_DisconnectedEvent_Fragment = {
     __typename: 'DisconnectedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     source:
         | {
               __typename: 'Issue';
@@ -15683,26 +11873,14 @@ type ThreadEventFields_HeadRefDeletedEvent_Fragment = {
     id: string;
     createdAt: string;
     headRefName: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_HeadRefForcePushedEvent_Fragment = {
     __typename: 'HeadRefForcePushedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     beforeCommit: { abbreviatedOid: string } | null;
     afterCommit: { abbreviatedOid: string } | null;
 };
@@ -15725,13 +11903,7 @@ type ThreadEventFields_IssueTypeAddedEvent_Fragment = {
     __typename: 'IssueTypeAddedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     issueType: { name: string; color: IssueTypeColor } | null;
 };
 
@@ -15739,13 +11911,7 @@ type ThreadEventFields_IssueTypeChangedEvent_Fragment = {
     __typename: 'IssueTypeChangedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     issueType: { name: string; color: IssueTypeColor } | null;
     prevIssueType: { name: string; color: IssueTypeColor } | null;
 };
@@ -15754,13 +11920,7 @@ type ThreadEventFields_IssueTypeRemovedEvent_Fragment = {
     __typename: 'IssueTypeRemovedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     issueType: { name: string; color: IssueTypeColor } | null;
 };
 
@@ -15768,13 +11928,7 @@ type ThreadEventFields_LabeledEvent_Fragment = {
     __typename: 'LabeledEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     label: { name: string; color: string };
 };
 
@@ -15783,13 +11937,7 @@ type ThreadEventFields_LockedEvent_Fragment = {
     id: string;
     createdAt: string;
     lockReason: LockReason | null;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_MarkedAsDuplicateEvent_Fragment = { __typename: 'MarkedAsDuplicateEvent' };
@@ -15801,13 +11949,7 @@ type ThreadEventFields_MergedEvent_Fragment = {
     id: string;
     createdAt: string;
     mergeRefName: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     commit: { abbreviatedOid: string; url: string } | null;
 };
 
@@ -15816,13 +11958,7 @@ type ThreadEventFields_MilestonedEvent_Fragment = {
     id: string;
     createdAt: string;
     milestoneTitle: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_MovedColumnsInProjectEvent_Fragment = { __typename: 'MovedColumnsInProjectEvent' };
@@ -15831,13 +11967,7 @@ type ThreadEventFields_ParentIssueAddedEvent_Fragment = {
     __typename: 'ParentIssueAddedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     parent: {
         __typename: 'Issue';
         id: string;
@@ -15852,13 +11982,7 @@ type ThreadEventFields_ParentIssueRemovedEvent_Fragment = {
     __typename: 'ParentIssueRemovedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     parent: {
         __typename: 'Issue';
         id: string;
@@ -15873,13 +11997,7 @@ type ThreadEventFields_PinnedEvent_Fragment = {
     __typename: 'PinnedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_ProjectV2ItemStatusChangedEvent_Fragment = {
@@ -15888,13 +12006,7 @@ type ThreadEventFields_ProjectV2ItemStatusChangedEvent_Fragment = {
     createdAt: string;
     wasAutomated: boolean;
     status: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     project: { title: string; url: string } | null;
 };
 
@@ -15923,26 +12035,14 @@ type ThreadEventFields_ReadyForReviewEvent_Fragment = {
     __typename: 'ReadyForReviewEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_ReferencedEvent_Fragment = {
     __typename: 'ReferencedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     commit: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
     commitRepository: { nameWithOwner: string };
 };
@@ -15956,13 +12056,7 @@ type ThreadEventFields_RemovedFromProjectV2Event_Fragment = {
     id: string;
     createdAt: string;
     wasAutomated: boolean;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     project: { title: string; url: string } | null;
 };
 
@@ -15974,26 +12068,14 @@ type ThreadEventFields_RenamedTitleEvent_Fragment = {
     createdAt: string;
     previousTitle: string;
     currentTitle: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_ReopenedEvent_Fragment = {
     __typename: 'ReopenedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_ReviewDismissedEvent_Fragment = {
@@ -16002,36 +12084,15 @@ type ThreadEventFields_ReviewDismissedEvent_Fragment = {
     createdAt: string;
     dismissalMessage: string | null;
     previousReviewState: PullRequestReviewState;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
-    review: {
-        id: string;
-        author:
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | { login: string; avatarUrl: string }
-            | null;
-    } | null;
+    actor: { login: string; avatarUrl: string } | null;
+    review: { id: string; author: { login: string; avatarUrl: string } | null } | null;
 };
 
 type ThreadEventFields_ReviewRequestRemovedEvent_Fragment = {
     __typename: 'ReviewRequestRemovedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     requestedReviewer:
         | { slug: string; name: string }
         | { login: string; avatarUrl: string }
@@ -16043,13 +12104,7 @@ type ThreadEventFields_ReviewRequestedEvent_Fragment = {
     __typename: 'ReviewRequestedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     requestedReviewer:
         | { slug: string; name: string }
         | { login: string; avatarUrl: string }
@@ -16061,13 +12116,7 @@ type ThreadEventFields_SubIssueAddedEvent_Fragment = {
     __typename: 'SubIssueAddedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     subIssue: {
         __typename: 'Issue';
         id: string;
@@ -16082,13 +12131,7 @@ type ThreadEventFields_SubIssueRemovedEvent_Fragment = {
     __typename: 'SubIssueRemovedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     subIssue: {
         __typename: 'Issue';
         id: string;
@@ -16105,13 +12148,7 @@ type ThreadEventFields_TransferredEvent_Fragment = {
     __typename: 'TransferredEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     fromRepository: { nameWithOwner: string } | null;
 };
 
@@ -16119,32 +12156,15 @@ type ThreadEventFields_UnassignedEvent_Fragment = {
     __typename: 'UnassignedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
-    assignee:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
+    assignee: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_UnlabeledEvent_Fragment = {
     __typename: 'UnlabeledEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
     label: { name: string; color: string };
 };
 
@@ -16152,13 +12172,7 @@ type ThreadEventFields_UnlockedEvent_Fragment = {
     __typename: 'UnlockedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_UnmarkedAsDuplicateEvent_Fragment = { __typename: 'UnmarkedAsDuplicateEvent' };
@@ -16167,13 +12181,7 @@ type ThreadEventFields_UnpinnedEvent_Fragment = {
     __typename: 'UnpinnedEvent';
     id: string;
     createdAt: string;
-    actor:
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | { login: string; avatarUrl: string }
-        | null;
+    actor: { login: string; avatarUrl: string } | null;
 };
 
 type ThreadEventFields_UnsubscribedEvent_Fragment = { __typename: 'UnsubscribedEvent' };
@@ -16304,7 +12312,7 @@ export type TrackingRepositoryFieldsFragment = {
     isArchived: boolean;
     pushedAt: string | null;
     viewerPermission: RepositoryPermission | null;
-    owner: { login: string } | { login: string };
+    owner: { login: string };
     issues: { totalCount: number };
     pullRequests: { totalCount: number };
 };
@@ -16319,7 +12327,7 @@ export type TrackingRepositoryPageFieldsFragment = {
         isArchived: boolean;
         pushedAt: string | null;
         viewerPermission: RepositoryPermission | null;
-        owner: { login: string } | { login: string };
+        owner: { login: string };
         issues: { totalCount: number };
         pullRequests: { totalCount: number };
     } | null> | null;
@@ -16368,13 +12376,7 @@ export type AddCommentMutation = {
                 bodyHTML: string;
                 viewerCanUpdate: boolean;
                 viewerCanDelete: boolean;
-                author:
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | { login: string; avatarUrl: string }
-                    | null;
+                author: { login: string; avatarUrl: string } | null;
             } | null;
         } | null;
     } | null;
@@ -16402,13 +12404,7 @@ export type AddDraftIssueMutation = {
                       body: string;
                       createdAt: string;
                       updatedAt: string;
-                      creator:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      creator: { login: string; avatarUrl: string } | null;
                       assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                   }
                 | {
@@ -16422,13 +12418,7 @@ export type AddDraftIssueMutation = {
                       updatedAt: string;
                       closedAt: string | null;
                       issueState: IssueState;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                       assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                       labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                       milestone: { title: string; dueOn: string | null } | null;
@@ -16439,7 +12429,7 @@ export type AddDraftIssueMutation = {
                           nameWithOwner: string;
                           isPrivate: boolean;
                           viewerPermission: RepositoryPermission | null;
-                          owner: { login: string } | { login: string };
+                          owner: { login: string };
                       };
                       projectItems: {
                           nodes: Array<{
@@ -16483,13 +12473,7 @@ export type AddDraftIssueMutation = {
                       isCrossRepository: boolean;
                       viewerCanDeleteHeadRef: boolean;
                       isMergeQueueEnabled: boolean;
-                      author:
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | { login: string; avatarUrl: string }
-                          | null;
+                      author: { login: string; avatarUrl: string } | null;
                       assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
                       labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
                       milestone: { title: string; dueOn: string | null } | null;
@@ -16499,7 +12483,7 @@ export type AddDraftIssueMutation = {
                           nameWithOwner: string;
                           isPrivate: boolean;
                           viewerPermission: RepositoryPermission | null;
-                          owner: { login: string } | { login: string };
+                          owner: { login: string };
                       };
                       projectItems: {
                           nodes: Array<{
@@ -16525,28 +12509,15 @@ export type AddDraftIssueMutation = {
                           state: MergeQueueEntryState;
                           estimatedTimeToMerge: number | null;
                           enqueuedAt: string;
-                          enqueuer:
-                              | { login: string }
-                              | { login: string }
-                              | { login: string }
-                              | { login: string }
-                              | { login: string };
+                          enqueuer: { login: string };
                       } | null;
                       autoMergeRequest: {
                           mergeMethod: PullRequestMergeMethod;
                           enabledAt: string | null;
                           commitHeadline: string | null;
-                          enabledBy:
-                              | { login: string }
-                              | { login: string }
-                              | { login: string }
-                              | { login: string }
-                              | { login: string }
-                              | null;
+                          enabledBy: { login: string } | null;
                       } | null;
-                      baseRef: {
-                          target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null;
-                      } | null;
+                      baseRef: { target: { oid: string } | null } | null;
                       statusCheckRollup: {
                           state: StatusState;
                           contexts: {
@@ -16566,13 +12537,7 @@ export type AddDraftIssueMutation = {
                       latestOpinionatedReviews: {
                           nodes: Array<{
                               state: PullRequestReviewState;
-                              author:
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string }
-                                  | { login: string }
-                                  | null;
+                              author: { login: string } | null;
                           } | null> | null;
                       } | null;
                       pendingReviews: {
@@ -16586,35 +12551,27 @@ export type AddDraftIssueMutation = {
                 | null;
             fieldValues: {
                 nodes: Array<
-                    | {
-                          __typename: 'ProjectV2ItemFieldDateValue';
-                          date: string | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
                     | {
                           __typename: 'ProjectV2ItemFieldIterationValue';
                           iterationId: string;
                           title: string;
                           startDate: string;
                           duration: number;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                       }
                     | { __typename: 'ProjectV2ItemFieldLabelValue' }
                     | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                     | {
                           __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                           options: Array<{
                               id: string;
                               name: string;
                               color: ProjectV2SingleSelectFieldOptionColor;
                           }> | null;
                       }
-                    | {
-                          __typename: 'ProjectV2ItemFieldNumberValue';
-                          number: number | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
                     | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                     | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
                     | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -16623,13 +12580,9 @@ export type AddDraftIssueMutation = {
                           optionId: string | null;
                           name: string | null;
                           color: ProjectV2SingleSelectFieldOptionColor;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                       }
-                    | {
-                          __typename: 'ProjectV2ItemFieldTextValue';
-                          text: string | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
                     | { __typename: 'ProjectV2ItemFieldUserValue' }
                     | { __typename: 'ProjectV2ItemIssueFieldValue' }
                     | null
@@ -16767,35 +12720,27 @@ export type AddToProjectMutation = {
                 | null;
             fieldValues: {
                 nodes: Array<
-                    | {
-                          __typename: 'ProjectV2ItemFieldDateValue';
-                          date: string | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
                     | {
                           __typename: 'ProjectV2ItemFieldIterationValue';
                           iterationId: string;
                           title: string;
                           startDate: string;
                           duration: number;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                       }
                     | { __typename: 'ProjectV2ItemFieldLabelValue' }
                     | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                     | {
                           __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                           options: Array<{
                               id: string;
                               name: string;
                               color: ProjectV2SingleSelectFieldOptionColor;
                           }> | null;
                       }
-                    | {
-                          __typename: 'ProjectV2ItemFieldNumberValue';
-                          number: number | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
                     | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                     | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
                     | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -16804,13 +12749,9 @@ export type AddToProjectMutation = {
                           optionId: string | null;
                           name: string | null;
                           color: ProjectV2SingleSelectFieldOptionColor;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
+                          field: { id: string };
                       }
-                    | {
-                          __typename: 'ProjectV2ItemFieldTextValue';
-                          text: string | null;
-                          field: { id: string } | { id: string } | { id: string } | { id: string };
-                      }
+                    | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
                     | { __typename: 'ProjectV2ItemFieldUserValue' }
                     | { __typename: 'ProjectV2ItemIssueFieldValue' }
                     | null
@@ -16833,31 +12774,23 @@ export type ClearProjectFieldValueMutation = {
             id: string;
             updatedAt: string;
             fieldValueByName:
-                | {
-                      __typename: 'ProjectV2ItemFieldDateValue';
-                      date: string | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
                 | {
                       __typename: 'ProjectV2ItemFieldIterationValue';
                       iterationId: string;
                       title: string;
                       startDate: string;
                       duration: number;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                   }
                 | { __typename: 'ProjectV2ItemFieldLabelValue' }
                 | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                 | {
                       __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                       options: Array<{ id: string; name: string; color: ProjectV2SingleSelectFieldOptionColor }> | null;
                   }
-                | {
-                      __typename: 'ProjectV2ItemFieldNumberValue';
-                      number: number | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
                 | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                 | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
                 | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -16866,13 +12799,9 @@ export type ClearProjectFieldValueMutation = {
                       optionId: string | null;
                       name: string | null;
                       color: ProjectV2SingleSelectFieldOptionColor;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                   }
-                | {
-                      __typename: 'ProjectV2ItemFieldTextValue';
-                      text: string | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
                 | { __typename: 'ProjectV2ItemFieldUserValue' }
                 | { __typename: 'ProjectV2ItemIssueFieldValue' }
                 | null;
@@ -16955,13 +12884,7 @@ export type CreateIssueMutation = {
             closedAt: string | null;
             issueState: IssueState;
             parent: { id: string } | null;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
             assignees: { nodes: Array<{ login: string; avatarUrl: string } | null> | null };
             labels: { nodes: Array<{ name: string; color: string } | null> | null } | null;
             milestone: { title: string; dueOn: string | null } | null;
@@ -16972,7 +12895,7 @@ export type CreateIssueMutation = {
                 nameWithOwner: string;
                 isPrivate: boolean;
                 viewerPermission: RepositoryPermission | null;
-                owner: { login: string } | { login: string };
+                owner: { login: string };
             };
             projectItems: {
                 nodes: Array<{
@@ -17061,26 +12984,15 @@ export type DisablePullRequestAutoMergeMutation = {
                 state: MergeQueueEntryState;
                 estimatedTimeToMerge: number | null;
                 enqueuedAt: string;
-                enqueuer:
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | { login: string };
+                enqueuer: { login: string };
             } | null;
             autoMergeRequest: {
                 mergeMethod: PullRequestMergeMethod;
                 enabledAt: string | null;
                 commitHeadline: string | null;
-                enabledBy:
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | null;
+                enabledBy: { login: string } | null;
             } | null;
-            baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+            baseRef: { target: { oid: string } | null } | null;
             statusCheckRollup: {
                 state: StatusState;
                 contexts: {
@@ -17098,16 +13010,7 @@ export type DisablePullRequestAutoMergeMutation = {
                 } | null> | null;
             } | null;
             latestOpinionatedReviews: {
-                nodes: Array<{
-                    state: PullRequestReviewState;
-                    author:
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | null;
-                } | null> | null;
+                nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
             } | null;
             pendingReviews: {
                 nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -17150,26 +13053,15 @@ export type EnablePullRequestAutoMergeMutation = {
                 state: MergeQueueEntryState;
                 estimatedTimeToMerge: number | null;
                 enqueuedAt: string;
-                enqueuer:
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | { login: string };
+                enqueuer: { login: string };
             } | null;
             autoMergeRequest: {
                 mergeMethod: PullRequestMergeMethod;
                 enabledAt: string | null;
                 commitHeadline: string | null;
-                enabledBy:
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | { login: string }
-                    | null;
+                enabledBy: { login: string } | null;
             } | null;
-            baseRef: { target: { oid: string } | { oid: string } | { oid: string } | { oid: string } | null } | null;
+            baseRef: { target: { oid: string } | null } | null;
             statusCheckRollup: {
                 state: StatusState;
                 contexts: {
@@ -17187,16 +13079,7 @@ export type EnablePullRequestAutoMergeMutation = {
                 } | null> | null;
             } | null;
             latestOpinionatedReviews: {
-                nodes: Array<{
-                    state: PullRequestReviewState;
-                    author:
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | { login: string }
-                        | null;
-                } | null> | null;
+                nodes: Array<{ state: PullRequestReviewState; author: { login: string } | null } | null> | null;
             } | null;
             pendingReviews: {
                 nodes: Array<{ id: string; createdAt: string; comments: { totalCount: number } } | null> | null;
@@ -17387,31 +13270,23 @@ export type SetProjectFieldValueMutation = {
             id: string;
             updatedAt: string;
             fieldValueByName:
-                | {
-                      __typename: 'ProjectV2ItemFieldDateValue';
-                      date: string | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldDateValue'; date: string | null; field: { id: string } }
                 | {
                       __typename: 'ProjectV2ItemFieldIterationValue';
                       iterationId: string;
                       title: string;
                       startDate: string;
                       duration: number;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                   }
                 | { __typename: 'ProjectV2ItemFieldLabelValue' }
                 | { __typename: 'ProjectV2ItemFieldMilestoneValue' }
                 | {
                       __typename: 'ProjectV2ItemFieldMultiSelectValue';
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                       options: Array<{ id: string; name: string; color: ProjectV2SingleSelectFieldOptionColor }> | null;
                   }
-                | {
-                      __typename: 'ProjectV2ItemFieldNumberValue';
-                      number: number | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldNumberValue'; number: number | null; field: { id: string } }
                 | { __typename: 'ProjectV2ItemFieldPullRequestValue' }
                 | { __typename: 'ProjectV2ItemFieldRepositoryValue' }
                 | { __typename: 'ProjectV2ItemFieldReviewerValue' }
@@ -17420,13 +13295,9 @@ export type SetProjectFieldValueMutation = {
                       optionId: string | null;
                       name: string | null;
                       color: ProjectV2SingleSelectFieldOptionColor;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
+                      field: { id: string };
                   }
-                | {
-                      __typename: 'ProjectV2ItemFieldTextValue';
-                      text: string | null;
-                      field: { id: string } | { id: string } | { id: string } | { id: string };
-                  }
+                | { __typename: 'ProjectV2ItemFieldTextValue'; text: string | null; field: { id: string } }
                 | { __typename: 'ProjectV2ItemFieldUserValue' }
                 | { __typename: 'ProjectV2ItemIssueFieldValue' }
                 | null;
@@ -17486,13 +13357,7 @@ export type UpdateIssueCommentMutation = {
             bodyHTML: string;
             viewerCanUpdate: boolean;
             viewerCanDelete: boolean;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
         } | null;
     } | null;
 };
@@ -17588,31 +13453,21 @@ export type UpdatePullRequestReviewCommentMutation = {
             diffHunk: string;
             outdated: boolean;
             state: PullRequestReviewCommentState;
-            author:
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | { login: string; avatarUrl: string }
-                | null;
+            author: { login: string; avatarUrl: string } | null;
             originalCommit: { oid: string; abbreviatedOid: string } | null;
             pullRequestReview: { id: string } | null;
         } | null;
     } | null;
 };
 
-export const CheckRunAnnotationFieldsFragmentDoc = new TypedDocumentString(
-    `
+export const CheckRunAnnotationFieldsFragmentDoc = `
     fragment CheckRunAnnotationFields on CheckAnnotation {
   annotationLevel
   title
   message
 }
-    `,
-    { fragmentName: 'CheckRunAnnotationFields' },
-);
-export const AssignableResultFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const AssignableResultFieldsFragmentDoc = `
     fragment AssignableResultFields on Assignable {
   ... on Issue {
     __typename
@@ -17632,11 +13487,8 @@ export const AssignableResultFieldsFragmentDoc = new TypedDocumentString(
     }
   }
 }
-    `,
-    { fragmentName: 'AssignableResultFields' },
-);
-export const CommitFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const CommitFieldsFragmentDoc = `
     fragment CommitFields on Commit {
   id
   oid
@@ -17656,21 +13508,15 @@ export const CommitFieldsFragmentDoc = new TypedDocumentString(
     }
   }
 }
-    `,
-    { fragmentName: 'CommitFields' },
-);
-export const CommitRefTargetFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const CommitRefTargetFieldsFragmentDoc = `
     fragment CommitRefTargetFields on Commit {
   id
   oid
   committedDate
 }
-    `,
-    { fragmentName: 'CommitRefTargetFields' },
-);
-export const CommitRefFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const CommitRefFieldsFragmentDoc = `
     fragment CommitRefFields on Ref {
   name
   target {
@@ -17690,11 +13536,8 @@ export const CommitRefFieldsFragmentDoc = new TypedDocumentString(
   id
   oid
   committedDate
-}`,
-    { fragmentName: 'CommitRefFields' },
-);
-export const CommitStateFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const CommitStateFieldsFragmentDoc = `
     fragment CommitStateFields on Commit {
   associatedPullRequests(first: 1) {
     nodes {
@@ -17709,11 +13552,8 @@ export const CommitStateFieldsFragmentDoc = new TypedDocumentString(
     state
   }
 }
-    `,
-    { fragmentName: 'CommitStateFields' },
-);
-export const ItemRepositoryFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ItemRepositoryFieldsFragmentDoc = `
     fragment ItemRepositoryFields on Repository {
   nameWithOwner
   isPrivate
@@ -17722,11 +13562,8 @@ export const ItemRepositoryFieldsFragmentDoc = new TypedDocumentString(
     login
   }
 }
-    `,
-    { fragmentName: 'ItemRepositoryFields' },
-);
-export const ItemProjectItemFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ItemProjectItemFieldsFragmentDoc = `
     fragment ItemProjectItemFields on ProjectV2Item {
   id
   isArchived
@@ -17745,11 +13582,8 @@ export const ItemProjectItemFieldsFragmentDoc = new TypedDocumentString(
     }
   }
 }
-    `,
-    { fragmentName: 'ItemProjectItemFields' },
-);
-export const IssueFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const IssueFieldsFragmentDoc = `
     fragment IssueFields on Issue {
   __typename
   id
@@ -17826,11 +13660,8 @@ fragment ItemRepositoryFields on Repository {
   owner {
     login
   }
-}`,
-    { fragmentName: 'IssueFields' },
-);
-export const ReactionGroupFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const ReactionGroupFieldsFragmentDoc = `
     fragment ReactionGroupFields on ReactionGroup {
   content
   viewerHasReacted
@@ -17838,11 +13669,8 @@ export const ReactionGroupFieldsFragmentDoc = new TypedDocumentString(
     totalCount
   }
 }
-    `,
-    { fragmentName: 'ReactionGroupFields' },
-);
-export const IssueCommentFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const IssueCommentFieldsFragmentDoc = `
     fragment IssueCommentFields on IssueComment {
   id
   url
@@ -17857,11 +13685,8 @@ export const IssueCommentFieldsFragmentDoc = new TypedDocumentString(
   viewerCanUpdate
   viewerCanDelete
 }
-    `,
-    { fragmentName: 'IssueCommentFields' },
-);
-export const CommentPageFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const CommentPageFieldsFragmentDoc = `
     fragment CommentPageFields on IssueCommentConnection {
   totalCount
   pageInfo {
@@ -17885,11 +13710,8 @@ export const CommentPageFieldsFragmentDoc = new TypedDocumentString(
   bodyHTML
   viewerCanUpdate
   viewerCanDelete
-}`,
-    { fragmentName: 'CommentPageFields' },
-);
-export const ThreadRefFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const ThreadRefFieldsFragmentDoc = `
     fragment ThreadRefFields on IssueOrPullRequest {
   __typename
   ... on Issue {
@@ -17911,11 +13733,8 @@ export const ThreadRefFieldsFragmentDoc = new TypedDocumentString(
     }
   }
 }
-    `,
-    { fragmentName: 'ThreadRefFields' },
-);
-export const ThreadEventFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ThreadEventFieldsFragmentDoc = `
     fragment ThreadEventFields on PullRequestTimelineItems {
   __typename
   ... on PullRequestCommit {
@@ -18406,11 +14225,8 @@ export const ThreadEventFieldsFragmentDoc = new TypedDocumentString(
       nameWithOwner
     }
   }
-}`,
-    { fragmentName: 'ThreadEventFields' },
-);
-export const LinkedIssueFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const LinkedIssueFieldsFragmentDoc = `
     fragment LinkedIssueFields on Issue {
   id
   url
@@ -18422,21 +14238,15 @@ export const LinkedIssueFieldsFragmentDoc = new TypedDocumentString(
     nameWithOwner
   }
 }
-    `,
-    { fragmentName: 'LinkedIssueFields' },
-);
-export const ProjectFieldIdFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ProjectFieldIdFieldsFragmentDoc = `
     fragment ProjectFieldIdFields on ProjectV2FieldConfiguration {
   ... on ProjectV2FieldCommon {
     id
   }
 }
-    `,
-    { fragmentName: 'ProjectFieldIdFields' },
-);
-export const ProjectItemFieldValueFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ProjectItemFieldValueFieldsFragmentDoc = `
     fragment ProjectItemFieldValueFields on ProjectV2ItemFieldValue {
   __typename
   ... on ProjectV2ItemFieldSingleSelectValue {
@@ -18489,11 +14299,8 @@ export const ProjectItemFieldValueFieldsFragmentDoc = new TypedDocumentString(
   ... on ProjectV2FieldCommon {
     id
   }
-}`,
-    { fragmentName: 'ProjectItemFieldValueFields' },
-);
-export const ProjectItemValuesFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const ProjectItemValuesFieldsFragmentDoc = `
     fragment ProjectItemValuesFields on ProjectV2Item {
   id
   updatedAt
@@ -18555,22 +14362,16 @@ fragment ProjectItemFieldValueFields on ProjectV2ItemFieldValue {
     startDate
     duration
   }
-}`,
-    { fragmentName: 'ProjectItemValuesFields' },
-);
-export const ProjectIterationFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const ProjectIterationFieldsFragmentDoc = `
     fragment ProjectIterationFields on ProjectV2IterationFieldIteration {
   id
   title
   startDate
   duration
 }
-    `,
-    { fragmentName: 'ProjectIterationFields' },
-);
-export const ProjectFieldFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ProjectFieldFieldsFragmentDoc = `
     fragment ProjectFieldFields on ProjectV2FieldConfiguration {
   ... on ProjectV2FieldCommon {
     id
@@ -18607,11 +14408,8 @@ export const ProjectFieldFieldsFragmentDoc = new TypedDocumentString(
   title
   startDate
   duration
-}`,
-    { fragmentName: 'ProjectFieldFields' },
-);
-export const ProjectItemDetailFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const ProjectItemDetailFieldsFragmentDoc = `
     fragment ProjectItemDetailFields on ProjectV2Item {
   ...ItemProjectItemFields
   ...ProjectItemValuesFields
@@ -18740,11 +14538,8 @@ fragment ProjectIterationFields on ProjectV2IterationFieldIteration {
   title
   startDate
   duration
-}`,
-    { fragmentName: 'ProjectItemDetailFields' },
-);
-export const IssueDetailFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const IssueDetailFieldsFragmentDoc = `
     fragment IssueDetailFields on Issue {
   ...IssueFields
   body
@@ -19527,11 +15322,8 @@ fragment ThreadRefFields on IssueOrPullRequest {
       nameWithOwner
     }
   }
-}`,
-    { fragmentName: 'IssueDetailFields' },
-);
-export const IssueStateResultFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const IssueStateResultFieldsFragmentDoc = `
     fragment IssueStateResultFields on Issue {
   id
   updatedAt
@@ -19539,22 +15331,16 @@ export const IssueStateResultFieldsFragmentDoc = new TypedDocumentString(
   stateReason
   closedAt
 }
-    `,
-    { fragmentName: 'IssueStateResultFields' },
-);
-export const ItemBodyResultFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ItemBodyResultFieldsFragmentDoc = `
     fragment ItemBodyResultFields on Comment {
   updatedAt
   lastEditedAt
   body
   bodyHTML
 }
-    `,
-    { fragmentName: 'ItemBodyResultFields' },
-);
-export const LabelableResultFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const LabelableResultFieldsFragmentDoc = `
     fragment LabelableResultFields on Labelable {
   ... on Issue {
     __typename
@@ -19574,21 +15360,15 @@ export const LabelableResultFieldsFragmentDoc = new TypedDocumentString(
     }
   }
 }
-    `,
-    { fragmentName: 'LabelableResultFields' },
-);
-export const MilestoneResultFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const MilestoneResultFieldsFragmentDoc = `
     fragment MilestoneResultFields on Milestone {
   id
   title
   dueOn
 }
-    `,
-    { fragmentName: 'MilestoneResultFields' },
-);
-export const ProjectItemFieldResultFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ProjectItemFieldResultFieldsFragmentDoc = `
     fragment ProjectItemFieldResultFields on ProjectV2Item {
   id
   updatedAt
@@ -19648,11 +15428,8 @@ fragment ProjectItemFieldValueFields on ProjectV2ItemFieldValue {
     startDate
     duration
   }
-}`,
-    { fragmentName: 'ProjectItemFieldResultFields' },
-);
-export const PullRequestPendingReviewFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const PullRequestPendingReviewFieldsFragmentDoc = `
     fragment PullRequestPendingReviewFields on PullRequest {
   pendingReviews: reviews(states: [PENDING], first: 1) {
     nodes {
@@ -19664,11 +15441,8 @@ export const PullRequestPendingReviewFieldsFragmentDoc = new TypedDocumentString
     }
   }
 }
-    `,
-    { fragmentName: 'PullRequestPendingReviewFields' },
-);
-export const PullRequestStatusFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const PullRequestStatusFieldsFragmentDoc = `
     fragment PullRequestStatusFields on PullRequest {
   __typename
   id
@@ -19763,11 +15537,8 @@ export const PullRequestStatusFieldsFragmentDoc = new TypedDocumentString(
       }
     }
   }
-}`,
-    { fragmentName: 'PullRequestStatusFields' },
-);
-export const PullRequestFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const PullRequestFieldsFragmentDoc = `
     fragment PullRequestFields on PullRequest {
   ...PullRequestStatusFields
   url
@@ -19937,11 +15708,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`,
-    { fragmentName: 'PullRequestFields' },
-);
-export const DraftIssueFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const DraftIssueFieldsFragmentDoc = `
     fragment DraftIssueFields on DraftIssue {
   __typename
   id
@@ -19960,11 +15728,8 @@ export const DraftIssueFieldsFragmentDoc = new TypedDocumentString(
     }
   }
 }
-    `,
-    { fragmentName: 'DraftIssueFields' },
-);
-export const ProjectItemRowFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ProjectItemRowFieldsFragmentDoc = `
     fragment ProjectItemRowFields on ProjectV2Item {
   ...ProjectItemValuesFields
   isArchived
@@ -20281,11 +16046,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`,
-    { fragmentName: 'ProjectItemRowFields' },
-);
-export const ProjectItemPageFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const ProjectItemPageFieldsFragmentDoc = `
     fragment ProjectItemPageFields on ProjectV2ItemConnection {
   totalCount
   pageInfo {
@@ -20612,22 +16374,16 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`,
-    { fragmentName: 'ProjectItemPageFields' },
-);
-export const ProjectFieldRefFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const ProjectFieldRefFieldsFragmentDoc = `
     fragment ProjectFieldRefFields on ProjectV2FieldConfiguration {
   ... on ProjectV2FieldCommon {
     id
     name
   }
 }
-    `,
-    { fragmentName: 'ProjectFieldRefFields' },
-);
-export const ProjectViewFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ProjectViewFieldsFragmentDoc = `
     fragment ProjectViewFields on ProjectV2View {
   id
   number
@@ -20663,11 +16419,8 @@ export const ProjectViewFieldsFragmentDoc = new TypedDocumentString(
     id
     name
   }
-}`,
-    { fragmentName: 'ProjectViewFields' },
-);
-export const PullRequestCheckFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const PullRequestCheckFieldsFragmentDoc = `
     fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
@@ -20696,11 +16449,8 @@ export const PullRequestCheckFieldsFragmentDoc = new TypedDocumentString(
     createdAt
   }
 }
-    `,
-    { fragmentName: 'PullRequestCheckFields' },
-);
-export const ReviewPageFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ReviewPageFieldsFragmentDoc = `
     fragment ReviewPageFields on PullRequestReviewConnection {
   pageInfo {
     hasPreviousPage
@@ -20719,11 +16469,8 @@ export const ReviewPageFieldsFragmentDoc = new TypedDocumentString(
     submittedAt
   }
 }
-    `,
-    { fragmentName: 'ReviewPageFields' },
-);
-export const PullRequestDetailFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const PullRequestDetailFieldsFragmentDoc = `
     fragment PullRequestDetailFields on PullRequest {
   ...PullRequestFields
   body
@@ -21652,11 +17399,8 @@ fragment ThreadRefFields on IssueOrPullRequest {
       nameWithOwner
     }
   }
-}`,
-    { fragmentName: 'PullRequestDetailFields' },
-);
-export const PullRequestStateResultFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const PullRequestStateResultFieldsFragmentDoc = `
     fragment PullRequestStateResultFields on PullRequest {
   id
   updatedAt
@@ -21664,33 +17408,24 @@ export const PullRequestStateResultFieldsFragmentDoc = new TypedDocumentString(
   isDraft
   closedAt
 }
-    `,
-    { fragmentName: 'PullRequestStateResultFields' },
-);
-export const RepositoryLabelFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const RepositoryLabelFieldsFragmentDoc = `
     fragment RepositoryLabelFields on Label {
   id
   name
   color
   description
 }
-    `,
-    { fragmentName: 'RepositoryLabelFields' },
-);
-export const RepositoryUserFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const RepositoryUserFieldsFragmentDoc = `
     fragment RepositoryUserFields on User {
   id
   login
   name
   avatarUrl
 }
-    `,
-    { fragmentName: 'RepositoryUserFields' },
-);
-export const ReviewThreadCommentFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const ReviewThreadCommentFieldsFragmentDoc = `
     fragment ReviewThreadCommentFields on PullRequestReviewComment {
   id
   author {
@@ -21715,11 +17450,8 @@ export const ReviewThreadCommentFieldsFragmentDoc = new TypedDocumentString(
     id
   }
 }
-    `,
-    { fragmentName: 'ReviewThreadCommentFields' },
-);
-export const TrackingProjectFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const TrackingProjectFieldsFragmentDoc = `
     fragment TrackingProjectFields on ProjectV2 {
   id
   title
@@ -21740,11 +17472,8 @@ export const TrackingProjectFieldsFragmentDoc = new TypedDocumentString(
     }
   }
 }
-    `,
-    { fragmentName: 'TrackingProjectFields' },
-);
-export const TrackingRepositoryFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const TrackingRepositoryFieldsFragmentDoc = `
     fragment TrackingRepositoryFields on Repository {
   id
   nameWithOwner
@@ -21762,11 +17491,8 @@ export const TrackingRepositoryFieldsFragmentDoc = new TypedDocumentString(
     totalCount
   }
 }
-    `,
-    { fragmentName: 'TrackingRepositoryFields' },
-);
-export const TrackingRepositoryPageFieldsFragmentDoc = new TypedDocumentString(
-    `
+    `;
+export const TrackingRepositoryPageFieldsFragmentDoc = `
     fragment TrackingRepositoryPageFields on RepositoryConnection {
   totalCount
   pageInfo {
@@ -21793,11 +17519,8 @@ export const TrackingRepositoryPageFieldsFragmentDoc = new TypedDocumentString(
   pullRequests(states: OPEN) {
     totalCount
   }
-}`,
-    { fragmentName: 'TrackingRepositoryPageFields' },
-);
-export const ViewerProjectFieldsFragmentDoc = new TypedDocumentString(
-    `
+}`;
+export const ViewerProjectFieldsFragmentDoc = `
     fragment ViewerProjectFields on ProjectV2 {
   id
   title
@@ -21805,10 +17528,8 @@ export const ViewerProjectFieldsFragmentDoc = new TypedDocumentString(
   url
   closed
 }
-    `,
-    { fragmentName: 'ViewerProjectFields' },
-);
-export const CheckRunAnnotationsDocument = new TypedDocumentString(`
+    `;
+export const CheckRunAnnotationsDocument = `
     query CheckRunAnnotations($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on CheckRun {
@@ -21825,8 +17546,8 @@ export const CheckRunAnnotationsDocument = new TypedDocumentString(`
   annotationLevel
   title
   message
-}`);
-export const CommitChecksDocument = new TypedDocumentString(`
+}`;
+export const CommitChecksDocument = `
     query CommitChecks($owner: String!, $name: String!, $rev: String!) {
   repository(owner: $owner, name: $name) {
     object(expression: $rev) {
@@ -21870,8 +17591,8 @@ export const CommitChecksDocument = new TypedDocumentString(`
     targetUrl
     createdAt
   }
-}`);
-export const CommitDetailDocument = new TypedDocumentString(`
+}`;
+export const CommitDetailDocument = `
     query CommitDetail($owner: String!, $name: String!, $rev: String!) {
   repository(owner: $owner, name: $name) {
     object(expression: $rev) {
@@ -21915,8 +17636,8 @@ fragment CommitStateFields on Commit {
   statusCheckRollup {
     state
   }
-}`);
-export const CommitHistoriesDocument = new TypedDocumentString(`
+}`;
+export const CommitHistoriesDocument = `
     query CommitHistories($ids: [ID!]!, $first: Int!) {
   nodes(ids: $ids) {
     ... on Commit {
@@ -21946,8 +17667,8 @@ export const CommitHistoriesDocument = new TypedDocumentString(`
       oid
     }
   }
-}`);
-export const CommitPullRequestsDocument = new TypedDocumentString(`
+}`;
+export const CommitPullRequestsDocument = `
     query CommitPullRequests($owner: String!, $name: String!, $oid: GitObjectID!) {
   repository(owner: $owner, name: $name) {
     object(oid: $oid) {
@@ -21965,8 +17686,8 @@ export const CommitPullRequestsDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const CommitStatesDocument = new TypedDocumentString(`
+    `;
+export const CommitStatesDocument = `
     query CommitStates($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on Commit {
@@ -21988,8 +17709,8 @@ export const CommitStatesDocument = new TypedDocumentString(`
   statusCheckRollup {
     state
   }
-}`);
-export const CommitSubmodulesDocument = new TypedDocumentString(`
+}`;
+export const CommitSubmodulesDocument = `
     query CommitSubmodules($owner: String!, $name: String!, $oid: GitObjectID!) {
   repository(owner: $owner, name: $name) {
     object(oid: $oid) {
@@ -22004,8 +17725,8 @@ export const CommitSubmodulesDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const CommitsDocument = new TypedDocumentString(`
+    `;
+export const CommitsDocument = `
     query Commits($owner: String!, $name: String!, $from: String!, $after: String) {
   repository(owner: $owner, name: $name) {
     object(expression: $from) {
@@ -22029,8 +17750,8 @@ export const CommitsDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const ItemByNumberDocument = new TypedDocumentString(`
+    `;
+export const ItemByNumberDocument = `
     query ItemByNumber($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     issueOrPullRequest(number: $number) {
@@ -22043,8 +17764,8 @@ export const ItemByNumberDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const ItemDetailDocument = new TypedDocumentString(`
+    `;
+export const ItemDetailDocument = `
     query ItemDetail($id: ID!, $issueEventTypes: [IssueTimelineItemsItemType!]!, $pullRequestEventTypes: [PullRequestTimelineItemsItemType!]!) {
   node(id: $id) {
     ... on Issue {
@@ -23107,8 +18828,8 @@ fragment ThreadRefFields on IssueOrPullRequest {
       nameWithOwner
     }
   }
-}`);
-export const ItemDetailsDocument = new TypedDocumentString(`
+}`;
+export const ItemDetailsDocument = `
     query ItemDetails($ids: [ID!]!, $issueEventTypes: [IssueTimelineItemsItemType!]!, $pullRequestEventTypes: [PullRequestTimelineItemsItemType!]!) {
   nodes(ids: $ids) {
     ... on Issue {
@@ -24171,8 +19892,8 @@ fragment ThreadRefFields on IssueOrPullRequest {
       nameWithOwner
     }
   }
-}`);
-export const ItemsByIdsDocument = new TypedDocumentString(`
+}`;
+export const ItemsByIdsDocument = `
     query ItemsByIds($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on Issue {
@@ -24403,8 +20124,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const MoreCommentsDocument = new TypedDocumentString(`
+}`;
+export const MoreCommentsDocument = `
     query MoreComments($id: ID!, $before: String!) {
   node(id: $id) {
     ... on Issue {
@@ -24444,8 +20165,8 @@ fragment IssueCommentFields on IssueComment {
   bodyHTML
   viewerCanUpdate
   viewerCanDelete
-}`);
-export const MoreReviewsDocument = new TypedDocumentString(`
+}`;
+export const MoreReviewsDocument = `
     query MoreReviews($id: ID!, $before: String!) {
   node(id: $id) {
     ... on PullRequest {
@@ -24477,8 +20198,8 @@ export const MoreReviewsDocument = new TypedDocumentString(`
     bodyHTML
     submittedAt
   }
-}`);
-export const OrganizationRepositoriesDocument = new TypedDocumentString(`
+}`;
+export const OrganizationRepositoriesDocument = `
     query OrganizationRepositories($login: String!, $after: String) {
   organization(login: $login) {
     repositories(
@@ -24516,8 +20237,8 @@ fragment TrackingRepositoryPageFields on RepositoryConnection {
   nodes {
     ...TrackingRepositoryFields
   }
-}`);
-export const ProjectForTrackingDocument = new TypedDocumentString(`
+}`;
+export const ProjectForTrackingDocument = `
     query ProjectForTracking($login: String!, $number: Int!) {
   repositoryOwner(login: $login) {
     ... on ProjectV2Owner {
@@ -24546,8 +20267,8 @@ export const ProjectForTrackingDocument = new TypedDocumentString(`
       login
     }
   }
-}`);
-export const ProjectFullDocument = new TypedDocumentString(`
+}`;
+export const ProjectFullDocument = `
     query ProjectFull($id: ID!) {
   node(id: $id) {
     ... on ProjectV2 {
@@ -24982,8 +20703,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const ProjectItemsDocument = new TypedDocumentString(`
+}`;
+export const ProjectItemsDocument = `
     query ProjectItems($id: ID!, $query: String!, $first: Int!, $after: String) {
   node(id: $id) {
     ... on ProjectV2 {
@@ -25319,8 +21040,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const ProjectSchemaDocument = new TypedDocumentString(`
+}`;
+export const ProjectSchemaDocument = `
     query ProjectSchema($id: ID!) {
   node(id: $id) {
     ... on ProjectV2 {
@@ -25415,8 +21136,8 @@ fragment ProjectViewFields on ProjectV2View {
       ...ProjectFieldRefFields
     }
   }
-}`);
-export const ProjectUpdatedAtDocument = new TypedDocumentString(`
+}`;
+export const ProjectUpdatedAtDocument = `
     query ProjectUpdatedAt($id: ID!) {
   node(id: $id) {
     ... on ProjectV2 {
@@ -25424,8 +21145,8 @@ export const ProjectUpdatedAtDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const PullRequestMergeGuardDocument = new TypedDocumentString(`
+    `;
+export const PullRequestMergeGuardDocument = `
     query PullRequestMergeGuard($id: ID!) {
   node(id: $id) {
     ... on PullRequest {
@@ -25435,8 +21156,8 @@ export const PullRequestMergeGuardDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const PullRequestMergeOptionsDocument = new TypedDocumentString(`
+    `;
+export const PullRequestMergeOptionsDocument = `
     query PullRequestMergeOptions($id: ID!) {
   node(id: $id) {
     ... on PullRequest {
@@ -25628,8 +21349,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const PullRequestPendingReviewsDocument = new TypedDocumentString(`
+}`;
+export const PullRequestPendingReviewsDocument = `
     query PullRequestPendingReviews($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on PullRequest {
@@ -25647,8 +21368,8 @@ export const PullRequestPendingReviewsDocument = new TypedDocumentString(`
       }
     }
   }
-}`);
-export const PullRequestReviewFilesDocument = new TypedDocumentString(`
+}`;
+export const PullRequestReviewFilesDocument = `
     query PullRequestReviewFiles($owner: String!, $name: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -25672,8 +21393,8 @@ export const PullRequestReviewFilesDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const PullRequestReviewThreadsDocument = new TypedDocumentString(`
+    `;
+export const PullRequestReviewThreadsDocument = `
     query PullRequestReviewThreads($owner: String!, $name: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -25737,8 +21458,8 @@ export const PullRequestReviewThreadsDocument = new TypedDocumentString(`
   pullRequestReview {
     id
   }
-}`);
-export const PullRequestStacksDocument = new TypedDocumentString(`
+}`;
+export const PullRequestStacksDocument = `
     query PullRequestStacks($ids: [ID!]!, $first: Int!) {
   nodes(ids: $ids) {
     ... on PullRequestStack {
@@ -25923,8 +21644,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const PullRequestStatusesDocument = new TypedDocumentString(`
+}`;
+export const PullRequestStatusesDocument = `
     query PullRequestStatuses($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on PullRequest {
@@ -26026,8 +21747,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const ReferenceSearchDocument = new TypedDocumentString(`
+}`;
+export const ReferenceSearchDocument = `
     query ReferenceSearch($query: String!) {
   search(query: $query, type: ISSUE, first: 10) {
     nodes {
@@ -26049,8 +21770,8 @@ export const ReferenceSearchDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const RepositoryAssignableUsersDocument = new TypedDocumentString(`
+    `;
+export const RepositoryAssignableUsersDocument = `
     query RepositoryAssignableUsers($owner: String!, $name: String!, $after: String!) {
   repository(owner: $owner, name: $name) {
     assignableUsers(first: 100, after: $after) {
@@ -26069,8 +21790,8 @@ export const RepositoryAssignableUsersDocument = new TypedDocumentString(`
   login
   name
   avatarUrl
-}`);
-export const RepositoryBrowseSearchDocument = new TypedDocumentString(`
+}`;
+export const RepositoryBrowseSearchDocument = `
     query RepositoryBrowseSearch($query: String!) {
   search(query: $query, type: REPOSITORY, first: 20) {
     nodes {
@@ -26097,8 +21818,8 @@ export const RepositoryBrowseSearchDocument = new TypedDocumentString(`
   pullRequests(states: OPEN) {
     totalCount
   }
-}`);
-export const RepositoryCommitRefsDocument = new TypedDocumentString(`
+}`;
+export const RepositoryCommitRefsDocument = `
     query RepositoryCommitRefs($owner: String!, $name: String!, $withHistory: Boolean!, $withBranches: Boolean!, $withTags: Boolean!, $branchesAfter: String, $tagsAfter: String) {
   repository(owner: $owner, name: $name) {
     defaultBranchRef {
@@ -26177,8 +21898,8 @@ fragment CommitRefTargetFields on Commit {
   id
   oid
   committedDate
-}`);
-export const RepositoryForTrackingDocument = new TypedDocumentString(`
+}`;
+export const RepositoryForTrackingDocument = `
     query RepositoryForTracking($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     ...TrackingRepositoryFields
@@ -26200,8 +21921,8 @@ export const RepositoryForTrackingDocument = new TypedDocumentString(`
   pullRequests(states: OPEN) {
     totalCount
   }
-}`);
-export const RepositoryIssueTemplatesDocument = new TypedDocumentString(`
+}`;
+export const RepositoryIssueTemplatesDocument = `
     query RepositoryIssueTemplates($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     nameWithOwner
@@ -26241,8 +21962,8 @@ export const RepositoryIssueTemplatesDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const RepositoryIssuesDocument = new TypedDocumentString(`
+    `;
+export const RepositoryIssuesDocument = `
     query RepositoryIssues($owner: String!, $name: String!, $states: [IssueState!]!, $after: String) {
   repository(owner: $owner, name: $name) {
     nameWithOwner
@@ -26339,8 +22060,8 @@ fragment ItemRepositoryFields on Repository {
   owner {
     login
   }
-}`);
-export const RepositoryLabelDocument = new TypedDocumentString(`
+}`;
+export const RepositoryLabelDocument = `
     query RepositoryLabel($owner: String!, $name: String!, $label: String!) {
   repository(owner: $owner, name: $name) {
     label(name: $label) {
@@ -26353,8 +22074,8 @@ export const RepositoryLabelDocument = new TypedDocumentString(`
   name
   color
   description
-}`);
-export const RepositoryLabelsDocument = new TypedDocumentString(`
+}`;
+export const RepositoryLabelsDocument = `
     query RepositoryLabels($owner: String!, $name: String!, $after: String!) {
   repository(owner: $owner, name: $name) {
     labels(first: 100, after: $after, orderBy: {field: NAME, direction: ASC}) {
@@ -26373,8 +22094,8 @@ export const RepositoryLabelsDocument = new TypedDocumentString(`
   name
   color
   description
-}`);
-export const RepositoryMetadataDocument = new TypedDocumentString(`
+}`;
+export const RepositoryMetadataDocument = `
     query RepositoryMetadata($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     id
@@ -26439,8 +22160,8 @@ fragment RepositoryUserFields on User {
   login
   name
   avatarUrl
-}`);
-export const RepositoryPullRequestsDocument = new TypedDocumentString(`
+}`;
+export const RepositoryPullRequestsDocument = `
     query RepositoryPullRequests($owner: String!, $name: String!, $states: [PullRequestState!]!, $first: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
     nameWithOwner
@@ -26630,8 +22351,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const RepositoryReleasesDocument = new TypedDocumentString(`
+}`;
+export const RepositoryReleasesDocument = `
     query RepositoryReleases($owner: String!, $name: String!, $after: String) {
   repository(owner: $owner, name: $name) {
     releases(first: 100, after: $after) {
@@ -26652,8 +22373,8 @@ export const RepositoryReleasesDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const RepositorySearchDocument = new TypedDocumentString(`
+    `;
+export const RepositorySearchDocument = `
     query RepositorySearch($query: String!) {
   search(query: $query, type: REPOSITORY, first: 10) {
     nodes {
@@ -26668,8 +22389,8 @@ export const RepositorySearchDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const RepositoryWorkflowFilesDocument = new TypedDocumentString(`
+    `;
+export const RepositoryWorkflowFilesDocument = `
     query RepositoryWorkflowFiles($owner: String!, $name: String!, $expression: String!) {
   repository(owner: $owner, name: $name) {
     object(expression: $expression) {
@@ -26687,8 +22408,8 @@ export const RepositoryWorkflowFilesDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const ReviewThreadCommentsDocument = new TypedDocumentString(`
+    `;
+export const ReviewThreadCommentsDocument = `
     query ReviewThreadComments($id: ID!, $after: String!) {
   node(id: $id) {
     ... on PullRequestReviewThread {
@@ -26727,8 +22448,8 @@ export const ReviewThreadCommentsDocument = new TypedDocumentString(`
   pullRequestReview {
     id
   }
-}`);
-export const ThreadMiddleDocument = new TypedDocumentString(`
+}`;
+export const ThreadMiddleDocument = `
     query ThreadMiddle($id: ID!, $readEvents: Boolean!, $eventsAfter: String, $eventsBefore: String, $readComments: Boolean!, $commentsBefore: String, $issueEventTypes: [IssueTimelineItemsItemType!]!, $pullRequestEventTypes: [PullRequestTimelineItemsItemType!]!) {
   node(id: $id) {
     ... on Issue {
@@ -27293,8 +23014,8 @@ fragment ThreadRefFields on IssueOrPullRequest {
       nameWithOwner
     }
   }
-}`);
-export const TrackingCandidatesDocument = new TypedDocumentString(`
+}`;
+export const TrackingCandidatesDocument = `
     query TrackingCandidates {
   viewer {
     login
@@ -27342,8 +23063,8 @@ fragment TrackingRepositoryPageFields on RepositoryConnection {
   nodes {
     ...TrackingRepositoryFields
   }
-}`);
-export const TrackingProjectsDocument = new TypedDocumentString(`
+}`;
+export const TrackingProjectsDocument = `
     query TrackingProjects {
   viewer {
     projectsV2(first: 50, orderBy: {field: UPDATED_AT, direction: DESC}) {
@@ -27384,8 +23105,8 @@ export const TrackingProjectsDocument = new TypedDocumentString(`
       login
     }
   }
-}`);
-export const UserByLoginDocument = new TypedDocumentString(`
+}`;
+export const UserByLoginDocument = `
     query UserByLogin($login: String!) {
   user(login: $login) {
     ...RepositoryUserFields
@@ -27396,8 +23117,8 @@ export const UserByLoginDocument = new TypedDocumentString(`
   login
   name
   avatarUrl
-}`);
-export const ViewerDocument = new TypedDocumentString(`
+}`;
+export const ViewerDocument = `
     query Viewer {
   viewer {
     login
@@ -27405,8 +23126,8 @@ export const ViewerDocument = new TypedDocumentString(`
     avatarUrl
   }
 }
-    `);
-export const ViewerProjectsDocument = new TypedDocumentString(`
+    `;
+export const ViewerProjectsDocument = `
     query ViewerProjects {
   viewer {
     projectsV2(
@@ -27440,8 +23161,8 @@ export const ViewerProjectsDocument = new TypedDocumentString(`
   number
   url
   closed
-}`);
-export const ViewerRepositoriesDocument = new TypedDocumentString(`
+}`;
+export const ViewerRepositoriesDocument = `
     query ViewerRepositories($after: String!) {
   viewer {
     repositories(
@@ -27480,8 +23201,8 @@ fragment TrackingRepositoryPageFields on RepositoryConnection {
   nodes {
     ...TrackingRepositoryFields
   }
-}`);
-export const AddAssigneesDocument = new TypedDocumentString(`
+}`;
+export const AddAssigneesDocument = `
     mutation AddAssignees($assignableId: ID!, $assigneeIds: [ID!]!) {
   addAssigneesToAssignable(
     input: {assignableId: $assignableId, assigneeIds: $assigneeIds}
@@ -27509,8 +23230,8 @@ export const AddAssigneesDocument = new TypedDocumentString(`
       avatarUrl
     }
   }
-}`);
-export const AddCommentDocument = new TypedDocumentString(`
+}`;
+export const AddCommentDocument = `
     mutation AddComment($subjectId: ID!, $body: String!) {
   addComment(input: {subjectId: $subjectId, body: $body}) {
     commentEdge {
@@ -27533,8 +23254,8 @@ export const AddCommentDocument = new TypedDocumentString(`
   bodyHTML
   viewerCanUpdate
   viewerCanDelete
-}`);
-export const AddDraftIssueDocument = new TypedDocumentString(`
+}`;
+export const AddDraftIssueDocument = `
     mutation AddDraftIssue($projectId: ID!, $title: String!, $body: String, $assigneeIds: [ID!]) {
   addProjectV2DraftIssue(
     input: {projectId: $projectId, title: $title, body: $body, assigneeIds: $assigneeIds}
@@ -27860,8 +23581,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const AddLabelsDocument = new TypedDocumentString(`
+}`;
+export const AddLabelsDocument = `
     mutation AddLabels($labelableId: ID!, $labelIds: [ID!]!) {
   addLabelsToLabelable(input: {labelableId: $labelableId, labelIds: $labelIds}) {
     labelable {
@@ -27887,8 +23608,8 @@ export const AddLabelsDocument = new TypedDocumentString(`
       color
     }
   }
-}`);
-export const AddPullRequestReviewDocument = new TypedDocumentString(`
+}`;
+export const AddPullRequestReviewDocument = `
     mutation AddPullRequestReview($pullRequestId: ID!, $commitOID: GitObjectID!, $event: PullRequestReviewEvent, $thread: DraftPullRequestReviewThread!) {
   addPullRequestReview(
     input: {pullRequestId: $pullRequestId, commitOID: $commitOID, event: $event, threads: [$thread]}
@@ -27902,8 +23623,8 @@ export const AddPullRequestReviewDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const AddPullRequestReviewThreadDocument = new TypedDocumentString(`
+    `;
+export const AddPullRequestReviewThreadDocument = `
     mutation AddPullRequestReviewThread($pullRequestReviewId: ID!, $path: String!, $line: Int!, $side: DiffSide!, $startLine: Int, $startSide: DiffSide, $body: String!) {
   addPullRequestReviewThread(
     input: {pullRequestReviewId: $pullRequestReviewId, path: $path, line: $line, side: $side, startLine: $startLine, startSide: $startSide, body: $body}
@@ -27913,8 +23634,8 @@ export const AddPullRequestReviewThreadDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const AddPullRequestReviewThreadReplyDocument = new TypedDocumentString(`
+    `;
+export const AddPullRequestReviewThreadReplyDocument = `
     mutation AddPullRequestReviewThreadReply($pullRequestReviewThreadId: ID!, $body: String!, $pullRequestReviewId: ID) {
   addPullRequestReviewThreadReply(
     input: {pullRequestReviewThreadId: $pullRequestReviewThreadId, body: $body, pullRequestReviewId: $pullRequestReviewId}
@@ -27927,8 +23648,8 @@ export const AddPullRequestReviewThreadReplyDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const AddToProjectDocument = new TypedDocumentString(`
+    `;
+export const AddToProjectDocument = `
     mutation AddToProject($projectId: ID!, $contentId: ID!) {
   addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) {
     item {
@@ -28064,8 +23785,8 @@ fragment ProjectIterationFields on ProjectV2IterationFieldIteration {
   title
   startDate
   duration
-}`);
-export const ClearProjectFieldValueDocument = new TypedDocumentString(`
+}`;
+export const ClearProjectFieldValueDocument = `
     mutation ClearProjectFieldValue($projectId: ID!, $itemId: ID!, $fieldId: ID!, $fieldName: String!) {
   clearProjectV2ItemFieldValue(
     input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId}
@@ -28134,8 +23855,8 @@ fragment ProjectItemFieldValueFields on ProjectV2ItemFieldValue {
     startDate
     duration
   }
-}`);
-export const CloseIssueDocument = new TypedDocumentString(`
+}`;
+export const CloseIssueDocument = `
     mutation CloseIssue($issueId: ID!, $stateReason: IssueClosedStateReason) {
   closeIssue(input: {issueId: $issueId, stateReason: $stateReason}) {
     issue {
@@ -28149,8 +23870,8 @@ export const CloseIssueDocument = new TypedDocumentString(`
   state
   stateReason
   closedAt
-}`);
-export const ClosePullRequestDocument = new TypedDocumentString(`
+}`;
+export const ClosePullRequestDocument = `
     mutation ClosePullRequest($pullRequestId: ID!) {
   closePullRequest(input: {pullRequestId: $pullRequestId}) {
     pullRequest {
@@ -28164,8 +23885,8 @@ export const ClosePullRequestDocument = new TypedDocumentString(`
   state
   isDraft
   closedAt
-}`);
-export const ConvertToDraftDocument = new TypedDocumentString(`
+}`;
+export const ConvertToDraftDocument = `
     mutation ConvertToDraft($pullRequestId: ID!) {
   convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) {
     pullRequest {
@@ -28179,8 +23900,8 @@ export const ConvertToDraftDocument = new TypedDocumentString(`
   state
   isDraft
   closedAt
-}`);
-export const CreateIssueDocument = new TypedDocumentString(`
+}`;
+export const CreateIssueDocument = `
     mutation CreateIssue($repositoryId: ID!, $title: String!, $body: String, $assigneeIds: [ID!], $labelIds: [ID!], $milestoneId: ID, $issueTypeId: ID, $parentIssueId: ID, $projectV2Ids: [ID!]) {
   createIssue(
     input: {repositoryId: $repositoryId, title: $title, body: $body, assigneeIds: $assigneeIds, labelIds: $labelIds, milestoneId: $milestoneId, issueTypeId: $issueTypeId, parentIssueId: $parentIssueId, projectV2Ids: $projectV2Ids}
@@ -28269,8 +23990,8 @@ fragment ItemRepositoryFields on Repository {
   owner {
     login
   }
-}`);
-export const CreateRefDocument = new TypedDocumentString(`
+}`;
+export const CreateRefDocument = `
     mutation CreateRef($repositoryId: ID!, $name: String!, $oid: GitObjectID!) {
   createRef(input: {repositoryId: $repositoryId, name: $name, oid: $oid}) {
     ref {
@@ -28278,15 +23999,15 @@ export const CreateRefDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const DeleteIssueCommentDocument = new TypedDocumentString(`
+    `;
+export const DeleteIssueCommentDocument = `
     mutation DeleteIssueComment($id: ID!) {
   deleteIssueComment(input: {id: $id}) {
     clientMutationId
   }
 }
-    `);
-export const DeletePullRequestReviewDocument = new TypedDocumentString(`
+    `;
+export const DeletePullRequestReviewDocument = `
     mutation DeletePullRequestReview($pullRequestReviewId: ID!) {
   deletePullRequestReview(input: {pullRequestReviewId: $pullRequestReviewId}) {
     pullRequestReview {
@@ -28294,29 +24015,29 @@ export const DeletePullRequestReviewDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const DeletePullRequestReviewCommentDocument = new TypedDocumentString(`
+    `;
+export const DeletePullRequestReviewCommentDocument = `
     mutation DeletePullRequestReviewComment($id: ID!) {
   deletePullRequestReviewComment(input: {id: $id}) {
     clientMutationId
   }
 }
-    `);
-export const DeleteRefDocument = new TypedDocumentString(`
+    `;
+export const DeleteRefDocument = `
     mutation DeleteRef($refId: ID!) {
   deleteRef(input: {refId: $refId}) {
     clientMutationId
   }
 }
-    `);
-export const DequeuePullRequestDocument = new TypedDocumentString(`
+    `;
+export const DequeuePullRequestDocument = `
     mutation DequeuePullRequest($id: ID!) {
   dequeuePullRequest(input: {id: $id}) {
     clientMutationId
   }
 }
-    `);
-export const DisablePullRequestAutoMergeDocument = new TypedDocumentString(`
+    `;
+export const DisablePullRequestAutoMergeDocument = `
     mutation DisablePullRequestAutoMerge($pullRequestId: ID!) {
   disablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId}) {
     pullRequest {
@@ -28418,8 +24139,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const EnablePullRequestAutoMergeDocument = new TypedDocumentString(`
+}`;
+export const EnablePullRequestAutoMergeDocument = `
     mutation EnablePullRequestAutoMerge($pullRequestId: ID!, $mergeMethod: PullRequestMergeMethod!, $commitHeadline: String, $commitBody: String, $authorEmail: String, $expectedHeadOid: GitObjectID!) {
   enablePullRequestAutoMerge(
     input: {pullRequestId: $pullRequestId, mergeMethod: $mergeMethod, commitHeadline: $commitHeadline, commitBody: $commitBody, authorEmail: $authorEmail, expectedHeadOid: $expectedHeadOid}
@@ -28523,8 +24244,8 @@ fragment PullRequestStatusFields on PullRequest {
     }
   }
   ...PullRequestPendingReviewFields
-}`);
-export const EnqueuePullRequestDocument = new TypedDocumentString(`
+}`;
+export const EnqueuePullRequestDocument = `
     mutation EnqueuePullRequest($pullRequestId: ID!, $expectedHeadOid: GitObjectID!) {
   enqueuePullRequest(
     input: {pullRequestId: $pullRequestId, expectedHeadOid: $expectedHeadOid, jump: true}
@@ -28534,8 +24255,8 @@ export const EnqueuePullRequestDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const MarkReadyForReviewDocument = new TypedDocumentString(`
+    `;
+export const MarkReadyForReviewDocument = `
     mutation MarkReadyForReview($pullRequestId: ID!) {
   markPullRequestReadyForReview(input: {pullRequestId: $pullRequestId}) {
     pullRequest {
@@ -28549,8 +24270,8 @@ export const MarkReadyForReviewDocument = new TypedDocumentString(`
   state
   isDraft
   closedAt
-}`);
-export const MergePullRequestDocument = new TypedDocumentString(`
+}`;
+export const MergePullRequestDocument = `
     mutation MergePullRequest($pullRequestId: ID!, $expectedHeadOid: GitObjectID!, $mergeMethod: PullRequestMergeMethod!, $commitHeadline: String, $commitBody: String, $authorEmail: String) {
   mergePullRequest(
     input: {pullRequestId: $pullRequestId, expectedHeadOid: $expectedHeadOid, mergeMethod: $mergeMethod, commitHeadline: $commitHeadline, commitBody: $commitBody, authorEmail: $authorEmail}
@@ -28562,8 +24283,8 @@ export const MergePullRequestDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const RemoveAssigneesDocument = new TypedDocumentString(`
+    `;
+export const RemoveAssigneesDocument = `
     mutation RemoveAssignees($assignableId: ID!, $assigneeIds: [ID!]!) {
   removeAssigneesFromAssignable(
     input: {assignableId: $assignableId, assigneeIds: $assigneeIds}
@@ -28591,8 +24312,8 @@ export const RemoveAssigneesDocument = new TypedDocumentString(`
       avatarUrl
     }
   }
-}`);
-export const RemoveLabelsDocument = new TypedDocumentString(`
+}`;
+export const RemoveLabelsDocument = `
     mutation RemoveLabels($labelableId: ID!, $labelIds: [ID!]!) {
   removeLabelsFromLabelable(
     input: {labelableId: $labelableId, labelIds: $labelIds}
@@ -28620,8 +24341,8 @@ export const RemoveLabelsDocument = new TypedDocumentString(`
       color
     }
   }
-}`);
-export const ReopenIssueDocument = new TypedDocumentString(`
+}`;
+export const ReopenIssueDocument = `
     mutation ReopenIssue($issueId: ID!) {
   reopenIssue(input: {issueId: $issueId}) {
     issue {
@@ -28635,8 +24356,8 @@ export const ReopenIssueDocument = new TypedDocumentString(`
   state
   stateReason
   closedAt
-}`);
-export const ReopenPullRequestDocument = new TypedDocumentString(`
+}`;
+export const ReopenPullRequestDocument = `
     mutation ReopenPullRequest($pullRequestId: ID!) {
   reopenPullRequest(input: {pullRequestId: $pullRequestId}) {
     pullRequest {
@@ -28650,8 +24371,8 @@ export const ReopenPullRequestDocument = new TypedDocumentString(`
   state
   isDraft
   closedAt
-}`);
-export const RequestReviewsDocument = new TypedDocumentString(`
+}`;
+export const RequestReviewsDocument = `
     mutation RequestReviews($pullRequestId: ID!, $userIds: [ID!], $teamIds: [ID!]) {
   requestReviews(
     input: {pullRequestId: $pullRequestId, userIds: $userIds, teamIds: $teamIds, union: true}
@@ -28680,8 +24401,8 @@ export const RequestReviewsDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const ResolveReviewThreadDocument = new TypedDocumentString(`
+    `;
+export const ResolveReviewThreadDocument = `
     mutation ResolveReviewThread($threadId: ID!) {
   resolveReviewThread(input: {threadId: $threadId}) {
     thread {
@@ -28689,8 +24410,8 @@ export const ResolveReviewThreadDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const RevertPullRequestDocument = new TypedDocumentString(`
+    `;
+export const RevertPullRequestDocument = `
     mutation RevertPullRequest($pullRequestId: ID!) {
   revertPullRequest(input: {pullRequestId: $pullRequestId}) {
     revertPullRequest {
@@ -28699,8 +24420,8 @@ export const RevertPullRequestDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const SendPullRequestReviewDocument = new TypedDocumentString(`
+    `;
+export const SendPullRequestReviewDocument = `
     mutation SendPullRequestReview($pullRequestId: ID!, $commitOID: GitObjectID!, $event: PullRequestReviewEvent!, $body: String) {
   addPullRequestReview(
     input: {pullRequestId: $pullRequestId, commitOID: $commitOID, event: $event, body: $body}
@@ -28710,8 +24431,8 @@ export const SendPullRequestReviewDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const SetProjectFieldValueDocument = new TypedDocumentString(`
+    `;
+export const SetProjectFieldValueDocument = `
     mutation SetProjectFieldValue($projectId: ID!, $itemId: ID!, $fieldId: ID!, $fieldName: String!, $value: ProjectV2FieldValue!) {
   updateProjectV2ItemFieldValue(
     input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: $value}
@@ -28780,8 +24501,8 @@ fragment ProjectItemFieldValueFields on ProjectV2ItemFieldValue {
     startDate
     duration
   }
-}`);
-export const StartPullRequestReviewDocument = new TypedDocumentString(`
+}`;
+export const StartPullRequestReviewDocument = `
     mutation StartPullRequestReview($pullRequestId: ID!, $commitOID: GitObjectID!) {
   addPullRequestReview(
     input: {pullRequestId: $pullRequestId, commitOID: $commitOID}
@@ -28792,8 +24513,8 @@ export const StartPullRequestReviewDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const SubmitPullRequestReviewDocument = new TypedDocumentString(`
+    `;
+export const SubmitPullRequestReviewDocument = `
     mutation SubmitPullRequestReview($pullRequestReviewId: ID!, $event: PullRequestReviewEvent!, $body: String) {
   submitPullRequestReview(
     input: {pullRequestReviewId: $pullRequestReviewId, event: $event, body: $body}
@@ -28803,8 +24524,8 @@ export const SubmitPullRequestReviewDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const UnresolveReviewThreadDocument = new TypedDocumentString(`
+    `;
+export const UnresolveReviewThreadDocument = `
     mutation UnresolveReviewThread($threadId: ID!) {
   unresolveReviewThread(input: {threadId: $threadId}) {
     thread {
@@ -28812,8 +24533,8 @@ export const UnresolveReviewThreadDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const UpdateIssueBodyDocument = new TypedDocumentString(`
+    `;
+export const UpdateIssueBodyDocument = `
     mutation UpdateIssueBody($id: ID!, $body: String!) {
   updateIssue(input: {id: $id, body: $body}) {
     issue {
@@ -28827,8 +24548,8 @@ export const UpdateIssueBodyDocument = new TypedDocumentString(`
   lastEditedAt
   body
   bodyHTML
-}`);
-export const UpdateIssueCommentDocument = new TypedDocumentString(`
+}`;
+export const UpdateIssueCommentDocument = `
     mutation UpdateIssueComment($id: ID!, $body: String!) {
   updateIssueComment(input: {id: $id, body: $body}) {
     issueComment {
@@ -28849,8 +24570,8 @@ export const UpdateIssueCommentDocument = new TypedDocumentString(`
   bodyHTML
   viewerCanUpdate
   viewerCanDelete
-}`);
-export const UpdateIssueMilestoneDocument = new TypedDocumentString(`
+}`;
+export const UpdateIssueMilestoneDocument = `
     mutation UpdateIssueMilestone($id: ID!, $milestoneId: ID) {
   updateIssue(input: {id: $id, milestoneId: $milestoneId}) {
     issue {
@@ -28866,8 +24587,8 @@ export const UpdateIssueMilestoneDocument = new TypedDocumentString(`
   id
   title
   dueOn
-}`);
-export const UpdateIssueTypeDocument = new TypedDocumentString(`
+}`;
+export const UpdateIssueTypeDocument = `
     mutation UpdateIssueType($issueId: ID!, $issueTypeId: ID) {
   updateIssueIssueType(input: {issueId: $issueId, issueTypeId: $issueTypeId}) {
     issue {
@@ -28881,8 +24602,8 @@ export const UpdateIssueTypeDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const UpdatePullRequestBodyDocument = new TypedDocumentString(`
+    `;
+export const UpdatePullRequestBodyDocument = `
     mutation UpdatePullRequestBody($id: ID!, $body: String!) {
   updatePullRequest(input: {pullRequestId: $id, body: $body}) {
     pullRequest {
@@ -28896,8 +24617,8 @@ export const UpdatePullRequestBodyDocument = new TypedDocumentString(`
   lastEditedAt
   body
   bodyHTML
-}`);
-export const UpdatePullRequestBranchDocument = new TypedDocumentString(`
+}`;
+export const UpdatePullRequestBranchDocument = `
     mutation UpdatePullRequestBranch($pullRequestId: ID!, $expectedHeadOid: GitObjectID!, $updateMethod: PullRequestBranchUpdateMethod!) {
   updatePullRequestBranch(
     input: {pullRequestId: $pullRequestId, expectedHeadOid: $expectedHeadOid, updateMethod: $updateMethod}
@@ -28907,8 +24628,8 @@ export const UpdatePullRequestBranchDocument = new TypedDocumentString(`
     }
   }
 }
-    `);
-export const UpdatePullRequestMilestoneDocument = new TypedDocumentString(`
+    `;
+export const UpdatePullRequestMilestoneDocument = `
     mutation UpdatePullRequestMilestone($pullRequestId: ID!, $milestoneId: ID) {
   updatePullRequest(
     input: {pullRequestId: $pullRequestId, milestoneId: $milestoneId}
@@ -28926,8 +24647,8 @@ export const UpdatePullRequestMilestoneDocument = new TypedDocumentString(`
   id
   title
   dueOn
-}`);
-export const UpdatePullRequestReviewCommentDocument = new TypedDocumentString(`
+}`;
+export const UpdatePullRequestReviewCommentDocument = `
     mutation UpdatePullRequestReviewComment($id: ID!, $body: String!) {
   updatePullRequestReviewComment(
     input: {pullRequestReviewCommentId: $id, body: $body}
@@ -28960,7 +24681,7 @@ export const UpdatePullRequestReviewCommentDocument = new TypedDocumentString(`
   pullRequestReview {
     id
   }
-}`);
+}`;
 export type Requester<C = {}> = <R, V>(doc: string, vars?: V, options?: C) => Promise<R> | AsyncIterable<R>;
 export function getSdk<C>(requester: Requester<C>) {
     return {

@@ -1,4 +1,4 @@
-<!-- The review's list of files (CR46): how many and how many are viewed, the filter (D11, CR27, CR28) with its toggle to a regular expression, the eye hiding viewed files from it and from the diff (D9), then the files: each folder's under a quiet label in GitHub's tree order, then those at the root, then the submodule changes under a Submodules label, each followed by its folder; while a filter is on, flat and each followed by its folder (D27). Each says its open threads, a click on them landing on the first. A click on one jumps to it; ⇧click selects a range and ⌘/Ctrl+click adds one (D10), the bar at the foot acting on what is selected (CR23). A pull request with more files than GitHub lists pins what's missing under the rows (CR66). Esc in the filter clears it and leaves, Enter leaves. It scrolls with the column it sits in (`ReviewView`), its head pinned at the column's top, under the stack's bar when there is one (`--review-file-list-top`, D25), and what's at its foot pinned there. It follows the file the diff is at, keeping its row in view clear of both. Up to 3000 rows, drawn whole: the browser skips laying out those off screen. -->
+<!-- The review's list of files (CR46): how many and how many are viewed, the filter (D11, CR27, CR28) with its toggle to a regular expression, the eye hiding viewed files from it and from the diff (D9), then the files: each folder's under a quiet label in GitHub's tree order, then those at the root, then the submodule changes under a Submodules label, each followed by its folder; while a filter is on, flat and each followed by its folder (D27). Each says its open threads, a click on them landing on the first. A click on one jumps to it; ⇧click selects a range and ⌘/Ctrl+click adds one (D10), the bar at the foot acting on what is selected (CR23). A pull request with more files than GitHub lists pins what's missing under the rows (CR66). Esc in the filter clears it and leaves, Enter leaves. It scrolls with the column it sits in (`ReviewView`), its head pinned at the column's top, and what's at its foot pinned there. It follows the file the diff is at, keeping its row in view clear of both. Up to 3000 rows, drawn whole: the browser skips laying out those off screen. -->
 <script lang="ts">
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 
@@ -94,7 +94,7 @@ watch(
     const row = rows.value?.querySelector<HTMLElement>('[aria-current="true"]');
     if (row) {
       // What's pinned covers the rows scrolled under it: a row there isn't in view.
-      row.style.scrollMarginTop = `calc(var(--review-file-list-top, 0px) + ${head.value?.offsetHeight ?? 0}px)`;
+      row.style.scrollMarginTop = `${head.value?.offsetHeight ?? 0}px`;
       row.style.scrollMarginBottom = `${foot.value?.offsetHeight ?? 0}px`;
       row.scrollIntoView({ block: 'nearest' });
     }
@@ -328,7 +328,7 @@ function onFilterKeydown(event: KeyboardEvent) {
 
 .reviewFileList_head {
   position: sticky;
-  top: var(--review-file-list-top, 0);
+  top: 0;
   z-index: 1;
   display: flex;
   flex: none;

@@ -12,6 +12,10 @@ const config: StorybookConfig = {
     // (`.nuxt`, `.output`) on its own.
     stories: ['../**/*.stories.@(ts|tsx)'],
     addons: ['@storybook/addon-a11y', '@storybook/addon-docs', '@storybook/addon-vitest'],
+    // No component docgen: the server-side one Storybook 11 turns on by default, and the builder one.
+    features: {
+        docgenServer: false,
+    },
     framework: {
         name: '@storybook/vue3-vite',
         options: {

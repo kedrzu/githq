@@ -125,6 +125,7 @@ import ItemThreadComposer from './thread/ItemThreadComposer.vue';
 import { useItemActionCommands } from './useItemActionCommands.js';
 import { useItemKeys } from './useItemArrangement.js';
 import { useItemKeySheet } from './useItemKeySheet.js';
+import { useStackTabCommand } from './useStackTabCommand.js';
 
 const props = withDefaults(
   defineProps<{
@@ -472,10 +473,19 @@ const keys = useItemKeys({
   next: () => emit('next'),
 });
 
+// ⌘J, the menu's Stack tab: a pull request picked takes this one's place, as a row of the stack's map does. Over a review
+// it wins the review's own (`CommandRegistry.tabs`).
+const stackTabCommand = useStackTabCommand({
+  place: 'item',
+  stack: () => props.stack ?? null,
+  currentId: () => props.item.id,
+  open: pullRequest => emit('openInPlace', pullRequest.id),
+});
+
 // The item's actions: its edits (the inline pickers by their keys, their values in the command menu's submenus) and
-// the rest — comment, reviews, GitHub, the link, the arrangement.
+// the rest — comment, reviews, GitHub, the link, the arrangement, the stack.
 useCommands(
-  () => [...getEditCommands(), ...getItemCommands()],
+  () => [...getEditCommands(), ...getItemCommands(), stackTabCommand()],
   () => ({
     kind: 'item',
     label: formatShortReference(props.item),

@@ -1,4 +1,4 @@
-<!-- The way through the list an item was opened from, in a toolbar: its step keys (`K`, `J`; `⇧K`, `⇧J` for a workflow) and "2 / 4", then the toolbar's divider. Shown once the place is known. -->
+<!-- The way through the list an item was opened from, in a toolbar: its step keys (`K`, `J`; `⇧K`, `⇧J` for a workflow) and "2 / 4" (left out with `positionHidden`, where the header shows the place another way: a review's stack), then the toolbar's divider. Shown once the place is known. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { computed } from 'vue';
@@ -21,6 +21,8 @@ const props = withDefaults(
     nextLabel: string;
     /** In the app's key notation; left out, those of `previous` and `next`. */
     stepKeys?: ItemStepKeys;
+    /** No "2 / 4": the header says where it is already (a review's stack squares, code review CR170). */
+    positionHidden?: boolean;
   }>(),
   { stepKeys: () => ({ previous: keyOf(previous), next: keyOf(next) }) },
 );
@@ -67,9 +69,11 @@ function withVisibleKey(label: string, key: string) {
     >
       <Kbd :keys="stepKeys.next" />
     </IconButton>
-    <span :class="css.itemWalkStepper_position">{{
-      t(l.position, { index: position.index, count: position.count })
-    }}</span>
+    <span
+      v-if="!positionHidden"
+      :class="css.itemWalkStepper_position"
+      >{{ t(l.position, { index: position.index, count: position.count }) }}</span
+    >
   </div>
   <span
     :class="css.itemWalkStepper_divider"
