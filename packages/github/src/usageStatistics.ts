@@ -24,6 +24,15 @@ export const USAGE_STATISTICS_OFF_VALUE = 'off';
 export const USAGE_STATISTICS_FIELD = 'telemetry';
 
 /**
+ * The field the phone app adds, as {@link MOBILE_USAGE_CLIENT}, to the body of an OAuth request, so the Worker counts
+ * it as the phone's: its webview calls from the same origin as the macOS desktop app's (`tauri://localhost`).
+ */
+export const USAGE_CLIENT_FIELD = 'client';
+
+/** The one value of {@link USAGE_CLIENT_FIELD} the Worker accepts. */
+export const MOBILE_USAGE_CLIENT = 'mobile';
+
+/**
  * The public Cloudflare Web Analytics site token of githq.dev. It is public (it ships in every page), not a secret.
  */
 export const CLOUDFLARE_WEB_ANALYTICS_TOKEN = '19145241c47d474eb24fb8e4f2169d17';

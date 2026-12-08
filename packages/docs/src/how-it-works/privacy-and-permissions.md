@@ -135,14 +135,14 @@ and Cloudflare keeps the counts for three months.
 
 |Event|When|What it holds|
 |-|-|-|
-|`token_created`|You sign in on githq.dev, in the desktop app or in the iPhone app.|The event, and whether it came from the web or an app.|
-|`token_refreshed`|githq renews your token, which GitHub makes expire after 8 hours, on githq.dev, in the desktop app or in the iPhone app.|The event, and whether it came from the web or an app.|
-|`token_revoked`|You sign out, and githq asks GitHub to revoke your token.|The event, and whether it came from the web or an app.|
+|`token_created`|You sign in on githq.dev, in the desktop app or in the iPhone app.|The event, and whether it came from the web, the desktop app or the iPhone app.|
+|`token_refreshed`|githq renews your token, which GitHub makes expire after 8 hours, on githq.dev, in the desktop app or in the iPhone app.|The event, and whether it came from the web, the desktop app or the iPhone app.|
+|`token_revoked`|You sign out, and githq asks GitHub to revoke your token.|The event, and whether it came from the web, the desktop app or the iPhone app.|
 |`installer_download`|Someone downloads the desktop app from githq.dev.|The event, and which installer, such as `macos-silicon` or `windows`.|
 
 A count holds nothing about who made it: no IP address, browser, device or country. Two sign-ins by you and one each by
-two other people look the same. The counts don't tell the desktop app from the iPhone app: both count as an app.
-Signing in to either app through your organisation's own app goes straight to GitHub, so it is never counted.
+two other people look the same. Signing in to either app through your organisation's own app goes straight to GitHub,
+so it is never counted.
 
 On githq.dev's landing page and on these docs, githq also loads
 [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/), which counts page visits without cookies
