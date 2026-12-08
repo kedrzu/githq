@@ -405,7 +405,7 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
   padding: 0 $spacing-16 $spacing-16;
 
   .changelogView_count {
-    font-size: 13.5px;
+    font-size: $font-size-row-title;
     line-height: 1.45;
   }
 
@@ -460,7 +460,7 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
   gap: $spacing-8;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 0 6px;
+  padding: $spacing-22 0 $spacing-6;
 }
 
 .changelogView_phoneTitle {
@@ -472,7 +472,7 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
 // A change's `#N · by @login`, under its title.
 .changelogView_phoneMeta {
   display: block;
-  margin-top: 2px;
+  margin-top: $spacing-2;
   font-size: $font-size-sm;
   color: $color-fg-dim;
 }

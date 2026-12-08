@@ -258,6 +258,8 @@ $spacing-12: 12px;
 $spacing-14: 14px;
 $spacing-16: 16px;
 $spacing-20: 20px;
+// Above the changelog's heading on a phone's Settings · Updates (IP10, IP11).
+$spacing-22: 22px;
 $spacing-24: 24px;
 // Between a phone screen's heading and its form (the token sign-in, IP7).
 $spacing-28: 28px;
@@ -313,6 +315,8 @@ $font-size-phone-input: 16px;
 $font-size-phone-title: 18px;
 // A phone screen's heading over its form: the token sign-in's (IP7).
 $font-size-phone-heading: 26px;
+// The version running, atop a phone's Settings · Updates (IP10, IP11).
+$font-size-phone-version: 22px;
 // The device sign-in's code on a phone: its eight characters and their spacing across a phone's column.
 $font-size-phone-device-code: 38px;
 // The bar along a phone screen's top: the places button or back, the title, the screen's actions (mobile D14).

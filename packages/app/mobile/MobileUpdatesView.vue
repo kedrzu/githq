@@ -39,12 +39,12 @@ const t = useTranslate();
   display: flex;
   flex-direction: column;
   gap: $spacing-6;
-  padding: 20px $spacing-16 $spacing-8;
+  padding: $spacing-20 $spacing-16 $spacing-8;
 }
 
 .mobileUpdatesView_title {
   font-family: $font-family-mono;
-  font-size: 22px;
+  font-size: $font-size-phone-version;
   font-weight: $font-weight-medium;
   color: $color-fg;
   overflow-wrap: anywhere;
