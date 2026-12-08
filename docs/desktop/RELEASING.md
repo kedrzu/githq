@@ -79,8 +79,9 @@ Every Stable release goes to the App Store and is released by Apple as soon as i
 1. **On the release run:** the `ios` job (`.github/workflows/ios-build.yml`) builds the iPhone app at the tagged commit and
    uploads it to App Store Connect as version `0.7.0`, build `<commit count>.1`. The `.1`: when the release is a new
    minor, the Development build of the same commit is already there as `0.7.0 (<commit count>)`, and App Store Connect
-   takes no build number twice for a version. If `ios` fails, re-run failed jobs once; the desktop draft doesn't wait
-   for it either way.
+   takes no build number twice for a version. If `ios` fails, re-run failed jobs once; if it fails again, stop and
+   don't publish: a published release whose build never reached App Store Connect leaves the phone without that
+   version, which D5 accepts only for an Apple rejection.
 2. **On publish:** `.github/workflows/ios-submit.yml` runs for a published release with a `v*` tag that is not a
    prerelease (never for `development`). Its script, `packages/app/scripts/appStoreSubmit.ts`, waits up to an hour for
    App Store Connect to finish processing the build, makes the App Store version `0.7.0` (or renames the one not yet

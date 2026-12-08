@@ -29,9 +29,9 @@ Read the failure first: `gh run view <run> --log-failed`. The ways past a failed
 - **A build failed:** `gh run rerun <run> --failed`.
 - **`updater-json` says `latest.json` lacks a platform:** re-run that platform's build alone, one at a time, waiting for each: `gh run rerun --job <job id>`. Re-running failed jobs would repeat only the check.
 - **Nothing user-visible since the last stable tag:** the run says so and makes no tag. Tell the owner what you found; there is nothing to release.
-- **Only `ios` failed** (the iPhone build and its upload to App Store Connect): re-run failed jobs once. If it fails again, the desktop doesn't wait for it: publish, and report that the iPhone app misses this version (publishing still starts `ios-submit`, which then fails finding no build).
+- **Only `ios` failed** (the iPhone build and its upload to App Store Connect): re-run failed jobs once. If it fails again, don't publish: stop and ask (below). Published, the release would leave the phone without this version, which the mobile design accepts only when Apple rejects it (`docs/design/mobile-app/DECISIONS.md` → D5).
 
-Never publish with a red run, save for `ios` as above.
+Never publish with a red run.
 
 ## 3. Check the draft
 
@@ -80,7 +80,7 @@ Tell the owner it is out: the version, the sentences, the link, whether the iPho
 
 Leave the draft unpublished and bring the owner the finding and your recommendation when:
 
-- The run is still red after two rounds of step 2, or the failure needs a code change.
+- The run is still red after two rounds of step 2, or `ios` after one re-run, or the failure needs a code change. Say what failed: the job and its `::error::` line.
 - A check in step 3 fails and a re-run doesn't fix it.
 - What would be published is wrong in a way only the owner can weigh: a version that doesn't fit what went in, or a change in the list that looks like it must not reach users yet.
 - A secret, an account or a certificate needs action, such as an expired Apple certificate, or App Store Connect refusing the submission for something in the listing (`RELEASING.md` → "The iPhone app's App Store listing").
