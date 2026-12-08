@@ -115,6 +115,7 @@ interface PullState {
     number: number;
     state: 'OPEN' | 'CLOSED' | 'MERGED';
     reviewCount: number;
+    assigneeCount: number;
     headOid: string;
 }
 
@@ -133,6 +134,8 @@ interface Viewer {
 interface Project {
     id: string;
     url: string;
+    public: boolean;
+    shortDescription: string | null;
     fields: Map<string, ProjectField>;
     views: Map<string, string>;
 }
@@ -757,22 +760,20 @@ async function setUpIssue({ issue, repo, numbers }: SetUpIssueParams) {
         repo.issues.set(issue.title, state);
     }
 
-    if (state.commentCount === 0) {
-        for (const body of issue.comments ?? []) {
-            await graphql({
-                query: `
-                    mutation ($input: AddCommentInput!) {
-                        addComment(input: $input) {
-                            clientMutationId
-                        }
+    // Comments are added in order, so the ones already on GitHub are the first `commentCount` of the list.
+    for (const body of (issue.comments ?? []).slice(state.commentCount)) {
+        await graphql({
+            query: `
+                mutation ($input: AddCommentInput!) {
+                    addComment(input: $input) {
+                        clientMutationId
                     }
-                `,
-                variables: {
-                    input: { subjectId: state.id, body },
-                },
-            });
-        }
-        state.commentCount = issue.comments?.length ?? 0;
+                }
+            `,
+            variables: {
+                input: { subjectId: state.id, body },
+            },
+        });
     }
 
     if (issue.status === 'Done' && state.state === 'OPEN' && !isClosedByPull(issue.key)) {
@@ -851,8 +852,10 @@ async function setUpPull({ pull, repoName, repo, numbers }: SetUpPullParams) {
                 },
             },
         });
-        state = { ...created.createPullRequest.pullRequest, state: 'OPEN', reviewCount: 0, headOid };
+        state = { ...created.createPullRequest.pullRequest, state: 'OPEN', reviewCount: 0, assigneeCount: 0, headOid };
         repo.pulls.set(pull.branch, state);
+    }
+    if (state.assigneeCount === 0) {
         await graphql({
             query: `
                 mutation ($input: AddAssigneesToAssignableInput!) {
@@ -945,6 +948,8 @@ async function setUpProject(repositoryIds: string[], projectEntries: ProjectEntr
         });
         project = await readProject();
         assert(project);
+    }
+    if (!project.public || !project.shortDescription) {
         await graphql({
             query: `
                 mutation ($input: UpdateProjectV2Input!) {
@@ -1146,9 +1151,10 @@ async function readRepo(name: string): Promise<RepoState | null> {
             milestones: { nodes: { id: string; title: string }[] };
             issues: { nodes: (IssueState & { title: string; comments: { totalCount: number } })[] };
             pullRequests: {
-                nodes: (Omit<PullState, 'reviewCount'> & {
+                nodes: (Omit<PullState, 'reviewCount' | 'assigneeCount'> & {
                     headRefName: string;
                     reviews: { totalCount: number };
+                    assignees: { totalCount: number };
                 })[];
             };
         } | null;
@@ -1197,6 +1203,9 @@ async function readRepo(name: string): Promise<RepoState | null> {
                             reviews {
                                 totalCount
                             }
+                            assignees {
+                                totalCount
+                            }
                         }
                     }
                 }
@@ -1230,6 +1239,7 @@ async function readRepo(name: string): Promise<RepoState | null> {
                     state: pull.state,
                     headOid: pull.headOid,
                     reviewCount: pull.reviews.totalCount,
+                    assigneeCount: pull.assignees.totalCount,
                 },
             ]),
         ),
@@ -1340,6 +1350,8 @@ async function readProject(): Promise<Project | null> {
                     id: string;
                     title: string;
                     url: string;
+                    public: boolean;
+                    shortDescription: string | null;
                     fields: { nodes: Field[] };
                     views: { nodes: { id: string; name: string }[] };
                 }[];
@@ -1355,6 +1367,8 @@ async function readProject(): Promise<Project | null> {
                         id
                         title
                         url
+                        public
+                        shortDescription
                         fields(first: 50) {
                             nodes {
                                 ... on ProjectV2FieldCommon {
@@ -1413,6 +1427,8 @@ async function readProject(): Promise<Project | null> {
     return {
         id: node.id,
         url: node.url,
+        public: node.public,
+        shortDescription: node.shortDescription,
         fields,
         views: new Map(node.views.nodes.map(view => [view.name, view.id])),
     };
