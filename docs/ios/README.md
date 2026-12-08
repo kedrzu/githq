@@ -108,3 +108,11 @@ Once, in [App Store Connect](https://appstoreconnect.apple.com) → Apps → git
 
 TestFlight then offers each new build, and installs it by itself if automatic updates are on in its settings. Internal
 testing needs no review by Apple.
+
+## Releases to the App Store
+
+Every Stable release of the desktop app is also an App Store release of the iPhone app, released by Apple once it
+approves it (mobile D5): the Release action uploads the build (`release.yml` calls `ios-build.yml` with the `stable`
+stream, build `<commit count>.1`), and publishing the release submits it to App Review (`ios-submit.yml`,
+`packages/app/scripts/appStoreSubmit.ts`). A version Apple rejects is skipped; its fix ships with the next release.
+What happens when, what to do when it fails and the one-time App Store listing: `docs/desktop/RELEASING.md`.

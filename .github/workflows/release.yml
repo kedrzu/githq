@@ -9,7 +9,11 @@
 # landing page's download links, `githq.dev/download/<build>`, which the Worker redirects to the latest release's
 # installer by its versioned name (`packages/worker/src/download.ts`). Builds from main are `development.yml`.
 #
-# Secrets: `desktop-build.yml`.
+# A release also builds the iPhone app and uploads it to App Store Connect (`ios-build.yml`, mobile D5), beside the
+# desktop's builds and needed by nothing of theirs, so its failure leaves the draft complete (the run shows red).
+# Publishing the draft submits it to App Review (`ios-submit.yml`).
+#
+# Secrets: `desktop-build.yml`, `ios-build.yml`.
 name: Release
 
 on:
@@ -42,6 +46,7 @@ jobs:
       tag: ${{ steps.plan.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
       release-id: ${{ steps.release.outputs.id }}
+      build-number: ${{ steps.version.outputs.build-number }}
     steps:
       # A release is cut from main only. And never re-run as a whole: a second attempt would compute a new version
       # for a commit the first already released.
@@ -73,10 +78,15 @@ jobs:
           MODE: ${{ inputs.mode }}
           GH_TOKEN: ${{ github.token }}
 
+      # The iPhone build's number is the commit count, as a Development build's, with `.1`: the Development build of
+      # this very commit already went to App Store Connect as `<version> (<count>)` when the version is a new minor, and
+      # App Store Connect takes no build number twice for a version. `ios-submit.yml` looks the build up by the same.
       - name: Name the version
         id: version
         if: steps.plan.outputs.tag != ''
-        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "build-number=$(git rev-list --count HEAD).1" >> "$GITHUB_OUTPUT"
         env:
           TAG: ${{ steps.plan.outputs.tag }}
 
@@ -119,6 +129,19 @@ jobs:
           {"runner": "windows-latest", "target": "x86_64-pc-windows-msvc", "args": "--bundles nsis"},
           {"runner": "ubuntu-22.04", "target": "x86_64-unknown-linux-gnu", "args": "--bundles deb,appimage"}
         ]
+
+  # Needed by no other job: a failed iPhone build leaves the desktop's draft as it is. "Re-run failed jobs" repeats it.
+  ios:
+    needs: prepare
+    if: needs.prepare.outputs.tag != ''
+    uses: ./.github/workflows/ios-build.yml
+    secrets:
+      APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+    with:
+      ref: ${{ github.sha }}
+      app-version: ${{ needs.prepare.outputs.version }}
+      build-number: ${{ needs.prepare.outputs.build-number }}
+      stream: stable
 
   # An app on a platform missing from `latest.json` would never update, so the release fails instead.
   updater-json:

@@ -34,6 +34,9 @@ const UPDATER_BUNDLES = [
 ];
 const SIGNATURE_SUFFIX = '.sig';
 
+/** How the notes' last paragraph, about the desktop installers, begins: the App Store's "What's New" leaves it out. */
+export const INSTALLERS_NOTE = 'Installers for macOS, Windows and Linux.';
+
 export type ReleaseMode = 'preview' | 'stable';
 
 export type TitleCheck = { valid: true } | { valid: false; reason: string };
@@ -253,7 +256,7 @@ export function renderNotes({ commits, policyUrl }: RenderNotesParams): string {
         return `## ${GROUP_TITLES[kind]}\n\n${lines.join('\n')}`;
     });
     sections.push(
-        `Installers for macOS, Windows and Linux. How builds are signed, and what the app talks to: [Code signing policy](${policyUrl}).`,
+        `${INSTALLERS_NOTE} How builds are signed, and what the app talks to: [Code signing policy](${policyUrl}).`,
     );
     return `${sections.join('\n\n')}\n`;
 }

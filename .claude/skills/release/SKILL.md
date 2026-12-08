@@ -29,8 +29,9 @@ Read the failure first: `gh run view <run> --log-failed`. The ways past a failed
 - **A build failed:** `gh run rerun <run> --failed`.
 - **`updater-json` says `latest.json` lacks a platform:** re-run that platform's build alone, one at a time, waiting for each: `gh run rerun --job <job id>`. Re-running failed jobs would repeat only the check.
 - **Nothing user-visible since the last stable tag:** the run says so and makes no tag. Tell the owner what you found; there is nothing to release.
+- **Only `ios` failed** (the iPhone build and its upload to App Store Connect): re-run failed jobs once. If it fails again, the desktop doesn't wait for it: publish, and report that the iPhone app misses this version (publishing still starts `ios-submit`, which then fails finding no build).
 
-Never publish with a red run.
+Never publish with a red run, save for `ios` as above.
 
 ## 3. Check the draft
 
@@ -62,9 +63,18 @@ curl -sL https://github.com/kedrzu/githq/releases/latest/download/latest.json | 
 curl -sI https://githq.dev/download/windows | grep -i '^location'   # the new version's installer, within 5 minutes
 ```
 
+Publishing starts the iOS submit action, which waits for App Store Connect to process the build (up to an hour), then submits it to App Review. Watch it in the background:
+
+```bash
+gh run list --workflow ios-submit.yml --limit 1 --json databaseId,url,displayTitle
+gh run watch <run> --exit-status --interval 60
+```
+
+Green means the version is with Apple, released on approval; its summary says so, or that the version was already submitted. Red: `gh run view <run> --log-failed`, whose `::error::` line names the request and Apple's reason. What each failure means and what to do: `RELEASING.md` → "The iPhone app on a Stable release". A re-run is safe. Don't wait for Apple's review itself; it takes a day or two.
+
 ## 6. Report
 
-Tell the owner it is out: the version, the sentences, the link, and anything that went wrong on the way. A failure that needed a re-run gets a tracked issue if it has none, as in `git-workflow` → Green.
+Tell the owner it is out: the version, the sentences, the link, whether the iPhone app is with App Review, and anything that went wrong on the way. A failure that needed a re-run gets a tracked issue if it has none, as in `git-workflow` → Green.
 
 ## Stop and ask
 
@@ -73,5 +83,6 @@ Leave the draft unpublished and bring the owner the finding and your recommendat
 - The run is still red after two rounds of step 2, or the failure needs a code change.
 - A check in step 3 fails and a re-run doesn't fix it.
 - What would be published is wrong in a way only the owner can weigh: a version that doesn't fit what went in, or a change in the list that looks like it must not reach users yet.
-- A secret, an account or a certificate needs action, such as an expired Apple certificate.
+- A secret, an account or a certificate needs action, such as an expired Apple certificate, or App Store Connect refusing the submission for something in the listing (`RELEASING.md` → "The iPhone app's App Store listing").
+- `ios-submit` says an earlier version is still with Apple: nothing to do now; tell the owner to re-run it once that one is out.
 - Going on would mean deleting a tag or a release. Starting over is theirs to call.

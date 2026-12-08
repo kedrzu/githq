@@ -1,10 +1,11 @@
 # Builds the iPhone app (packages/desktop, Tauri's iOS target, around the app's `mobile` build) for the App Store and
-# uploads it to App Store Connect, where it lands in TestFlight (mobile D5). Called by `development.yml` for every
-# Development build, and only by it: App Store Connect takes only a build number above every earlier one of a version, so
-# an upload numbered from anywhere but `main`'s history could refuse `main`'s next one.
+# uploads it to App Store Connect (mobile D5). Called by `development.yml` for every Development build, which lands in
+# TestFlight, and by `release.yml` for every Stable release, which `ios-submit.yml` sends to App Review once the release is
+# published. Only these two, both on `main`: App Store Connect takes only a build number above every earlier one of a
+# version, so an upload numbered from anywhere but `main`'s history could refuse `main`'s next one.
 #
 # The version is the desktop's split in two, as iOS takes only three numbers: `0.3.0-dev.214` is version `0.3.0`, build
-# `214` (the commit count).
+# `214` (the commit count). A Stable release's is `0.3.0`, build `<commit count>.1` (`release.yml` says why).
 #
 # As in `desktop-build.yml`, the SPA is built in a job without the secret (`spa`, which runs whether or not the secret is
 # set, so the `mobile` build and its check run on every Development build), and the job holding the secret (`bundle`)
@@ -28,7 +29,7 @@ on:
         type: string
         required: true
       build-number:
-        description: The build number, the commit count (`214`)
+        description: The build number, the commit count (`214`, or `214.1` for a Stable release)
         type: string
         required: true
       stream:
@@ -190,10 +191,11 @@ jobs:
             exit 1
           fi
           xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
-          echo "Uploaded githq $APP_VERSION ($BUILD_NUMBER). It shows in TestFlight once App Store Connect has processed it." >> "$GITHUB_STEP_SUMMARY"
+          echo "Uploaded githq $APP_VERSION ($BUILD_NUMBER) to App Store Connect ($STREAM stream). It is usable once App Store Connect has processed it." >> "$GITHUB_STEP_SUMMARY"
         env:
           APP_VERSION: ${{ inputs.app-version }}
           BUILD_NUMBER: ${{ inputs.build-number }}
+          STREAM: ${{ inputs.stream }}
 
       - name: Remove the App Store Connect key
         if: always() && steps.key.outputs.present == 'true'
