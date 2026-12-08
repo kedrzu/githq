@@ -70,8 +70,9 @@ export const APPLE_PROVISIONING_PROFILE = defineSecret('APPLE_PROVISIONING_PROFI
 });
 
 /**
- * Read by the iOS workflow only (`.github/workflows/ios-build.yml`): it signs the iPhone app and uploads it to TestFlight.
- * Its Key ID and Issuer ID are not secret and sit in the workflow.
+ * Read by the iOS workflows only: `.github/workflows/ios-build.yml` signs the iPhone app and uploads it to App Store
+ * Connect (TestFlight for Development, the App Store for Stable), and `ios-submit.yml` sends a Stable build to App Review.
+ * Its Key ID and Issuer ID are not secret and sit in the workflows.
  */
 export const APPLE_API_KEY_P8 = defineSecret('APPLE_API_KEY_P8', {
     description: 'The App Store Connect API key (Admin), the .p8 file, base64',
