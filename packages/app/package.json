@@ -25,7 +25,7 @@
         "playwright:install": "playwright install chromium",
         "icons": "bun scripts/generateIcons.ts",
         "lighthouse": "bun scripts/lighthouse.ts",
-        "app-review-demo": "GITHQ_ENV=prod bun scripts/appReviewDemo.ts"
+        "app-review-demo": "GITHQ_ENV=review bun scripts/appReviewDemo.ts"
     },
     "dependencies": {
         "@floating-ui/vue": "1.1.11",

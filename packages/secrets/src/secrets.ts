@@ -1,6 +1,6 @@
 /**
  * Every secret githq uses. Code resolves them through the container (a script after `loadSecretsConfig`, the Worker
- * from its bindings), never from `process.env`. `GITHQ_ENV` (`githqEnv.ts`: `dev` by default, `prod`, `stats`) picks
+ * from its bindings), never from `process.env`. `GITHQ_ENV` (`githqEnv.ts`: `dev` by default, `prod`, `stats`, `review`) picks
  * the store's prefix (`GithqSecretStore`) and which secrets apply. Nothing but declarations lives here, so the Worker
  * bundle that imports this module pulls no store code. How to use them: the `secrets` skill.
  */
@@ -82,11 +82,12 @@ export const APPLE_API_KEY_P8 = defineSecret('APPLE_API_KEY_P8', {
 /**
  * The token of the GitHub account Apple's reviewers sign in with (mobile D6): no expiry, `repo`, `project` and `read:org`.
  * It goes into the review notes in App Store Connect; kept here so the demo account's data can be set up again and the
- * token replaced before it stops working.
+ * token replaced before it stops working. Its own environment, `review`, as `stats` has: in `prod` it would stop
+ * `secrets run` until stored and sit in every release build's environment.
  */
 export const APP_REVIEW_GITHUB_TOKEN = defineSecret('APP_REVIEW_GITHUB_TOKEN', {
     description: "The App Review demo account's GitHub token (classic, no expiry)",
-    enabled: inProd,
+    enabled: env => githqEnv(env) === 'review',
 });
 
 /**

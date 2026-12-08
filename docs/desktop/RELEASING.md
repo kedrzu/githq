@@ -315,7 +315,8 @@ carries over from version to version.
   collection answers, which follow that page: the token and the cache stay on the phone, and the app talks to GitHub.
 - **App Review Information:** a contact, and the reviewer's sign-in (mobile [D6](../design/mobile-app/DECISIONS.md#d6)):
   GitHub's own sign-in page would stop a reviewer, so the notes tell them to tap "Sign in with a token" under the main
-  sign-in and give the demo account's token, `APP_REVIEW_GITHUB_TOKEN` in the secret store. Copy it there by hand and
+  sign-in and give the demo account's token, `APP_REVIEW_GITHUB_TOKEN` in the secret store under `GITHQ_ENV=review`
+  (`GITHQ_ENV=review bun secrets run -- printenv APP_REVIEW_GITHUB_TOKEN` prints it). Copy it there by hand and
   replace it whenever it is rotated: a token that no longer works gets the version rejected.
   The account's repositories, issues, pull requests and project are made by `bun --cwd packages/app app-review-demo`
   (`packages/app/scripts/appReviewDemo.ts`), which creates only what is missing.
