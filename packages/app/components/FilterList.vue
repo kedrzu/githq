@@ -507,7 +507,7 @@ function onListKeydown(event: KeyboardEvent) {
     <slot name="afterList" />
     <footer
       v-if="hints"
-      :class="[css.filterList_footer, $slots.footerEnd && css.filterList_footer_withEnd]"
+      :class="css.filterList_footer"
       aria-hidden="true"
     >
       <span :class="css.filterList_hint"><Kbd keys="ArrowUp ArrowDown" />{{ t(l.move) }}</span>
@@ -606,7 +606,8 @@ $scrollbar-reserve: 8px;
 .filterList_footer {
   display: flex;
   flex: none;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: $spacing-4 14px;
   align-items: center;
   padding: $spacing-8 14px;
   font-size: $font-size-xs;
@@ -619,22 +620,14 @@ $scrollbar-reserve: 8px;
   display: inline-flex;
   gap: $spacing-6;
   align-items: center;
+  white-space: nowrap;
 }
 
 .filterList_spacer {
   flex: 1;
 }
 
-// A note at the end that doesn't fit beside the hints takes a line of its own, at the end, rather than breaking them.
-.filterList_footer_withEnd {
-  flex-wrap: wrap;
-  row-gap: $spacing-4;
-
-  .filterList_hint {
-    white-space: nowrap;
-  }
-}
-
+// Hints that don't fit on one line wrap whole onto the next, never breaking inside; so does a note at the end.
 .filterList_footerEnd {
   margin-inline-start: auto;
   white-space: nowrap;
