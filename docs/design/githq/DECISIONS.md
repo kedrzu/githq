@@ -1193,7 +1193,7 @@ Amends [D36](#d36)'s drill-in.
   closes the menu. All's rows for a tab ("Go to file ⌘P", "Go to a pull request of the stack ⌘J") switch to it, with
   no chevron.
 - **Look.** Each tab is an icon (All `search`, Files `file`, Stack `layers`), its title and its key chip; the selected
-  one in `$fg` over a 2 px `$accent` bar lying on the row's bottom line. The footer adds "Tab Switch tab". On a phone
+  one in `$fg` over a 2 px `$accent` bar lying on the row's bottom line. The row ends, right-aligned, with the quiet hint "Tab Switch tab", not the footer. On a phone
   the bar sits just above the field, a finger's height, with no key chips and no Tab hint.
 
 **Why.** A review's files and its stack were a nested level and one command per pull request: reached by a key, but

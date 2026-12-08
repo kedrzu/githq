@@ -68706,25 +68706,6 @@
                           }
                         },
                         {
-                          "id": "N6h4LE",
-                          "type": "ref",
-                          "ref": "xfbOl",
-                          "name": "Hint Switch tab",
-                          "enabled": false,
-                          "descendants": {
-                            "m5wIG9": {
-                              "name": "Kbd Tab"
-                            },
-                            "m5wIG9/luKkY": {
-                              "content": "Tab"
-                            },
-                            "IOvfA": {
-                              "name": "Switch tab",
-                              "content": "Switch tab"
-                            }
-                          }
-                        },
-                        {
                           "id": "r1YfB",
                           "type": "ref",
                           "ref": "xfbOl",
@@ -68968,6 +68949,32 @@
                           "content": "J"
                         }
                       }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VfqD4",
+                      "name": "spacer",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "id": "cq0ii",
+                      "type": "ref",
+                      "ref": "xfbOl",
+                      "name": "Hint Switch tab",
+                      "enabled": false,
+                      "descendants": {
+                        "m5wIG9": {
+                          "name": "Kbd Tab"
+                        },
+                        "m5wIG9/luKkY": {
+                          "content": "Tab"
+                        },
+                        "IOvfA": {
+                          "name": "Switch tab",
+                          "content": "Switch tab"
+                        }
+                      }
                     }
                   ]
                 },
@@ -68985,6 +68992,9 @@
                       "enabled": true
                     },
                     "PKaKY/LGeHv": {
+                      "enabled": true
+                    },
+                    "cq0ii": {
                       "enabled": true
                     }
                   }
@@ -338918,7 +338928,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "⌘J on #41, full screen (SP35's page; the same in the panel): the menu opens on its Stack tab, the tabs All · Stack, no Files outside a review. The rows are the two-line stack rows of CR168: the open #41 has the check, #36 is selected; ↵ opens it in the same arrangement. The footer: Move, Open, Tab Switch tab, Esc Close.",
+                      "content": "⌘J on #41, full screen (SP35's page; the same in the panel): the menu opens on its Stack tab, the tabs All · Stack, no Files outside a review. The rows are the two-line stack rows of CR168: the open #41 has the check, #36 is selected; ↵ opens it in the same arrangement. The footer: Move, Open, Esc Close; Tab Switch tab sits at the end of the tab row.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -339496,9 +339506,6 @@
                             },
                             "B5cKg": {
                               "enabled": false
-                            },
-                            "N6h4LE": {
-                              "enabled": true
                             },
                             "r1YfB": {
                               "enabled": true
@@ -481196,7 +481203,7 @@
               "fill": "$fg-2",
               "textGrowth": "fixed-width",
               "width": "fill_container",
-              "content": "The review's header says where you are in two calm lines: the repository and the stack's name (a button that opens the menu on the Stack tab) on the first; the state, the number and the pull request's own part of its title on the second, followed by the stack's place: one bordered control, the layers icon, a small bordered square per pull request, its state in its colour, and ⌘J. When it and the whole title don't both fit, it shows a window of the stack around the current pull request, a chevron at each edge that hides pull requests, $red when one of them has failing checks; the window narrows down to the current one alone, and only then is the title cut (CR172, CR179, CR190–CR194). No \"Review\" label. The left column carries no stack: it starts with Files, and J/K, ⌘J and the header switch between the stack's pull requests. The command menu gets underlined tabs under its input row, contextual to the screen: All · Files · Stack on a review in a stack, All · Stack on an opened pull request in a stack, none elsewhere. ⌘K opens All, ⌘P Files (what Go to file was), ⌘J Stack; Tab and ⇧Tab cycle the tabs, the typed text kept and filtering in the new tab. Each tab has an icon before its label: All search, Files file, Stack layers (CR180). The Stack tab lists the pull requests as two-line found items. The stack is healedcare/healed's \"[DEV-516] Remove patient-linkable identifiers from production Sentry [Drata compliance]\", six pull requests; the diff and the file list under it are CR47's.",
+              "content": "The review's header says where you are in two calm lines: the repository and the stack's name (a button that opens the menu on the Stack tab) on the first; the state, the number and the pull request's own part of its title on the second, followed by the stack's place: one bordered control, the layers icon, a small bordered square per pull request, its state in its colour, and ⌘J. When it and the whole title don't both fit, it shows a window of the stack around the current pull request, a chevron at each edge that hides pull requests, $red when one of them has failing checks; the window narrows down to the current one alone, and only then is the title cut (CR172, CR179, CR190–CR194). No \"Review\" label. The left column carries no stack: it starts with Files, and J/K, ⌘J and the header switch between the stack's pull requests. The command menu gets underlined tabs under its input row, contextual to the screen: All · Files · Stack on a review in a stack, All · Stack on an opened pull request in a stack, none elsewhere. ⌘K opens All, ⌘P Files (what Go to file was), ⌘J Stack; Tab and ⇧Tab cycle the tabs, the typed text kept and filtering in the new tab; the hint Tab Switch tab sits at the right end of the tab row, not in the footer, and a phone shows none. Each tab has an icon before its label: All search, Files file, Stack layers (CR180). The Stack tab lists the pull requests as two-line found items. The stack is healedcare/healed's \"[DEV-516] Remove patient-linkable identifiers from production Sentry [Drata compliance]\", six pull requests; the diff and the file list under it are CR47's.",
               "lineHeight": 1.5,
               "fontFamily": "$font",
               "fontSize": 14,
@@ -495476,7 +495483,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "⌘K on a review of a pull request in a stack: the menu has tabs under its input row, All selected, Files ⌘P and Stack ⌘J beside it. All is the top level as before (CR148): the pull request's actions, then the review's. Go to file ⌘P has no chevron any more: picking it switches to the Files tab. Go to a pull request of the stack ⌘J does the same for Stack. The footer adds Tab Switch tab.",
+                      "content": "⌘K on a review of a pull request in a stack: the menu has tabs under its input row, All selected, Files ⌘P and Stack ⌘J beside it. All is the top level as before (CR148): the pull request's actions, then the review's. Go to file ⌘P has no chevron any more: picking it switches to the Files tab. Go to a pull request of the stack ⌘J does the same for Stack. Tab Switch tab sits quietly at the right end of the tab row, not in the footer.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -497609,9 +497616,6 @@
                             "B5cKg": {
                               "enabled": false
                             },
-                            "N6h4LE": {
-                              "enabled": true
-                            },
                             "r1YfB": {
                               "enabled": false
                             },
@@ -497663,7 +497667,7 @@
                       "fill": "$fg-2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "⌘P opens the menu straight on the Files tab: CR144's rows, the review's files in the file list's order, scattered letters to find one. There is no Go to file crumb any more: the tab says where you are. ← and ⌫ have nothing to step back to, so the footer is Move, Open, Tab Switch tab, Esc Close and the quiet count. Typed text stays when Tab moves to another tab and filters there.",
+                      "content": "⌘P opens the menu straight on the Files tab: CR144's rows, the review's files in the file list's order, scattered letters to find one. There is no Go to file crumb any more: the tab says where you are. ← and ⌫ have nothing to step back to, so the footer is Move, Open, Esc Close and the quiet count; Tab Switch tab is at the end of the tab row. Typed text stays when Tab moves to another tab and filters there.",
                       "lineHeight": 1.45,
                       "fontFamily": "$font",
                       "fontSize": 13,
@@ -499266,9 +499270,6 @@
                             "B5cKg": {
                               "enabled": false
                             },
-                            "N6h4LE": {
-                              "enabled": true
-                            },
                             "r1YfB": {
                               "enabled": true
                             },
@@ -500811,9 +500812,6 @@
                             "B5cKg": {
                               "enabled": false
                             },
-                            "N6h4LE": {
-                              "enabled": true
-                            },
                             "r1YfB": {
                               "enabled": true
                             },
@@ -502249,9 +502247,6 @@
                             },
                             "B5cKg": {
                               "enabled": false
-                            },
-                            "N6h4LE": {
-                              "enabled": true
                             },
                             "r1YfB": {
                               "enabled": true
@@ -503802,9 +503797,6 @@
                             },
                             "B5cKg": {
                               "enabled": false
-                            },
-                            "N6h4LE": {
-                              "enabled": true
                             },
                             "r1YfB": {
                               "enabled": true
@@ -505460,9 +505452,6 @@
                             "B5cKg": {
                               "enabled": false
                             },
-                            "N6h4LE": {
-                              "enabled": true
-                            },
                             "r1YfB": {
                               "enabled": true
                             },
@@ -507004,9 +506993,6 @@
                             },
                             "B5cKg": {
                               "enabled": false
-                            },
-                            "N6h4LE": {
-                              "enabled": true
                             },
                             "r1YfB": {
                               "enabled": true
@@ -533320,6 +533306,9 @@
                           "content": "Stack"
                         }
                       }
+                    },
+                    "cq0ii": {
+                      "enabled": false
                     }
                   }
                 },
