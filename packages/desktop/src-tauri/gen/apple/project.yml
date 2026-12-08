@@ -51,7 +51,8 @@ targets:
         # githq's phone layout is drawn for an iPhone held upright; the iPad is not a target.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        # Only HTTPS and the system's own encryption, which export rules exempt: App Store Connect asks nothing per build.
+        # Standard TLS for HTTPS only, which export rules exempt: the web view's through iOS, the Rust side's requests
+        # (reqwest) through rustls. Nothing proprietary, so App Store Connect asks nothing per build.
         ITSAppUsesNonExemptEncryption: false
         CFBundleShortVersionString: 0.1.0
         CFBundleVersion: '0.1.0'

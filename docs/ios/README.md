@@ -88,8 +88,10 @@ succeeded, so a newer run that cancels the iPhone's build also finds the desktop
 - **Signing:** Xcode's automatic signing with the App Store Connect API key (`APPLE_API_KEY_P8`, the one-time setup in
   `docs/desktop/RELEASING.md`): Apple makes the distribution certificate and profile on the fly. Without the secret the
   workflow skips with a notice.
-- **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist` (and `project.yml`): the app uses
-  only HTTPS and the system's encryption, so App Store Connect asks nothing per build.
+- **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist` (and `project.yml`): its only
+  encryption is standard TLS for HTTPS, which export rules exempt: the web view's through iOS, the Rust side's requests
+  (reqwest: the device flow sign-in, job logs, attachments) through rustls. Nothing proprietary, so App Store Connect
+  asks nothing per build.
 - **Only from `main`:** the workflow has no manual run. App Store Connect takes only a build number above every
   earlier one of a version, so a build numbered from a branch's history could make it refuse `main`'s next one.
 
