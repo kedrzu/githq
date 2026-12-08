@@ -70,15 +70,18 @@ Tauri's mobile targets reuse both; Capacitor would start the native side from no
 
 **The iPhone app follows the desktop's two streams: every Development build also goes to TestFlight, and every
 Stable release is submitted to the App Store and released automatically once Apple approves it. Its version is the
-desktop's version split in two: `0.3.0` as the version, the count of commits on `main` as the build number.**
-(2026-11-15, streams and versions the design agent's proposal, accepted by the owner; release on approval the
-owner's pick)
+desktop's version split in two: `0.3.0` as the version, and as the build number the count of commits on `main` for a
+Development build, `<count>.1` for a Stable one.** (2026-11-15, streams and versions the design agent's proposal,
+accepted by the owner; release on approval the owner's pick; the Stable build number the owner's, 2026-12-08)
 
 **Why.** The desktop already has the streams, the version arithmetic and the owner's word to release
 ([desktop releases](../desktop-releases/README.md)); the phone joins them instead of getting a process of its own,
 so "wydajemy" stays one word for every platform. TestFlight's internal testers are what the Development stream is on
 the desktop: the owner gets every merge on their iPhone. iOS refuses the desktop's `0.3.0-dev.214` as a version, so
-the `-dev.N` part moves into the build number, which every upload needs anyway and which only grows.
+the `-dev.N` part moves into the build number, which every upload needs anyway and which only grows. A Stable release
+is built from a commit whose Development build already went to App Store Connect as `<version> (<count>)` when the
+version is a new minor, and App Store Connect takes a build number only once per version, so the Stable build adds
+`.1`; the Development builds keep the plain count.
 
 > **Checked 2026-11-15:** `CFBundleShortVersionString`: "The required format is three period-separated integers,
 > such as 10.14.1" — [Apple](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleshortversionstring).
@@ -94,11 +97,22 @@ the `-dev.N` part moves into the build number, which every upload needs anyway a
 > [upload builds](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds). No CI recipe in
 > either.
 
-Consequence accepted: when Apple rejects a release, the desktop already has that version and the phone does not;
-the fix ships in the next release.
+> **Checked 2026-12-08:** the Release workflow names the Stable build `$(git rev-list --count HEAD).1`
+> (`.github/workflows/release.yml`, step "Name the version"), and `ios-submit.yml` looks the build up by the same
+> number (`waitForBuild` in `packages/app/scripts/appStoreSubmit.ts`).
+
+Consequences accepted: when Apple rejects a release, the desktop already has that version and the phone does not;
+the fix ships in the next release. A Stable release published while the previous version is still with Apple
+(waiting for or in review) is not submitted by itself: App Store Connect takes no new version until that one is
+released or rejected, and `ios-submit` is re-run once it is (owner, 2026-12-08).
 
 **Rejected.**
 
+- The plain commit count as every build's number, Stable too — App Store Connect refuses the Stable upload when the
+  same commit's Development build already took the number for that version
+  ([history](history/DECISIONS.md#d5)).
+- Withdrawing the version still waiting for review so the new release goes in at once — automatic, but it throws
+  away a review in progress for a release that may be a day newer (owner, 2026-12-08).
 - Holding an approved release for a second word from the owner — control over the moment, but every release becomes
   two steps days apart (owner).
 - A release process of the phone's own, separate from the desktop's — a second version line and a second word to
@@ -211,3 +225,108 @@ follows the desktop's, so both native apps meet the Worker the same way.
 - The token exchange on the native side, keeping the Worker's endpoint closed — the desktop's open-CORS endpoint
   with PKCE already exists, so a second path would be built for nothing
   ([history](history/DECISIONS.md#d3)).
+
+## D9
+
+**The iPhone app forgets the Keychain's token on the first launch after an install. A marker file in the app's data
+folder tells that launch apart, and the marker is written only once the Keychain has deleted the token.** (2026-12-07,
+owner)
+
+**Why.** iOS keeps an app's Keychain items after the app is deleted, but removes its data folder, so without this a
+reinstall would find the previous install's token and sign straight back in. Deleting the app usually means "forget
+me". Writing the marker last means a delete that fails is tried again on the next launch rather than leaving the token
+for good.
+
+> **Checked 2026-12-07:** `forget_after_install` in `packages/desktop/src-tauri/src/credentials.rs` runs on iOS only,
+> before the window asks for the token (`lib.rs`), and looks for the file `installed` in Tauri's `app_data_dir`;
+> `forget_without_marker` writes it only after `Credentials::delete` succeeded, and its tests cover both orders.
+
+**Rejected.**
+
+- Keeping the token across a reinstall, as iOS does by default — one sign-in fewer after a reinstall, but the user
+  who deleted the app to sign out stays signed in (owner).
+- Writing the marker before deleting the token — simpler, but a delete that fails once leaves the token for good.
+
+## D10
+
+**The token sign-in tells GitHub's refusal from GitHub out of reach. Any 4xx answer, or a token with a character
+outside printable ASCII, is a refusal (IP8: "GitHub didn't accept this token"); no network, a timeout or a 5xx is GitHub
+out of reach (IP12: "githq can't reach GitHub"), with the field keeping the token and not marked wrong.** (owner,
+2026-12-07 and 2026-12-08)
+
+**Why.** A token GitHub never judged may well be good, and calling it wrong sends a reviewer hunting for another one.
+A character outside printable ASCII (a pasted line break, a zero-width space, a letter beyond ASCII) makes no token
+GitHub could accept, and the webview refuses to send most of them in a header, which would otherwise read as GitHub
+out of reach; so the app refuses it before asking. The 4xx rule is the sign-in's only: a signed-in session still ends
+on a 401 alone, so a 403 rate limit keeps it.
+
+> **Checked 2026-12-08:** `isRefusedAtSignIn` in `packages/app/auth/AuthStore.ts` treats every `GitHubApiError` with a
+> 4xx status as a refusal; `packages/app/mobile/TokenSignInPage.vue` refuses a token failing `/^[ -~]+$/` and raises
+> `TokenUncheckedError` for the `failed` result; `TokenSignInPage.spec.ts` covers a 403. The two states are drawn as
+> IP8 and IP12 in `githq.pen` ([changelog](../githq/changelog/iphone-app.md)).
+
+**Rejected.**
+
+- Every failure shown as a refusal (IP8 alone) — one state fewer, but a user with no signal is told their good token
+  is wrong.
+- Only a 401 as a refusal, as for a signed-in session — any other 4xx would read as GitHub out of reach, though
+  GitHub did answer.
+
+## D11
+
+**Signing in through an organization's own OAuth App has a phone variant of its page in the phone app (IP13–IP15):
+the same steps as the web's (G20–G31) and the desktop's (S6–S7), with the phone's fields, a copy button for every
+value to type into GitHub's form, and the device code centred with "Copy code and open GitHub" as the main button.**
+(2026-12-07, owner)
+
+**Why.** The desktop's parts have fixed widths (a 180 px key column, one-line step heads) that overflow at 358 px, and
+on a phone GitHub's form is more often filled on another device, so every value needs its own copy button.
+
+> **Checked 2026-12-07:** `packages/app/auth/OrganizationAppPage.vue` picks the phone's layout in the mobile build
+> (`__MOBILE__`); `OrganizationAppCreateStep.vue`, `OrganizationAppClientIdForm.vue` and `DeviceCodePanel.vue` carry
+> the IP13–IP15 variants. The screens and their parts: [changelog](../githq/changelog/iphone-app.md), round 3.
+
+**Rejected.**
+
+- The desktop's page as it is on the phone — no new parts, but its fixed-width columns overflow at 390 px.
+
+## D12
+
+**The App Review demo account of [D6](#d6) is the GitHub account `githq-review`. Its repositories, issues, pull
+requests and project are made by `packages/app/scripts/appReviewDemo.ts`, which creates only what is missing; its token
+is `APP_REVIEW_GITHUB_TOKEN` in the secret store under `GITHQ_ENV=review`.** (2026-12-08: the account's name the
+owner's; the script and the token's environment built with the app, not yet confirmed by the owner)
+
+**Why.** A reviewer who signs in to an empty account sees nothing to judge the app by. A script that only adds what is
+missing can be re-run safely and finishes an interrupted run. The token is a credential for a real account, so it lives in an environment of its own rather than in
+`prod`, where `secrets run` stops until it is stored and every signed build would carry it, as the statistics token
+lives under `stats`.
+
+> **Checked 2026-12-08:** `packages/app/scripts/appReviewDemo.ts` (`bun --cwd packages/app app-review-demo`) finds
+> everything by name or title before creating it; `docs/desktop/RELEASING.md`, "App Review Information", says where the
+> token goes in App Store Connect.
+
+**Rejected.**
+
+- The token under `GITHQ_ENV=prod` with the other secrets — one environment fewer, but every `secrets run` and every
+  signed build would need and carry it.
+
+## D13
+
+**The iPhone app's sign-ins, token renewals and sign-outs are counted as their own client, `mobile`, in the usage
+statistics, beside `web` and `desktop`.** (2026-12-08, owner)
+
+**Why.** The phone is a separate app with its own release path, and a count that lumps it with the desktop cannot say
+whether anyone uses it. Its webview calls the Worker from the macOS desktop app's origin, so the origin cannot tell
+them apart: the mobile build marks the body of each OAuth request with `client: 'mobile'`, and the Worker takes the
+mark only from a native app's origin, so a request from the web is never counted as the phone's.
+
+> **Checked 2026-12-08:** Tauri 2.12.5 serves the app from `tauri://localhost` on every platform but Windows and
+> Android (`protocol::origin` in `tauri/src/protocol/mod.rs`: "On Windows and Android custom protocols are served over
+> `http(s)://{scheme}.localhost`; everywhere else they are served over `{scheme}://localhost`"). The mark:
+> `USAGE_CLIENT_FIELD` in `packages/github/src/usageStatistics.ts`, read by `getUsageClient` in
+> `packages/worker/src/usage.ts`; the stats script prints the client column as it is.
+
+**Rejected.**
+
+- Counting the phone as `desktop`, as both apps first were — no change, but the phone's use is invisible.

@@ -1,5 +1,5 @@
 /**
- * Sets up the data of the App Review demo account, `githq-review` (mobile D6): two small public repositories of a
+ * Sets up the data of the App Review demo account, `githq-review` (mobile D12): two small public repositories of a
  * backyard weather station with labels, milestones, issues and pull requests, and a project tracking them with a
  * Status, a Priority and a Sprint field and a Board view. Apple's reviewers sign in to the iPhone app with this
  * account's token, so the app has something to show them.
