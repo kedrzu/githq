@@ -4,21 +4,17 @@ import { markReleaseAuthorBy } from '@/settings/buildChangelog.js';
 import type { ChangelogDevelopment, ChangelogRelease } from '@/settings/buildChangelog.js';
 import ChangelogView from '@/settings/ChangelogView.vue';
 import type { ChangelogContent } from '@/settings/ChangelogView.vue';
+import { sampleByLine, sampleIssueLink } from '@/testing/sampleReleaseNotes.js';
 import { withGitHubLinks } from '@/testing/withGitHubLinks.js';
 import { withPhoneLayout } from '@/testing/withPhoneLayout.js';
 
 import MobileUpdatesView from './MobileUpdatesView.vue';
 
-const issueLink = (number: number) =>
-    `<a class="issue-link js-issue-link" href="https://github.com/kedrzu/githq/pull/${number}">#${number}</a>`;
-const byLine = (number: number, login: string) =>
-    `${issueLink(number)} by <a class="user-mention notranslate" href="https://github.com/${login}">@${login}</a>`;
-
 const NOTES = `<p>githq is on the iPhone, from the App Store: the phone layout with the whole height of the screen, signed in through iOS's own sheet. Every screen now reaches WCAG 2.2 AA.</p>
 <h2>Features</h2>
-<ul><li>githq for iPhone, on the App Store ${issueLink(420)}</li><li>Reach WCAG 2.2 AA and check it in stories and e2e ${issueLink(132)}</li><li>Show pull request sizes in green and red, the same in every list ${byLine(115, 'octocat')}</li></ul>
+<ul><li>githq for iPhone, on the App Store ${sampleIssueLink(420)}</li><li>Reach WCAG 2.2 AA and check it in stories and e2e ${sampleIssueLink(132)}</li><li>Show pull request sizes in green and red, the same in every list ${sampleByLine(115, 'octocat')}</li></ul>
 <h2>Fixes</h2>
-<ul><li>Close the command menu's level with the key that opened it ${issueLink(414)}</li><li>Say Workflows section where the app still said tab ${issueLink(135)}</li></ul>`;
+<ul><li>Close the command menu's level with the key that opened it ${sampleIssueLink(414)}</li><li>Say Workflows section where the app still said tab ${sampleIssueLink(135)}</li></ul>`;
 
 const RELEASE: ChangelogRelease = {
     kind: 'release',
