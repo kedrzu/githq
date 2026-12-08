@@ -71,7 +71,8 @@ Signing is Xcode's automatic signing with the team `36227N57ZP`; the developer a
 
 Every Development build of the desktop app also builds the iPhone app and uploads it to App Store Connect, where it
 lands in TestFlight (mobile D5): `.github/workflows/development.yml` calls `.github/workflows/ios-build.yml` beside the
-desktop's build. The desktop's Development build is published whether or not the iPhone's succeeds.
+desktop's build. The desktop's Development build is published once the iPhone's has finished, whether or not it
+succeeded, so a newer run that cancels the iPhone's build also finds the desktop unpublished and builds that commit again.
 
 - **The version:** the desktop's split in two, as iOS takes only three numbers: `0.3.0-dev.214` is version `0.3.0`,
   build `214`, the commit count (`release.ts development-plan` outputs both). The workflow passes them to

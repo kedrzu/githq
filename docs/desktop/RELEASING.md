@@ -91,7 +91,8 @@ The version is the last stable version with its minor raised plus the commit cou
 before any stable release. Apps on the stream read `releases/download/development/latest.json`. Windows has no Development builds.
 
 The same run builds the iPhone app and uploads it to TestFlight (`ios-build.yml`, `docs/ios/README.md`): version
-`0.3.0`, build `214` for `0.3.0-dev.214`. Its failure doesn't hold back the desktop's publishing.
+`0.3.0`, build `214` for `0.3.0-dev.214`. Publishing waits for it, so a cancelled iPhone build is never left behind a
+published desktop one, but its failure doesn't hold publishing back.
 
 A failed build leaves the last published one in place, and the next run builds everything since it. A newer build cancels an older one,
 and the draft it left is removed by the next run. A run never publishes a commit older than the published build.

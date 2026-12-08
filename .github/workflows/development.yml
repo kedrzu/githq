@@ -3,7 +3,7 @@
 # tag `development`. Apps on the stream read `releases/download/development/latest.json`. Windows gets no Development builds
 # (D2). A build makes a complete draft and checks it before touching the published release, so an app never reads a
 # half-replaced set of files. The same build of the iPhone app goes to TestFlight (`ios-build.yml`, mobile D5), beside the
-# desktop's and apart from it: its failure never holds back the desktop's publishing, which doesn't wait for it.
+# desktop's: publishing waits for it, but its failure never holds the desktop's back.
 name: Development build
 
 on:
@@ -134,7 +134,6 @@ jobs:
           {"runner": "ubuntu-22.04", "target": "x86_64-unknown-linux-gnu", "args": "--bundles deb,appimage"}
         ]
 
-  # Not among `publish`'s needs: the desktop's Development build is published whatever happens to the iPhone's.
   ios:
     needs: prepare
     if: needs.prepare.outputs.build == 'true'
@@ -147,8 +146,13 @@ jobs:
       build-number: ${{ needs.prepare.outputs.build-number }}
       stream: development
 
+  # Waits for `ios` too, though it publishes whatever happens to it. A newer run cancels this whole run, `ios` included
+  # (a job-level concurrency group can't shield it from that), and then builds only if something but documentation
+  # changed since the published build. Were the desktop published before `ios` finished, a cancelled `ios` followed by a
+  # documentation push would leave that commit out of TestFlight for good; unpublished, the next run builds it again.
   publish:
-    needs: [prepare, build]
+    needs: [prepare, build, ios]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
