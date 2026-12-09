@@ -39,3 +39,8 @@ openThreads:
   en:
     one: 1 open thread
     many: '{count} open threads'
+findMatches:
+  plural: count
+  en:
+    one: 1 match
+    many: '{count} matches'

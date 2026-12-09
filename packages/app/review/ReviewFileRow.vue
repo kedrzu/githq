@@ -150,6 +150,9 @@ function onClick(event: MouseEvent) {
     <span
       v-if="findMatches"
       :class="css.reviewFileRow_count"
+      :title="t(l.findMatches, { count: findMatches })"
+      :aria-label="t(l.findMatches, { count: findMatches })"
+      role="img"
       data-find
     >
       <Search
