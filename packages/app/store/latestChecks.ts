@@ -1,6 +1,12 @@
-import type { PullRequestCheckFieldsFragment } from '@githq/github/generated.gen.js';
+import type { CheckRunIdentityFieldsFragment } from '@githq/github/generated.gen.js';
 
-type CheckRun = Extract<PullRequestCheckFieldsFragment, { __typename: 'CheckRun' }>;
+/** A check run as the rollup gives it, with what tells its runs apart. */
+export interface CheckRunContext extends CheckRunIdentityFieldsFragment {
+    readonly __typename: 'CheckRun';
+}
+
+/** A rollup's context: a check run, or a commit status, which is already one per context. */
+export type CheckContext = CheckRunContext | { readonly __typename: 'StatusContext' };
 
 /**
  * A commit's checks as GitHub shows them: each check run only from the latest suite of its workflow and event (or of its
@@ -11,8 +17,8 @@ type CheckRun = Extract<PullRequestCheckFieldsFragment, { __typename: 'CheckRun'
  * @util
  * @__NO_SIDE_EFFECTS__
  */
-export function latestChecks<T extends PullRequestCheckFieldsFragment>(nodes: readonly (T | null)[]): T[] {
-    const latest = new Map<string, CheckRun>();
+export function latestChecks<T extends CheckContext>(nodes: readonly (T | null)[]): T[] {
+    const latest = new Map<string, CheckRunContext>();
     for (const node of nodes) {
         if (node?.__typename !== 'CheckRun') {
             continue;
@@ -40,7 +46,7 @@ export function latestChecks<T extends PullRequestCheckFieldsFragment>(nodes: re
 }
 
 /** What makes two check runs runs of one check: the same job of the same workflow on the same event, or the same app's. */
-function getCheckRunKey(run: CheckRun): string {
+function getCheckRunKey(run: CheckRunContext): string {
     const suite = run.checkSuite;
     const source = suite.workflowRun
         ? `workflow:${suite.workflowRun.workflow.id}:${suite.workflowRun.event}`

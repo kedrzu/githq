@@ -3371,6 +3371,7 @@ export class GitHubWorld {
             statusCheckRollup: {
                 state: failingChecks > 0 ? 'FAILURE' : 'SUCCESS',
                 contexts: {
+                    nodes: [],
                     checkRunCountsByState: [
                         { state: 'SUCCESS', count: CHECK_COUNT - failingChecks },
                         { state: 'FAILURE', count: failingChecks },

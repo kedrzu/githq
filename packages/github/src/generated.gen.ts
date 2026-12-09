@@ -898,8 +898,8 @@ export type CommitChecksQuery = {
                                     completedAt: string | null;
                                     checkSuite: {
                                         createdAt: string;
+                                        workflowRun: { event: string; workflow: { name: string; id: string } } | null;
                                         app: { slug: string } | null;
-                                        workflowRun: { event: string; workflow: { id: string; name: string } } | null;
                                     };
                                 }
                               | {
@@ -3081,8 +3081,8 @@ export type ItemDetailQuery = {
                                 completedAt: string | null;
                                 checkSuite: {
                                     createdAt: string;
+                                    workflowRun: { event: string; workflow: { name: string; id: string } } | null;
                                     app: { slug: string } | null;
-                                    workflowRun: { event: string; workflow: { id: string; name: string } } | null;
                                 };
                             }
                           | {
@@ -3097,6 +3097,21 @@ export type ItemDetailQuery = {
                       > | null;
                   };
                   contexts: {
+                      nodes: Array<
+                          | {
+                                __typename: 'CheckRun';
+                                name: string;
+                                status: CheckStatusState;
+                                conclusion: CheckConclusionState | null;
+                                checkSuite: {
+                                    createdAt: string;
+                                    app: { slug: string } | null;
+                                    workflowRun: { event: string; workflow: { id: string } } | null;
+                                };
+                            }
+                          | { __typename: 'StatusContext' }
+                          | null
+                      > | null;
                       checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                       statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                   };
@@ -5294,8 +5309,8 @@ export type ItemDetailsQuery = {
                                 completedAt: string | null;
                                 checkSuite: {
                                     createdAt: string;
+                                    workflowRun: { event: string; workflow: { name: string; id: string } } | null;
                                     app: { slug: string } | null;
-                                    workflowRun: { event: string; workflow: { id: string; name: string } } | null;
                                 };
                             }
                           | {
@@ -5310,6 +5325,21 @@ export type ItemDetailsQuery = {
                       > | null;
                   };
                   contexts: {
+                      nodes: Array<
+                          | {
+                                __typename: 'CheckRun';
+                                name: string;
+                                status: CheckStatusState;
+                                conclusion: CheckConclusionState | null;
+                                checkSuite: {
+                                    createdAt: string;
+                                    app: { slug: string } | null;
+                                    workflowRun: { event: string; workflow: { id: string } } | null;
+                                };
+                            }
+                          | { __typename: 'StatusContext' }
+                          | null
+                      > | null;
                       checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                       statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                   };
@@ -5621,6 +5651,21 @@ export type ItemsByIdsQuery = {
               statusCheckRollup: {
                   state: StatusState;
                   contexts: {
+                      nodes: Array<
+                          | {
+                                __typename: 'CheckRun';
+                                name: string;
+                                status: CheckStatusState;
+                                conclusion: CheckConclusionState | null;
+                                checkSuite: {
+                                    createdAt: string;
+                                    app: { slug: string } | null;
+                                    workflowRun: { event: string; workflow: { id: string } } | null;
+                                };
+                            }
+                          | { __typename: 'StatusContext' }
+                          | null
+                      > | null;
                       checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                       statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                   };
@@ -5956,6 +6001,21 @@ export type ProjectFullQuery = {
                                 statusCheckRollup: {
                                     state: StatusState;
                                     contexts: {
+                                        nodes: Array<
+                                            | {
+                                                  __typename: 'CheckRun';
+                                                  name: string;
+                                                  status: CheckStatusState;
+                                                  conclusion: CheckConclusionState | null;
+                                                  checkSuite: {
+                                                      createdAt: string;
+                                                      app: { slug: string } | null;
+                                                      workflowRun: { event: string; workflow: { id: string } } | null;
+                                                  };
+                                              }
+                                            | { __typename: 'StatusContext' }
+                                            | null
+                                        > | null;
                                         checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                                         statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                                     };
@@ -6185,6 +6245,21 @@ export type ProjectItemsQuery = {
                                 statusCheckRollup: {
                                     state: StatusState;
                                     contexts: {
+                                        nodes: Array<
+                                            | {
+                                                  __typename: 'CheckRun';
+                                                  name: string;
+                                                  status: CheckStatusState;
+                                                  conclusion: CheckConclusionState | null;
+                                                  checkSuite: {
+                                                      createdAt: string;
+                                                      app: { slug: string } | null;
+                                                      workflowRun: { event: string; workflow: { id: string } } | null;
+                                                  };
+                                              }
+                                            | { __typename: 'StatusContext' }
+                                            | null
+                                        > | null;
                                         checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                                         statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                                     };
@@ -6430,7 +6505,7 @@ export type PullRequestMergeOptionsQuery = {
                                     workflowRun: {
                                         databaseId: number | null;
                                         event: string;
-                                        workflow: { id: string; name: string };
+                                        workflow: { name: string; id: string };
                                     } | null;
                                 };
                             }
@@ -6447,6 +6522,21 @@ export type PullRequestMergeOptionsQuery = {
                       > | null;
                   };
                   contexts: {
+                      nodes: Array<
+                          | {
+                                __typename: 'CheckRun';
+                                name: string;
+                                status: CheckStatusState;
+                                conclusion: CheckConclusionState | null;
+                                checkSuite: {
+                                    createdAt: string;
+                                    app: { slug: string } | null;
+                                    workflowRun: { event: string; workflow: { id: string } } | null;
+                                };
+                            }
+                          | { __typename: 'StatusContext' }
+                          | null
+                      > | null;
                       checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                       statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                   };
@@ -6669,6 +6759,21 @@ export type PullRequestStacksQuery = {
                           statusCheckRollup: {
                               state: StatusState;
                               contexts: {
+                                  nodes: Array<
+                                      | {
+                                            __typename: 'CheckRun';
+                                            name: string;
+                                            status: CheckStatusState;
+                                            conclusion: CheckConclusionState | null;
+                                            checkSuite: {
+                                                createdAt: string;
+                                                app: { slug: string } | null;
+                                                workflowRun: { event: string; workflow: { id: string } } | null;
+                                            };
+                                        }
+                                      | { __typename: 'StatusContext' }
+                                      | null
+                                  > | null;
                                   checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                                   statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                               };
@@ -6745,6 +6850,21 @@ export type PullRequestStatusesQuery = {
               statusCheckRollup: {
                   state: StatusState;
                   contexts: {
+                      nodes: Array<
+                          | {
+                                __typename: 'CheckRun';
+                                name: string;
+                                status: CheckStatusState;
+                                conclusion: CheckConclusionState | null;
+                                checkSuite: {
+                                    createdAt: string;
+                                    app: { slug: string } | null;
+                                    workflowRun: { event: string; workflow: { id: string } } | null;
+                                };
+                            }
+                          | { __typename: 'StatusContext' }
+                          | null
+                      > | null;
                       checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                       statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                   };
@@ -7161,6 +7281,21 @@ export type RepositoryPullRequestsQuery = {
                 statusCheckRollup: {
                     state: StatusState;
                     contexts: {
+                        nodes: Array<
+                            | {
+                                  __typename: 'CheckRun';
+                                  name: string;
+                                  status: CheckStatusState;
+                                  conclusion: CheckConclusionState | null;
+                                  checkSuite: {
+                                      createdAt: string;
+                                      app: { slug: string } | null;
+                                      workflowRun: { event: string; workflow: { id: string } } | null;
+                                  };
+                              }
+                            | { __typename: 'StatusContext' }
+                            | null
+                        > | null;
                         checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                         statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                     };
@@ -8344,6 +8479,17 @@ type AssignableResultFields_PullRequest_Fragment = {
 export type AssignableResultFieldsFragment =
     | AssignableResultFields_Issue_Fragment
     | AssignableResultFields_PullRequest_Fragment;
+
+export type CheckRunIdentityFieldsFragment = {
+    name: string;
+    status: CheckStatusState;
+    conclusion: CheckConclusionState | null;
+    checkSuite: {
+        createdAt: string;
+        app: { slug: string } | null;
+        workflowRun: { event: string; workflow: { id: string } } | null;
+    };
+};
 
 export type CommentPageFieldsFragment = {
     totalCount: number;
@@ -9929,6 +10075,21 @@ export type ProjectItemPageFieldsFragment = {
                   statusCheckRollup: {
                       state: StatusState;
                       contexts: {
+                          nodes: Array<
+                              | {
+                                    __typename: 'CheckRun';
+                                    name: string;
+                                    status: CheckStatusState;
+                                    conclusion: CheckConclusionState | null;
+                                    checkSuite: {
+                                        createdAt: string;
+                                        app: { slug: string } | null;
+                                        workflowRun: { event: string; workflow: { id: string } } | null;
+                                    };
+                                }
+                              | { __typename: 'StatusContext' }
+                              | null
+                          > | null;
                           checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                           statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                       };
@@ -10118,6 +10279,21 @@ export type ProjectItemRowFieldsFragment = {
               statusCheckRollup: {
                   state: StatusState;
                   contexts: {
+                      nodes: Array<
+                          | {
+                                __typename: 'CheckRun';
+                                name: string;
+                                status: CheckStatusState;
+                                conclusion: CheckConclusionState | null;
+                                checkSuite: {
+                                    createdAt: string;
+                                    app: { slug: string } | null;
+                                    workflowRun: { event: string; workflow: { id: string } } | null;
+                                };
+                            }
+                          | { __typename: 'StatusContext' }
+                          | null
+                      > | null;
                       checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                       statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                   };
@@ -10244,8 +10420,8 @@ type PullRequestCheckFields_CheckRun_Fragment = {
     completedAt: string | null;
     checkSuite: {
         createdAt: string;
+        workflowRun: { event: string; workflow: { name: string; id: string } } | null;
         app: { slug: string } | null;
-        workflowRun: { event: string; workflow: { id: string; name: string } } | null;
     };
 };
 
@@ -11292,8 +11468,8 @@ export type PullRequestDetailFieldsFragment = {
                       completedAt: string | null;
                       checkSuite: {
                           createdAt: string;
+                          workflowRun: { event: string; workflow: { name: string; id: string } } | null;
                           app: { slug: string } | null;
-                          workflowRun: { event: string; workflow: { id: string; name: string } } | null;
                       };
                   }
                 | {
@@ -11308,6 +11484,21 @@ export type PullRequestDetailFieldsFragment = {
             > | null;
         };
         contexts: {
+            nodes: Array<
+                | {
+                      __typename: 'CheckRun';
+                      name: string;
+                      status: CheckStatusState;
+                      conclusion: CheckConclusionState | null;
+                      checkSuite: {
+                          createdAt: string;
+                          app: { slug: string } | null;
+                          workflowRun: { event: string; workflow: { id: string } } | null;
+                      };
+                  }
+                | { __typename: 'StatusContext' }
+                | null
+            > | null;
             checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
             statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
         };
@@ -11543,6 +11734,21 @@ export type PullRequestFieldsFragment = {
     statusCheckRollup: {
         state: StatusState;
         contexts: {
+            nodes: Array<
+                | {
+                      __typename: 'CheckRun';
+                      name: string;
+                      status: CheckStatusState;
+                      conclusion: CheckConclusionState | null;
+                      checkSuite: {
+                          createdAt: string;
+                          app: { slug: string } | null;
+                          workflowRun: { event: string; workflow: { id: string } } | null;
+                      };
+                  }
+                | { __typename: 'StatusContext' }
+                | null
+            > | null;
             checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
             statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
         };
@@ -11609,6 +11815,21 @@ export type PullRequestStatusFieldsFragment = {
     statusCheckRollup: {
         state: StatusState;
         contexts: {
+            nodes: Array<
+                | {
+                      __typename: 'CheckRun';
+                      name: string;
+                      status: CheckStatusState;
+                      conclusion: CheckConclusionState | null;
+                      checkSuite: {
+                          createdAt: string;
+                          app: { slug: string } | null;
+                          workflowRun: { event: string; workflow: { id: string } } | null;
+                      };
+                  }
+                | { __typename: 'StatusContext' }
+                | null
+            > | null;
             checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
             statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
         };
@@ -12546,6 +12767,21 @@ export type AddDraftIssueMutation = {
                       statusCheckRollup: {
                           state: StatusState;
                           contexts: {
+                              nodes: Array<
+                                  | {
+                                        __typename: 'CheckRun';
+                                        name: string;
+                                        status: CheckStatusState;
+                                        conclusion: CheckConclusionState | null;
+                                        checkSuite: {
+                                            createdAt: string;
+                                            app: { slug: string } | null;
+                                            workflowRun: { event: string; workflow: { id: string } } | null;
+                                        };
+                                    }
+                                  | { __typename: 'StatusContext' }
+                                  | null
+                              > | null;
                               checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                               statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                           };
@@ -13021,6 +13257,21 @@ export type DisablePullRequestAutoMergeMutation = {
             statusCheckRollup: {
                 state: StatusState;
                 contexts: {
+                    nodes: Array<
+                        | {
+                              __typename: 'CheckRun';
+                              name: string;
+                              status: CheckStatusState;
+                              conclusion: CheckConclusionState | null;
+                              checkSuite: {
+                                  createdAt: string;
+                                  app: { slug: string } | null;
+                                  workflowRun: { event: string; workflow: { id: string } } | null;
+                              };
+                          }
+                        | { __typename: 'StatusContext' }
+                        | null
+                    > | null;
                     checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                     statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                 };
@@ -13090,6 +13341,21 @@ export type EnablePullRequestAutoMergeMutation = {
             statusCheckRollup: {
                 state: StatusState;
                 contexts: {
+                    nodes: Array<
+                        | {
+                              __typename: 'CheckRun';
+                              name: string;
+                              status: CheckStatusState;
+                              conclusion: CheckConclusionState | null;
+                              checkSuite: {
+                                  createdAt: string;
+                                  app: { slug: string } | null;
+                                  workflowRun: { event: string; workflow: { id: string } } | null;
+                              };
+                          }
+                        | { __typename: 'StatusContext' }
+                        | null
+                    > | null;
                     checkRunCountsByState: Array<{ state: CheckRunState; count: number }> | null;
                     statusContextCountsByState: Array<{ state: StatusState; count: number }> | null;
                 };
@@ -15454,6 +15720,25 @@ fragment ProjectItemFieldValueFields on ProjectV2ItemFieldValue {
     duration
   }
 }`;
+export const CheckRunIdentityFieldsFragmentDoc = `
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+    `;
 export const PullRequestPendingReviewFieldsFragmentDoc = `
     fragment PullRequestPendingReviewFields on PullRequest {
   pendingReviews: reviews(states: [PENDING], first: 1) {
@@ -15518,7 +15803,11 @@ export const PullRequestStatusFieldsFragmentDoc = `
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -15552,7 +15841,24 @@ export const PullRequestStatusFieldsFragmentDoc = `
   }
   ...PullRequestPendingReviewFields
 }
-    fragment PullRequestPendingReviewFields on PullRequest {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment PullRequestPendingReviewFields on PullRequest {
   pendingReviews: reviews(states: [PENDING], first: 1) {
     nodes {
       id
@@ -15613,7 +15919,24 @@ export const PullRequestFieldsFragmentDoc = `
     }
   }
 }
-    fragment ItemProjectItemFields on ProjectV2Item {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment ItemProjectItemFields on ProjectV2Item {
   id
   isArchived
   updatedAt
@@ -15700,7 +16023,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -15771,7 +16098,24 @@ export const ProjectItemRowFieldsFragmentDoc = `
     }
   }
 }
-    fragment DraftIssueFields on DraftIssue {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment DraftIssueFields on DraftIssue {
   __typename
   id
   title
@@ -16038,7 +16382,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -16083,7 +16431,24 @@ export const ProjectItemPageFieldsFragmentDoc = `
     ...ProjectItemRowFields
   }
 }
-    fragment DraftIssueFields on DraftIssue {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment DraftIssueFields on DraftIssue {
   __typename
   id
   title
@@ -16366,7 +16731,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -16457,15 +16826,10 @@ export const PullRequestCheckFieldsFragmentDoc = `
     detailsUrl
     startedAt
     completedAt
+    ...CheckRunIdentityFields
     checkSuite {
-      createdAt
-      app {
-        slug
-      }
       workflowRun {
-        event
         workflow {
-          id
           name
         }
       }
@@ -16480,7 +16844,23 @@ export const PullRequestCheckFieldsFragmentDoc = `
     createdAt
   }
 }
-    `;
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}`;
 export const ReviewPageFieldsFragmentDoc = `
     fragment ReviewPageFields on PullRequestReviewConnection {
   pageInfo {
@@ -16582,7 +16962,24 @@ export const PullRequestDetailFieldsFragmentDoc = `
     }
   }
 }
-    fragment CommentPageFields on IssueCommentConnection {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment CommentPageFields on IssueCommentConnection {
   totalCount
   pageInfo {
     hasPreviousPage
@@ -16754,15 +17151,10 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
     detailsUrl
     startedAt
     completedAt
+    ...CheckRunIdentityFields
     checkSuite {
-      createdAt
-      app {
-        slug
-      }
       workflowRun {
-        event
         workflow {
-          id
           name
         }
       }
@@ -16887,7 +17279,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -17601,7 +17997,24 @@ export const CommitChecksDocument = `
     }
   }
 }
-    fragment PullRequestCheckFields on StatusCheckRollupContext {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
     id
@@ -17612,15 +18025,10 @@ export const CommitChecksDocument = `
     detailsUrl
     startedAt
     completedAt
+    ...CheckRunIdentityFields
     checkSuite {
-      createdAt
-      app {
-        slug
-      }
       workflowRun {
-        event
         workflow {
-          id
           name
         }
       }
@@ -17819,7 +18227,24 @@ export const ItemDetailDocument = `
     }
   }
 }
-    fragment CommentPageFields on IssueCommentConnection {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment CommentPageFields on IssueCommentConnection {
   totalCount
   pageInfo {
     hasPreviousPage
@@ -18115,15 +18540,10 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
     detailsUrl
     startedAt
     completedAt
+    ...CheckRunIdentityFields
     checkSuite {
-      createdAt
-      app {
-        slug
-      }
       workflowRun {
-        event
         workflow {
-          id
           name
         }
       }
@@ -18328,7 +18748,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -18889,7 +19313,24 @@ export const ItemDetailsDocument = `
     }
   }
 }
-    fragment CommentPageFields on IssueCommentConnection {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment CommentPageFields on IssueCommentConnection {
   totalCount
   pageInfo {
     hasPreviousPage
@@ -19185,15 +19626,10 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
     detailsUrl
     startedAt
     completedAt
+    ...CheckRunIdentityFields
     checkSuite {
-      createdAt
-      app {
-        slug
-      }
       workflowRun {
-        event
         workflow {
-          id
           name
         }
       }
@@ -19398,7 +19834,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -19959,7 +20399,24 @@ export const ItemsByIdsDocument = `
     }
   }
 }
-    fragment IssueFields on Issue {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment IssueFields on Issue {
   __typename
   id
   url
@@ -20146,7 +20603,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -20359,7 +20820,24 @@ export const ProjectFullDocument = `
     }
   }
 }
-    fragment DraftIssueFields on DraftIssue {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment DraftIssueFields on DraftIssue {
   __typename
   id
   title
@@ -20725,7 +21203,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -20769,7 +21251,24 @@ export const ProjectItemsDocument = `
     }
   }
 }
-    fragment DraftIssueFields on DraftIssue {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment DraftIssueFields on DraftIssue {
   __typename
   id
   title
@@ -21062,7 +21561,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -21282,7 +21785,24 @@ export const PullRequestMergeOptionsDocument = `
     }
   }
 }
-    fragment PullRequestCheckFields on StatusCheckRollupContext {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment PullRequestCheckFields on StatusCheckRollupContext {
   ... on CheckRun {
     __typename
     id
@@ -21293,15 +21813,10 @@ export const PullRequestMergeOptionsDocument = `
     detailsUrl
     startedAt
     completedAt
+    ...CheckRunIdentityFields
     checkSuite {
-      createdAt
-      app {
-        slug
-      }
       workflowRun {
-        event
         workflow {
-          id
           name
         }
       }
@@ -21377,7 +21892,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -21536,7 +22055,24 @@ export const PullRequestStacksDocument = `
     }
   }
 }
-    fragment ItemProjectItemFields on ProjectV2Item {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment ItemProjectItemFields on ProjectV2Item {
   id
   isArchived
   updatedAt
@@ -21672,7 +22208,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -21714,7 +22254,24 @@ export const PullRequestStatusesDocument = `
     }
   }
 }
-    fragment PullRequestPendingReviewFields on PullRequest {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment PullRequestPendingReviewFields on PullRequest {
   pendingReviews: reviews(states: [PENDING], first: 1) {
     nodes {
       id
@@ -21775,7 +22332,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -22243,7 +22804,24 @@ export const RepositoryPullRequestsDocument = `
     }
   }
 }
-    fragment ItemProjectItemFields on ProjectV2Item {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment ItemProjectItemFields on ProjectV2Item {
   id
   isArchived
   updatedAt
@@ -22379,7 +22957,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -23326,7 +23908,24 @@ export const AddDraftIssueDocument = `
     }
   }
 }
-    fragment DraftIssueFields on DraftIssue {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment DraftIssueFields on DraftIssue {
   __typename
   id
   title
@@ -23609,7 +24208,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -24106,7 +24709,24 @@ export const DisablePullRequestAutoMergeDocument = `
     }
   }
 }
-    fragment PullRequestPendingReviewFields on PullRequest {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment PullRequestPendingReviewFields on PullRequest {
   pendingReviews: reviews(states: [PENDING], first: 1) {
     nodes {
       id
@@ -24167,7 +24787,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count
@@ -24211,7 +24835,24 @@ export const EnablePullRequestAutoMergeDocument = `
     }
   }
 }
-    fragment PullRequestPendingReviewFields on PullRequest {
+    fragment CheckRunIdentityFields on CheckRun {
+  name
+  status
+  conclusion
+  checkSuite {
+    createdAt
+    app {
+      slug
+    }
+    workflowRun {
+      event
+      workflow {
+        id
+      }
+    }
+  }
+}
+fragment PullRequestPendingReviewFields on PullRequest {
   pendingReviews: reviews(states: [PENDING], first: 1) {
     nodes {
       id
@@ -24272,7 +24913,11 @@ fragment PullRequestStatusFields on PullRequest {
   }
   statusCheckRollup {
     state
-    contexts {
+    contexts(first: 100) {
+      nodes {
+        __typename
+        ...CheckRunIdentityFields
+      }
       checkRunCountsByState {
         state
         count

@@ -413,7 +413,7 @@ describe('its branch and checks (merging D16)', () => {
                     baseRef: { target: null, rules: { nodes: [] }, branchProtectionRule: null },
                     statusCheckRollup: {
                         state: 'FAILURE',
-                        contexts: { checkRunCountsByState: [], statusContextCountsByState: [] },
+                        contexts: { nodes: [], checkRunCountsByState: [], statusContextCountsByState: [] },
                         contextPage: { nodes: contexts },
                     },
                 },

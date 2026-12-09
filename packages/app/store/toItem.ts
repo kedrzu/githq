@@ -8,8 +8,9 @@ import type {
 import { mapNotNull } from '@nzyme/utils/array/mapNotNull.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 
-import { classifyCheckRun, classifyStatus } from './classifyChecks.js';
+import { classifyCheckRun, classifyCheckRunProgress, classifyStatus } from './classifyChecks.js';
 import type { ItemCheckState } from './ItemDetailTypes.js';
+import { latestChecks } from './latestChecks.js';
 import type {
     IssueItem,
     Item,
@@ -260,6 +261,16 @@ function toChecks(rollup: NonNullable<PullRequestStatusFieldsFragment['statusChe
 
     for (const { state, count } of rollup.contexts.statusContextCountsByState ?? []) {
         add(classifyStatus(state), count);
+    }
+
+    // GitHub counts older runs of a check too: a workflow run again on the same commit counts twice. Those the page
+    // holds are taken back out; past it, GitHub's counts stand.
+    const nodes = rollup.contexts.nodes ?? [];
+    const latest = new Set(latestChecks(nodes));
+    for (const node of nodes) {
+        if (node?.__typename === 'CheckRun' && !latest.has(node)) {
+            add(classifyCheckRunProgress(node.status, node.conclusion), -1);
+        }
     }
 
     return { state: rollup.state, ...counts };

@@ -12,17 +12,10 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
         detailsUrl
         startedAt
         completedAt
-        # Which run of its check this is: a workflow run again on the same commit (`ready_for_review` after
-        # `synchronize`) leaves the older suite in the rollup, and only the latest counts (`latestChecks`).
+        ...CheckRunIdentityFields
         checkSuite {
-            createdAt
-            app {
-                slug
-            }
             workflowRun {
-                event
                 workflow {
-                    id
                     name
                 }
             }

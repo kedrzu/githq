@@ -18,7 +18,7 @@ test('reads the status, the proposed texts, what the viewer may do and the check
         ...mergeNode(),
         statusCheckRollup: {
             state: 'PENDING',
-            contexts: { checkRunCountsByState: [], statusContextCountsByState: [] },
+            contexts: { nodes: [], checkRunCountsByState: [], statusContextCountsByState: [] },
             contextPage: {
                 nodes: [
                     {

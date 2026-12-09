@@ -34,6 +34,7 @@ test("neutral and skipped runs are told alike in a pull request's row and its de
             statusCheckRollup: {
                 state: 'SUCCESS',
                 contexts: {
+                    nodes: [],
                     checkRunCountsByState: [
                         { state: 'SUCCESS', count: 1 },
                         { state: 'NEUTRAL', count: 1 },
@@ -82,7 +83,7 @@ test("a pull request's checks are told passing, failing, pending or skipped from
             ...node,
             statusCheckRollup: {
                 state: 'FAILURE',
-                contexts: { checkRunCountsByState: [], statusContextCountsByState: [] },
+                contexts: { nodes: [], checkRunCountsByState: [], statusContextCountsByState: [] },
                 contextPage: {
                     totalCount: 140,
                     nodes: [

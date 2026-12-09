@@ -163,6 +163,7 @@ test('a pull request counts its checks by outcome and keeps reviews, review requ
         statusCheckRollup: {
             state: 'FAILURE',
             contexts: {
+                nodes: [],
                 checkRunCountsByState: [
                     { state: 'SUCCESS', count: 3 },
                     { state: 'SKIPPED', count: 1 },
@@ -285,6 +286,62 @@ test('a pull request whose base branch is gone is not behind it', () => {
     };
 
     expect(toItem(node)).toMatchObject({ stack: null, behindBase: false });
+});
+
+test('a check whose workflow ran again on the same commit counts once, by its latest run', () => {
+    // GitHub's counts take both runs of each job: the older `Build` failed, the newer one is still running.
+    const suite = (createdAt: string) => ({
+        createdAt,
+        app: { slug: 'github-actions' },
+        workflowRun: { event: 'pull_request', workflow: { id: 'W_build' } },
+    });
+    const node: PullRequestFieldsFragment = {
+        ...samplePullRequestNode('PR_4', { repository: 'acme/web', number: 43, updatedAt: '2026-10-21T10:00:00Z' }),
+        statusCheckRollup: {
+            state: 'PENDING',
+            contexts: {
+                nodes: [
+                    {
+                        __typename: 'CheckRun',
+                        name: 'Build',
+                        status: 'COMPLETED',
+                        conclusion: 'FAILURE',
+                        checkSuite: suite('2026-10-21T09:00:00Z'),
+                    },
+                    {
+                        __typename: 'CheckRun',
+                        name: 'Build',
+                        status: 'IN_PROGRESS',
+                        conclusion: null,
+                        checkSuite: suite('2026-10-21T10:00:00Z'),
+                    },
+                    {
+                        __typename: 'CheckRun',
+                        name: 'Lint',
+                        status: 'COMPLETED',
+                        conclusion: 'SUCCESS',
+                        checkSuite: suite('2026-10-21T09:00:00Z'),
+                    },
+                    {
+                        __typename: 'CheckRun',
+                        name: 'Lint',
+                        status: 'COMPLETED',
+                        conclusion: 'SUCCESS',
+                        checkSuite: suite('2026-10-21T10:00:00Z'),
+                    },
+                    { __typename: 'StatusContext' },
+                ],
+                checkRunCountsByState: [
+                    { state: 'FAILURE', count: 1 },
+                    { state: 'IN_PROGRESS', count: 1 },
+                    { state: 'SUCCESS', count: 2 },
+                ],
+                statusContextCountsByState: [{ state: 'SUCCESS', count: 1 }],
+            },
+        },
+    };
+
+    expect(toItem(node)).toMatchObject({ checks: { state: 'PENDING', passing: 2, failing: 0, pending: 1 } });
 });
 
 test('a node GitHub returns empty or null (deleted, or no longer visible) is no item', () => {

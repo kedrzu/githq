@@ -9,7 +9,6 @@ import type { MaybeRefOrGetter } from 'vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { getPullRequestStanding } from '@/store/getPullRequestStanding.js';
 import { isMergeabilityUnknown } from '@/store/isMergeabilityUnknown.js';
-import type { ItemCheck } from '@/store/ItemDetailTypes.js';
 import type { PullRequestItem } from '@/store/ItemTypes.js';
 
 import { getCheckIcon } from './getCheckIcon.js';
@@ -38,14 +37,8 @@ export interface PullRequestConditionsViewModel {
  * How a pull request's checks, reviews and conflicts stand, from its row — the opened item's standing lists them,
  * and the merge panel says the reviews the same way where they hold the merge (PM13). Approvals are counted without
  * "of N" (D14).
- *
- * @param checks Its whole list of checks once read, each check once (`latestChecks`): counted instead of the row's
- * counts, which GitHub takes over every run of a check, so a workflow run twice on one commit counts twice.
  */
-export function usePullRequestConditions(
-    pr: MaybeRefOrGetter<PullRequestItem>,
-    checks?: MaybeRefOrGetter<readonly ItemCheck[] | null>,
-): PullRequestConditionsViewModel {
+export function usePullRequestConditions(pr: MaybeRefOrGetter<PullRequestItem>): PullRequestConditionsViewModel {
     const t = useTranslate();
     const checkTexts = useCheckTexts();
     const names = new Intl.ListFormat(APP_LANGUAGE);
@@ -59,8 +52,7 @@ export function usePullRequestConditions(
     });
 
     function checksLine(): PullRequestCondition {
-        const list = toValue(checks);
-        const { state, text } = checkTexts.summarize(list ? countChecks(list) : toValue(pr).checks);
+        const { state, text } = checkTexts.summarize(toValue(pr).checks);
         return { tone: getCheckTone(state), icon: getCheckIcon(state), text, aside: null };
     }
 
@@ -126,16 +118,6 @@ export function usePullRequestConditions(
             text: t(l.noConflicts, { base: current.baseRefName }),
             aside: null,
         };
-    }
-
-    function countChecks(list: readonly ItemCheck[]) {
-        const counts = { passing: 0, failing: 0, pending: 0 };
-        for (const check of list) {
-            // Skipped runs hold nothing back: they count as passing, as in the row's counts.
-            counts[check.state === 'skipped' ? 'passing' : check.state]++;
-        }
-
-        return counts;
     }
 
     function authorsOf(state: 'APPROVED' | 'CHANGES_REQUESTED') {
