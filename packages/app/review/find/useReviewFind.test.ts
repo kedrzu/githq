@@ -9,7 +9,7 @@ import { Clock } from '@/services/Clock.js';
 import { createTestSession } from '@/testing/createTestSession.js';
 import { waitUntil } from '@/testing/waitUntil.js';
 
-import { buildFileLineRows, buildReviewRows } from '../buildReviewRows.js';
+import { buildFileLineRows, buildReviewRows, getReviewRowPath } from '../buildReviewRows.js';
 import type { ReviewRow } from '../buildReviewRows.js';
 import type { DiffLayout } from '../diff/buildDiffRows.js';
 import { computeFileDiff } from '../diff/computeFileDiff.js';
@@ -28,6 +28,15 @@ const A: ReviewFile = {
 const BEFORE = Array.from({ length: 40 }, (_, index) => `line ${index + 1}`).join('\n');
 const AFTER = BEFORE.replace('line 20\nline 21\n', 'needle 20\nneedle 21\n');
 const DIFF = computeFileDiff({ before: BEFORE, after: AFTER, ignoreWhitespace: false });
+/** `needle` on an unchanged line (twice in a split row, counted once) and on an added one; `src/c.ts` has none. */
+const B: ReviewFile = { ...A, path: 'src/b.ts' };
+const B_DIFF = computeFileDiff({
+    before: 'needle 1\nline 2\n',
+    after: 'needle 1\nneedle 2\n',
+    ignoreWhitespace: false,
+});
+const C: ReviewFile = { ...A, path: 'src/c.ts' };
+const C_DIFF = computeFileDiff({ before: 'one\n', after: 'two\n', ignoreWhitespace: false });
 
 test('a step goes to the next match and wraps; the match stepped to stays current through a layout switch', async () => {
     const view = open();
@@ -91,9 +100,47 @@ test('a step asked for before the query is searched goes to its first match once
     view.stop();
 });
 
-function open() {
+test.each(['split', 'unified'] as const)(
+    'each file counts its matches stepped through, the same in %s; a click on one goes to its first and on from there',
+    async layout => {
+        const view = open(rowsOf(layout, [A, B, C]));
+        view.query.value = 'needle';
+        await view.searched();
+
+        const counts = new Map([
+            ['src/a.ts', 2],
+            ['src/b.ts', 2],
+        ]);
+        expect(view.find.fileMatches).toEqual(counts);
+
+        expect(view.find.goToFile('src/b.ts')).toBe(rowWithAfter(layout, 1, 'src/b.ts'));
+        expect(view.find.position).toBe(2);
+        expect(view.find.next()).toBe(rowWithAfter(layout, 2, 'src/b.ts'));
+        expect(view.find.goToFile('src/c.ts')).toBeNull();
+        expect(view.find.position).toBe(3);
+        view.stop();
+    },
+);
+
+test("the files' counts stay with the marks while a new query waits, and go when find closes", async () => {
+    const view = open(rowsOf('split', [A, B]));
+    view.query.value = 'needle';
+    await view.searched();
+    const counts = view.find.fileMatches;
+
+    view.query.value = 'needle 2';
+    await nextTick();
+    expect(view.find.fileMatches).toEqual(counts);
+
+    view.active.value = false;
+    await view.settle();
+    expect(view.find.fileMatches).toBeNull();
+    view.stop();
+});
+
+function open(initialRows: readonly ReviewRow[] = rowsOf('split')) {
     const session = createTestSession({ login: 'octocat', answer: () => undefined });
-    const rows = shallowRef<readonly ReviewRow[]>(rowsOf('split'));
+    const rows = shallowRef<readonly ReviewRow[]>(initialRows);
     const query = shallowRef('');
     const active = shallowRef(true);
     const cursorKey = shallowRef<string | null>(null);
@@ -132,10 +179,11 @@ function open() {
     };
 }
 
-function rowWithAfter(layout: DiffLayout, line: number) {
-    const found = rowsOf(layout).find(
+function rowWithAfter(layout: DiffLayout, line: number, path = A.path) {
+    const found = rowsOf(layout, [A, B, C]).find(
         row =>
             row.kind === 'line' &&
+            getReviewRowPath(row.key) === path &&
             (row.line.layout === 'split' ? row.line.right?.line === line : row.line.newLine === line),
     );
     if (!found) {
@@ -145,9 +193,17 @@ function rowWithAfter(layout: DiffLayout, line: number) {
     return found.key;
 }
 
-function rowsOf(layout: DiffLayout): ReviewRow[] {
+function rowsOf(layout: DiffLayout, files: readonly ReviewFile[] = [A]): ReviewRow[] {
+    const diffs = new Map([
+        [A.path, DIFF],
+        [B.path, B_DIFF],
+        [C.path, C_DIFF],
+    ]);
     return buildReviewRows({
-        files: [A],
-        getContent: () => ({ kind: 'lines', rows: buildFileLineRows({ path: A.path, diff: DIFF, layout }) }),
+        files,
+        getContent: ({ path }) => ({
+            kind: 'lines',
+            rows: buildFileLineRows({ path, diff: diffs.get(path) ?? DIFF, layout }),
+        }),
     });
 }

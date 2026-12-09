@@ -210,6 +210,37 @@ test('Esc in the field closes the bar and takes every mark away, the cursor stay
     await expect(finding.getByText('Close the bar, in the field')).toBeVisible();
 });
 
+test("the file list counts each file's matches, a file without any has none, and a click on a count goes to that file's first match; closing the bar takes the counts away (D47, CR196)", async ({
+    page,
+    github,
+}) => {
+    const review = await openFind(page, github, [ALPHA, LONG, FAR]);
+
+    await review.find('marker');
+    await expect(review.findCounter).toHaveText('1 of 4');
+    await expect(review.fileMatches('alpha.ts')).toHaveText('3');
+    await expect(review.fileMatches('far.ts')).toHaveText('1');
+    await expect(review.fileMatches('long.ts')).toHaveCount(0);
+    await expect.poll(() => review.fileRow('long.ts').evaluate(row => getComputedStyle(row).opacity)).toBe('0.5');
+
+    await review.fileMatches('far.ts').click();
+    await expect(review.findCounter).toHaveText('4 of 4');
+    await expectCursorOnMatch(review, "export const far = 'marker';");
+
+    // Closed, the list is as it was: no counts, nothing dimmed.
+    await review.findField.focus();
+    await page.keyboard.press('Escape');
+    await expect(review.findBar).toBeHidden();
+    await expect(review.fileList.locator('[data-find]')).toHaveCount(0);
+    await expect
+        .poll(() =>
+            review.fileList
+                .locator('button[title]')
+                .evaluateAll(rows => rows.map(row => getComputedStyle(row).opacity).filter(opacity => opacity !== '1')),
+        )
+        .toEqual([]);
+});
+
 async function openFind(
     page: Page,
     github: Parameters<typeof openMyWork>[1],

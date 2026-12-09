@@ -387,6 +387,11 @@ export class ReviewScreenHarness {
         return thread.y - diff.y;
     }
 
+    /** The count of find's matches on a file's row in the list (D47, CR196); a click on it goes to the file's first. */
+    fileMatches(name: string): Locator {
+        return this.fileRow(name).getByRole('img', { name: /^(1 match|\d+ matches)$/ });
+    }
+
     /** The mark on a file's row in the list saying how many of its threads are open. */
     openThreadsMark(name: string, count: number): Locator {
         return this.fileRow(name).getByRole('img', { name: count === 1 ? '1 open thread' : `${count} open threads` });

@@ -1,4 +1,4 @@
-<!-- A file in the review's list (CR46): how it changed, its name, an eye once viewed (the name dimmed), a tag for why it starts collapsed (the name dimmed too), its size, and how its content is getting on: a spinner until it is here, a red mark when it failed, an amber pause while it waits for GitHub's allowance, a tag for what has no diff, with a binary file's sizes in place of its lines, and a submodule's commits counted once its block has read them. Its open threads in amber (D27), a click on them jumping to the first. A file gone from the diff has a struck name, says so and has only its threads and file-x (D30). A file GitHub took the viewed mark off since the last visit is tagged (D35). While a filter is on its folder follows its name (D27). Selected together with others it is tinted (D10). A click jumps to it, or with a modifier selects; only the current row is a Tab stop, as 3000 others would make Tab useless and `[` `]` walk them. -->
+<!-- A file in the review's list (CR46): how it changed, its name, an eye once viewed (the name dimmed), a tag for why it starts collapsed (the name dimmed too), its size, and how its content is getting on: a spinner until it is here, a red mark when it failed, an amber pause while it waits for GitHub's allowance, a tag for what has no diff, with a binary file's sizes in place of its lines, and a submodule's commits counted once its block has read them. Its open threads in amber (D27), a click on them jumping to the first. While find has a result (D47, CR196), the file's matches in amber before its threads, a click on them going to its first, the name in full colour even when viewed; a file without any is dimmed. A file gone from the diff has a struck name, says so and has only its threads and file-x (D30). A file GitHub took the viewed mark off since the last visit is tagged (D35). While a filter is on its folder follows its name (D27). Selected together with others it is tinted (D10). A click jumps to it, or with a modifier selects; only the current row is a Tab stop, as 3000 others would make Tab useless and `[` `]` walk them. -->
 <script lang="ts">
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 
@@ -7,7 +7,7 @@ const numbers = new Intl.NumberFormat(APP_LANGUAGE);
 
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { CircleAlert, Eye, FileX, LoaderCircle, MessageSquare, Pause } from 'lucide-vue-next';
+import { CircleAlert, Eye, FileX, LoaderCircle, MessageSquare, Pause, Search } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import PullRequestSize from '@/lists/PullRequestSize.vue';
@@ -43,12 +43,16 @@ const props = defineProps<{
   openThreads?: number;
   /** How many threads it has when all of them are resolved: in grey, so a past discussion can be found (D27). */
   resolvedThreads?: number;
+  /** How many of find's matches it has; `null` while find shows no result (D47). */
+  findMatches?: number | null;
 }>();
 
 const emit = defineEmits<{
   select: [event: MouseEvent];
   /** A click on its open threads. */
   selectThreads: [];
+  /** A click on its count of find's matches. */
+  selectMatches: [];
 }>();
 
 const t = useTranslate();
@@ -62,7 +66,10 @@ const submoduleCommits = computed(() => {
 
 // A span, not a button of its own: a button holds no other. The keys have N.
 function onClick(event: MouseEvent) {
-  if (event.target instanceof Element && event.target.closest('[data-threads]')) {
+  const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest('[data-find]')) {
+    emit('selectMatches');
+  } else if (target?.closest('[data-threads]')) {
     emit('selectThreads');
   } else {
     emit('select', event);
@@ -78,6 +85,7 @@ function onClick(event: MouseEvent) {
       selected && css.reviewFileRow_selected,
       current && css.reviewFileRow_current,
       indented && css.reviewFileRow_indented,
+      findMatches === 0 && css.reviewFileRow_findDimmed,
     ]"
     :title="file.path"
     :tabindex="current ? 0 : -1"
@@ -92,7 +100,7 @@ function onClick(event: MouseEvent) {
     <span
       :class="[
         css.reviewFileRow_name,
-        (file.viewed === 'VIEWED' || collapsed) && css.reviewFileRow_name_dim,
+        (file.viewed === 'VIEWED' || collapsed) && !findMatches && css.reviewFileRow_name_dim,
         file.gone && css.reviewFileRow_name_gone,
       ]"
       >{{ getFileName(file.path) }}</span
@@ -140,28 +148,41 @@ function onClick(event: MouseEvent) {
     >
     <span :class="css.reviewFileRow_spacer" />
     <span
+      v-if="findMatches"
+      :class="css.reviewFileRow_count"
+      :title="t(l.findMatches, { count: findMatches })"
+      :aria-label="t(l.findMatches, { count: findMatches })"
+      role="img"
+      data-find
+    >
+      <Search
+        :class="css.reviewFileRow_countIcon"
+        aria-hidden="true"
+      />{{ findMatches }}
+    </span>
+    <span
       v-if="openThreads"
-      :class="css.reviewFileRow_threads"
+      :class="css.reviewFileRow_count"
       :title="t(l.openThreads, { count: openThreads })"
       :aria-label="t(l.openThreads, { count: openThreads })"
       role="img"
       data-threads
     >
       <MessageSquare
-        :class="css.reviewFileRow_threadsIcon"
+        :class="css.reviewFileRow_countIcon"
         aria-hidden="true"
       />{{ openThreads }}
     </span>
     <span
       v-else-if="resolvedThreads"
-      :class="[css.reviewFileRow_threads, css.reviewFileRow_threads_resolved]"
+      :class="[css.reviewFileRow_count, css.reviewFileRow_count_resolved]"
       :title="t(l.resolvedThreads, { count: resolvedThreads })"
       :aria-label="t(l.resolvedThreads, { count: resolvedThreads })"
       role="img"
       data-threads
     >
       <MessageSquare
-        :class="css.reviewFileRow_threadsIcon"
+        :class="css.reviewFileRow_countIcon"
         aria-hidden="true"
       />{{ resolvedThreads }}
     </span>
@@ -241,6 +262,11 @@ function onClick(event: MouseEvent) {
   background: $color-sel;
 }
 
+.reviewFileRow_findDimmed {
+  // Not what is searched for: below AA while find is open, accepted by the owner (D47, CR196).
+  opacity: 0.5;
+}
+
 .reviewFileRow_indented {
   padding-left: $spacing-8 + $spacing-10;
 }
@@ -295,7 +321,7 @@ function onClick(event: MouseEvent) {
   flex: 1;
 }
 
-.reviewFileRow_threads {
+.reviewFileRow_count {
   display: inline-flex;
   flex: none;
   gap: 3px;
@@ -305,11 +331,11 @@ function onClick(event: MouseEvent) {
   color: $color-amber;
 }
 
-.reviewFileRow_threads_resolved {
+.reviewFileRow_count_resolved {
   color: $color-fg-dim;
 }
 
-.reviewFileRow_threadsIcon {
+.reviewFileRow_countIcon {
   width: 11px;
   height: 11px;
 }

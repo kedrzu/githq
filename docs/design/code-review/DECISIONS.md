@@ -918,10 +918,12 @@ Match Case, Match Whole Word and Use Regular Expression (JavaScript, one line at
 close. It searches the lines the diff shows (added, deleted and context, lines expanded out of a gap and a thread's
 code included), never lines still hidden in a gap, collapsed, too large or unread files, paths or comments; nothing is
 fetched for it. Each line counts once (a deleted line on its older side, others on the newer), so the total is the same
-in both layouts. Every match is marked in the code over its syntax colours, a faint fill and a light ring reaching just past the
-word, the current one stronger with a bright ring;
-going to one draws it first and holds it (D7) and puts the cursor on its row (D44).** (2026-11-14, owner: scope "only
-the lines shown", the floating bar, designed in Pen first; CR137–CR143)
+in both layouts. Every match is marked in the code over its syntax colours, a faint fill under the word and a 1 px light ring a little
+way from it, whole inside its line, the current one stronger with a bright ring;
+going to one draws it first and holds it (D7) and puts the cursor on its row (D44). While the bar shows a result, the
+file list counts each file's matches before its threads, a click on a count going to that file's first match, and dims
+the files and folders without any.** (2026-11-14, owner: scope "only the lines shown", the floating bar, designed in Pen
+first; CR137–CR143. 2026-12-09, owner: the thin ring and the files with matches, CR196)
 
 Keys: ⌘F opens the bar or selects its query, except in a text field, where it is the field's own; Enter ⇧Enter in the
 field, ⌘G ⇧⌘G and F3 ⇧F3 anywhere step, wrapping (⌘G stays "suggest" in a comment box, D32); Esc in the field closes
@@ -930,6 +932,11 @@ query starts at the first match from the cursor; new results of the same query (
 switch, a gap opened) keep the current match. While files are still read the counter ends in "+" ("3 of 128+"), as it
 does when a line had more than 1,000 matches. The toggles are kept on the device; the query stays while the review is
 open, across J/K, and goes when it is left.
+
+The file list's counts are of the matches stepped through, from the result the marks show, so a file hidden from the
+diff (filtered, collapsed, viewed and hidden, unread) has none. A viewed file with matches is drawn in full colour, not
+in the viewed grey, so its hits are seen. The dimmed rows (50% opacity) fall under AA, an exception the owner accepted:
+they say "not what you search for" and go when the bar closes.
 
 A pattern runs in a worker stopped after 1.5 s, and the bar then says "Pattern too slow": a regular expression can take
 exponential time and can't be interrupted on the page's own thread. An invalid one says "Invalid regular expression".

@@ -84,3 +84,72 @@ on an added line. The ring is drawn outside the word, so no text moves (D7); at 
   past the word, radius 4, 1 px ring `$find-match-ring` outside.
 - [x] `Diff / Find mark · current` (`y6jJX`): the same geometry, `Fill` in `$find-match-current` with its ring
   `$find-match-outline` (was a 1 px inner stroke on the mark).
+
+## Round 6 · agent brief
+
+Asked (`.context/review-find-files-brief.md`): the find mark read as a thick ring cut by the neighbouring rows; and the
+file list says nothing about where the query hits. Changed: both mark components; a hidden match count on the file
+row; two new file row states; four variants of the file list during a search.
+
+- [x] `Diff / Find mark` (`jtxWW`): height 16 → 18, padding `[0, -2]` → `[0, -3]`; `Fill` (`PtqIh`) padding 2 →
+  `[0, 3]`, height 18, radius 4 → 3, ring 1 px outer → inner. One 1 px ring 3 px from the word's sides, inside its
+  20 px line on every side; the text keeps its place (D7). `Diff / Find mark · current` (`y6jJX`) follows (its
+  `$find-match-outline` ring and `$find-match-current` fill unchanged). Checked on `kExbt`, CR137, CR138, CR143.
+- [x] `Review / File row` (`M1pbc`): new hidden `Matches` (`bgvWV`) after `Threads`: lucide `search` 11 px
+  (`IFGKp`) and the count in `$mono` 10.5 (`qCDf4`), both `$amber`, gap 3. Hidden, so no other screen changes.
+- [x] File rows (`o5ZH29`): new `Review / File row · matches` (`XqqEx`, `Matches` shown) and `· no matches`
+  (`urFnE`, opacity 0.5). Used by no screen until a variant is picked.
+- [x] App · Code review (`CEDLB`): new amber `Variants · How the file list shows the files with matches` (`Qd8hX`)
+  after row `HagYL`, four copies of CR137 with counts on engine.ts 9, engine.test.ts 4, sync.md 2, client.ts 1;
+  bun.lock collapsed, no count. The folders e2e, e2e/fixtures, public/*, src/api/generated, src/components, src/db*,
+  src/hooks, src/i18n, src/pages/settings, src/styles and src/utils hidden in the copies so src/sync fits:
+  - CR196 (`mXBIs`) Variant A, recommended: rows and folders without matches at 50% opacity. Below AA while the bar
+    is open (said in the caption); `$fg-dim` kept AA but hardly read as dimmed beside the grey viewed rows.
+  - CR197 (`W46ZF`) Variant B: names of files with matches in `$amber` (5.5:1 on the current row).
+  - CR198 (`clUXb`) Variant C: 2 px `$amber` left stroke and a `#D299221A` tint on rows with matches;
+    engine.test.ts and index.ts selected, the selection bar "2 files selected".
+  - CR199 (`ns5fb`) Variant D: the count only.
+- [x] Layout: `CEDLB` grew 1086 px; every top-level frame from the menus row down moved 40 px down (the gap to it was
+  1160).
+
+## Round 7 · owner's pick
+
+Asked (`.context/review-find-files-brief-2.md`): Variant A (CR196) chosen; a viewed file with matches shown in full
+white like the rest; the match count before the thread count; the dimmed rows' contrast accepted.
+
+- [x] App · Code review (`CEDLB`): deleted CR197 (`W46ZF`), CR198 (`clUXb`), CR199 (`ns5fb`) and the amber
+  `Variants · How the file list shows the files with matches` (`Qd8hX`); their codes are not reused.
+- [x] CR196 (`mXBIs`, screen `bYj0H`): moved into the find row `j3lUuj` after CR139; renamed `Slot · CR196 · Find: the
+  files with matches` / `CR196 · Find: the files with matches`, caption title (`uNHdC`) to match. Caption (`PsLWp`)
+  rewritten: no "recommended" or variant wording, the viewed-with-matches rule, and the dimmed rows (about 3:1) as an
+  accepted exception to AA.
+- [x] CR196 file list (`nWBoz`): architecture.md (`KJNcN`, viewed) no longer dimmed, name `$fg-2` → `$fg`, eye kept,
+  1 match shown; e2e.yml (`xVVae`, viewed, no matches) stays dimmed.
+- [x] `Review / File row` (`M1pbc`): `Matches` (`bgvWV`) moved before `Threads` (`oUA6s`): reads `⌕ 9  ▭ 2`
+  (engine.ts) and `⌕ 1  ▭ 2` (client.ts). Hidden by default, so no other screen changes.
+- [x] `Review / File row · matches` (`XqqEx`): name explicitly `$fg`. Kept, with `· no matches` (`urFnE`): they draw
+  CR196's two states (CR196 itself overrides its list instance rather than instancing them; none of the deleted
+  variants used them).
+- [x] File rows (`o5ZH29`): new `Review / File row · viewed, matches` (`IGBcd`), an instance of `· viewed` with the
+  name `$fg` and `Matches` shown: the matched look whatever the viewed state.
+- [x] Layout: `CEDLB` shrank 1086 px; every top-level frame below its row moved 1086 px up (gap back to 1200).
+- [x] CR196 file list (`nWBoz`): architecture.md (`KJNcN`) still sat at the dimmed rows' 50% opacity, so its name read
+  grey; opacity 0.5 → 1, now full white like sync.md, eye kept. `Review / File row · viewed, matches` (`IGBcd`) has
+  no opacity of its own and needed no change.
+
+Exception, accepted by the owner: while the find bar is open, the rows without matches sit at 50% opacity, below AA;
+they say "not what you search for".
+
+## Round 8 · implementation
+
+Forced by: the build (`DiffCode.vue`) keeps the fill under the word only, with about 2 px of empty room before the 1 px
+ring, as amended D47 says and the owner asked in #435; the `ReviewDiffRow` ring tests hold the ring whole inside its
+line. Round 6 drew the fill reaching the ring. Brief: `.context/review-find-mark-brief.md`.
+
+- [x] `Diff / Find mark` (`jtxWW`): new `Ring` (`RwlBc`) between the mark and `Fill`: no fill, 1 px inner stroke
+  `$find-match-ring`, radius 3, height 18, padding `[1, 3]`. `Fill` (`PtqIh`) moved into it: stroke removed, padding
+  `[0, 3]` → none, height 18 → 16, radius 3 → 1; the fill spans the word only, 2 px of empty room before the ring.
+  `jtxWW` keeps padding `[0, -3]`, so the text keeps its place (D7).
+- [x] `Diff / Find mark · current` (`y6jJX`): ring `$find-match-outline` now on `RwlBc`, fill `$find-match-current` on
+  `PtqIh`; the old stroke override on `PtqIh` neutralised with stroke width 0. Checked on `kExbt` and CR137 (`X56AE`):
+  every ring whole inside its line.
