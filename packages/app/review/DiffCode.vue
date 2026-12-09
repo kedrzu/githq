@@ -86,8 +86,8 @@ $diff-code-ring-inset: round(
 // and the ring. The fill stays under the word. Without `box-decoration-break: clone`: a wrapped mark's fragments would
 // get the padding but not the margin.
 .diffCode_mark {
-  padding-inline: calc(2px + #{$diff-code-ring-inset});
-  margin-inline: calc(-2px - #{$diff-code-ring-inset});
+  padding-inline: calc(#{$spacing-2} + #{$diff-code-ring-inset});
+  margin-inline: calc(-1 * #{$spacing-2} - #{$diff-code-ring-inset});
   color: inherit;
   background: $color-find-match;
   background-clip: content-box;
