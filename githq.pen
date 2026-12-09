@@ -382805,29 +382805,39 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "PtqIh",
-                              "name": "Fill",
+                              "id": "RwlBc",
+                              "name": "Ring",
                               "height": 18,
-                              "fill": "$find-match",
                               "cornerRadius": 3,
                               "stroke": "$find-match-ring",
                               "strokeWidth": 1,
                               "strokeAlignment": "inner",
                               "padding": [
-                                0,
+                                1,
                                 3
                               ],
                               "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "eWWS6",
-                                  "name": "Text",
-                                  "fill": "$fg",
-                                  "content": "review",
-                                  "fontFamily": "$mono",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal"
+                                  "type": "frame",
+                                  "id": "PtqIh",
+                                  "name": "Fill",
+                                  "height": 16,
+                                  "fill": "$find-match",
+                                  "cornerRadius": 1,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "eWWS6",
+                                      "name": "Text",
+                                      "fill": "$fg",
+                                      "content": "review",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -382844,9 +382854,13 @@
                           "strokeWidth": 0,
                           "strokeAlignment": "inner",
                           "descendants": {
+                            "RwlBc": {
+                              "stroke": "$find-match-outline"
+                            },
                             "PtqIh": {
                               "fill": "$find-match-current",
-                              "stroke": "$find-match-outline"
+                              "stroke": "$find-match-outline",
+                              "strokeWidth": 0
                             }
                           }
                         },

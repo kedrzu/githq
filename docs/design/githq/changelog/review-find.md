@@ -139,3 +139,17 @@ white like the rest; the match count before the thread count; the dimmed rows' c
 
 Exception, accepted by the owner: while the find bar is open, the rows without matches sit at 50% opacity, below AA;
 they say "not what you search for".
+
+## Round 8 · implementation
+
+Forced by: the build (`DiffCode.vue`) keeps the fill under the word only, with about 2 px of empty room before the 1 px
+ring, as amended D47 says and the owner asked in #435; the `ReviewDiffRow` ring tests hold the ring whole inside its
+line. Round 6 drew the fill reaching the ring. Brief: `.context/review-find-mark-brief.md`.
+
+- [x] `Diff / Find mark` (`jtxWW`): new `Ring` (`RwlBc`) between the mark and `Fill`: no fill, 1 px inner stroke
+  `$find-match-ring`, radius 3, height 18, padding `[1, 3]`. `Fill` (`PtqIh`) moved into it: stroke removed, padding
+  `[0, 3]` → none, height 18 → 16, radius 3 → 1; the fill spans the word only, 2 px of empty room before the ring.
+  `jtxWW` keeps padding `[0, -3]`, so the text keeps its place (D7).
+- [x] `Diff / Find mark · current` (`y6jJX`): ring `$find-match-outline` now on `RwlBc`, fill `$find-match-current` on
+  `PtqIh`; the old stroke override on `PtqIh` neutralised with stroke width 0. Checked on `kExbt` and CR137 (`X56AE`):
+  every ring whole inside its line.
