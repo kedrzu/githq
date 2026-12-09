@@ -1,6 +1,6 @@
 # Package Update Notes
 
-Last updated: 2026-12-07
+Last updated: 2026-12-09
 
 Read by every dependency update of this repository (`/dev:update-packages`, scheduled weekly by
 `.claude/schedules/update-packages.md`). The `nzyme` submodule keeps its own notebook in
