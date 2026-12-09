@@ -111,3 +111,31 @@ row; two new file row states; four variants of the file list during a search.
   - CR199 (`ns5fb`) Variant D: the count only.
 - [ ] Layout: `CEDLB` grew 1086 px; every top-level frame from the menus row down moved 40 px down (the gap to it was
   1160).
+
+## Round 7 · owner's pick
+
+Asked (`.context/review-find-files-brief-2.md`): Variant A (CR196) chosen; a viewed file with matches shown in full
+white like the rest; the match count before the thread count; the dimmed rows' contrast accepted.
+
+- [ ] App · Code review (`CEDLB`): deleted CR197 (`W46ZF`), CR198 (`clUXb`), CR199 (`ns5fb`) and the amber
+  `Variants · How the file list shows the files with matches` (`Qd8hX`); their codes are not reused.
+- [ ] CR196 (`mXBIs`, screen `bYj0H`): moved into the find row `j3lUuj` after CR139; renamed `Slot · CR196 · Find: the
+  files with matches` / `CR196 · Find: the files with matches`, caption title (`uNHdC`) to match. Caption (`PsLWp`)
+  rewritten: no "recommended" or variant wording, the viewed-with-matches rule, and the dimmed rows (about 3:1) as an
+  accepted exception to AA.
+- [ ] CR196 file list (`nWBoz`): architecture.md (`KJNcN`, viewed) no longer dimmed, name `$fg-2` → `$fg`, eye kept,
+  1 match shown; e2e.yml (`xVVae`, viewed, no matches) stays dimmed.
+- [ ] `Review / File row` (`M1pbc`): `Matches` (`bgvWV`) moved before `Threads` (`oUA6s`): reads `⌕ 9  ▭ 2`
+  (engine.ts) and `⌕ 1  ▭ 2` (client.ts). Hidden by default, so no other screen changes.
+- [ ] `Review / File row · matches` (`XqqEx`): name explicitly `$fg`. Kept, with `· no matches` (`urFnE`): they draw
+  CR196's two states (CR196 itself overrides its list instance rather than instancing them; none of the deleted
+  variants used them).
+- [ ] File rows (`o5ZH29`): new `Review / File row · viewed, matches` (`IGBcd`), an instance of `· viewed` with the
+  name `$fg` and `Matches` shown: the matched look whatever the viewed state.
+- [ ] Layout: `CEDLB` shrank 1086 px; every top-level frame below its row moved 1086 px up (gap back to 1200).
+- [ ] CR196 file list (`nWBoz`): architecture.md (`KJNcN`) still sat at the dimmed rows' 50% opacity, so its name read
+  grey; opacity 0.5 → 1, now full white like sync.md, eye kept. `Review / File row · viewed, matches` (`IGBcd`) has
+  no opacity of its own and needed no change.
+
+Exception, accepted by the owner: while the find bar is open, the rows without matches sit at 50% opacity, below AA;
+they say "not what you search for".
