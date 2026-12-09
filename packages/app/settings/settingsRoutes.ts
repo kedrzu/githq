@@ -23,8 +23,8 @@ export type SettingsSection =
 
 /**
  * The sections of Settings, in the order of its column, each one's key following from its place; each one's `?tab=`, but the first, which has none. Updates,
- * with the changelog under it, is the desktop app's (`__DESKTOP__`): on the web it isn't, so nothing offers it and its
- * `?tab=` is not known.
+ * with the changelog under it, is the native apps' (`__NATIVE__`; the phone app's, mobile IP9–IP11, without a stream
+ * or an installer): on the web it isn't, so nothing offers it and its `?tab=` is not known.
  */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     'repositories',
@@ -35,7 +35,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     'privacy',
     'sync',
     'account',
-    ...(__DESKTOP__ ? (['updates'] as const) : []),
+    ...(__NATIVE__ ? (['updates'] as const) : []),
 ];
 
 /** Sections about the settings' saving, or the app itself: the status bar doesn't say there where settings are saved. */

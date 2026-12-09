@@ -18,6 +18,7 @@ import { TokenVault } from '@/auth/TokenVault.js';
 import { Browser } from '@/services/Browser.js';
 import type { TestRestAnswer } from '@/testing/createTestSession.js';
 import { createTestSession, TEST_START } from '@/testing/createTestSession.js';
+import { fakeNativeBridge } from '@/testing/fakeNativeBridge.js';
 
 import type { BrowserSignInFailure, BrowserSignInState } from './BrowserSignIn.js';
 import { BrowserSignIn } from './BrowserSignIn.js';
@@ -339,9 +340,8 @@ interface FakeLoopback {
 }
 
 function createFakeLoopback(): FakeLoopback {
-    const notExpected = () => Promise.reject(new Error('Not expected'));
     const fake: FakeLoopback = {
-        bridge: {
+        bridge: fakeNativeBridge({
             startLoopbackSignIn: start => {
                 fake.starts.push(start);
                 return fake.startAnswer?.() ?? Promise.resolve({ port: PORT });
@@ -363,26 +363,7 @@ function createFakeLoopback(): FakeLoopback {
                 fake.opened.push(url);
                 return Promise.resolve();
             },
-            loadToken: notExpected,
-            saveToken: notExpected,
-            deleteToken: notExpected,
-            startDeviceSignIn: notExpected,
-            finishDeviceSignIn: notExpected,
-            readJobLog: notExpected,
-            uploadAttachment: notExpected,
-            cancelAttachment: notExpected,
-            onUpdateState: notExpected,
-            checkForUpdate: notExpected,
-            setUpdateStream: notExpected,
-            updateStatus: notExpected,
-            restartToUpdate: notExpected,
-            onWindowResized: notExpected,
-            isFullscreen: notExpected,
-            onScrollPhase: notExpected,
-            takeOpenedLink: notExpected,
-            onLinkOpened: notExpected,
-            onCloseWindowPressed: notExpected,
-        },
+        }),
         starts: [],
         finishes: [],
         opened: [],

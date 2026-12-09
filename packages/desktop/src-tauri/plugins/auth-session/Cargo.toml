@@ -1,0 +1,16 @@
+[package]
+name = "tauri-plugin-auth-session"
+version = "0.1.0"
+description = "githq's iPhone sign-in sheet: GitHub's consent page in iOS's ASWebAuthenticationSession"
+license = "AGPL-3.0-only"
+repository = "https://github.com/kedrzu/githq"
+edition = "2021"
+publish = false
+# Required by `tauri-plugin`'s build step, and must match the name.
+links = "tauri-plugin-auth-session"
+
+[build-dependencies]
+tauri-plugin = { version = "2.7.2", features = ["build"] }
+
+[dependencies]
+tauri = { version = "2.12.5", features = [] }

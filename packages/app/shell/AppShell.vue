@@ -414,7 +414,7 @@ function onLayout(sizes: number[]) {
 .appShell_commandLine {
   position: absolute;
   right: $phone-command-line-gap;
-  bottom: calc(#{$phone-command-line-gap} + env(safe-area-inset-bottom, 0px));
+  bottom: calc(#{$phone-command-line-gap} + #{$phone-home-indicator-room});
   left: $phone-command-line-gap;
   z-index: 5;
 }

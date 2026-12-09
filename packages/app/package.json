@@ -15,6 +15,8 @@
         "build:local": "nx run @githq/docs:build && GITHQ_TARGET=local nuxt generate --bun && bun scripts/copyDocs.ts .output-local && bun scripts/checkLocalBuild.ts",
         "build:desktop": "GITHQ_TARGET=desktop nuxt generate --bun && bun scripts/checkDesktopBuild.ts",
         "dev:desktop": "GITHQ_TARGET=desktop nuxt dev --bun",
+        "build:mobile": "GITHQ_TARGET=mobile nuxt generate --bun && bun scripts/checkMobileBuild.ts",
+        "dev:mobile": "GITHQ_TARGET=mobile nuxt dev --bun",
         "typecheck": "nuxi typecheck",
         "prep": "nuxt prepare",
         "storybook": "storybook dev --port 6006 --no-open",
@@ -22,7 +24,8 @@
         "test:stories": "vitest run --project=storybook --reporter=dot",
         "playwright:install": "playwright install chromium",
         "icons": "bun scripts/generateIcons.ts",
-        "lighthouse": "bun scripts/lighthouse.ts"
+        "lighthouse": "bun scripts/lighthouse.ts",
+        "app-review-demo": "GITHQ_ENV=review bun scripts/appReviewDemo.ts"
     },
     "dependencies": {
         "@floating-ui/vue": "1.1.11",
@@ -68,9 +71,11 @@
         "zod": "4.6.7"
     },
     "devDependencies": {
+        "@githq/secrets": "workspace:*",
         "@nzyme/crypto": "workspace:*",
         "@nzyme/ioc-testing": "workspace:*",
         "@nzyme/nuxt-tools": "workspace:*",
+        "@nzyme/secrets": "workspace:*",
         "@playwright/test": "1.65.2",
         "@resvg/resvg-js": "2.6.2",
         "@storybook/addon-a11y": "11.0.3",
@@ -138,6 +143,19 @@
                 ],
                 "outputs": [
                     "{projectRoot}/.output-desktop"
+                ]
+            },
+            "build:mobile": {
+                "cache": true,
+                "inputs": [
+                    "production",
+                    "^production",
+                    {
+                        "env": "GITHQ_ENV"
+                    }
+                ],
+                "outputs": [
+                    "{projectRoot}/.output-mobile"
                 ]
             }
         }

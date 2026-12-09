@@ -36,6 +36,8 @@ The updater's signing key and its password, and the Apple certificate and notari
 
 The usage statistics token, `CLOUDFLARE_ANALYTICS_TOKEN`, has an environment of its own, `GITHQ_ENV=stats`, with that one secret (key `GITHQ_STATS_CLOUDFLARE_ANALYTICS_TOKEN`). `secrets run` refuses to start when an enabled secret is missing, so keeping it out of `dev` and `prod` leaves `bun run dev`, `build:desktop:signed` and `secrets:put:prod` working before it is stored, and out of release builds' environment. The owner creates a Cloudflare API token (Account → Account Analytics → Read) and stores it once, through the masked dialog: `GITHQ_ENV=stats bun secrets set CLOUDFLARE_ANALYTICS_TOKEN --prompt="Cloudflare API token with Account Analytics: Read"`. Then `bun --cwd packages/worker stats` prints the last 30 days of usage counts; it reads the token from the store itself.
 
+The App Review demo account's GitHub token, `APP_REVIEW_GITHUB_TOKEN` (mobile-app D6), has its own environment too, `GITHQ_ENV=review` (key `GITHQ_REVIEW_APP_REVIEW_GITHUB_TOKEN`), for the same reasons: a token with `repo` and no expiry stays out of `prod` and release builds. `bun --cwd packages/app app-review-demo` reads it from the store itself; the owner stores a new one with `GITHQ_ENV=review bun secrets set APP_REVIEW_GITHUB_TOKEN --prompt="Token of githq-review"`.
+
 ## Commands
 
 - `bun secrets login` — once per machine, by the person holding the token.

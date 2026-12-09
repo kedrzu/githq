@@ -1,4 +1,4 @@
-<!-- Settings on a phone (mobile D33, MB146): the list of its sections, grouped — Tracking (Repositories, Projects), How githq behaves (Display, Code review, Pull requests, Privacy), Your settings (Sync settings, Account) — each row saying the section's state at its right (how many are tracked, whether things animate, how a comment goes out, the separators naming a stack or "Off", whether statistics are shared, whether the settings are saved — "Stopped" in amber — and who is signed in) and going into the section at its own address (`/settings?tab=…`, the first included). The desktop app's sections are not here: the desktop app never takes the phone layout. -->
+<!-- Settings on a phone (mobile D33, MB146): the list of its sections, grouped — Tracking (Repositories, Projects), How githq behaves (Display, Code review, Pull requests, Privacy), Your settings (Sync settings, Account) — each row saying the section's state at its right (how many are tracked, whether things animate, how a comment goes out, the separators naming a stack or "Off", whether statistics are shared, whether the settings are saved — "Stopped" in amber — and who is signed in) and going into the section at its own address (`/settings?tab=…`, the first included). In the phone app, This app after them (mobile IP9): Updates, valued with the version running (`appVersion`). The desktop app never takes the phone layout. -->
 <script lang="ts" setup>
 import { assertNever } from '@nzyme/utils/assertNever.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -28,6 +28,8 @@ defineProps<{
   saving: SettingsSaving['state'];
   /** Who is signed in; `null` while not known. */
   login: string | null;
+  /** The phone app's version (`0.3.0`, `0.3.0 (214)`): This app's Updates row says it. None outside the phone app. */
+  appVersion?: string;
 }>();
 
 const t = useTranslate();
@@ -102,6 +104,17 @@ function getSavingValue(saving: SettingsSaving['state']) {
         :label="t(sectionLabels.account)"
         :value="login ?? undefined"
         :to="getPhoneSettingsPath('account')"
+      />
+    </PhoneSettingsGroup>
+    <PhoneSettingsGroup
+      v-if="appVersion !== undefined"
+      :title="t(l.thisApp)"
+    >
+      <PhoneSettingsRow
+        :icon="SETTINGS_SECTION_ICONS.updates"
+        :label="t(sectionLabels.updates)"
+        :value="appVersion"
+        :to="getPhoneSettingsPath('updates')"
       />
     </PhoneSettingsGroup>
   </nav>

@@ -19,10 +19,11 @@ import { ItemPersistence } from '@/store/ItemPersistence.js';
 import { ItemStore } from '@/store/ItemStore.js';
 import type { TestGraphQLRequest, TestGraphQLAnswer } from '@/testing/createTestSession.js';
 import { createTestSession } from '@/testing/createTestSession.js';
+import { fakeNativeBridge } from '@/testing/fakeNativeBridge.js';
 import { uniqueLogin } from '@/testing/uniqueLogin.js';
 
 import { NativeBridge } from './NativeBridge.js';
-import type { NativeBridgeShape, UploadAttachmentParams } from './NativeBridge.js';
+import type { UploadAttachmentParams } from './NativeBridge.js';
 import { NativeUploadAttachmentCommand } from './NativeUploadAttachmentCommand.js';
 
 const ASSET_URL = 'https://github.com/user-attachments/assets/0b1c2d3e';
@@ -116,7 +117,7 @@ function setup(login: string, answerUpload: (params: UploadAttachmentParams) => 
     const cancelled: string[] = [];
     session.container.set(
         NativeBridge,
-        createBridge({
+        fakeNativeBridge({
             uploadAttachment: uploadParams => {
                 uploads.push(uploadParams);
                 return answerUpload(uploadParams);
@@ -127,7 +128,7 @@ function setup(login: string, answerUpload: (params: UploadAttachmentParams) => 
             },
         }),
     );
-    // As `installDesktop` swaps it.
+    // As `installNative` swaps it.
     session.container.set(UploadAttachmentCommand, uploadParams =>
         session.container.resolve(NativeUploadAttachmentCommand)(uploadParams),
     );
@@ -139,37 +140,6 @@ function setup(login: string, answerUpload: (params: UploadAttachmentParams) => 
         cancelled,
         workerRequests,
         upload: session.container.resolve(UploadAttachmentCommand),
-    };
-}
-
-/** The native side with only the attachment commands answering. */
-function createBridge(
-    attachments: Pick<NativeBridgeShape, 'uploadAttachment' | 'cancelAttachment'>,
-): NativeBridgeShape {
-    const notExpected = () => Promise.reject(new Error('Not expected'));
-    return {
-        ...attachments,
-        loadToken: notExpected,
-        saveToken: notExpected,
-        deleteToken: notExpected,
-        openExternal: notExpected,
-        startDeviceSignIn: notExpected,
-        finishDeviceSignIn: notExpected,
-        startLoopbackSignIn: notExpected,
-        finishLoopbackSignIn: notExpected,
-        cancelLoopbackSignIn: notExpected,
-        readJobLog: notExpected,
-        onUpdateState: notExpected,
-        checkForUpdate: notExpected,
-        setUpdateStream: notExpected,
-        updateStatus: notExpected,
-        restartToUpdate: notExpected,
-        onWindowResized: notExpected,
-        isFullscreen: notExpected,
-        onScrollPhase: notExpected,
-        takeOpenedLink: notExpected,
-        onLinkOpened: notExpected,
-        onCloseWindowPressed: notExpected,
     };
 }
 

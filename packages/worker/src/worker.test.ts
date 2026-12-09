@@ -19,6 +19,7 @@ import type {
     OAuthErrorBody,
     OAuthTokenExchangeResult,
 } from '@githq/github/oauth.js';
+import { MOBILE_USAGE_CLIENT, USAGE_CLIENT_FIELD } from '@githq/github/usageStatistics.js';
 import { GITHUB_CLIENT_SECRET } from '@githq/secrets/secrets.js';
 import { RuntimeConfig } from '@nzyme/config/RuntimeConfig.js';
 
@@ -1001,6 +1002,29 @@ describe('usage statistics', () => {
 
         const expected: AnalyticsEngineDataPoint[] = [
             { blobs: ['token_created', 'desktop', ''], doubles: [1], indexes: ['token_created'] },
+        ];
+        expect(usage.points).toEqual(expected);
+    });
+
+    test('counts a token created by the phone app as the phone’s', async () => {
+        const usage = usageBinding();
+        githubAnswers(JSON.stringify({ access_token: TOKEN, scope: 'repo' }));
+
+        await call(
+            desktopTokenRequest(
+                {
+                    code: CODE,
+                    redirectUri: PHONE_CALLBACK,
+                    codeVerifier: CODE_VERIFIER,
+                    [USAGE_CLIENT_FIELD]: MOBILE_USAGE_CLIENT,
+                },
+                { headers: { 'content-type': 'application/json', origin: 'tauri://localhost', ...VISITOR_HEADERS } },
+            ),
+            { ...ENV, USAGE: usage.binding },
+        );
+
+        const expected: AnalyticsEngineDataPoint[] = [
+            { blobs: ['token_created', 'mobile', ''], doubles: [1], indexes: ['token_created'] },
         ];
         expect(usage.points).toEqual(expected);
     });

@@ -1,4 +1,4 @@
-<!-- A text button (which size and variant where: `docs/design/githq/buttons.md`) on nzyme's `useButton`: a `click` listener that returns a promise keeps it busy — spinner, `aria-busy`, further clicks ignored — until the promise settles; `type="submit"` submits the surrounding `Form` and is busy while it does. With `link` it is an anchor. An optional leading icon and a trailing keyboard hint (`Kbd`), not drawn where key hints are hidden (`KeyHintsContext`). -->
+<!-- A text button (which size and variant where: `docs/design/githq/buttons.md`) on nzyme's `useButton`: a `click` listener that returns a promise keeps it busy — spinner (with `busyLabel`, leading that label), `aria-busy`, further clicks ignored — until the promise settles; `type="submit"` submits the surrounding `Form` and is busy while it does. With `link` it is an anchor. An optional leading icon and a trailing keyboard hint (`Kbd`), not drawn where key hints are hidden (`KeyHintsContext`). -->
 <script lang="ts">
 import { useButton } from '@nzyme/vue-forms/components/useButton.js';
 import { defineProp } from '@nzyme/vue-utils/defineProp.js';
@@ -50,6 +50,11 @@ export const ButtonProps = {
   keyshortcuts: defineProp<string>(),
   /** Shown but not possible yet: dimmed and announced as unavailable (`aria-disabled`), still focusable. */
   unavailable: defineProp<boolean>({ type: Boolean, default: false }),
+  /**
+   * While busy, the spinner leads this label in place of the icon and the content, instead of standing alone over the
+   * hidden content ("Signing in…" on the phone's IP4).
+   */
+  busyLabel: defineProp<string>(),
   /** Fills its container's width, the content at the start and the hint at the end — a sidebar entry, a field. */
   block: defineProp<boolean>({ type: Boolean, default: false }),
 };
@@ -75,6 +80,8 @@ const hints = injectContext(KeyHintsContext, { optional: true });
 
 /** The hint drawn after the label: none where key hints are hidden, the button's end then padded as without one. */
 const shownKbd = computed(() => (hints?.hidden ? null : props.kbd));
+/** Busy with a label of its own: the spinner and the label are the content, nothing laid over it. */
+const labelledBusy = computed(() => busy.value && props.busyLabel != null);
 const variant = computed(() => props.variant ?? 'secondary');
 const kbdTone = computed(() => {
   switch (variant.value) {
@@ -100,6 +107,7 @@ const kbdTone = computed(() => {
       block && css.button_block,
       shownKbd && css.button_keyed,
       busy && css.button_busy,
+      busy && !labelledBusy && css.button_masked,
       disabled && css.button_disabled,
     ]"
     :aria-busy="busy || undefined"
@@ -108,15 +116,24 @@ const kbdTone = computed(() => {
     :data-button-size="size ?? 'md'"
     :data-button-variant="variant"
   >
-    <!-- Hidden, not removed, while busy: the button keeps its width under the spinner. -->
+    <!-- Hidden, not removed, while busy: the button keeps its width under the spinner. Busy with a label: the spinner and the label instead. -->
     <span :class="css.button_content">
-      <component
-        :is="icon"
-        v-if="icon"
-        :class="[css.button_icon, css.button_leadIcon]"
-        aria-hidden="true"
-      />
-      <slot />
+      <template v-if="labelledBusy">
+        <LoaderCircle
+          :class="[css.button_icon, css.button_spin]"
+          aria-hidden="true"
+        />
+        {{ busyLabel }}
+      </template>
+      <template v-else>
+        <component
+          :is="icon"
+          v-if="icon"
+          :class="[css.button_icon, css.button_leadIcon]"
+          aria-hidden="true"
+        />
+        <slot />
+      </template>
       <Kbd
         v-if="shownKbd"
         :class="css.button_kbd"
@@ -126,7 +143,7 @@ const kbdTone = computed(() => {
       />
     </span>
     <span
-      v-if="busy"
+      v-if="busy && !labelledBusy"
       :class="css.button_spinner"
     >
       <LoaderCircle
@@ -174,7 +191,7 @@ const kbdTone = computed(() => {
   align-items: center;
   min-width: 0;
 
-  .button_busy & {
+  .button_masked & {
     opacity: 0;
   }
 }

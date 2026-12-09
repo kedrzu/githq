@@ -21,6 +21,7 @@ import { computed, useId } from 'vue';
 import * as definitions from '@/commands/definitions/index.js';
 import Avatar from '@/components/Avatar.vue';
 import IconButton from '@/components/IconButton.vue';
+import { capitalize } from '@/utils/capitalize.js';
 import { formatDuration } from '@/utils/formatDuration.js';
 
 import { useDescribeRunWhen } from './useDescribeRunWhen.js';
@@ -170,10 +171,6 @@ function describeNone() {
     default:
       return capitalize((props.run.conclusion ?? '').replaceAll('_', ' '));
   }
-}
-
-function capitalize(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 </script>
 

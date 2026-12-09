@@ -1,10 +1,13 @@
-<!-- A notice on the organization-app sign-in page (githq.pen "Own app / Notice"), beside the step it concerns: what happened, in one line, what to do about it, and an optional action link (Show the steps, Try again). Announced as it appears. -->
+<!-- A notice on the organization-app sign-in page (githq.pen "Own app / Notice"), beside the step it concerns, and on the phone's token sign-in when GitHub can't be reached (IP12): what happened, in one line, what to do about it, and an optional action link (Show the steps, Try again). Announced as it appears. -->
 <script lang="ts" setup>
 import { CircleAlert } from 'lucide-vue-next';
+import type { LucideIcon } from 'lucide-vue-next';
 
 defineProps<{
   title: string;
   detail: string;
+  /** What happened, at a glance: GitHub out of reach (`WifiOff`); an alert without it. */
+  icon?: LucideIcon;
 }>();
 
 defineSlots<{
@@ -19,7 +22,8 @@ defineSlots<{
     role="status"
     tid="organization-app-notice"
   >
-    <CircleAlert
+    <component
+      :is="icon ?? CircleAlert"
       :class="css.organizationAppNotice_icon"
       aria-hidden="true"
     />

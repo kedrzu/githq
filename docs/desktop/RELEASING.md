@@ -48,7 +48,9 @@ to its users.
      (`.sig`) and uploads them;
    - `updater-manifest` runs after every build and composes the release's `latest.json` from what they uploaded;
    - `updater-json` fails the release if `latest.json` lacks a platform: an app on that platform would never
-     update.
+     update;
+   - `ios` builds the iPhone app and uploads it to App Store Connect ([The iPhone app](#the-iphone-app-on-a-stable-release)).
+     Nothing waits for it: its failure leaves the draft complete, though the run shows red.
 
    The release keeps the installers under the names Tauri gives them, with the version (`githq_0.3.0_aarch64.dmg`).
    The landing page and `/download` link to `githq.dev/download/<build>` instead, which the Worker redirects to that
@@ -66,7 +68,58 @@ to its users.
 
 6. **Publish** the draft, once the run is green. Published and not a prerelease, it becomes GitHub's "latest". Installed apps
    read `releases/latest/download/latest.json` at launch and every hour, so they pick it up within the hour. The download
-   links on githq.dev follow within 5 minutes, the time the Worker caches which release is the latest.
+   links on githq.dev follow within 5 minutes, the time the Worker caches which release is the latest. Publishing also
+   submits the iPhone app to App Review (below).
+
+### The iPhone app on a Stable release
+
+Every Stable release goes to the App Store and is released by Apple as soon as it approves it (mobile
+[D5](../design/mobile-app/DECISIONS.md#d5)). Nothing here is done by hand.
+
+1. **On the release run:** the `ios` job (`.github/workflows/ios-build.yml`) builds the iPhone app at the tagged commit and
+   uploads it to App Store Connect as version `0.7.0`, build `<commit count>.1`. The `.1`: when the release is a new
+   minor, the Development build of the same commit is already there as `0.7.0 (<commit count>)`, and App Store Connect
+   takes no build number twice for a version. If `ios` fails, re-run failed jobs once; if it fails again, stop and
+   don't publish: a published release whose build never reached App Store Connect leaves the phone without that
+   version, which D5 accepts only for an Apple rejection.
+2. **On publish:** `.github/workflows/ios-submit.yml` runs for a published release with a `v*` tag that is not a
+   prerelease (never for `development`). Its script, `packages/app/scripts/appStoreSubmit.ts`, waits up to an hour for
+   App Store Connect to finish processing the build, makes the App Store version `0.7.0` (or renames the one not yet
+   submitted: the `1.0` App Store Connect made with the app, or a rejected one), sets it to be released after approval,
+   writes the release's notes as plain text into the `en-US` "What's New" (not on the app's first version, where Apple
+   refuses it), attaches the build and submits it for review: through the review submission Apple sent back holding
+   the rejected version, a stopped run's draft, or a new one. The run's summary says what it did.
+3. **Apple reviews it**, usually within a day or two, and releases it to the App Store on approval. Phones update
+   through the App Store.
+
+When it goes wrong:
+
+- **Apple rejects the version:** the phone skips it; there is no resubmission of the same version. Read Apple's reason
+  in App Store Connect → Apps → githq → App Review, fix it, and the fix goes out with the next Stable release, which
+  reuses the rejected version under its own number. Apple keeps a rejected version in the review submission it sent
+  back (Unresolved Issues), moves it to no other submission and takes no new items into that one, so `ios-submit`
+  marks the version's item resolved and sends that same submission again. A rejection about the listing rather than the app (a screenshot,
+  the review notes) can be fixed in App Store Connect and resubmitted there by hand.
+- **`ios-submit` says the version is still with Apple:** an earlier release is waiting for review, and App Store
+  Connect takes no new version until it is released or rejected. Once it is, re-run the `ios-submit` run.
+- **`ios-submit` finds no build after an hour:** the release run's `ios` job failed or is still uploading. Re-run its
+  failed jobs, then the `ios-submit` run. A build App Store Connect marks invalid comes with an email to the account
+  holder saying why; that fix is a code change and goes out with the next release.
+- **Anything else** (a refused request): the run's error names the request and Apple's own explanation. A re-run is
+  safe: a version already submitted is left alone, and a stopped run's half-made version and review submission are
+  reused. A submission Apple sent back holding a version other than the one being released blocks the run: resubmit or
+  remove that version in App Store Connect → App Review, then re-run.
+
+To see where App Store Connect stands without changing anything (the key written to a temporary file, as in CI):
+
+```sh
+GITHQ_ENV=prod bun secrets run APPLE_API_KEY_P8 -- sh -c 'umask 077; d=$(mktemp -d); trap "rm -rf \"$d\"" EXIT
+  printf %s "$APPLE_API_KEY_P8" | base64 --decode > "$d/key.p8"
+  APPLE_API_KEY=H8K8649WSP APPLE_API_ISSUER=ac142eb6-e772-4d50-8064-803568e1635c APPLE_API_KEY_PATH="$d/key.p8" \
+  bun packages/app/scripts/appStoreSubmit.ts status --version 0.7.0'
+```
+
+It prints the app, its latest builds with their processing state and each App Store version with its state.
 
 ### If a build fails
 
@@ -89,6 +142,10 @@ the published release and publishes the draft. The tag never moves; the descript
 
 The version is the last stable version with its minor raised plus the commit count: `0.3.0-dev.214` after `0.2.0`, `0.1.0-dev.N`
 before any stable release. Apps on the stream read `releases/download/development/latest.json`. Windows has no Development builds.
+
+The same run builds the iPhone app and uploads it to TestFlight (`ios-build.yml`, `docs/ios/README.md`): version
+`0.3.0`, build `214` for `0.3.0-dev.214`. Publishing waits for it, so a cancelled iPhone build is never left behind a
+published desktop one, but its failure doesn't hold publishing back.
 
 A failed build leaves the last published one in place, and the next run builds everything since it. A newer build cancels an older one,
 and the draft it left is removed by the next run. A run never publishes a commit older than the published build.
@@ -216,6 +273,61 @@ Links and everything else works. Only the workflows use it: `bun run build:deskt
    Click a `https://githq.dev/<owner>/<repo>/issues/1` link in Notes: the app opens on that issue. Also try it with the
    app closed; delivery on a cold start has not been tried on a signed build yet. Apple's CDN can take a while to pick up
    a change to `/.well-known/apple-app-site-association`.
+
+### The iPhone app's App Store Connect key
+
+The iPhone app is signed and uploaded to App Store Connect with an App Store Connect API key
+(`.github/workflows/ios-build.yml`), and a Stable release is submitted to App Review with it (`ios-submit.yml`). Without
+it both skip with a notice and the desktop builds as before.
+
+1. In [App Store Connect](https://appstoreconnect.apple.com) → Users and Access → Integrations → App Store Connect API
+   → Team Keys, generate a key with **Admin** access: Xcode's automatic signing in CI creates the distribution
+   certificate and profiles with it, which App Manager can't. Download the `.p8`; Apple offers it once.
+2. Its Key ID and the Issuer ID (on the same page) are not secret: they are `APPLE_API_KEY` and `APPLE_API_ISSUER` at
+   the top of `ios-build.yml` and of `ios-submit.yml`, and in the `status` command further down. A new key means
+   changing the Key ID in all three.
+3. Put the `.p8` in the secret store, base64, and copy it to the repository secrets:
+
+   ```sh
+   base64 -i AuthKey_H8K8649WSP.p8 | GITHQ_ENV=prod bun secrets set APPLE_API_KEY_P8 --no-prompt
+   GITHQ_ENV=prod bun secrets run -- sh -c 'printf %s "$APPLE_API_KEY_P8" | gh secret set APPLE_API_KEY_P8'
+   ```
+
+   Then delete the downloaded file. The workflow writes the key to `~/private_keys` on the runner, readable by its user
+   only, right before the steps that sign and upload, in a job that runs nothing from npm but the Tauri CLI; it never
+   prints it and removes it after them.
+
+The app record for `dev.githq.mobile` must exist in App Store Connect (Apps → +), and testers are added in TestFlight
+(`docs/ios/README.md`).
+
+### The iPhone app's App Store listing
+
+Before the first Stable release can pass review, fill in once, in [App Store Connect](https://appstoreconnect.apple.com)
+→ Apps → githq. The release only writes "What's New", the build and the release type; everything else is yours and
+carries over from version to version.
+
+- **App Information:** the name (`githq`), the subtitle, the category (Developer Tools), the content rights and the
+  age rating questionnaire (no objectionable content: 4+).
+- **The version page** (the `1.0` App Store Connect made, which the first release renames), `en-US`: the description,
+  the keywords, the support URL (`https://githq.dev/docs`), the marketing URL (`https://githq.dev`), the screenshots
+  (6.9" iPhone at least), the copyright.
+- **Pricing and Availability:** free, the countries.
+- **App Compliance → Digital Services Act:** the EU's trader status; an app whose developer never answered is not
+  offered in the 27 EU countries. githq is free, has no ads, purchases or paid tier, so the answer is the second
+  option, "I'm not a trader under the DSA or I don't plan to distribute in the EU": the app stays available in the EU
+  and no contact details are shown. A trader's address, phone and email would be shown on the EU store page. Change it
+  to trader if githq ever earns money.
+- **App Privacy:** the privacy policy URL, `https://githq.dev/docs/how-it-works/privacy-and-permissions`, and the data
+  collection answers, which follow that page: the token and the cache stay on the phone, and the app talks to GitHub.
+  Sign-ins, token renewals and sign-outs are counted anonymously unless turned off, so declare **Usage Data → Product
+  Interaction**: not linked to the user, not used for tracking, for Analytics.
+- **App Review Information:** a contact, and the reviewer's sign-in (mobile [D6](../design/mobile-app/DECISIONS.md#d6)):
+  GitHub's own sign-in page would stop a reviewer, so the notes tell them to tap "Sign in with a token" under the main
+  sign-in and give the demo account's token, `APP_REVIEW_GITHUB_TOKEN` in the secret store under `GITHQ_ENV=review`
+  (`GITHQ_ENV=review bun secrets run -- printenv APP_REVIEW_GITHUB_TOKEN` prints it). Copy it there by hand and
+  replace it whenever it is rotated: a token that no longer works gets the version rejected.
+  The account's repositories, issues, pull requests and project are made by `bun --cwd packages/app app-review-demo`
+  (`packages/app/scripts/appReviewDemo.ts`), which creates only what is missing.
 
 ### Windows signing through SignPath Foundation (follow-up)
 

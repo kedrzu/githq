@@ -105,9 +105,9 @@ import { WorkflowRunStore } from '@/workflows/WorkflowRunStore.js';
 import { WorkflowStore } from '@/workflows/WorkflowStore.js';
 import { WorkflowRunRoutes } from '@/workflows/workflowRunRoutes.js';
 
-// The desktop app's toasts, in the desktop build only (`__DESKTOP__`); the web builds drop them. Not suspensible: a
-// toast arrives later than the screen, and loading it as a dependency of Nuxt's root `<Suspense>`, which re-renders the
-// shell before the chunk is in, breaks Vue's patch of the page (a blank window).
+// The desktop app's toasts, in the desktop build only (`__DESKTOP__`); the web and mobile builds drop them. Not
+// suspensible: a toast arrives later than the screen, and loading it as a dependency of Nuxt's root `<Suspense>`, which
+// re-renders the shell before the chunk is in, breaks Vue's patch of the page (a blank window).
 const UpdatedToast = __DESKTOP__
   ? defineAsyncComponent({ loader: () => import('@/desktop/UpdatedToast.vue'), suspensible: false })
   : null;
@@ -117,13 +117,13 @@ const UpdateReadyToast = __DESKTOP__
 const QuitHintToast = __DESKTOP__
   ? defineAsyncComponent({ loader: () => import('@/desktop/QuitHintToast.vue'), suspensible: false })
   : null;
-// The web's toast of a newer deploy, in the web builds only; the desktop app has its own updater.
-const NewVersionToast = __DESKTOP__
+// The web's toast of a newer deploy, in the web builds only; the native apps have their own updates.
+const NewVersionToast = __NATIVE__
   ? null
   : defineAsyncComponent({ loader: () => import('@/shell/NewVersionToast.vue'), suspensible: false });
-// Handing the page's link to the desktop app, in the web builds only; the desktop build drops it. Not suspensible, like
+// Handing the page's link to the desktop app, in the web builds only; the native builds drop it. Not suspensible, like
 // the toasts above: the shell's suspense waiting for this chunk also breaks dragging the panels (Reka UI).
-const DesktopHandOff = !__DESKTOP__
+const DesktopHandOff = !__NATIVE__
   ? defineAsyncComponent({ loader: () => import('@/desktopLinks/DesktopHandOff.vue'), suspensible: false })
   : null;
 

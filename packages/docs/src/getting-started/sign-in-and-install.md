@@ -1,7 +1,7 @@
 # Sign in and install
 
-You can use githq in your browser or as a desktop app. Either way you sign in with your GitHub account, and nothing
-else: there is no githq account to create.
+You can use githq in your browser, as a desktop app or on your iPhone. Either way you sign in with your GitHub account,
+and nothing else: there is no githq account to create.
 
 ## In your browser
 
@@ -85,6 +85,18 @@ computer. Then:
 
 If you uninstall without signing out, delete the `dev.githq.desktop` entry from your credential store yourself. The
 copy stays in the app's data folder until you delete it.
+
+## The iPhone app
+
+The iPhone app is githq on your iPhone, with iOS 17.4 or later. It will be published on the App Store soon.
+
+To sign in, choose **Sign in with GitHub**. iOS opens GitHub's consent screen in its own sign-in sheet; if you are
+already signed in to GitHub in Safari, you only approve githq there. The sheet closes by itself, and the app is signed
+in. **Sign in with your organization's app** works on the iPhone too, as described [below](#signing-in-with-it).
+
+The app keeps the token in the iPhone's Keychain, on this device only. To leave, sign out first, so that githq
+revokes the token, then delete the app. iOS keeps Keychain items after an app is deleted, so githq clears any token
+left there the next time it is installed.
 
 ## Signing out
 

@@ -1,4 +1,4 @@
-<!-- `/auth/organization-app`, open to everyone, on the web and the desktop: signing in through the user's organization's own OAuth App (`OrganizationAppScreen`) with the device sign-in (`DeviceSignIn`). `?client_id=` (a remembered app's link on the Sign in page) asks for a code at once, steps 1 and 2 folded (G22); `?failed=organizationAppRejected` (a session GitHub stopped accepting) says so with the last app's client ID filled in (G30). Once signed in here it goes on as the githq-app sign-in does — through home, to the first-sign-in choice (G2) or `next`; opened signed in, it says through which app (G31). Leaving the page abandons the attempt under way. -->
+<!-- `/auth/organization-app`, open to everyone, on the web, the desktop and the phone (IP13–IP15): signing in through the user's organization's own OAuth App (`OrganizationAppScreen`) with the device sign-in (`DeviceSignIn`). `?client_id=` (a remembered app's link on the Sign in page) asks for a code at once, steps 1 and 2 folded (G22); `?failed=organizationAppRejected` (a session GitHub stopped accepting) says so with the last app's client ID filled in (G30). Once signed in here it goes on as the githq-app sign-in does — through home, to the first-sign-in choice (G2) or `next`; opened signed in, it says through which app (G31). Leaving the page abandons the attempt under way. -->
 <script lang="ts" setup>
 import { isOAuthAppClientId } from '@githq/github/oauth.js';
 import { useLogger } from '@nzyme/vue-ioc/useLogger.js';
@@ -14,8 +14,8 @@ import { OrganizationApps } from './OrganizationApps.js';
 import OrganizationAppScreen from './OrganizationAppScreen.vue';
 import type { OrganizationAppSession } from './OrganizationAppScreen.vue';
 import {
-  DESKTOP_APP_ORIGIN,
   HOME_PATH,
+  NATIVE_WEB_ORIGIN,
   SIGN_IN_PATH,
   pickSignInReturnQuery,
   readSignInFailure,
@@ -39,9 +39,11 @@ const initialApp = getInitialApp();
 // Signed in through this page, rather than opened signed in: it moves on instead of showing G31.
 const signedInHere = ref(false);
 
-const desktop = __DESKTOP__;
-const origin = desktop ? DESKTOP_APP_ORIGIN : browser.origin;
-const otherWaysLink = { path: desktop ? HOME_PATH : SIGN_IN_PATH, query: returnQuery };
+// A native app's window, the phone's too: its own chrome, the token kept on the device, its sign-in at home.
+const native = __NATIVE__;
+const nativeApp = __MOBILE__ ? 'phone' : __DESKTOP__ ? 'desktop' : undefined;
+const origin = native ? NATIVE_WEB_ORIGIN : browser.origin;
+const otherWaysLink = { path: native ? HOME_PATH : SIGN_IN_PATH, query: returnQuery };
 const appLink = readSignInReturnPath(route.query) ?? HOME_PATH;
 
 const session = computed((): OrganizationAppSession | null =>
@@ -119,7 +121,7 @@ function readQueryValue(value: (typeof route.query)[string] | undefined) {
 <template>
   <OrganizationAppScreen
     :state="signIn.state"
-    :desktop="desktop"
+    :app="nativeApp"
     :origin="origin"
     :client-id="initialApp.clientId"
     :organization="initialApp.organization"

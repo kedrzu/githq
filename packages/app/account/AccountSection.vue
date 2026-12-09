@@ -18,8 +18,8 @@ import { getApprovalUrl } from '@/tracking/utils/getApprovalUrl.js';
 import AccountView from './AccountView.vue';
 import type { AccountApp, AccountCopy, AccountOrganizations, AccountRefresh } from './AccountView.vue';
 
-// Opening links in the desktop app is for the web builds; the desktop build drops the switch.
-const OpenLinksSwitch = !__DESKTOP__ ? defineAsyncComponent(() => import('@/desktopLinks/OpenLinksSwitch.vue')) : null;
+// Opening links in the desktop app is for the web builds; the native builds drop the switch.
+const OpenLinksSwitch = !__NATIVE__ ? defineAsyncComponent(() => import('@/desktopLinks/OpenLinksSwitch.vue')) : null;
 
 /** How often "last 14s ago" moves on. */
 const TICK_MS = 1000;

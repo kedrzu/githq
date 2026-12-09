@@ -214,6 +214,8 @@ $font-size-display: 30px;
 $font-size-row-title: 13.5px;
 // The title at the head of a column that says what one thing is: a workflow run's (`Workflow / Run head`).
 $font-size-head-title: 16px;
+// The code a device sign-in shows to type on GitHub (`DeviceCodePanel`).
+$font-size-device-code: 40px;
 
 // What people wrote in an item's thread: a description, a comment (the Reading role).
 $font-size-reading: var(--font-size-reading, 13.5px);
@@ -256,9 +258,15 @@ $spacing-12: 12px;
 $spacing-14: 14px;
 $spacing-16: 16px;
 $spacing-20: 20px;
+// Above the changelog's heading on a phone's Settings · Updates (IP10, IP11).
+$spacing-22: 22px;
 $spacing-24: 24px;
+// Between a phone screen's heading and its form (the token sign-in, IP7).
+$spacing-28: 28px;
 // Around a screen's empty state; above and below a screen of Settings.
 $spacing-32: 32px;
+// Above the wordmark on the phone app's sign-in (IP1).
+$spacing-44: 44px;
 $spacing-48: 48px;
 $spacing-96: 96px;
 
@@ -305,6 +313,12 @@ $phone-row-icon-size: 18px;
 $font-size-phone-input: 16px;
 // A new issue's title on a phone (MB194): larger than a field's, as the item it becomes is titled.
 $font-size-phone-title: 18px;
+// A phone screen's heading over its form: the token sign-in's (IP7).
+$font-size-phone-heading: 26px;
+// The version running, atop a phone's Settings · Updates (IP10, IP11).
+$font-size-phone-version: 22px;
+// The device sign-in's code on a phone: its eight characters and their spacing across a phone's column.
+$font-size-phone-device-code: 38px;
 // The bar along a phone screen's top: the places button or back, the title, the screen's actions (mobile D14).
 $phone-top-bar-height: 48px;
 // The strip under it while something holds the whole app back (mobile D12).
@@ -315,6 +329,9 @@ $phone-pill-height: 32px;
 $phone-places-room: 56px;
 // A list row's swipe action on a phone (mobile D27, MB114): an icon over its label, the tiles side by side under the row.
 $phone-swipe-tile-width: 76px;
+// What iOS's status bar takes at a phone screen's top, where the browser gives its inset: a bar or sheet along the top
+// keeps its content below it.
+$phone-status-bar-room: env(safe-area-inset-top, 0px);
 // What the home indicator takes at a phone screen's bottom, where the browser gives its inset: a sheet rising from below
 // keeps its content above it.
 $phone-home-indicator-room: env(safe-area-inset-bottom, 0px);
@@ -570,6 +587,26 @@ $motion-slide-distance: 4px;
 
     @if $radius {
         --icon-button-radius: #{$radius};
+    }
+}
+
+// A phone's text field ("Phone app / Token field": the token sign-in's, the organization app's) over a `TextField`:
+// 48px tall, its text at the size iOS does not zoom into. Over `FormField`'s look, so a component applies it to a doubled
+// class; its red and focus borders stay `FormField`'s.
+@mixin phone-text-field {
+    gap: $spacing-8;
+    font-size: $font-size-md;
+
+    input {
+        height: $spacing-48;
+        padding: 0 $spacing-14;
+        font-size: $font-size-phone-input;
+        background: $color-bg-3;
+        border-radius: $radius-xl;
+    }
+
+    input:not([aria-invalid], :focus-visible) {
+        border-color: $color-border-2;
     }
 }
 

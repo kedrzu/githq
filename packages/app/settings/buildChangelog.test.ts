@@ -82,12 +82,14 @@ test('a Development build has its own fold first, filtered as release notes are'
     expect(second).toMatchObject({ kind: 'release', version: '0.2.0' });
 });
 
-test("a release's by between a pull request and its author is marked, and no other by", () => {
+test("a release's trailing pull request and its author are marked, and no other link or by", () => {
     const issueLink = '<a class="issue-link js-issue-link" href="https://github.com/kedrzu/githq/pull/312">#312</a>';
+    const inlineLink = '<a class="issue-link js-issue-link" href="https://github.com/kedrzu/githq/issues/41">#41</a>';
     const mention = '<a class="user-mention notranslate" href="https://github.com/kedrzu">@kedrzu</a>';
     const html = [
         '<p>Written by hand, read by everyone.</p>',
         `<ul><li>Sort by date ${issueLink} by ${mention}</li>`,
+        `<li>Restore the filter lost in ${inlineLink} ${issueLink} by ${mention}</li>`,
         `<li>Group by repository by ${mention}</li>`,
         `<li>Filter by label ${issueLink}</li></ul>`,
     ].join('');
@@ -96,12 +98,14 @@ test("a release's by between a pull request and its author is marked, and no oth
         releases: [{ tagName: 'v0.2.0', publishedAt: '2026-11-03T10:00:00Z', bodyHtml: html, tagCommit: 'tagged' }],
     });
 
+    const meta = `<span class="changelog-meta">${issueLink} <span class="changelog-by">by</span> ${mention}</span>`;
     expect(release).toMatchObject({
         html: [
             '<p>Written by hand, read by everyone.</p>',
-            `<ul><li>Sort by date ${issueLink} <span class="changelog-by">by</span> ${mention}</li>`,
+            `<ul><li>Sort by date ${meta}</li>`,
+            `<li>Restore the filter lost in ${inlineLink} ${meta}</li>`,
             `<li>Group by repository by ${mention}</li>`,
-            `<li>Filter by label ${issueLink}</li></ul>`,
+            `<li>Filter by label <span class="changelog-meta">${issueLink}</span></li></ul>`,
         ].join(''),
     });
     expect(markReleaseAuthorBy(`${issueLink} by <a href="https://github.com/kedrzu">kedrzu</a>`)).not.toContain('span');

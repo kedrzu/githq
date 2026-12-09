@@ -5,7 +5,7 @@ import { AuthStore } from '@/auth/AuthStore.js';
 import { DesktopHandOff } from '@/desktopLinks/DesktopHandOff.js';
 
 /**
- * Takes the decision to hand the page's links off to the desktop app (web builds only; nothing in the desktop build):
+ * Takes the decision to hand the page's links off to the desktop app (web builds only; nothing in the native builds):
  * once, on the page's first navigation, redirects included, it records whether that route is a shell screen with the
  * user signed in (`desktopLinks/DesktopHandOff.ts`). The shell mounted by a sign-in or a step of the first sign-in
  * later in the same page load finds it was not.
@@ -14,7 +14,7 @@ export default defineNuxtPlugin({
     name: 'desktop-links-plugin',
     dependsOn: ['ioc-plugin'],
     setup(nuxtApp) {
-        if (__DESKTOP__) {
+        if (__NATIVE__) {
             return;
         }
 

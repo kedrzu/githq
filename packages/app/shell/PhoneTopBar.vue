@@ -62,10 +62,12 @@ const shell = injectContext(PhoneShellContext, { optional: true });
 </template>
 
 <style lang="scss" module="css">
+// Below the status bar in the phone app, whose webview reaches under it (`viewport-fit=cover`); `0` in a browser.
 .phoneTopBar {
   display: flex;
   flex: none;
   flex-direction: column;
+  padding-top: $phone-status-bar-room;
   background: $color-bg;
 }
 

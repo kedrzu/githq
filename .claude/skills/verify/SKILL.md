@@ -37,6 +37,7 @@ a green codebase.
 |E2E|`bun run e2e <spec files, relative to packages/e2e>`; one test by title: `bun run e2e -g "<title>"`|a screen or flow an e2e spec drives changed, or the harness or the GitHub mock|
 |Desktop (Rust)|`mkdir -p packages/app/.output-desktop/public`, then in `packages/desktop/src-tauri`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`|anything under `packages/desktop`|
 |Desktop build|`bun --cwd packages/app build:desktop` (runs `scripts/checkDesktopBuild.ts`); the whole app: `bun run build:desktop` (no signing key needed — the release workflow turns the signed updater bundles on)|`nuxt.config.ts`, the desktop code of the app, or `tauri.conf.json` changed|
+|Mobile build|`bun --cwd packages/app build:mobile` (runs `scripts/checkMobileBuild.ts`)|`nuxt.config.ts` or the native code of the app (`__NATIVE__`, `__DESKTOP__`, `__MOBILE__`) changed|
 |Worker|`bun --cwd packages/app build`, then `bun --cwd packages/worker dev` and `curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8788/api/auth/authorize?state=abcdefghijklmnop0123'` → `302` (with the OAuth App from the secret store; `500` without), `curl -s -o /dev/null -w '%{http_code}' http://localhost:8788/some/deep/link` → `200`, `curl -s -o /dev/null -w '%{http_code}' http://localhost:8788/api/unknown` → `404`; stop it after (by PID)|`packages/worker/**` or `nuxt.config.ts` changed|
 
 `*.test.ts` = `bun test`; `*.spec.ts` under `packages/app` = browser component specs run by Vitest
@@ -62,7 +63,7 @@ deploy after them.
 |5|Format|`bun run format`, then `bun run format:check`|applied, check clean|
 |6|Tests|`bun run tests`|zero failures|
 |7|Component tests|`bun nx run-many -t test:stories --exclude='@nzyme/*' --skip-nx-cache`|zero failures (stories + specs + a11y)|
-|8|App build|`bun --cwd packages/app build` (runs `scripts/checkProductionBuild.ts`: no dev-only sign-in in the production files), then `bun --cwd packages/worker bundle`, then `bun --cwd packages/app build:desktop` (runs `scripts/checkDesktopBuild.ts`)|all succeed|
+|8|App build|`bun --cwd packages/app build` (runs `scripts/checkProductionBuild.ts`: no dev-only sign-in in the production files), then `bun --cwd packages/worker bundle`, then `bun --cwd packages/app build:desktop` (runs `scripts/checkDesktopBuild.ts`), then `bun --cwd packages/app build:mobile` (runs `scripts/checkMobileBuild.ts`)|all succeed|
 |9|Desktop (Rust)|`mkdir -p packages/app/.output-desktop/public` (`tauri::generate_context!()` needs the folder; step 8 made it), then in `packages/desktop/src-tauri`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`|zero warnings, zero failures|
 |10|Storybook build|`bun --cwd packages/app build-storybook`|builds|
 |11|E2E|`bun run e2e`|zero failures; see **E2E** below|

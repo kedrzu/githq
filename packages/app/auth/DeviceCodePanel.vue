@@ -1,7 +1,7 @@
-<!-- The code of a device sign-in, shown while githq waits for the user to enter it on GitHub (G22, S7): the code large, "Copy code and open GitHub" with Enter's hint, "Cancel" with Esc's, and a line announcing the wait and how long the code works. The keys themselves are bound by the screen it sits on. -->
+<!-- The code of a device sign-in, shown while githq waits for the user to enter it on GitHub (G22, S7): the code large, "Copy code and open GitHub" with Enter's hint, "Cancel" with Esc's, and a line announcing the wait and how long the code works. The keys themselves are bound by the screen it sits on. On the phone (IP14, "Phone app / Org app / Step 3 · code") the code is centred, "Copy code and open GitHub" is the main button across the panel, marked as leaving the app, and Cancel under the wait. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
-import { Copy, LoaderCircle } from 'lucide-vue-next';
+import { ArrowUpRight, Copy, LoaderCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import { cancelSignIn, signIn } from '@/commands/definitions/index.js';
@@ -13,6 +13,8 @@ import type { DeviceCode } from './DeviceFlow.js';
 
 const props = defineProps<{
   code: DeviceCode;
+  /** In the phone app (IP14). */
+  phone?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -28,7 +30,7 @@ const minutes = computed(() => Math.max(1, Math.round(props.code.expiresIn / 60)
 </script>
 
 <template>
-  <div :class="css.deviceCodePanel">
+  <div :class="[css.deviceCodePanel, phone && css.deviceCodePanel_phone]">
     <div :class="css.deviceCodePanel_code">
       <p :class="css.deviceCodePanel_codeLabel">{{ t(l.codeLabel) }}</p>
       <p
@@ -39,7 +41,43 @@ const minutes = computed(() => Math.max(1, Math.round(props.code.expiresIn / 60)
       </p>
     </div>
 
-    <div :class="css.deviceCodePanel_actions">
+    <div
+      v-if="phone"
+      :class="css.deviceCodePanel_actions"
+    >
+      <Button
+        variant="primary"
+        size="xl"
+        :icon="Copy"
+        @click="emit('open')"
+      >
+        {{ t(l.copyAndOpen) }}
+        <ArrowUpRight aria-hidden="true" />
+      </Button>
+      <p
+        :class="css.deviceCodePanel_waiting"
+        role="status"
+      >
+        <LoaderCircle
+          :class="css.deviceCodePanel_waitingIcon"
+          aria-hidden="true"
+        />
+        <span :class="css.deviceCodePanel_waitingText">{{ t(l.waiting) }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ t(l.codeWorksFor, { minutes }) }}</span>
+      </p>
+      <Button
+        size="xl"
+        @click="emit('cancel')"
+      >
+        {{ t(l.cancel) }}
+      </Button>
+    </div>
+
+    <div
+      v-else
+      :class="css.deviceCodePanel_actions"
+    >
       <div :class="css.deviceCodePanel_buttons">
         <Button
           variant="light"
@@ -101,7 +139,7 @@ const minutes = computed(() => Math.max(1, Math.round(props.code.expiresIn / 60)
 
 .deviceCodePanel_codeValue {
   font-family: $font-family-mono;
-  font-size: 40px;
+  font-size: $font-size-device-code;
   font-weight: $font-weight-medium;
   line-height: $line-height-tight;
   letter-spacing: 6px;
@@ -152,6 +190,36 @@ const minutes = computed(() => Math.max(1, Math.round(props.code.expiresIn / 60)
 @keyframes device-code-panel-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+// The phone (IP14): the code centred, the buttons across the panel with the wait between them.
+.deviceCodePanel_phone {
+  gap: $spacing-16;
+
+  .deviceCodePanel_code {
+    align-items: center;
+    padding: $spacing-20 $spacing-16 $spacing-24;
+  }
+
+  .deviceCodePanel_codeLabel {
+    font-size: $font-size-lg;
+  }
+
+  .deviceCodePanel_codeValue {
+    font-size: $font-size-phone-device-code;
+  }
+
+  .deviceCodePanel_actions {
+    align-items: stretch;
+    padding-top: 0;
+  }
+
+  .deviceCodePanel_waiting {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-top: 0;
+    font-size: $font-size-md;
   }
 }
 </style>

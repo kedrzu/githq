@@ -1,4 +1,4 @@
-<!-- What step 1 of signing in through an organization's own OAuth App holds while open (githq.pen "Own app / Step 1 · open"), for whoever creates the app: the organization's login building the link to GitHub's page for a new OAuth App, to open or copy and send to an owner; "The app already exists? Enter its client ID"; the three values to paste there, each with a copy button — the callback URL any address (`http://localhost`), as githq doesn't use it; what to do on the app's page afterwards: the two settings to change and, optionally, githq's icon to upload as its logo ("Download icon": downloaded on the web, opened in the system browser on the desktop). -->
+<!-- What step 1 of signing in through an organization's own OAuth App holds while open (githq.pen "Own app / Step 1 · open"), for whoever creates the app: the organization's login building the link to GitHub's page for a new OAuth App, to open or copy and send to an owner; "The app already exists? Enter its client ID"; the three values to paste there, each with a copy button — the callback URL any address (`http://localhost`), as githq doesn't use it; what to do on the app's page afterwards: the two settings to change and, optionally, githq's icon to upload as its logo ("Download icon": downloaded on the web, opened in the system browser on the desktop; "Save icon", opened in Safari, on the phone). On the phone (IP13) the fields and buttons are a finger's size and every value is copied with its own button. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { ArrowDown, Download, ExternalLink, Image, Link, SquareCheck, ToggleLeft } from 'lucide-vue-next';
@@ -20,14 +20,17 @@ const CALLBACK_URL = 'http://localhost';
 const props = defineProps<{
   /** The origin githq signs in on, which the app's Homepage URL names (`https://githq.dev`), and githq's icon is on. */
   origin: string;
-  /** In the desktop app's window: "Download icon" opens the icon in the system browser rather than downloading it. */
-  desktop?: boolean;
+  /**
+   * In a native app: the desktop's window or the phone's (IP13). "Download icon" opens the icon in the system browser
+   * rather than downloading it, which the phone calls "Save icon".
+   */
+  app?: 'desktop' | 'phone';
 }>();
 
 const emit = defineEmits<{
   /** A copy button or "Copy link": copy the text. */
   copy: [text: string];
-  /** "Open on GitHub": open the page for a new OAuth App beside githq; on the desktop, "Download icon": open the icon. */
+  /** "Open on GitHub": open the page for a new OAuth App beside githq; in a native app, "Download icon": open the icon. */
   openUrl: [url: string];
   /** "Enter its client ID": the app exists, go to step 2. */
   enterClientId: [];
@@ -54,7 +57,7 @@ const iconUrl = computed(() => `${props.origin}/icon-512.png`);
 </script>
 
 <template>
-  <div :class="css.organizationAppCreateStep">
+  <div :class="[css.organizationAppCreateStep, app === 'phone' && css.organizationAppCreateStep_phone]">
     <p :class="css.organizationAppCreateStep_lead">{{ t(l.lead) }}</p>
 
     <p :class="css.organizationAppCreateStep_exists">
@@ -72,8 +75,9 @@ const iconUrl = computed(() => `${props.origin}/icon-512.png`);
     <div :class="css.organizationAppCreateStep_group">
       <TextField
         v-model="organization"
+        :class="app === 'phone' && css.organizationAppCreateStep_field"
         :label="t(l.organizationLabel)"
-        prefix="github.com/"
+        :prefix="app === 'phone' ? undefined : 'github.com/'"
         :info="t(l.organizationHint)"
         :errors="loginError"
         autocomplete="off"
@@ -88,12 +92,14 @@ const iconUrl = computed(() => `${props.origin}/icon-512.png`);
         <div :class="css.organizationAppCreateStep_linkButtons">
           <Button
             :icon="ExternalLink"
+            :size="app === 'phone' ? 'xl' : undefined"
             @click="emit('openUrl', newAppUrl)"
           >
             {{ t(l.openOnGitHub) }}
           </Button>
           <Button
             :icon="Link"
+            :size="app === 'phone' ? 'xl' : undefined"
             @click="emit('copy', newAppUrl)"
           >
             {{ t(l.copyLink) }}
@@ -112,6 +118,7 @@ const iconUrl = computed(() => `${props.origin}/icon-512.png`);
           :label="row.label"
           :value="row.value"
           :note="row.note"
+          :phone="app === 'phone'"
           @copy="emit('copy', $event)"
         />
       </dl>
@@ -151,13 +158,13 @@ const iconUrl = computed(() => `${props.origin}/icon-512.png`);
             <p :class="css.organizationAppCreateStep_settingWhy">{{ t(l.logoWhy) }}</p>
             <p :class="css.organizationAppCreateStep_settingLink">
               <Button
-                v-if="desktop"
+                v-if="app"
                 variant="link"
                 tone="accent"
                 @click="emit('openUrl', iconUrl)"
               >
                 <Download aria-hidden="true" />
-                {{ t(l.downloadIcon) }}
+                {{ t(app === 'phone' ? l.saveIcon : l.downloadIcon) }}
               </Button>
               <Button
                 v-else
@@ -291,5 +298,50 @@ const iconUrl = computed(() => `${props.origin}/icon-512.png`);
     width: 13px;
     height: 13px;
   }
+}
+
+// The phone (IP13): text at a phone's size, the organization's field the phone's, the link's buttons side by side
+// across the card.
+.organizationAppCreateStep_phone {
+  .organizationAppCreateStep_lead,
+  .organizationAppCreateStep_exists {
+    font-size: $font-size-xl;
+  }
+
+  .organizationAppCreateStep_heading,
+  .organizationAppCreateStep_small,
+  .organizationAppCreateStep_settingWhy,
+  .organizationAppCreateStep_settingLink {
+    font-size: $font-size-lg;
+  }
+
+  .organizationAppCreateStep_url {
+    font-size: $font-size-md;
+  }
+
+  .organizationAppCreateStep_linkButtons {
+    flex-wrap: nowrap;
+
+    // The two across a phone's card: their padding narrowed so "Open on GitHub" fits.
+    > * {
+      --button-size-padding-inline: #{$spacing-10};
+
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  .organizationAppCreateStep_settingTitle {
+    font-size: $font-size-xl;
+  }
+
+  .organizationAppCreateStep_settingLink > * {
+    min-height: $touch-target-size;
+  }
+}
+
+// The phone's text field ("Phone app / Token field").
+.organizationAppCreateStep_field.organizationAppCreateStep_field {
+  @include phone-text-field;
 }
 </style>

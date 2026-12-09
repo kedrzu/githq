@@ -1,0 +1,16 @@
+back:
+  en: Sign in
+title:
+  en: Sign in with a token
+lead:
+  en: Paste a GitHub token with the repo, project and read:org scopes.
+token:
+  en: Token
+signIn:
+  en: Sign in
+refused:
+  en: GitHub didn't accept this token.
+uncheckedTitle:
+  en: githq can't reach GitHub.
+uncheckedDetail:
+  en: Check your connection and try again.

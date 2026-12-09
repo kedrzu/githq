@@ -50,22 +50,28 @@ export const SIGN_IN_PATH = '/login';
 export const ORGANIZATION_APP_PATH = '/auth/organization-app';
 
 /**
+ * Signing in with a pasted token (IP7, mobile D6): Apple's reviewers' way in, in the phone app only. A static path under
+ * `/auth`, ahead of its hand-off to github.com; signed-out users only.
+ */
+export const TOKEN_SIGN_IN_PATH = '/auth/token';
+
+/**
  * Where the desktop app's sign-in sends the system browser once GitHub came back to it (G36–G38), with how it went
  * (`result`): the web's page saying the tab can close. Open to everyone, on the web only.
  */
 export const AUTH_DESKTOP_PATH = '/auth/desktop';
 
 /**
- * githq.dev's origin, for what the desktop app points the web at — the organization apps' Homepage URL, githq's icon,
- * the page its browser sign-in ends on — since its window's own origin is not a web address.
+ * githq.dev's origin, for what a native app (desktop or phone) points the web at — the organization apps' Homepage URL,
+ * githq's icon, the page the desktop app's browser sign-in ends on — since its window's own origin is not a web address.
  */
-export const DESKTOP_APP_ORIGIN = 'https://githq.dev';
+export const NATIVE_WEB_ORIGIN = 'https://githq.dev';
 
 /**
- * Which app the guard decides for: the desktop app's signed-out `/` is its sign-in, so its failures stay there and
- * its `/login` leads there too (otherwise `/` and `/login` would send to each other).
+ * Which app the guard decides for: a native app's (desktop or phone) signed-out `/` is its sign-in, so its failures
+ * stay there and its `/login` leads there too (otherwise `/` and `/login` would send to each other).
  */
-export type AppPlatform = 'web' | 'desktop';
+export type AppPlatform = 'web' | 'native';
 
 /** Home: "my work" signed in, the landing page signed out (the sign-in itself in the desktop app). */
 export const HOME_PATH = '/';
@@ -110,7 +116,7 @@ export interface GuardedRoute {
 export function resolveRouteAccess(
     to: GuardedRoute,
     session: GuardedSession,
-    platform: AppPlatform = __DESKTOP__ ? 'desktop' : 'web',
+    platform: AppPlatform = __NATIVE__ ? 'native' : 'web',
 ): RouteLocationRaw | undefined {
     switch (to.meta.auth) {
         case 'home':
@@ -129,9 +135,12 @@ export function resolveRouteAccess(
         case 'signedIn':
             return resolveAppAccess(to, session, platform);
         case 'signedOut':
-            return session.signedIn
-                ? { path: HOME_PATH, query: pickSignInReturnQuery(to.query) }
-                : resolveSignedOutFailure(to, session, platform);
+            if (session.signedIn) {
+                return { path: HOME_PATH, query: pickSignInReturnQuery(to.query) };
+            }
+            // Another way in than the one that failed: the token sign-in (IP7) opens with a failure still explained,
+            // or its link under the banner would bring the user back to the banner (mobile D6).
+            return to.path === TOKEN_SIGN_IN_PATH ? undefined : resolveSignedOutFailure(to, session, platform);
         default:
             return undefined;
     }
@@ -178,7 +187,7 @@ function resolveAppAccess(
 
 /**
  * Where a sign-in failure is explained: a rejected organization app's session on that app's page (G30); any other on
- * the web's sign-in address, on the desktop at `/` — its sign-in.
+ * the web's sign-in address, in a native app at `/` — its sign-in.
  * @__NO_SIDE_EFFECTS__
  */
 export function getSignInFailurePath(failure: SignInFailure, platform: AppPlatform): string {
@@ -186,7 +195,7 @@ export function getSignInFailurePath(failure: SignInFailure, platform: AppPlatfo
         return ORGANIZATION_APP_PATH;
     }
 
-    return platform === 'desktop' ? HOME_PATH : SIGN_IN_PATH;
+    return platform === 'native' ? HOME_PATH : SIGN_IN_PATH;
 }
 
 /**

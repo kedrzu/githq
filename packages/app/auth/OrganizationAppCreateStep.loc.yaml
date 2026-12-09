@@ -46,3 +46,5 @@ downloadIcon:
   en: Download icon
 copyClientId:
   en: Copy the Client ID from the app's page into step 2. The client secret stays with your organization.
+saveIcon:
+  en: Save icon

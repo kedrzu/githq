@@ -30,10 +30,13 @@ export const OneRememberedApp: Story = { args: { apps: [ACME] } };
 export const TwoRememberedApps: Story = { args: { apps: [ACME, TYPED_ID] } };
 
 /** S5: the desktop app's, with its wordmark and the data staying on this computer. */
-export const Desktop: Story = { args: { desktop: true } };
+export const Desktop: Story = { args: { app: 'desktop' } };
 
 /** S9: the desktop app's, with two remembered apps. */
-export const DesktopRememberedApps: Story = { args: { desktop: true, apps: [ACME, TYPED_ID] } };
+export const DesktopRememberedApps: Story = { args: { app: 'desktop', apps: [ACME, TYPED_ID] } };
+
+/** The desktop app opening GitHub in the browser: Sign in with GitHub busy, the remembered apps and the other way in disabled. */
+export const DesktopSigningIn: Story = { args: { app: 'desktop', apps: [ACME, TYPED_ID], busy: true } };
 
 /** MB275: the web's Sign in page on a phone, its column at the phone's width. */
 export const Phone: Story = {

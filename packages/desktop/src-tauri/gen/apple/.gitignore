@@ -1,0 +1,5 @@
+xcuserdata/
+build/
+Externals/
+# Written by `tauri ios dev` and `tauri ios build` while they run, for the Xcode build to reach them
+.tauri/

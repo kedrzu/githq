@@ -132,7 +132,7 @@ export async function pollDeviceToken(request: Request, env: WorkerEnv): Promise
     }
 
     if (!isUsageOptedOut(body)) {
-        recordUsage(env, 'token_created', { client: getUsageClient(request), platform: '' });
+        recordUsage(env, 'token_created', { client: getUsageClient(request, body), platform: '' });
     }
     return Response.json(grant, { headers: { 'cache-control': 'no-store' } });
 }

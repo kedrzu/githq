@@ -4,6 +4,8 @@ behaviour:
   en: How githq behaves
 yours:
   en: Your settings
+thisApp:
+  en: This app
 animationsOn:
   en: Animations on
 animationsOff:

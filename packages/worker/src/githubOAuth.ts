@@ -187,7 +187,7 @@ export async function exchangeToken(request: Request, env: WorkerEnv, container:
     const response = await requestToken({ app, grant: { code, redirect_uri: redirectUri } });
     // 200 is only ever the answer with the token; every refusal and failure has an error status.
     if (response.ok && !isUsageOptedOut(body)) {
-        recordUsage(env, 'token_created', { client: getUsageClient(request), platform: '' });
+        recordUsage(env, 'token_created', { client: getUsageClient(request, body), platform: '' });
     }
     return response;
 }
@@ -252,7 +252,7 @@ export async function exchangeDesktopToken(request: Request, env: WorkerEnv, con
     });
     // As with the web app's exchange, only a 200 carries the token: a refused or failed exchange is not counted.
     if (response.ok && !isUsageOptedOut(body)) {
-        recordUsage(env, 'token_created', { client: getUsageClient(request), platform: '' });
+        recordUsage(env, 'token_created', { client: getUsageClient(request, body), platform: '' });
     }
     return withOpenCors(response);
 }
@@ -296,7 +296,7 @@ export async function refreshAccessToken(request: Request, env: WorkerEnv, conta
     const response = await requestToken({ app, grant: { grant_type: 'refresh_token', refresh_token: token } });
     // As with the exchange, only a 200 carries new tokens: a refused or failed renewal is not counted.
     if (response.ok && !isUsageOptedOut(body)) {
-        recordUsage(env, 'token_refreshed', { client: getUsageClient(request), platform: '' });
+        recordUsage(env, 'token_refreshed', { client: getUsageClient(request, body), platform: '' });
     }
     return withOpenCors(response);
 }
@@ -359,7 +359,7 @@ export async function revokeToken(request: Request, env: WorkerEnv, container: C
     // would also answer any made-up token, so counting it would let anyone inflate the sign-outs.
     if (response.status === 204 || response.status === 404) {
         if (response.status === 204 && !isUsageOptedOut(body)) {
-            recordUsage(env, 'token_revoked', { client: getUsageClient(request), platform: '' });
+            recordUsage(env, 'token_revoked', { client: getUsageClient(request, body), platform: '' });
         }
         return new Response(null, { status: 204, headers: { ...OPEN_CORS_HEADERS, 'cache-control': 'no-store' } });
     }

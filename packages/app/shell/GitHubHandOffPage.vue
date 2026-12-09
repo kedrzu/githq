@@ -12,8 +12,8 @@ const route = useRoute();
 const router = useRouter();
 
 browser.replaceLocation(getGitHubUrl(route.fullPath));
-// The desktop app's window never leaves the app: GitHub opened in the browser, and the app goes back.
-if (__DESKTOP__) {
+// A native app's window never leaves the app: GitHub opened in the browser, and the app goes back.
+if (__NATIVE__) {
   goBack(router, '/');
 }
 </script>

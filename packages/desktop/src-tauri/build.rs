@@ -21,8 +21,9 @@ fn main() {
     // The commit the release workflow builds, compiled in by `updater.rs`; a local build has none.
     println!("cargo:rerun-if-env-changed=GITHQ_COMMIT");
 
-    // The app's own commands. Listing them makes Tauri check them against the capabilities, so a window can only call
-    // the ones `capabilities/default.json` allows (`allow-<command>`).
+    // The app's own commands, the desktop's and the phone's alike. Listing them makes Tauri check them against the
+    // capabilities, so a window can only call the ones its platform's capability allows (`allow-<command>`):
+    // `capabilities/desktop.json`, or `capabilities/mobile.json` with the phone's share of them (`lib.rs`).
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "token_load",

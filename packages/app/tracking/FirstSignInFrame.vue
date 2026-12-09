@@ -95,7 +95,7 @@ provideContext(KeyHintsContext, {
 
 // Pinned over the part of the window the user sees by its inline style (`usePhoneScreenOverKeyboard`).
 .firstSignInFrame_phone {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: $phone-status-bar-room;
 
   .firstSignInFrame_top {
     height: $phone-top-bar-height;

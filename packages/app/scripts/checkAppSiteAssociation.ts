@@ -1,6 +1,8 @@
 import { DOWNLOAD_PATH } from '@/landing/desktopBuilds.js';
 import { OAUTH_CALLBACK_PATH } from '@githq/github/oauth.js';
 
+import { getField } from './getField.js';
+
 /** The app the file names: the Team ID of the Developer ID the app is signed with, and its bundle identifier. */
 const APP_ID = '36227N57ZP.dev.githq.desktop';
 
@@ -13,7 +15,7 @@ const PHONE_APP_ID = '36227N57ZP.dev.githq.mobile';
 
 /**
  * What stays in the browser whatever else the file says: the docs among it, which the app has no screen for. `/login` is `SIGN_IN_PATH`, spelled out: the module holding it
- * reads `__DESKTOP__`, which only a build defines, and this runs after one.
+ * reads `__NATIVE__`, which only a build defines, and this runs after one.
  */
 const BROWSER_ONLY_PATHS = [
     '/',
@@ -117,10 +119,4 @@ function readDetails(content: string) {
             return typeof path === 'string' ? [{ path, exclude: getField(component, 'exclude') === true }] : [];
         }),
     };
-}
-
-function getField(value: unknown, key: string): unknown {
-    return typeof value === 'object' && value !== null && key in value
-        ? Object.entries(value).find(([name]) => name === key)?.[1]
-        : undefined;
 }

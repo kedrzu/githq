@@ -64,3 +64,13 @@ Append-only. One line per decision, rejection or answer from the owner.
   address, iOS 17.4 minimum, an organization's own app via Device Flow (D8). D3 retired to history (its mechanism
   replaced). README: drawing step before building, the OAuth App callback as an owner action. Folded up to here.
 - 2026-12-07 — Owner closed the design. Next: the drawings in `githq.pen`, then building (`/dev:deliver`).
+- 2026-12-07 — Building (M4), the owner settled three things the design had not: the phone app forgets the Keychain's
+  token on the first launch after an install, the marker written only once the delete succeeded (D9); the token
+  sign-in tells GitHub's refusal from GitHub out of reach, drawn as IP8 and IP12 (D10); the organization's own app's
+  page gets a phone variant, IP13–IP15 (D11).
+- 2026-12-08 — Building (M6), the owner settled: a Stable build's number is `<count>.1`, since the same commit's
+  Development build already took `<count>` (D5 rewritten, its prior form to history); a Stable release published
+  while the previous version is with Apple waits for `ios-submit` to be re-run, over withdrawing the waiting version
+  (D5); the demo account is `githq-review`, its data made by `appReviewDemo.ts` and its token under `GITHQ_ENV=review`
+  (D12, refining D6); the iPhone app's sign-ins are counted as their own client, `mobile`, marked in the request's body
+  because the phone's webview has the macOS app's origin (D13).

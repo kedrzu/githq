@@ -50,3 +50,6 @@ export const SavingStopped: Story = { args: { saving: 'stopped' } };
 
 /** Nothing tracked yet, who is signed in not known. */
 export const NothingTracked: Story = { args: { trackedRepositories: 0, trackedProjects: 0, login: null } };
+
+/** IP9: in the phone app, This app after them, with Updates valued with the version from TestFlight. */
+export const InTheApp: Story = { args: { appVersion: '0.3.0 (214)' } };
