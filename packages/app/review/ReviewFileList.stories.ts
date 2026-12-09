@@ -132,9 +132,13 @@ export const FindMatches: Story = {
         onSelectMatches: fn(),
     },
     parameters: {
-        // The dimmed rows are below AA on purpose: they say "not what you search for" while find is open, an exception
-        // the owner accepted (D47, CR196).
-        a11y: { options: { rules: { 'color-contrast': { enabled: false } } } },
+        // The dimmed rows and folders are below AA on purpose: they say "not what you search for" while find is open, an
+        // exception the owner accepted (D47, CR196). Only they are left out of axe; the rest keeps its contrast check.
+        a11y: {
+            context: {
+                exclude: ['[class*="reviewFileRow_findDimmed"]', '[class*="reviewFileList_folder_dimmed"]'],
+            },
+        },
     },
     play: async ({ args, canvas }) => {
         const count = canvas.getByTitle('src/api/client.ts').querySelector('[data-find]');
