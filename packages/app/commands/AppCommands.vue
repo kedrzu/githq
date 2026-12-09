@@ -79,8 +79,8 @@ const repositoryCommands = useRepositoryCommands();
 const projectCommands = useProjectCommands();
 const runWorkflowCommands = useRunWorkflowCommand();
 const myWorkPlace = useMyWorkPlaces();
-// Opening the screen in the desktop app is for the web builds; the desktop build has none of it.
-const openInDesktopCommand = !__DESKTOP__ ? useOpenInDesktopCommand() : null;
+// Opening the screen in the desktop app is for the web builds; the native builds have none of it.
+const openInDesktopCommand = !__NATIVE__ ? useOpenInDesktopCommand() : null;
 
 /** The repository a new issue starts in: the opened item's, or the one of a repository's view. */
 const repository = computed(() => {
@@ -449,8 +449,9 @@ function getSectionChildren(section: SettingsSection): (() => Command[]) | undef
     case 'account':
       return () => [{ id: 'signOut', title: t(l.signOut), section: 'app', icon: LogOut, run: () => auth.signOut() }];
     case 'updates':
-      // Not on the state: it is `null` until the native side first tells it, and the section is there all the same.
-      return getUpdateChildren;
+      // Not on the state: it is `null` until the native side first tells it, and the section is there all the same. The
+      // phone app's has nothing to do: iOS updates it.
+      return __MOBILE__ ? undefined : getUpdateChildren;
     default:
       return undefined;
   }

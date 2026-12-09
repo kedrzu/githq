@@ -1,4 +1,4 @@
-<!-- What step 2 of signing in through an organization's own OAuth App holds while open (githq.pen "Own app / Step 2 · open"): the client ID field, checked as it is typed before GitHub is asked — a GitHub App's client ID, a pasted client secret or anything else that isn't an OAuth App's turns it red with its own hint (G24) and Continue does nothing — a notice of why GitHub refused it under it, and Continue. -->
+<!-- What step 2 of signing in through an organization's own OAuth App holds while open (githq.pen "Own app / Step 2 · open"): the client ID field, checked as it is typed before GitHub is asked — a GitHub App's client ID, a pasted client secret or anything else that isn't an OAuth App's turns it red with its own hint (G24) and Continue does nothing — a notice of why GitHub refused it under it, and Continue. On the phone ("Phone app / Org app / Step 2 · open") the field is the phone's and Continue the screen's main button, across it. -->
 <script lang="ts" setup>
 import { isOAuthAppClientId } from '@githq/github/oauth.js';
 import { translateToString } from '@nzyme/i18n/translateToString.js';
@@ -22,6 +22,8 @@ const props = defineProps<{
   busy?: boolean;
   /** The hint under the field, in place of what a client ID looks like (G30: the one signed in with last time). */
   hint?: string;
+  /** In the phone app (IP13, IP15). */
+  phone?: boolean;
 }>();
 
 defineEmits<{
@@ -108,6 +110,7 @@ function readClientIdProblem(value: string): 'clientSecret' | 'empty' | 'gitHubA
   >
     <TextField
       ref="field"
+      :class="phone && css.organizationAppClientIdForm_field"
       :field="fields.clientId"
       :label="t(l.label)"
       :info="fields.clientId.errors.length ? undefined : (props.hint ?? t(l.hint))"
@@ -120,8 +123,9 @@ function readClientIdProblem(value: string): 'clientSecret' | 'empty' | 'gitHubA
     <div>
       <Button
         type="submit"
-        variant="light"
-        size="lg"
+        :variant="phone ? 'primary' : 'light'"
+        :size="phone ? 'xl' : 'lg'"
+        :class="phone && css.organizationAppClientIdForm_submit"
         :busy="busy"
         :kbd="keyOf(signIn)"
         :keyshortcuts="keyOf(signIn)"
@@ -137,5 +141,14 @@ function readClientIdProblem(value: string): 'clientSecret' | 'empty' | 'gitHubA
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.organizationAppClientIdForm_submit {
+  width: 100%;
+}
+
+// The phone's text field ("Phone app / Token field").
+.organizationAppClientIdForm_field.organizationAppClientIdForm_field {
+  @include phone-text-field;
 }
 </style>

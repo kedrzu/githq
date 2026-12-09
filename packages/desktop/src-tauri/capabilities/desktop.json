@@ -1,7 +1,8 @@
 {
     "$schema": "../gen/schemas/desktop-schema.json",
-    "identifier": "default",
-    "description": "What the app's window may call in the shell: Tauri's core and the app's own commands",
+    "identifier": "desktop",
+    "description": "What the desktop app's window may call in the shell: Tauri's core and the app's own commands",
+    "platforms": ["macOS", "windows", "linux"],
     "windows": ["main"],
     "permissions": [
         "core:default",

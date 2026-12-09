@@ -1,7 +1,10 @@
 import { createContainer } from '@nzyme/vue-ioc/createContainer.js';
 import { expect, onTestFinished, test } from 'vitest';
 
-import { NativeBridge } from './NativeBridge.js';
+import { createDesktopCommands, NativeBridge } from './NativeBridge.js';
+
+// The desktop app's own commands are created directly: the bridge resolved here has none of them, as the specs build
+// with the web's constants (`__DESKTOP__` is `false`).
 
 const STATE = {
     version: '0.2.0',
@@ -15,7 +18,7 @@ const STATE = {
 
 test("the updater's state is listened for as Tauri listens, unknown fields tolerated and anything malformed ignored", async () => {
     const tauri = fakeTauri();
-    const bridge = createContainer().resolve(NativeBridge);
+    const bridge = createDesktopCommands();
     const states: unknown[] = [];
 
     await bridge.onUpdateState(state => states.push(state));
@@ -47,7 +50,7 @@ test("the updater's state is listened for as Tauri listens, unknown fields toler
 
 test("the updater's commands are the native ones, the stream its argument", async () => {
     const tauri = fakeTauri();
-    const bridge = createContainer().resolve(NativeBridge);
+    const bridge = createDesktopCommands();
 
     await bridge.updateStatus();
     await bridge.checkForUpdate();
@@ -73,7 +76,7 @@ test("a device sign-in starts with the organization app's client ID as the comma
 
 test("the browser sign-in's commands are the native ones, the state and where the browser goes after as arguments", async () => {
     const tauri = fakeTauri();
-    const bridge = createContainer().resolve(NativeBridge);
+    const bridge = createDesktopCommands();
 
     await bridge.startLoopbackSignIn({ state: 'state-0123456789abcdef', doneUrl: 'https://githq.dev/auth/desktop' });
     await bridge.finishLoopbackSignIn();
@@ -91,7 +94,7 @@ test("the browser sign-in's commands are the native ones, the state and where th
 
 test("the window's resizing is listened for as Tauri listens, and full screen asked of Tauri's own window command", async () => {
     const tauri = fakeTauri();
-    const bridge = createContainer().resolve(NativeBridge);
+    const bridge = createDesktopCommands();
     let resized = 0;
 
     await bridge.onWindowResized(() => resized++);

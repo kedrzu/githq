@@ -6,6 +6,7 @@ import { waitUntil } from '@nzyme/utils/waitUntil.js';
 
 import type { UpdateActivity, UpdateState } from '@/services/AppUpdate.js';
 import type { BrowserStorage } from '@/services/Browser.js';
+import { fakeNativeBridge } from '@/testing/fakeNativeBridge.js';
 
 import { createDesktopAppUpdate } from './DesktopAppUpdate.js';
 import type { NativeBridgeShape } from './NativeBridge.js';
@@ -378,27 +379,8 @@ interface FakeNative {
 
 function createFakeNative(): FakeNative {
     const listeners: ((state: UpdateState) => void)[] = [];
-    const notExpected = () => Promise.reject(new Error('Not expected'));
     const native: FakeNative = {
-        bridge: {
-            loadToken: notExpected,
-            saveToken: notExpected,
-            deleteToken: notExpected,
-            openExternal: notExpected,
-            startDeviceSignIn: notExpected,
-            finishDeviceSignIn: notExpected,
-            readJobLog: notExpected,
-            uploadAttachment: notExpected,
-            cancelAttachment: notExpected,
-            startLoopbackSignIn: notExpected,
-            finishLoopbackSignIn: notExpected,
-            cancelLoopbackSignIn: notExpected,
-            onWindowResized: notExpected,
-            isFullscreen: notExpected,
-            onScrollPhase: notExpected,
-            takeOpenedLink: notExpected,
-            onLinkOpened: notExpected,
-            onCloseWindowPressed: notExpected,
+        bridge: fakeNativeBridge({
             onUpdateState: listener => {
                 native.calls.push('listen');
                 if (native.listenFails) {
@@ -429,7 +411,7 @@ function createFakeNative(): FakeNative {
                 native.calls.push('update_restart');
                 return Promise.resolve();
             },
-        },
+        }),
         calls: [],
         streams: [],
         status: STATE,

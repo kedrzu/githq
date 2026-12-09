@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 
 import { getApprovalUrl } from './getApprovalUrl.js';
 
-// `bun test` runs the web build (`__DESKTOP__` is false in `bunfig.toml`). An organization app's link is decided before
+// `bun test` runs the web build (`__NATIVE__` is false in `bunfig.toml`). An organization app's link is decided before
 // the platform is, so it is the same on the desktop.
 
 test("an organization app's session links to that app's page in the user's GitHub settings", () => {

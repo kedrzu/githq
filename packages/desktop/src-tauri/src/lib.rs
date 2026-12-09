@@ -1,44 +1,51 @@
-//! The githq desktop app: the app's desktop build (`bun --cwd packages/app build:desktop`) in one native window.
+//! The githq app's native side: the app's desktop build (`bun --cwd packages/app build:desktop`) in one native window
+//! on the desktop, its mobile build (`build:mobile`) on the iPhone. The phone gets the commands the two share; the
+//! updater, deep links, the loopback sign-in and the window's tricks are the desktop's alone (`#[cfg(desktop)]`).
 
 mod attachments;
 mod credentials;
+#[cfg(desktop)]
 mod deep_link;
 mod device_flow;
 mod external;
 mod job_logs;
+#[cfg(desktop)]
 mod loopback;
 #[cfg(target_os = "macos")]
 mod menu;
+#[cfg(desktop)]
 mod updater;
 
 use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Url, WebviewUrl, WebviewWindowBuilder};
 #[cfg(target_os = "macos")]
 use tauri::{Webview, WebviewWindow, WindowEvent};
+#[cfg(desktop)]
 use tauri_plugin_deep_link::DeepLinkExt;
 
 use attachments::Uploads;
 use credentials::Credentials;
+#[cfg(desktop)]
 use deep_link::PendingLink;
 use device_flow::DeviceFlow;
 use job_logs::JobLogs;
+#[cfg(desktop)]
 use loopback::Loopback;
 
 /// The event telling the page a trackpad scroll's phases (`report_scroll_phases`).
 #[cfg(target_os = "macos")]
 const SCROLL_PHASE_EVENT: &str = "scroll-phase";
 
-/// The address `nuxt dev` serves the app on, which `tauri dev` loads (`build.devUrl` in `tauri.conf.json`).
-const DEV_SERVER_PORT: u16 = 8787;
-
 /// Starts the app and blocks until it quits.
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
     // On a Mac, ⌘W tells how to quit instead of closing the one window, which would quit (`menu.rs`).
     #[cfg(target_os = "macos")]
     let builder = builder.menu(menu::build).on_menu_event(menu::on_event);
 
-    builder
+    #[cfg(desktop)]
+    let builder = builder
         // First, so that a second launch hands its link to this one and quits before anything else starts. The link
         // reaches `deep_link::open` through the deep-link plugin (the `deep-link` feature); this brings the window up
         // for a launch with none.
@@ -46,61 +53,79 @@ pub fn run() {
             deep_link::show_window(app);
         }))
         .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(Credentials::os())
-        .manage(DeviceFlow::github())
-        .manage(JobLogs::github())
         .manage(Loopback::default())
-        .manage(PendingLink::default())
-        .manage(Uploads::github())
-        // Each one is also listed in `build.rs` and allowed for the window in `capabilities/default.json`.
+        .manage(PendingLink::default());
+
+    // The sign-in sheet's one command is answered by the plugin's Swift side (`plugin:auth-session|start`).
+    #[cfg(target_os = "ios")]
+    let builder = builder.plugin(tauri_plugin_auth_session::init());
+
+    builder
+        // Each one is also listed in `build.rs` and allowed for the window in `capabilities/desktop.json`, and those
+        // the phone shares in `capabilities/mobile.json`; the desktop's own are `#[cfg(desktop)]`.
         .invoke_handler(tauri::generate_handler![
             credentials::token_load,
             credentials::token_save,
             credentials::token_delete,
+            #[cfg(desktop)]
             deep_link::link_take,
             device_flow::device_start,
             device_flow::device_finish,
+            #[cfg(desktop)]
             loopback::loopback_start,
+            #[cfg(desktop)]
             loopback::loopback_finish,
+            #[cfg(desktop)]
             loopback::loopback_cancel,
             external::open_external,
             job_logs::read_job_log,
             attachments::upload_attachment,
             attachments::cancel_attachment,
+            #[cfg(desktop)]
             updater::update_status,
+            #[cfg(desktop)]
             updater::update_check,
+            #[cfg(desktop)]
             updater::update_set_stream,
+            #[cfg(desktop)]
             updater::update_restart,
         ])
+        .plugin(tauri_plugin_opener::init())
+        .manage(Credentials::os())
+        .manage(DeviceFlow::github())
+        .manage(JobLogs::github())
+        .manage(Uploads::github())
         .setup(|app| {
+            // Before the window asks for the token: an uninstall leaves it in the Keychain.
+            #[cfg(target_os = "ios")]
+            credentials::forget_after_install(app.handle());
             // First, as it sets up the state the window's commands reach for.
+            #[cfg(desktop)]
             updater::start(app.handle());
             open_main_window(app.handle())?;
+            #[cfg(desktop)]
             open_links(app.handle());
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("the desktop app failed to start");
+        .expect("the app failed to start");
 }
 
 /// The app's one window. Created here rather than in `tauri.conf.json`, which cannot say where the webview may
-/// navigate: it stays on the app, a githq.dev page opens as the app's own (`deep_link::open`), and every other
-/// address opens in the system browser instead.
+/// navigate: it stays on the app, a githq.dev page opens as the app's own on the desktop (`deep_link::open`), and
+/// every other address opens in the system browser instead.
 fn open_main_window(app: &AppHandle) -> tauri::Result<()> {
     let navigation_app = app.clone();
     let new_window_app = app.clone();
 
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
-        .title("githq")
-        .inner_size(1280.0, 800.0)
-        .min_inner_size(900.0, 600.0)
         // A backstop: the app opens GitHub's pages in the browser itself; a link that still leaves it ends up here.
         .on_navigation(move |url| {
-            if is_app_url(url) {
+            if is_app_url(&navigation_app, url) {
                 return true;
             }
+            #[cfg(desktop)]
             if deep_link::is_web_app_url(url) {
                 deep_link::open(&navigation_app, url);
                 return false;
@@ -112,13 +137,22 @@ fn open_main_window(app: &AppHandle) -> tauri::Result<()> {
         })
         // Also a backstop: WebView2 does not report every `target="_blank"` link here.
         .on_new_window(move |url, _features| {
+            #[cfg(desktop)]
             if deep_link::is_web_app_url(&url) {
                 deep_link::open(&new_window_app, &url);
-            } else {
-                let _ = external::open(&new_window_app, &url);
+                return NewWindowResponse::Deny;
             }
+
+            let _ = external::open(&new_window_app, &url);
             NewWindowResponse::Deny
         });
+
+    // A phone's window is its screen: no size and no title.
+    #[cfg(desktop)]
+    let window = window
+        .title("githq")
+        .inner_size(1280.0, 800.0)
+        .min_inner_size(900.0, 600.0);
 
     // On macOS the window controls sit in the sidebar instead of a bar of their own, in the strip the app leaves for
     // them (`shell/windowControls.ts`). With no title bar, the page says what drags the window.
@@ -142,6 +176,7 @@ fn open_main_window(app: &AppHandle) -> tauri::Result<()> {
 }
 
 /// Opens in the app the links it is asked to: those opened while it runs, and the one it was launched with.
+#[cfg(desktop)]
 fn open_links(app: &AppHandle) {
     let open_app = app.clone();
     app.deep_link().on_open_url(move |event| {
@@ -262,12 +297,20 @@ fn report_scroll_phases(window: &WebviewWindow) {
 }
 
 /// Whether the address is the app's own: the origin Tauri serves the built app from — `tauri://localhost`, or
-/// `http://tauri.localhost` on Windows — or, under `tauri dev`, the dev server.
-fn is_app_url(url: &Url) -> bool {
+/// `http://tauri.localhost` on Windows — or, under `tauri dev`, the dev server (`build.devUrl` in `tauri.conf.json`,
+/// which `tauri ios dev` points at the computer's address on the network for a phone).
+fn is_app_url(app: &AppHandle, url: &Url) -> bool {
     match (url.scheme(), url.host_str()) {
         ("tauri", Some("localhost")) => !cfg!(windows),
         ("http", Some("tauri.localhost")) => cfg!(windows),
-        ("http", Some("localhost")) => cfg!(dev) && url.port() == Some(DEV_SERVER_PORT),
-        _ => false,
+        _ => {
+            cfg!(dev)
+                && app
+                    .config()
+                    .build
+                    .dev_url
+                    .as_ref()
+                    .is_some_and(|dev_url| dev_url.origin() == url.origin())
+        }
     }
 }

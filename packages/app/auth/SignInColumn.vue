@@ -1,4 +1,4 @@
-<!-- The sign-in's column (githq.pen "Sign in / Column"), on the web's Sign in page (G32–G35) and the desktop app's sign-in (S5, S8, S9): the headline and lead, "Sign in with GitHub" through githq's own app, "Prefer not to approve a third-party app?" leading to the organization-app page, and what GitHub's next screen will ask for. With organization apps remembered on this device, their rows come first — the highlighted one light, ↵ signs in with it, ↑↓ move between them, × forgets one — "Sign in with GitHub" turns secondary and "Use another app" replaces the "Prefer not…" block. The desktop app's wordmark heads it; on the web the landing page's top bar carries it. On a phone (`PhoneLayout.active`, "Sign in / Column · phone", MB275–MB277) no key hints, the organization-app button and the other ways across the column at 40px, and a remembered app's × a finger's size. -->
+<!-- The sign-in's column (githq.pen "Sign in / Column"), on the web's Sign in page (G32–G35), the desktop app's sign-in (S5, S8, S9) and the phone app's (IP1): the headline and lead, "Sign in with GitHub" through githq's own app, "Prefer not to approve a third-party app?" leading to the organization-app page, and what GitHub's next screen will ask for. With organization apps remembered on this device, their rows come first — the highlighted one light, ↵ signs in with it, ↑↓ move between them, × forgets one — "Sign in with GitHub" turns secondary and "Use another app" replaces the "Prefer not…" block. In a native app the wordmark heads it; on the web the landing page's top bar carries it. On a phone (`PhoneLayout.active`, "Sign in / Column · phone", MB275–MB277) no key hints, the organization-app button and the other ways across the column at 40px, and a remembered app's × a finger's size. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { useService } from '@nzyme/vue-ioc/useService.js';
@@ -6,7 +6,7 @@ import { provideContext } from '@nzyme/vue-utils/context.js';
 import { BookLock, Building2, Github, HardDrive, Plus, SquareKanban, X } from 'lucide-vue-next';
 import { computed, ref, useId, watch } from 'vue';
 import type { LocationQueryRaw } from 'vue-router';
-import { RouterLink, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 import { bindCommand } from '@/commands/bindCommand.js';
 import { next, previous, signIn } from '@/commands/definitions/index.js';
@@ -26,11 +26,17 @@ import * as l from './SignInColumn.loc.js';
 const props = defineProps<{
   /** The organization apps remembered on this device, most recent first (`OrganizationApps.apps`). */
   apps: readonly OrganizationApp[];
-  /** In the desktop app's window (S5, S8, S9): its wordmark, and the data staying on this computer. */
-  desktop?: boolean;
+  /**
+   * In a native app (the desktop's S5, S8, S9, the phone's IP1): its wordmark, and the data staying on this computer or
+   * this iPhone. On the web when not given.
+   */
+  app?: 'desktop' | 'phone';
   /** Where the sign-in is heading (`next`, `return_to`), kept on the way to the organization-app page. */
   returnQuery?: LocationQueryRaw;
-  /** "Sign in with GitHub" is busy: the desktop app opening GitHub in the browser. */
+  /**
+   * "Sign in with GitHub" is busy — the desktop app opening GitHub in the browser, the phone app trading GitHub's code
+   * (IP4, where it says "Signing in…") — and the other ways in disabled meanwhile.
+   */
   busy?: boolean;
 }>();
 
@@ -56,6 +62,18 @@ const appsLabelId = useId();
 // The remembered app ↵ signs in with: the most recent one, until ↑↓ move.
 const highlighted = ref(0);
 const highlightedApp = computed(() => props.apps[Math.min(highlighted.value, props.apps.length - 1)] ?? null);
+const dataDetail = computed(() => {
+  switch (props.app) {
+    case 'desktop':
+      return l.asksDataDetailDesktop;
+    case 'phone':
+      return l.asksDataDetailPhone;
+    default:
+      return l.asksDataDetail;
+  }
+});
+// The phone's IP4 says what is under way; the desktop's and the web's busy button shows the spinner alone.
+const busyLabel = computed(() => (props.app === 'phone' ? t(l.signingIn) : undefined));
 const otherAppLink = computed(() => ({ path: ORGANIZATION_APP_PATH, query: props.returnQuery ?? {} }));
 
 // A phone has no keyboard to press ↵ on.
@@ -118,7 +136,7 @@ function moveHighlight(step: number) {
 <template>
   <div :class="[css.signInColumn, phone.active && css.signInColumn_phone]">
     <Wordmark
-      v-if="desktop"
+      v-if="app"
       :class="css.signInColumn_logo"
     />
 
@@ -146,31 +164,39 @@ function moveHighlight(step: number) {
               :class="[css.signInColumn_app, app === highlightedApp && css.signInColumn_app__highlighted]"
               tid="sign-in-remembered-app"
             >
-              <RouterLink
-                :class="css.signInColumn_appLink"
-                :to="getAppLink(app)"
-                :aria-keyshortcuts="app === highlightedApp ? keyOf(signIn) : undefined"
-              >
-                <span :class="css.signInColumn_appTile">
-                  <Building2
-                    :class="css.signInColumn_appIcon"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span :class="css.signInColumn_appText">
-                  <span
-                    v-if="app.organization"
-                    :class="css.signInColumn_appOrganization"
-                    >{{ app.organization }}</span
-                  >
-                  <span :class="css.signInColumn_appClientId">{{ app.clientId }}</span>
-                </span>
-                <Kbd
-                  v-if="app === highlightedApp"
-                  :keys="keyOf(signIn)"
-                  tone="onLight"
-                />
-              </RouterLink>
+              <!-- Disabled while signing in, as the other ways in: dimmed, and a tap goes nowhere. -->
+              <div :class="css.signInColumn_appCell">
+                <Button
+                  :class="css.signInColumn_appLink"
+                  variant="link"
+                  block
+                  :link="getAppLink(app)"
+                  :disabled="busy"
+                  :keyshortcuts="app === highlightedApp ? keyOf(signIn) : undefined"
+                >
+                  <span :class="css.signInColumn_appRow">
+                    <span :class="css.signInColumn_appTile">
+                      <Building2
+                        :class="css.signInColumn_appIcon"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span :class="css.signInColumn_appText">
+                      <span
+                        v-if="app.organization"
+                        :class="css.signInColumn_appOrganization"
+                        >{{ app.organization }}</span
+                      >
+                      <span :class="css.signInColumn_appClientId">{{ app.clientId }}</span>
+                    </span>
+                    <Kbd
+                      v-if="app === highlightedApp"
+                      :keys="keyOf(signIn)"
+                      tone="onLight"
+                    />
+                  </span>
+                </Button>
+              </div>
               <IconButton
                 :class="css.signInColumn_forget"
                 :icon="X"
@@ -188,6 +214,7 @@ function moveHighlight(step: number) {
             size="lg"
             :icon="Github"
             :busy="busy"
+            :busy-label="busyLabel"
             :block="phone.active"
             @click="emit('signIn')"
           >
@@ -197,6 +224,7 @@ function moveHighlight(step: number) {
             size="lg"
             :icon="Plus"
             :link="otherAppLink"
+            :disabled="busy"
             :block="phone.active"
           >
             {{ t(l.useAnotherApp) }}
@@ -212,6 +240,7 @@ function moveHighlight(step: number) {
           :kbd="keyOf(signIn)"
           :keyshortcuts="keyOf(signIn)"
           :busy="busy"
+          :busy-label="busyLabel"
           @click="emit('signIn')"
         >
           {{ t(l.signIn) }}
@@ -238,6 +267,7 @@ function moveHighlight(step: number) {
           :class="css.signInColumn_ownAppButton"
           :icon="Building2"
           :link="otherAppLink"
+          :disabled="busy"
           :size="phone.active ? 'lg' : undefined"
           :block="phone.active"
         >
@@ -277,7 +307,7 @@ function moveHighlight(step: number) {
           <div :class="css.signInColumn_askText">
             <h3 :class="css.signInColumn_askTitle">{{ t(l.asksData) }}</h3>
             <p :class="css.signInColumn_askDetail">
-              {{ t(desktop ? l.asksDataDetailDesktop : l.asksDataDetail) }}
+              {{ t(dataDetail) }}
             </p>
           </div>
         </li>
@@ -393,9 +423,22 @@ function moveHighlight(step: number) {
   border-color: transparent;
 }
 
-.signInColumn_appLink {
-  @include focus-ring;
+// The row's link takes the rest of the row beside its ×.
+.signInColumn_appCell {
+  flex: 1;
+  min-width: 0;
+}
 
+// A `link` button drawing nothing of its own: the row inside draws it. Dimmed while signing in.
+.signInColumn_appLink {
+  --button-radius: 7px;
+
+  &[aria-disabled='true'] {
+    opacity: 0.4;
+  }
+}
+
+.signInColumn_appRow {
   display: flex;
   flex: 1;
   gap: $spacing-12;
@@ -404,8 +447,7 @@ function moveHighlight(step: number) {
   min-height: 52px;
   padding: $spacing-8 $spacing-8 $spacing-8 $spacing-12;
   color: var(--sign-in-app-fg);
-  text-decoration: none;
-  border-radius: 7px;
+  white-space: normal;
 }
 
 .signInColumn_appTile {

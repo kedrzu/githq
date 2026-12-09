@@ -252,7 +252,7 @@ describe('development-plan', () => {
         return { ...result, output: existsSync(output) ? readFileSync(output, 'utf8') : undefined };
     }
 
-    test('outputs the next minor with the commit count of HEAD, from the merged tags only', () => {
+    test('outputs the next minor with the commit count of HEAD, from the merged tags only, and its iPhone split', () => {
         commit('feat: first');
         git('tag', 'v0.2.0');
         commit('fix: second');
@@ -261,13 +261,13 @@ describe('development-plan', () => {
         commit('Old style title');
         const result = developmentPlan('a.ts\0');
         expect(result.status).toBe(0);
-        expect(result.output).toBe('version=0.3.0-dev.2\nbuild=true\n');
+        expect(result.output).toBe('version=0.3.0-dev.2\napp-version=0.3.0\nbuild-number=2\nbuild=true\n');
     });
 
     test('a documentation-only list builds nothing, whatever the commit titles say', () => {
         commit('feat: first');
         const result = developmentPlan('docs/a.md\0README.md\0');
-        expect(result.output).toBe('version=0.1.0-dev.1\nbuild=false\n');
+        expect(result.output).toBe('version=0.1.0-dev.1\napp-version=0.1.0\nbuild-number=1\nbuild=false\n');
     });
 
     test('a missing list fails with the usage line and outputs nothing', () => {

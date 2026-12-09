@@ -145,7 +145,7 @@ useCommands(() => [
       <SignInColumn
         v-else
         :class="css.desktopSignIn_column"
-        desktop
+        app="desktop"
         :apps="apps ?? []"
         :return-query="returnQuery"
         :busy="state.kind === 'requesting'"

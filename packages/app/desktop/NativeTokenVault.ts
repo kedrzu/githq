@@ -7,8 +7,8 @@ import { stringifyOAuthCredentials } from '@/auth/utils/stringifyOAuthCredential
 
 import type { NativeBridgeShape, StoredToken } from './NativeBridge.js';
 
-/** The parameters of {@link createDesktopTokenVault}. */
-export interface CreateDesktopTokenVaultParams {
+/** The parameters of {@link createNativeTokenVault}. */
+export interface CreateNativeTokenVaultParams {
     readonly bridge: NativeBridgeShape;
     /** What `token_load` found when the app started, so the vault reads at once. */
     readonly stored: StoredToken;
@@ -16,11 +16,11 @@ export interface CreateDesktopTokenVaultParams {
 }
 
 /**
- * The desktop app's token vault: the OS credential store, through the native side — never the webview's storages.
+ * A native app's token vault: the OS credential store, through the native side — never the webview's storages.
  * The credentials go there as one JSON string (the native side keeps it as it is), read once, when the app starts, and
  * kept in memory from then on; the app has one window, so nothing else changes them.
  */
-export function createDesktopTokenVault({ bridge, stored, logger }: CreateDesktopTokenVaultParams): TokenVaultShape {
+export function createNativeTokenVault({ bridge, stored, logger }: CreateNativeTokenVaultParams): TokenVaultShape {
     let credentials = parseOAuthCredentials(stored.token);
     let persistent = stored.keychain;
     // The native side runs its commands side by side: here they run one after another, so a sign-out right after a

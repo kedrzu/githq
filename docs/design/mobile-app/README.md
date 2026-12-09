@@ -56,12 +56,23 @@ nothing.
 The desktop app reached the same conclusion on its own: it now opens GitHub's consent page in the browser and takes
 the answer back on a port of its own computer, and the code you copy to github.com is left only for an
 organization's own OAuth App ([how the desktop signs in](../githq/DECISIONS.md#d23)). The phone keeps that second way
-too: someone whose organization runs its own app for githq signs in with it on the phone as everywhere else.
+too: someone whose organization runs its own app for githq signs in with it on the phone as everywhere else, on a
+page laid out for the phone, with a copy button for every value to type into GitHub's form
+([the organization's app on the phone](DECISIONS.md#d11)).
+
+The token stays in the iPhone's Keychain, which iOS keeps even after the app is deleted. Deleting the app usually
+means "forget me", so the first launch after an install forgets any token an earlier install left there
+([forgetting on reinstall](DECISIONS.md#d9)). Sign-ins, token renewals and sign-outs in the phone app are counted in
+githq's anonymous usage statistics as the iPhone app's, apart from the desktop's
+([the phone in the statistics](DECISIONS.md#d13)).
 
 One more door exists only in the phone app: a small "Sign in with a token" link. It is for Apple's reviewers, who
 cannot get past GitHub's own sign-in page with a shared account — GitHub asks a new device for a code sent by email,
 or for a second factor — so they paste a token of a demo account githq keeps for them
-([the reviewer's way in](DECISIONS.md#d6)).
+([the reviewer's way in](DECISIONS.md#d6)). The account is `githq-review`, and a script fills it with repositories,
+issues, pull requests and a project to look at ([the demo account](DECISIONS.md#d12)). A token GitHub turns down is
+told apart from GitHub being out of reach, so a reviewer on a bad connection is not told their token is wrong
+([refused or unreachable](DECISIONS.md#d10)).
 
 ## Getting builds to phones
 
@@ -70,24 +81,13 @@ The phone joins the desktop app's two streams of releases rather than getting it
 Development stream, and now also an iPhone build that goes to TestFlight: the owner, as a tester, has what they
 just merged on their phone minutes later. When the owner says to release, the same release that publishes the
 desktop app is submitted to the App Store and goes out as soon as Apple approves it. If Apple turns it down, the
-phone skips that version and gets the fix with the next one.
+phone skips that version and gets the fix with the next one. While Apple still has the previous version, App Store
+Connect takes no new one, so a release published then reaches the App Store only once the submission is run again
+after Apple is done with the earlier version.
 
 The versions are the desktop's: an iPhone only accepts three numbers as a version, so the desktop's
-`0.3.0-dev.214` becomes version `0.3.0`, build `214`.
-
-## What gets built first
-
-Every screen is drawn in `githq.pen` and accepted before it is built, so the drawing comes first: the phone's
-sign-in while the sheet is open and when it fails, the reviewer's token link, and what Settings · Updates shows on a
-phone, where there is a version and a changelog but no stream to choose and no update to install.
-
-Then each step is something the owner can try:
-
-1. **githq on the owner's iPhone.** The phone build, the iOS project, the sign-in sheet, the token in the Keychain
-   and the reviewer's token link, installed from Xcode. Before it, the owner adds the phone's return address to
-   githq's OAuth Apps on GitHub.
-2. **Every merge on the iPhone.** CI sends each Development build to TestFlight.
-3. **In the App Store.** The demo account, the first submission, and Stable releases going to the App Store.
+`0.3.0-dev.214` becomes version `0.3.0`, build `214`. A Stable release's build is `214.1`: the Development build of
+the same commit may already have taken `214` for that version, and App Store Connect takes a build number only once.
 
 ## Left for later
 

@@ -6,11 +6,12 @@ import type { ReleaseCommit, UserVisibleChangeGroup } from '@/scripts/releasePla
 import { isNewerVersion, isOlderVersion, isPrereleaseVersion } from '@/services/AppUpdate.js';
 
 /**
- * The ` by ` that `renderNotes` writes between a change's pull request and its author (`#312 by @kedrzu`), as GitHub
- * renders it: plain text between an issue link and a user mention.
+ * The `#312 by @kedrzu` that `renderNotes` writes at the end of a change, as GitHub renders it: an issue link, then,
+ * when the change has an author, ` by ` and a user mention, right before the item's end. An issue link inside the
+ * description is not followed by the end of the item, so it doesn't match.
  */
-const RELEASE_AUTHOR_BY =
-    /(<a\b[^>]*\bclass="[^"]*\bissue-link\b[^"]*"[^>]*>[^<]*<\/a>) by (?=<a\b[^>]*\bclass="[^"]*\buser-mention\b)/g;
+const RELEASE_CHANGE_META =
+    /(<a\b[^>]*\bclass="[^"]*\bissue-link\b[^"]*"[^>]*>[^<]*<\/a>)(?: by (<a\b[^>]*\bclass="[^"]*\buser-mention\b[^"]*"[^>]*>[^<]*<\/a>))?(?=\s*<\/li>)/g;
 
 /** The repository the app's versions are published in. */
 export const GITHQ_REPOSITORY = { owner: 'kedrzu', name: 'githq' };
@@ -128,13 +129,17 @@ export function getPullRequestUrl(number: number) {
 }
 
 /**
- * A release's HTML with each ` by ` between a change's pull request and its author in a span the Changelog can dim: as
- * bare text, CSS can't reach it (`ChangelogView` styles `changelog-by`). The word is English baked into the notes by `renderNotes`, for release notes are
- * English only; a "by" anywhere else, in a description or the summary, stays as it is.
+ * A release's HTML with each change's trailing `#N by @login` in a span (`changelog-meta`) the phone puts on a line of
+ * its own, and its ` by ` in another the Changelog can dim (`changelog-by`): as bare text, CSS can't reach either
+ * (`ChangelogView` styles both). The word is English baked into the notes by `renderNotes`, for release notes are
+ * English only; a `#N` or a "by" anywhere else, in a description or the summary, stays as it is.
  * @__NO_SIDE_EFFECTS__
  */
 export function markReleaseAuthorBy(html: string) {
-    return html.replace(RELEASE_AUTHOR_BY, '$1 <span class="changelog-by">by</span> ');
+    return html.replace(RELEASE_CHANGE_META, (_match, issueLink: string, mention: string | undefined) => {
+        const by = mention === undefined ? '' : ` <span class="changelog-by">by</span> ${mention}`;
+        return `<span class="changelog-meta">${issueLink}${by}</span>`;
+    });
 }
 
 /**

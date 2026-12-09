@@ -11,9 +11,9 @@ export function checkDocsPresent(paths: ReadonlySet<string>): string[] {
     return DOCS_PAGES.filter(page => !paths.has(page)).map(page => `${page} (the docs) is missing`);
 }
 
-/** What is wrong with the docs in the desktop build's output: any file of them at all. */
+/** What is wrong with the docs in a native build's output: any file of them at all. */
 export function checkDocsAbsent(paths: readonly string[]): string[] {
-    return paths.some(isDocsPath) ? [`${DOCS_FOLDER}: the desktop app has no docs of its own`] : [];
+    return paths.some(isDocsPath) ? [`${DOCS_FOLDER}: the native apps have no docs of their own`] : [];
 }
 
 /**

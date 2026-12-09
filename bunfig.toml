@@ -6,7 +6,10 @@ jsxFragment = "h"
 
 # The app's code that runs under `bun test` is the web app's, as in the stories (`.storybook/main.ts`).
 [define]
+__NATIVE__ = "false"
 __DESKTOP__ = "false"
+__MOBILE__ = "false"
 __WORKER_ORIGIN__ = '""'
+__MOBILE_BUILD__ = "null"
 # The web builds have none; the desktop units tested here (`desktop/BrowserSignIn.ts`) need one.
 __GITHUB_CLIENT_ID__ = '"Ov23liTestClient0000"'

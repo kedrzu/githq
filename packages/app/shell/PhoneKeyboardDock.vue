@@ -90,7 +90,7 @@ onWindowEvent(
   z-index: 5;
   display: flex;
   flex-direction: column;
-  max-height: calc(var(--phone-keyboard-dock-room) - #{$phone-top-bar-height} - env(safe-area-inset-top, 0px));
+  max-height: calc(var(--phone-keyboard-dock-room) - #{$phone-top-bar-height} - #{$phone-status-bar-room});
   // With the keyboard down, clear of the home indicator.
   padding-bottom: $phone-home-indicator-room;
   background: $color-bg-2;

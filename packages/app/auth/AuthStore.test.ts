@@ -215,8 +215,11 @@ test('a token is checked three times before a sign-out, once for all the refresh
     expect(auth.failure).toBe('tokenRejected');
 });
 
-test('a stored token keeps the session when GitHub cannot be reached', async () => {
-    const github = fakeGitHub({ scopes: ALL_SCOPES, offline: true });
+test.each([
+    ['cannot be reached', { offline: true }],
+    ['answers 403 (a rate limit)', { refuseWith: 403 }],
+])('a stored token keeps the session when GitHub %s', async (_case, answer) => {
+    const github = fakeGitHub({ scopes: ALL_SCOPES, ...answer });
     const { auth } = setup(github, { [TOKEN_KEY]: storedToken('gho_ok'), [VIEWER_KEY]: JSON.stringify(VIEWER) });
 
     await auth.refreshViewer();
@@ -346,6 +349,48 @@ test('a token of an organization’s own app GitHub rejects right at sign-in fai
 
     expect(result).toEqual({ ok: false, failure: 'organizationAppRejected' });
 });
+
+test.each([
+    ['401', { rejectToken: true }],
+    ['403', { refuseWith: 403 }],
+    ['422', { refuseWith: 422 }],
+])(
+    'a pasted token GitHub refuses (%s) signs nothing in and keeps nothing: no token, no user, no revocation',
+    async (_case, refusal) => {
+        const github = fakeGitHub({ scopes: ALL_SCOPES, ...refusal });
+        const { auth, browser } = setup(github);
+
+        const result = await auth.signInWithToken('ghp_refused');
+
+        expect(result).toEqual({ ok: false, failure: 'tokenRejected' });
+        expect(github.tokensSeen).toEqual(['ghp_refused']);
+        expect(auth.signedIn).toBe(false);
+        expect(auth.token).toBeNull();
+        expect(auth.viewer).toBeNull();
+        expect([...browser.local.keys()]).toEqual([]);
+        expect(github.revoked).toEqual([]);
+    },
+);
+
+test.each([
+    ['offline', { offline: true }],
+    ['answering 502', { unavailable: true }],
+])(
+    'a pasted token GitHub can’t be asked about (%s) fails, not refused, and signs nothing in nor keeps anything',
+    async (_case, failure) => {
+        const github = fakeGitHub({ scopes: ALL_SCOPES, ...failure });
+        const { auth, browser } = setup(github);
+
+        const result = await auth.signInWithToken('ghp_unchecked');
+
+        expect(result).toEqual({ ok: false, failure: 'failed' });
+        expect(auth.signedIn).toBe(false);
+        expect(auth.token).toBeNull();
+        expect(auth.viewer).toBeNull();
+        expect([...browser.local.keys()]).toEqual([]);
+        expect(github.revoked).toEqual([]);
+    },
+);
 
 test('a session without a refresh token is never renewed: not on a timer, nor before a request', async () => {
     const github = fakeGitHub({ scopes: ALL_SCOPES });
@@ -688,6 +733,10 @@ interface FakeGitHubOptions {
     exchangeCutOff?: boolean;
     /** GraphQL calls fail at the network. */
     offline?: boolean;
+    /** GitHub answers every GraphQL call with 502. */
+    unavailable?: boolean;
+    /** GitHub answers every GraphQL call with this 4xx other than 401 (a rate limit's 403, a 422). */
+    refuseWith?: number;
     /** Whom GitHub names for each token; {@link VIEWER} for any other. */
     viewers?: Record<string, Viewer>;
     /** GraphQL calls wait for this before answering. */
@@ -787,6 +836,14 @@ function fakeGitHub(options: FakeGitHubOptions) {
             const token = authorization.replace('Bearer ', '');
             tokensSeen.push(token);
             await options.answerAfter;
+            if (options.unavailable) {
+                return new Response('Bad gateway', { status: 502 });
+            }
+
+            if (options.refuseWith !== undefined) {
+                return Response.json({ message: 'Refused' }, { status: options.refuseWith });
+            }
+
             const headers = {
                 'x-ratelimit-resource': 'graphql',
                 'x-ratelimit-limit': '5000',

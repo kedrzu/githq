@@ -12,7 +12,8 @@ import './styles/main.scss';
 // prerendered landing page, the landing page's title would otherwise stay once a signed-in user moves on.
 useHead({ title: 'githq' });
 
-// The desktop app on a Mac draws its own swipe through the history; the browsers, and the web builds, have theirs.
+// The desktop app on a Mac draws its own swipe through the history; the browsers, and the web and mobile builds, have
+// theirs.
 const HistorySwipe =
   __DESKTOP__ && isApplePlatform() ? defineAsyncComponent(() => import('@/desktop/HistorySwipe.vue')) : null;
 

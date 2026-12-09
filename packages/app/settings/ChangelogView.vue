@@ -1,4 +1,4 @@
-<!-- The changelog, a block of Settings' Updates section under the version and the stream, in the desktop app only (desktop releases D17, D20, U41–U48): every version a fold of its own, newest first, the first open and the rest collapsed, each opening by itself (`J`/`K` or ↑↓ and Space, or the mouse), with "New" on what the user didn't have before this update and "Running" on what is installed. A Stable version shows its release as GitHub rendered it (`GitHubHtml`); a Development build has one fold for everything since the last Stable, filtered as release notes are, whose pull requests open in githq (`GitHubLinks`, as links to GitHub's HTML do). No versions yet (U45), quiet lines while they load (U46), waiting for the connection (U47), and a failure (U48). `O` opens the same on GitHub: on a Development build its commits once they show or failed to load, else the releases; offline nothing can open, so nothing is offered. Its title, the keys and that button are the block's head row; the Updates page scrolls it. -->
+<!-- The changelog, a block of Settings' Updates section under the version and the stream, in the native apps only (desktop releases D17, D20, U41–U48): every version a fold of its own, newest first, the first open and the rest collapsed, each opening by itself (`J`/`K` or ↑↓ and Space, or the mouse), with "New" on what the user didn't have before this update and "Running" on what is installed. A Stable version shows its release as GitHub rendered it (`GitHubHtml`); a Development build has one fold for everything since the last Stable, filtered as release notes are, whose pull requests open in githq (`GitHubLinks`, as links to GitHub's HTML do). No versions yet (U45), quiet lines while they load (U46), waiting for the connection (U47), and a failure (U48). `O` opens the same on GitHub: on a Development build its commits once they show or failed to load, else the releases; offline nothing can open, so nothing is offered. Its title, the keys and that button are the block's head row; the Updates page scrolls it. On a phone (`phone`, mobile IP10, IP11) the head is a group's, its title and the link at its end, with no keys; each change wraps, its pull request and author on a line of their own. -->
 <script lang="ts">
 /** What the section has to show. */
 export type ChangelogContent =
@@ -58,6 +58,8 @@ const props = defineProps<{
   content: ChangelogContent;
   /** A Development build's commits on GitHub; `null` on a Stable version. */
   commitsUrl: string | null;
+  /** Drawn for a phone (mobile IP10, IP11). */
+  phone?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -181,8 +183,25 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
 </script>
 
 <template>
-  <section :class="css.changelogView">
-    <div :class="css.changelogView_head">
+  <section :class="[css.changelogView, phone && css.changelogView_phone]">
+    <div
+      v-if="phone"
+      :class="css.changelogView_phoneHead"
+    >
+      <h2 :class="css.changelogView_phoneTitle">{{ t(l.title) }}</h2>
+      <Button
+        v-if="hasGitHubLink"
+        variant="link"
+        tone="accent"
+        @click="openGitHubLink"
+      >
+        {{ gitHubLabel }}
+      </Button>
+    </div>
+    <div
+      v-else
+      :class="css.changelogView_head"
+    >
       <h2 :class="css.changelogView_title">{{ t(l.title) }}</h2>
       <span :class="css.changelogView_hint">
         <Kbd :keys="`${keyOf(previous)} ${keyOf(next)}`" />
@@ -303,25 +322,54 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
                     :key="changeIndex"
                     :class="css.changelogView_change"
                   >
-                    {{ change.description }}
-                    <!-- Spaces as in a release's HTML, where the same line reads `Description #N by @login`. -->
-                    <template v-if="change.pullRequest !== undefined">
-                      {{ ' '
-                      }}<a
-                        :class="css.changelogView_meta"
-                        v-bind="getPullRequestLink(change.pullRequest)"
-                        >#{{ change.pullRequest }}</a
+                    <template v-if="phone">
+                      {{ change.description }}
+                      <span
+                        v-if="change.pullRequest !== undefined || change.author !== undefined"
+                        :class="css.changelogView_phoneMeta"
                       >
+                        <a
+                          v-if="change.pullRequest !== undefined"
+                          :class="css.changelogView_meta"
+                          v-bind="getPullRequestLink(change.pullRequest)"
+                          >#{{ change.pullRequest }}</a
+                        >
+                        <template v-if="change.pullRequest !== undefined && change.author !== undefined">
+                          {{ ' · ' }}
+                        </template>
+                        <template v-if="change.author !== undefined">
+                          {{ t(l.by) }}{{ ' '
+                          }}<a
+                            :class="css.changelogView_meta"
+                            :href="`https://github.com/${change.author}`"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >@{{ change.author }}</a
+                          >
+                        </template>
+                      </span>
                     </template>
-                    <template v-if="change.author !== undefined">
-                      {{ ' ' }}<span :class="css.changelogView_meta">{{ t(l.by) }}</span>{{ ' '
-                      }}<a
-                        :class="css.changelogView_meta"
-                        :href="`https://github.com/${change.author}`"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >@{{ change.author }}</a
-                      >
+                    <template v-else>
+                      {{ change.description }}
+                      <!-- Spaces as in a release's HTML, where the same line reads `Description #N by @login`. -->
+                      <template v-if="change.pullRequest !== undefined">
+                        {{ ' '
+                        }}<a
+                          :class="css.changelogView_meta"
+                          v-bind="getPullRequestLink(change.pullRequest)"
+                          >#{{ change.pullRequest }}</a
+                        >
+                      </template>
+                      <template v-if="change.author !== undefined">
+                        {{ ' ' }}<span :class="css.changelogView_meta">{{ t(l.by) }}</span>{{ ' '
+                        }}<a
+                          :class="css.changelogView_meta"
+                          :href="`https://github.com/${change.author}`"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >@{{ change.author }}</a
+                        >
+                      </template>
                     </template>
                   </li>
                 </ul>
@@ -349,6 +397,85 @@ function getCountLine({ groups, commits, limited }: ChangelogDevelopment) {
   display: flex;
   flex-direction: column;
   gap: $spacing-10;
+}
+
+// A phone's Settings group, from the screen's edges (IP10).
+.changelogView_phone {
+  gap: $spacing-4;
+  padding: 0 $spacing-16 $spacing-16;
+
+  .changelogView_count {
+    font-size: $font-size-row-title;
+    line-height: 1.45;
+  }
+
+  .changelogView_development {
+    gap: $spacing-16;
+  }
+
+  .changelogView_group,
+  .changelogView_changes {
+    gap: $spacing-8;
+  }
+
+  .changelogView_change {
+    font-size: $font-size-lg;
+    line-height: 1.4;
+  }
+
+  // Release notes as a Development build's changes: each change's trailing `#N by @login`, marked by
+  // `markReleaseAuthorBy`, on a line of its own, `#N · by @login`; a `#N` inside the description stays in its line.
+  .changelogView_release.changelogView_release {
+    font-size: $font-size-lg;
+    line-height: 1.5;
+
+    // The fold's own padding ends it, as on a Development build.
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    :global {
+      p {
+        margin-bottom: $spacing-16;
+      }
+
+      li {
+        margin-bottom: $spacing-8;
+        line-height: 1.4;
+      }
+
+      li .changelog-meta::before {
+        white-space: pre;
+        content: '\A';
+      }
+
+      li .changelog-by::before {
+        content: '· ';
+      }
+    }
+  }
+}
+
+.changelogView_phoneHead {
+  display: flex;
+  gap: $spacing-8;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-22 0 $spacing-6;
+}
+
+.changelogView_phoneTitle {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-fg-dim;
+}
+
+// A change's `#N · by @login`, under its title.
+.changelogView_phoneMeta {
+  display: block;
+  margin-top: $spacing-2;
+  font-size: $font-size-sm;
+  color: $color-fg-dim;
 }
 
 .changelogView_head {

@@ -5,6 +5,8 @@ import { Logger } from '@nzyme/logging/Logger.js';
 import { createPromise } from '@nzyme/utils/createPromise.js';
 import { waitUntil } from '@nzyme/utils/waitUntil.js';
 
+import { fakeNativeBridge } from '@/testing/fakeNativeBridge.js';
+
 import { createDesktopWindowControls } from './DesktopWindowControls.js';
 import type { NativeBridgeShape } from './NativeBridge.js';
 
@@ -85,31 +87,13 @@ interface FakeNative {
 }
 
 function createFakeNative(): FakeNative {
-    const notExpected = () => Promise.reject(new Error('Not expected'));
     let resized: () => void = () => undefined;
     const native: FakeNative = {
         calls: [],
         answers: [],
         fullscreen: false,
         resize: () => resized(),
-        bridge: {
-            loadToken: notExpected,
-            saveToken: notExpected,
-            deleteToken: notExpected,
-            openExternal: notExpected,
-            startDeviceSignIn: notExpected,
-            finishDeviceSignIn: notExpected,
-            readJobLog: notExpected,
-            uploadAttachment: notExpected,
-            cancelAttachment: notExpected,
-            startLoopbackSignIn: notExpected,
-            finishLoopbackSignIn: notExpected,
-            cancelLoopbackSignIn: notExpected,
-            onUpdateState: notExpected,
-            updateStatus: notExpected,
-            checkForUpdate: notExpected,
-            setUpdateStream: notExpected,
-            restartToUpdate: notExpected,
+        bridge: fakeNativeBridge({
             onWindowResized: listener => {
                 native.calls.push('listen');
                 resized = listener;
@@ -119,11 +103,7 @@ function createFakeNative(): FakeNative {
                 native.calls.push('isFullscreen');
                 return native.answers.shift()?.() ?? Promise.resolve(native.fullscreen);
             },
-            onScrollPhase: notExpected,
-            takeOpenedLink: notExpected,
-            onLinkOpened: notExpected,
-            onCloseWindowPressed: notExpected,
-        },
+        }),
     };
 
     return native;

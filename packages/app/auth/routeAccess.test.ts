@@ -96,12 +96,12 @@ test('on the web, a session that ended for a reason carries it to the sign-in ad
     });
 });
 
-test('on the desktop, a session that ended for a reason carries it to `/`, its sign-in — never to `/login`', () => {
-    expect(resolveRouteAccess(route('/acme/web', 'signedIn'), TOKEN_REJECTED, 'desktop')).toEqual({
+test('in a native app, a session that ended for a reason carries it to `/`, its sign-in — never to `/login`', () => {
+    expect(resolveRouteAccess(route('/acme/web', 'signedIn'), TOKEN_REJECTED, 'native')).toEqual({
         path: '/',
         query: { next: '/acme/web', failed: 'tokenRejected' },
     });
-    expect(resolveRouteAccess(route('/', 'home'), TOKEN_REJECTED, 'desktop')).toEqual({
+    expect(resolveRouteAccess(route('/', 'home'), TOKEN_REJECTED, 'native')).toEqual({
         path: '/',
         query: { failed: 'tokenRejected' },
     });
@@ -109,11 +109,11 @@ test('on the desktop, a session that ended for a reason carries it to `/`, its s
         resolveRouteAccess(
             route('/?failed=tokenRejected', 'home', { failed: 'tokenRejected' }),
             TOKEN_REJECTED,
-            'desktop',
+            'native',
         ),
     ).toBeUndefined();
     expect(
-        resolveRouteAccess(route('/?failed=cancelled', 'home', { failed: 'cancelled' }), SIGNED_OUT, 'desktop'),
+        resolveRouteAccess(route('/?failed=cancelled', 'home', { failed: 'cancelled' }), SIGNED_OUT, 'native'),
     ).toBeUndefined();
 });
 
@@ -135,8 +135,8 @@ test('the Sign in page is for signed-out visitors; signed in, it goes home keepi
     ).toEqual({ path: '/', query: { next: '/pulls', return_to: '/acme' } });
 });
 
-test('a rejected organization app’s session goes to that app’s page, on the web and the desktop alike', () => {
-    for (const platform of ['web', 'desktop'] as const) {
+test('a rejected organization app’s session goes to that app’s page, on the web and a native app alike', () => {
+    for (const platform of ['web', 'native'] as const) {
         expect(resolveRouteAccess(route('/acme/web', 'signedIn'), ORGANIZATION_APP_REJECTED, platform)).toEqual({
             path: '/auth/organization-app',
             query: { next: '/acme/web', failed: 'organizationAppRejected' },
@@ -270,3 +270,11 @@ function route(
     const path = fullPath.split('?')[0] ?? fullPath;
     return { path, fullPath, query, meta: auth ? { auth, firstSignIn } : {} };
 }
+
+test("the phone's token sign-in opens while a failed sign-in is still explained, so its link under the banner works", () => {
+    expect(resolveRouteAccess(route('/auth/token', 'signedOut'), TOKEN_REJECTED, 'native')).toBeUndefined();
+    expect(resolveRouteAccess(route('/auth/token', 'signedOut'), SIGNED_IN, 'native')).toEqual({
+        path: '/',
+        query: {},
+    });
+});

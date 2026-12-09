@@ -13,6 +13,9 @@ export default [
         // The desktop build's (`build:desktop`).
         '**/.output-desktop/**',
         '**/.nuxt-desktop/**',
+        // The mobile build's (`build:mobile`).
+        '**/.output-mobile/**',
+        '**/.nuxt-mobile/**',
         '**/storybook-static/**',
         // VitePress's dev server's prebundled dependencies (`packages/docs`, gitignored).
         '**/.vitepress/cache/**',

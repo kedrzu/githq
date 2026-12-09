@@ -8,6 +8,12 @@ lead:
   en: GitHub lets an OAuth App your organization owns reach its data, with no approval request. githq never has the app's client secret. Its sign-in service only passes the code and your token between GitHub and this browser, and keeps nothing.
 leadDesktop:
   en: GitHub lets an OAuth App your organization owns reach its data, with no approval request. githq never has the app's client secret, and your token goes from GitHub straight to this computer, into the system keychain.
+leadPhone:
+  en: GitHub lets an OAuth App your organization owns reach its data, with no approval request. githq never has the app's client secret, and your token goes from GitHub straight to this iPhone, into its Keychain.
+signIn:
+  en: Sign in
+barTitle:
+  en: Your organization's app
 appStep:
   en: Your organization's app
 appStepDone:
@@ -28,6 +34,8 @@ codeLead:
   en: Enter it at github.com/login/device. GitHub then asks you to authorize your organization's app, under the name its owners gave it. Approve it, and this page carries on by itself.
 codeLeadDesktop:
   en: Enter it at github.com/login/device. GitHub then asks you to authorize your organization's app, under the name its owners gave it. Approve it, and githq carries on by itself.
+codeLeadPhone:
+  en: "Enter it at github.com/login/device. GitHub then asks you to authorize your organization's app, under the name its owners gave it. Approve it and come back: githq carries on by itself."
 copyAndOpen:
   en: Copy code and open GitHub
 newCode:
@@ -82,12 +90,16 @@ signedInLead:
   en: This browser is signed in through the OAuth App below. githq reaches your organization's data through it.
 signedInLeadDesktop:
   en: This computer is signed in through the OAuth App below. githq reaches your organization's data through it.
+signedInLeadPhone:
+  en: This iPhone is signed in through the OAuth App below. githq reaches your organization's data through it.
 signedInOwnHeadline:
   en: You're signed in through githq's own app
 signedInOwnLead:
   en: This browser is signed in through githq's own OAuth App, not an app of your organization's.
 signedInOwnLeadDesktop:
   en: This computer is signed in through githq's own OAuth App, not an app of your organization's.
+signedInOwnLeadPhone:
+  en: This iPhone is signed in through githq's own OAuth App, not an app of your organization's.
 account:
   en: Account
 app:

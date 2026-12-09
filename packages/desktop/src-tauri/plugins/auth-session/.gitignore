@@ -1,0 +1,6 @@
+# Written by `tauri-plugin`'s build step on every build: the permissions of the commands in `build.rs` with their
+# schema, and the copy of Tauri's Swift API the Swift package builds against
+/permissions/
+/.tauri/
+# Swift's build output
+/ios/.build/
