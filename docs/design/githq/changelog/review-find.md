@@ -84,3 +84,30 @@ on an added line. The ring is drawn outside the word, so no text moves (D7); at 
   past the word, radius 4, 1 px ring `$find-match-ring` outside.
 - [x] `Diff / Find mark · current` (`y6jJX`): the same geometry, `Fill` in `$find-match-current` with its ring
   `$find-match-outline` (was a 1 px inner stroke on the mark).
+
+## Round 6 · agent brief
+
+Asked (`.context/review-find-files-brief.md`): the find mark read as a thick ring cut by the neighbouring rows; and the
+file list says nothing about where the query hits. Changed: both mark components; a hidden match count on the file
+row; two new file row states; four variants of the file list during a search.
+
+- [ ] `Diff / Find mark` (`jtxWW`): height 16 → 18, padding `[0, -2]` → `[0, -3]`; `Fill` (`PtqIh`) padding 2 →
+  `[0, 3]`, height 18, radius 4 → 3, ring 1 px outer → inner. One 1 px ring 3 px from the word's sides, inside its
+  20 px line on every side; the text keeps its place (D7). `Diff / Find mark · current` (`y6jJX`) follows (its
+  `$find-match-outline` ring and `$find-match-current` fill unchanged). Checked on `kExbt`, CR137, CR138, CR143.
+- [ ] `Review / File row` (`M1pbc`): new hidden `Matches` (`bgvWV`) after `Threads`: lucide `search` 11 px
+  (`IFGKp`) and the count in `$mono` 10.5 (`qCDf4`), both `$amber`, gap 3. Hidden, so no other screen changes.
+- [ ] File rows (`o5ZH29`): new `Review / File row · matches` (`XqqEx`, `Matches` shown) and `· no matches`
+  (`urFnE`, opacity 0.5). Used by no screen until a variant is picked.
+- [ ] App · Code review (`CEDLB`): new amber `Variants · How the file list shows the files with matches` (`Qd8hX`)
+  after row `HagYL`, four copies of CR137 with counts on engine.ts 9, engine.test.ts 4, sync.md 2, client.ts 1;
+  bun.lock collapsed, no count. The folders e2e, e2e/fixtures, public/*, src/api/generated, src/components, src/db*,
+  src/hooks, src/i18n, src/pages/settings, src/styles and src/utils hidden in the copies so src/sync fits:
+  - CR196 (`mXBIs`) Variant A, recommended: rows and folders without matches at 50% opacity. Below AA while the bar
+    is open (said in the caption); `$fg-dim` kept AA but hardly read as dimmed beside the grey viewed rows.
+  - CR197 (`W46ZF`) Variant B: names of files with matches in `$amber` (5.5:1 on the current row).
+  - CR198 (`clUXb`) Variant C: 2 px `$amber` left stroke and a `#D299221A` tint on rows with matches;
+    engine.test.ts and index.ts selected, the selection bar "2 files selected".
+  - CR199 (`ns5fb`) Variant D: the count only.
+- [ ] Layout: `CEDLB` grew 1086 px; every top-level frame from the menus row down moved 40 px down (the gap to it was
+  1160).
