@@ -1,4 +1,4 @@
-<!-- The review's list of files (CR46): how many and how many are viewed, the filter (D11, CR27, CR28) with its toggle to a regular expression, the eye hiding viewed files from it and from the diff (D9), then the files: each folder's under a quiet label in GitHub's tree order, then those at the root, then the submodule changes under a Submodules label, each followed by its folder; while a filter is on, flat and each followed by its folder (D27). Each says its open threads, a click on them landing on the first. A click on one jumps to it; ⇧click selects a range and ⌘/Ctrl+click adds one (D10), the bar at the foot acting on what is selected (CR23). A pull request with more files than GitHub lists pins what's missing under the rows (CR66). Esc in the filter clears it and leaves, Enter leaves. It scrolls with the column it sits in (`ReviewView`), its head pinned at the column's top, and what's at its foot pinned there. It follows the file the diff is at, keeping its row in view clear of both. Up to 3000 rows, drawn whole: the browser skips laying out those off screen. -->
+<!-- The review's list of files (CR46): how many and how many are viewed, the filter (D11, CR27, CR28) with its toggle to a regular expression, the eye hiding viewed files from it and from the diff (D9), then the files: each folder's under a quiet label in GitHub's tree order, then those at the root, then the submodule changes under a Submodules label, each followed by its folder; while a filter is on, flat and each followed by its folder (D27). Each says its open threads, a click on them landing on the first. While find has a result (D47, CR196), each file says its matches before its threads, a click on them going to its first; files and folder labels without any are dimmed. A click on one jumps to it; ⇧click selects a range and ⌘/Ctrl+click adds one (D10), the bar at the foot acting on what is selected (CR23). A pull request with more files than GitHub lists pins what's missing under the rows (CR66). Esc in the filter clears it and leaves, Enter leaves. It scrolls with the column it sits in (`ReviewView`), its head pinned at the column's top, and what's at its foot pinned there. It follows the file the diff is at, keeping its row in view clear of both. Up to 3000 rows, drawn whole: the browser skips laying out those off screen. -->
 <script lang="ts">
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 
@@ -53,12 +53,16 @@ const props = defineProps<{
   openThreads?: ReadonlyMap<string, number>;
   /** How many threads a file has when all of them are resolved, by its path. */
   resolvedThreads?: ReadonlyMap<string, number>;
+  /** How many of find's matches a file has, by its path, a file without any left out; `null` while find shows no result. */
+  findMatches?: ReadonlyMap<string, number> | null;
 }>();
 
 const emit = defineEmits<{
   select: [path: string];
   /** A click on a file's open threads. */
   selectThreads: [path: string];
+  /** A click on a file's count of find's matches. */
+  selectMatches: [path: string];
   /** ⇧click. */
   selectRange: [path: string];
   /** ⌘/Ctrl+click. */
@@ -111,6 +115,17 @@ defineExpose({
 function isCollapsed(path: string) {
   const collapse = props.getCollapse(path);
   return collapse !== null && collapse !== 'undecided';
+}
+
+/** A file's count of find's matches, 0 for none; `null` while find shows no result. */
+function getFindMatches(path: string) {
+  return props.findMatches == null ? null : (props.findMatches.get(path) ?? 0);
+}
+
+/** A folder's label is dimmed while find shows a result and none of its files has a match. */
+function isGroupDimmed(group: ReviewFileGroup) {
+  const matches = props.findMatches;
+  return matches != null && !group.files.some(file => matches.has(file.path));
 }
 
 function onRowClick(path: string, event: MouseEvent) {
@@ -225,7 +240,7 @@ function onFilterKeydown(event: KeyboardEvent) {
         >
           <div
             v-if="group.kind === 'folder'"
-            :class="css.reviewFileList_folder"
+            :class="[css.reviewFileList_folder, isGroupDimmed(group) && css.reviewFileList_folder_dimmed]"
           >
             <Folder
               :class="css.reviewFileList_folderIcon"
@@ -235,7 +250,7 @@ function onFilterKeydown(event: KeyboardEvent) {
           </div>
           <div
             v-else-if="group.kind === 'submodules'"
-            :class="css.reviewFileList_folder"
+            :class="[css.reviewFileList_folder, isGroupDimmed(group) && css.reviewFileList_folder_dimmed]"
           >
             <FolderGit2
               :class="css.reviewFileList_folderIcon"
@@ -262,8 +277,10 @@ function onFilterKeydown(event: KeyboardEvent) {
                 :changed-since="lostViewed?.has(file.path)"
                 :open-threads="openThreads?.get(file.path)"
                 :resolved-threads="resolvedThreads?.get(file.path)"
+                :find-matches="getFindMatches(file.path)"
                 @select="onRowClick(file.path, $event)"
                 @select-threads="emit('selectThreads', file.path)"
+                @select-matches="emit('selectMatches', file.path)"
               />
             </li>
           </ul>
@@ -420,6 +437,11 @@ function onFilterKeydown(event: KeyboardEvent) {
   align-items: flex-end;
   height: 24px;
   padding: 0 $spacing-8 3px;
+}
+
+.reviewFileList_folder_dimmed {
+  // Not what is searched for: below AA while find is open, accepted by the owner (D47, CR196).
+  opacity: 0.5;
 }
 
 .reviewFileList_folderIcon {

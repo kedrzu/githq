@@ -253,7 +253,7 @@ test.each([
     ['split', SplitColoured, SplitMarked],
     ['unified', UnifiedColoured, UnifiedMarked],
 ])(
-    "find's marks change no text and no height, keep the colours inside, each ringed and the current one in its own, %s",
+    "find's marks change no text and no height, keep the colours inside, and each is a 1 px ring whole inside its row, %s",
     async (_layout, Coloured, Marked) => {
         await Coloured.run();
         const coloured = readCode();
@@ -263,8 +263,6 @@ test.each([
         const marks = [...document.querySelectorAll('code mark')];
         const current = marks.filter(mark => mark.hasAttribute('data-current-match'));
         expect(current.map(mark => mark.textContent)).toEqual(['MAX_BATCH']);
-        const currentRing = getComputedStyle(current[0]!).boxShadow;
-        expect(currentRing).not.toBe('none');
         expect(marks.map(mark => mark.textContent)).toContain('xponen');
         const inString = marks.find(mark => mark.textContent === 'xponen')!;
         expect(inString.querySelector('[tid="code-string"]')).not.toBeNull();
@@ -272,12 +270,19 @@ test.each([
         expect(getComputedStyle(inComment.firstElementChild!).color).toBe(
             getComputedStyle(document.querySelector('[tid="code-comment"]')!).color,
         );
-        const other = marks.find(mark => !mark.hasAttribute('data-current-match'))!;
-        // Every match has its ring, the current one its own.
-        const otherRing = getComputedStyle(other).boxShadow;
-        expect(otherRing).not.toBe('none');
-        expect(otherRing).not.toBe(currentRing);
         expect(getCode('RETRY_DELAY_MS').querySelector('mark')).toBeNull();
+        // Every ring is whole: no row, its own or a neighbour, cuts it (D47).
+        for (const mark of marks) {
+            const style = getComputedStyle(mark);
+            expect(style.outlineWidth, mark.textContent ?? '').toBe('1px');
+            const reach = Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth);
+            const ring = mark.getBoundingClientRect();
+            const row = mark.closest('[data-cursor-key]')!.getBoundingClientRect();
+            expect(ring.top - reach, mark.textContent ?? '').toBeGreaterThanOrEqual(row.top);
+            expect(ring.bottom + reach, mark.textContent ?? '').toBeLessThanOrEqual(row.bottom);
+            expect(ring.left - reach, mark.textContent ?? '').toBeGreaterThanOrEqual(row.left);
+            expect(ring.right + reach, mark.textContent ?? '').toBeLessThanOrEqual(row.right);
+        }
     },
 );
 

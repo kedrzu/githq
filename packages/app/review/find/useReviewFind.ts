@@ -58,6 +58,16 @@ export interface ReviewFindViewModel {
     next(): string | null;
     /** Steps to the previous match, wrapping, like {@link next}. */
     previous(): string | null;
+    /**
+     * How many matches each file has among those shown, by its path, a file without any left out; `null` while no result
+     * is shown. Like the total, of the matches stepped through: a split row's left twin adds none.
+     */
+    readonly fileMatches: ReadonlyMap<string, number> | null;
+    /**
+     * Makes a file's first match the current one and gives its row's key for the caller to go to; `null` when the file has
+     * none. It goes by the result shown, even while what is typed waits to be searched.
+     */
+    goToFile(path: string): string | null;
     /** The marks of a row's matches, `null` for a row without any. Reactive: a drawn row follows the results and steps. */
     getRowMarks(rowKey: string): RowMarks | null;
 }
@@ -110,6 +120,7 @@ export function useReviewFind(options: UseReviewFindOptions): ReviewFindViewMode
     const rowMatches = computed(() =>
         result.value ? indexRowMatches(result.value.lines, result.value.matches) : null,
     );
+    const fileMatches = computed(() => (result.value ? countFileMatches(result.value) : null));
     const final = computed(() => !rows.value.some(row => row.kind === 'placeholder' || row.kind === 'paused'));
     const runner = createFindRunner({ onChange: receive });
     let pending: PendingSearch | null = null;
@@ -141,6 +152,8 @@ export function useReviewFind(options: UseReviewFindOptions): ReviewFindViewMode
         toggle,
         next,
         previous,
+        fileMatches,
+        goToFile,
         getRowMarks: readRowMarks,
     });
 
@@ -251,6 +264,25 @@ export function useReviewFind(options: UseReviewFindOptions): ReviewFindViewMode
         return getRowKey(found, wrapped);
     }
 
+    function goToFile(path: string) {
+        const found = result.value;
+        if (!found) {
+            return null;
+        }
+
+        for (const [position, at] of found.matches.counted.entries()) {
+            if (found.lines[found.matches.lines[at] ?? -1]?.path === path) {
+                // Gone to, as a step goes: a step forward goes past it and one waiting is dropped.
+                waitingStep = null;
+                landedAhead = false;
+                setCurrent(position);
+                return getRowKey(found, position);
+            }
+        }
+
+        return null;
+    }
+
     /** Takes the step asked for while the query was still being searched, now that its matches landed. */
     function takeWaitingStep() {
         const by = waitingStep;
@@ -296,6 +328,18 @@ export function useReviewFind(options: UseReviewFindOptions): ReviewFindViewMode
                 break;
         }
     }
+}
+
+function countFileMatches({ lines, matches }: FindResult) {
+    const counts = new Map<string, number>();
+    for (const at of matches.counted) {
+        const path = lines[matches.lines[at] ?? -1]?.path;
+        if (path !== undefined) {
+            counts.set(path, (counts.get(path) ?? 0) + 1);
+        }
+    }
+
+    return counts;
 }
 
 function getRowKey({ lines, matches }: FindResult, position: number) {

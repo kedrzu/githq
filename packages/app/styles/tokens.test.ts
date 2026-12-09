@@ -17,8 +17,10 @@ const SYNTAX = ['comment', 'keyword', 'string', 'constant', 'title', 'tag', 'bui
 /** What a line of a diff sits on: the window, the cursor's tint, an added and a deleted line's fill. */
 const DIFF_SURFACES = ['bg', 'sel', 'diff-bg-added', 'diff-bg-deleted'];
 /** A match of find (D47) over every line of a diff, and the current match. */
-const CURRENT_MARK_SURFACES = DIFF_SURFACES.map(surface => `find-match-current over ${surface}`);
-const MARK_SURFACES = [...DIFF_SURFACES.map(surface => `find-match over ${surface}`), ...CURRENT_MARK_SURFACES];
+const MARK_SURFACES = [
+    ...DIFF_SURFACES.map(surface => `find-match over ${surface}`),
+    ...DIFF_SURFACES.map(surface => `find-match-current over ${surface}`),
+];
 
 /** The numbers of a stack's squares in the review's header, which sit on the header's window. */
 const PLACE_NUMBERS = ['green', 'red', 'amber', 'purple', 'neutral'].map(name => `place-${name}`);
@@ -44,7 +46,7 @@ const PAIRS: readonly (readonly [string, readonly string[], number])[] = [
     ['graph-line', GRAPH_SURFACES, GRAPHICS],
     ['graph-line-main', GRAPH_SURFACES, GRAPHICS],
     ...GRAPH_LANES.map(token => [token, GRAPH_SURFACES, GRAPHICS] as const),
-    ['find-match-outline', CURRENT_MARK_SURFACES, GRAPHICS],
+    ['find-match-outline', DIFF_SURFACES, GRAPHICS],
     ['find-match-ring', DIFF_SURFACES, GRAPHICS],
     ...SYNTAX.map(token => [token, [...CODE_SURFACES, ...MARK_SURFACES], TEXT] as const),
     ...PLACE_NUMBERS.map(token => [token, ['bg'], TEXT] as const),
@@ -106,8 +108,9 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
         'the comment of a code thread under the reading cursor, with its code when first: accent at 6.5%, translucent to lie over the card and the excerpt row, faint enough for AA',
     'find-match': "the amber of a match of find (D47), dark and faint enough for every syntax colour's AA on it",
     'find-match-current': 'the current match, stronger than a match and outlined, still AA for every syntax colour',
-    'find-match-outline': "the design's outline of the current match",
-    'find-match-ring': "a match's light ring (owner, 2026-11-14), drawn outside its text, as faint as keeps 3:1",
+    'find-match-outline': "the current match's ring, drawn on the line past a little room, as the design has it",
+    'find-match-ring':
+        "a match's light ring (owner, 2026-11-14), drawn on the line past a little room, as faint as keeps 3:1",
     ...Object.fromEntries(
         PLACE_NUMBERS.map(token => [
             token,

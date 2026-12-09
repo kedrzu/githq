@@ -1,4 +1,4 @@
-<!-- A line's code: its text as it is, coloured by its tokens once they arrive. The colours are all a token changes that can be seen: its spans round the line's width differently, by 1/64 px at most per span (D7). Find's matches are marked over the colours (D47), each one mark over the tokens it covers, the current one outlined; a mark changes no more than a token does. -->
+<!-- A line's code: its text as it is, coloured by its tokens once they arrive. The colours are all a token changes that can be seen: its spans round the line's width differently, by 1/64 px at most per span (D7). Find's matches are marked over the colours (D47), each one mark over the tokens it covers in a thin ring inside its line, the current one in a brighter ring; a mark changes no more than a token does. -->
 <script lang="ts">
 import type { LineMark } from './find/RowMarks.js';
 
@@ -67,23 +67,22 @@ const stretches = computed(() =>
   white-space: pre-wrap;
 }
 
-// No room of its own (D7): the outline is drawn inside, over the text's own box, which no padding or border widens.
+// A 1 px ring with a little room from the word, inside its line (D47): the outline is drawn outside the box and the side
+// room is padding taken back by an equal negative margin, so no line changes width (D7); the fill stays under the word.
+// Without `box-decoration-break: clone`: a wrapped mark's fragments would get the padding but not the margin.
 .diffCode_mark {
+  padding-inline: 2px;
+  margin-inline: -2px;
   color: inherit;
   background: $color-find-match;
-  border-radius: 2px;
-  // Its fill and its ring reach a little past the word, drawn outside its box, so the line's width doesn't change (D7).
-  box-shadow:
-    0 0 0 2px $color-find-match,
-    0 0 0 3px $color-find-match-ring;
-  box-decoration-break: clone;
+  background-clip: content-box;
+  border-radius: 3px;
+  outline: 1px solid $color-find-match-ring;
 }
 
 .diffCode_mark_current {
-  background: $color-find-match-current;
-  box-shadow:
-    0 0 0 2px $color-find-match-current,
-    0 0 0 3px $color-find-match-outline;
+  background-color: $color-find-match-current;
+  outline-color: $color-find-match-outline;
 }
 
 .diffCode_comment {

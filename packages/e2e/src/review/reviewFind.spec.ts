@@ -210,6 +210,23 @@ test('Esc in the field closes the bar and takes every mark away, the cursor stay
     await expect(finding.getByText('Close the bar, in the field')).toBeVisible();
 });
 
+test("the file list counts each file's matches, a file without any has none, and a click on a count goes to that file's first match (D47, CR196)", async ({
+    page,
+    github,
+}) => {
+    const review = await openFind(page, github, [ALPHA, LONG, FAR]);
+
+    await review.find('marker');
+    await expect(review.findCounter).toHaveText('1 of 4');
+    await expect(review.fileMatches('alpha.ts')).toHaveText('3');
+    await expect(review.fileMatches('far.ts')).toHaveText('1');
+    await expect(review.fileMatches('long.ts')).toHaveCount(0);
+
+    await review.fileMatches('far.ts').click();
+    await expect(review.findCounter).toHaveText('4 of 4');
+    await expectCursorOnMatch(review, "export const far = 'marker';");
+});
+
 async function openFind(
     page: Page,
     github: Parameters<typeof openMyWork>[1],

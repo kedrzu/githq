@@ -117,6 +117,34 @@ export const Submodules: Story = {
 /** Nothing arrived yet. */
 export const Empty: Story = { args: { groups: [], files: [], currentPath: null, changedFiles: null } };
 
+/**
+ * CR196: find has a result (D47): each file with matches says how many before its threads, a click on them going to its
+ * first; the viewed `architecture.md` with a match is in full colour, the files and folders without any dimmed.
+ */
+export const FindMatches: Story = {
+    args: {
+        findMatches: new Map([
+            ['docs/sync.md', 9],
+            ['docs/architecture.md', 1],
+            ['src/api/client.ts', 1],
+        ]),
+        openThreads: new Map([['src/api/client.ts', 2]]),
+        onSelectMatches: fn(),
+    },
+    parameters: {
+        // The dimmed rows are below AA on purpose: they say "not what you search for" while find is open, an exception
+        // the owner accepted (D47, CR196).
+        a11y: { options: { rules: { 'color-contrast': { enabled: false } } } },
+    },
+    play: async ({ args, canvas }) => {
+        const count = canvas.getByTitle('src/api/client.ts').querySelector('[data-find]');
+        await expect(count).toHaveTextContent('1');
+        await userEvent.click(count!);
+        await expect(args.onSelectMatches).toHaveBeenCalledWith('src/api/client.ts');
+        await expect(args.onSelect).not.toHaveBeenCalled();
+    },
+};
+
 /** CR2, CR14: open threads in amber, a click on them landing on the first; a file gone from the diff says so. */
 export const Threads: Story = {
     args: {
