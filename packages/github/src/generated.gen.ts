@@ -896,7 +896,11 @@ export type CommitChecksQuery = {
                                     detailsUrl: string | null;
                                     startedAt: string | null;
                                     completedAt: string | null;
-                                    checkSuite: { workflowRun: { workflow: { name: string } } | null };
+                                    checkSuite: {
+                                        createdAt: string;
+                                        app: { slug: string } | null;
+                                        workflowRun: { event: string; workflow: { id: string; name: string } } | null;
+                                    };
                                 }
                               | {
                                     __typename: 'StatusContext';
@@ -3075,7 +3079,11 @@ export type ItemDetailQuery = {
                                 detailsUrl: string | null;
                                 startedAt: string | null;
                                 completedAt: string | null;
-                                checkSuite: { workflowRun: { workflow: { name: string } } | null };
+                                checkSuite: {
+                                    createdAt: string;
+                                    app: { slug: string } | null;
+                                    workflowRun: { event: string; workflow: { id: string; name: string } } | null;
+                                };
                             }
                           | {
                                 __typename: 'StatusContext';
@@ -5284,7 +5292,11 @@ export type ItemDetailsQuery = {
                                 detailsUrl: string | null;
                                 startedAt: string | null;
                                 completedAt: string | null;
-                                checkSuite: { workflowRun: { workflow: { name: string } } | null };
+                                checkSuite: {
+                                    createdAt: string;
+                                    app: { slug: string } | null;
+                                    workflowRun: { event: string; workflow: { id: string; name: string } } | null;
+                                };
                             }
                           | {
                                 __typename: 'StatusContext';
@@ -6413,8 +6425,13 @@ export type PullRequestMergeOptionsQuery = {
                                 startedAt: string | null;
                                 completedAt: string | null;
                                 checkSuite: {
+                                    createdAt: string;
                                     app: { slug: string } | null;
-                                    workflowRun: { databaseId: number | null; workflow: { name: string } } | null;
+                                    workflowRun: {
+                                        databaseId: number | null;
+                                        event: string;
+                                        workflow: { id: string; name: string };
+                                    } | null;
                                 };
                             }
                           | {
@@ -10225,7 +10242,11 @@ type PullRequestCheckFields_CheckRun_Fragment = {
     detailsUrl: string | null;
     startedAt: string | null;
     completedAt: string | null;
-    checkSuite: { workflowRun: { workflow: { name: string } } | null };
+    checkSuite: {
+        createdAt: string;
+        app: { slug: string } | null;
+        workflowRun: { event: string; workflow: { id: string; name: string } } | null;
+    };
 };
 
 type PullRequestCheckFields_StatusContext_Fragment = {
@@ -11269,7 +11290,11 @@ export type PullRequestDetailFieldsFragment = {
                       detailsUrl: string | null;
                       startedAt: string | null;
                       completedAt: string | null;
-                      checkSuite: { workflowRun: { workflow: { name: string } } | null };
+                      checkSuite: {
+                          createdAt: string;
+                          app: { slug: string } | null;
+                          workflowRun: { event: string; workflow: { id: string; name: string } } | null;
+                      };
                   }
                 | {
                       __typename: 'StatusContext';
@@ -16433,8 +16458,14 @@ export const PullRequestCheckFieldsFragmentDoc = `
     startedAt
     completedAt
     checkSuite {
+      createdAt
+      app {
+        slug
+      }
       workflowRun {
+        event
         workflow {
+          id
           name
         }
       }
@@ -16724,8 +16755,14 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
     startedAt
     completedAt
     checkSuite {
+      createdAt
+      app {
+        slug
+      }
       workflowRun {
+        event
         workflow {
+          id
           name
         }
       }
@@ -17576,8 +17613,14 @@ export const CommitChecksDocument = `
     startedAt
     completedAt
     checkSuite {
+      createdAt
+      app {
+        slug
+      }
       workflowRun {
+        event
         workflow {
+          id
           name
         }
       }
@@ -18073,8 +18116,14 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
     startedAt
     completedAt
     checkSuite {
+      createdAt
+      app {
+        slug
+      }
       workflowRun {
+        event
         workflow {
+          id
           name
         }
       }
@@ -19137,8 +19186,14 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
     startedAt
     completedAt
     checkSuite {
+      createdAt
+      app {
+        slug
+      }
       workflowRun {
+        event
         workflow {
+          id
           name
         }
       }
@@ -21239,8 +21294,14 @@ export const PullRequestMergeOptionsDocument = `
     startedAt
     completedAt
     checkSuite {
+      createdAt
+      app {
+        slug
+      }
       workflowRun {
+        event
         workflow {
+          id
           name
         }
       }

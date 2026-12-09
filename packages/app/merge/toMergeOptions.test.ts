@@ -33,8 +33,9 @@ test('reads the status, the proposed texts, what the viewer may do and the check
                         completedAt: null,
                         isRequired: true,
                         checkSuite: {
+                            createdAt: '2026-11-02T10:00:00Z',
                             app: { slug: 'github-actions' },
-                            workflowRun: { databaseId: 77, workflow: { name: 'CI' } },
+                            workflowRun: { databaseId: 77, event: 'pull_request', workflow: { id: 'CI', name: 'CI' } },
                         },
                     },
                     null,

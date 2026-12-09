@@ -1432,6 +1432,10 @@ function checkRun(name: string): PullRequestCheckFieldsFragment {
         detailsUrl: 'https://github.com/acme/web/actions/runs/1',
         startedAt: null,
         completedAt: null,
-        checkSuite: { workflowRun: { workflow: { name: 'ci' } } },
+        checkSuite: {
+            createdAt: '2026-11-02T10:00:00Z',
+            app: { slug: 'github-actions' },
+            workflowRun: { event: 'pull_request', workflow: { id: 'ci', name: 'ci' } },
+        },
     };
 }

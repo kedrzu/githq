@@ -20,12 +20,16 @@ test('only an Actions check run tells its job: another app’s check run and a c
     const actions: PullRequestCheckFieldsFragment = {
         ...RUN,
         databaseId: 125_492_293_728,
-        checkSuite: { workflowRun: { workflow: { name: 'CI' } } },
+        checkSuite: {
+            createdAt: '2026-11-02T10:00:00Z',
+            app: { slug: 'github-actions' },
+            workflowRun: { event: 'pull_request', workflow: { id: 'CI', name: 'CI' } },
+        },
     };
     const otherApp: PullRequestCheckFieldsFragment = {
         ...RUN,
         databaseId: 125_492_293_729,
-        checkSuite: { workflowRun: null },
+        checkSuite: { createdAt: '2026-11-02T10:00:00Z', app: { slug: 'other' }, workflowRun: null },
     };
     const unknownJob: PullRequestCheckFieldsFragment = { ...actions, databaseId: null };
     const status: PullRequestCheckFieldsFragment = {

@@ -38,7 +38,7 @@ import type {
 import type { ItemUser } from './ItemTypes.js';
 import { toItem } from './toItem.js';
 import type { GitHubNodes, ReviewRequestNode } from './toItem.js';
-import { toItemCheck } from './toItemCheck.js';
+import { toCheckList } from './toCheckList.js';
 
 /** A node of `ItemDetail` or `ItemDetails`: an issue, a pull request, `{}` for another type, `null` when gone. */
 export type ItemDetailNode =
@@ -148,8 +148,7 @@ function toPullRequestDetail(node: PullRequestDetailFieldsFragment, fetchedAt: n
         kind: 'pullRequest',
         commitCount: node.commits.totalCount,
         headRepository: node.headRepository?.nameWithOwner ?? null,
-        checks: mapNotNull(node.statusCheckRollup?.contextPage.nodes ?? [], context => context && toItemCheck(context)),
-        checkCount: node.statusCheckRollup?.contextPage.totalCount ?? 0,
+        ...toCheckList(node.statusCheckRollup?.contextPage),
         reviews,
         ...toItemReviewPage(node.reviews),
         reviewRequests: toDetailReviewRequests(node.reviewRequests),

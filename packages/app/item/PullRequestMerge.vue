@@ -72,7 +72,11 @@ const mergeVerdict = usePullRequestVerdict({
   checks: () => props.checks ?? null,
   autoMergeAllowed: () => props.autoMergeAllowed,
 });
-const lines = usePullRequestConditions(() => props.pr);
+// The detail's list once it holds every check: the row's counts take older runs of a check too.
+const lines = usePullRequestConditions(
+  () => props.pr,
+  () => (props.detail && props.detail.checks.length === props.detail.checkCount ? props.detail.checks : null),
+);
 const open = computed(() => props.pr.state === 'OPEN');
 const merging = computed(() => props.pr.merging !== undefined);
 /** How its last merge ended, while it still says something: open, and not being merged again. */
