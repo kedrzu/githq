@@ -13,7 +13,6 @@ import type { Resolved } from '@nzyme/ioc/Injectable.js';
 import { defineService } from '@nzyme/ioc/Service.js';
 import { Logger } from '@nzyme/logging/Logger.js';
 import { filterNotNull } from '@nzyme/utils/array/filterNotNull.js';
-import { mapNotNull } from '@nzyme/utils/array/mapNotNull.js';
 import { splitIntoChunks } from '@nzyme/utils/array/splitIntoChunks.js';
 import { shallowRef } from 'vue';
 
@@ -23,7 +22,7 @@ import { Browser } from '@/services/Browser.js';
 import { Clock } from '@/services/Clock.js';
 import { GitHubRateLimitStore } from '@/services/GitHubRateLimitStore.js';
 import { ItemStore } from '@/store/ItemStore.js';
-import { toItemCheck } from '@/store/toItemCheck.js';
+import { toCheckList } from '@/store/toCheckList.js';
 import type { Freshness } from '@/sync/Freshness.js';
 import { getRefusalPause } from '@/sync/getRefusalPause.js';
 import { parseRepositoryName } from '@/utils/parseRepositoryName.js';
@@ -1382,11 +1381,7 @@ function toCommitChecks(node: NonNullable<CommitChecksQuery['repository']>['obje
         return null;
     }
 
-    const page = node.statusCheckRollup?.contextPage;
-    return {
-        checks: mapNotNull(page?.nodes ?? [], context => context && toItemCheck(context)),
-        checkCount: page?.totalCount ?? 0,
-    };
+    return toCheckList(node.statusCheckRollup?.contextPage);
 }
 
 /**

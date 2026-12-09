@@ -1,7 +1,7 @@
 import type { PullRequestMergeMethod, PullRequestMergeOptionsQuery } from '@githq/github/generated.gen.js';
-import { mapNotNull } from '@nzyme/utils/array/mapNotNull.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 
+import { latestChecks } from '@/store/latestChecks.js';
 import { toPullRequestStatus } from '@/store/toItem.js';
 import { toItemCheck } from '@/store/toItemCheck.js';
 import { isPresent } from '@/utils/isPresent.js';
@@ -40,7 +40,7 @@ export function toMergeOptions(node: MergeOptionsNode): MergeOptions | null {
         viewerCanEnableAutoMerge: node.viewerCanEnableAutoMerge,
         autoMergeBody: node.autoMergeBody?.commitBody ?? null,
         mergeQueueMethod: toMergeQueueMethod(node.baseRef),
-        checks: mapNotNull(node.statusCheckRollup?.contextPage.nodes ?? [], check => check && toMergeCheck(check)),
+        checks: latestChecks(node.statusCheckRollup?.contextPage.nodes ?? []).map(toMergeCheck),
         headCommit: toHeadCommit(node.headCommit),
     };
 }

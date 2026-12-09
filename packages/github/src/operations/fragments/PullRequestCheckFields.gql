@@ -12,6 +12,7 @@ fragment PullRequestCheckFields on StatusCheckRollupContext {
         detailsUrl
         startedAt
         completedAt
+        ...CheckRunIdentityFields
         checkSuite {
             workflowRun {
                 workflow {

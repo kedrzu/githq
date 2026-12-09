@@ -1,0 +1,20 @@
+# What tells one check run of a commit from another run of the same check: a workflow run again on the same commit
+# (`ready_for_review` after `synchronize`) leaves its older suite in the rollup, and only the latest counts
+# (`latestChecks`). Its state says what an older run would have counted as.
+fragment CheckRunIdentityFields on CheckRun {
+    name
+    status
+    conclusion
+    checkSuite {
+        createdAt
+        app {
+            slug
+        }
+        workflowRun {
+            event
+            workflow {
+                id
+            }
+        }
+    }
+}

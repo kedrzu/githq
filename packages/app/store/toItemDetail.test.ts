@@ -25,7 +25,7 @@ test("neutral and skipped runs are told alike in a pull request's row and its de
         detailsUrl: null,
         startedAt: MONDAY,
         completedAt: MONDAY,
-        checkSuite: { workflowRun: null },
+        checkSuite: { createdAt: '2026-11-02T10:00:00Z', app: { slug: 'other' }, workflowRun: null },
         status: 'COMPLETED' as const,
     };
     const detail = toItemDetail(
@@ -34,6 +34,7 @@ test("neutral and skipped runs are told alike in a pull request's row and its de
             statusCheckRollup: {
                 state: 'SUCCESS',
                 contexts: {
+                    nodes: [],
                     checkRunCountsByState: [
                         { state: 'SUCCESS', count: 1 },
                         { state: 'NEUTRAL', count: 1 },
@@ -70,7 +71,11 @@ test("a pull request's checks are told passing, failing, pending or skipped from
         detailsUrl: null,
         startedAt: MONDAY,
         completedAt: MONDAY,
-        checkSuite: { workflowRun: { workflow: { name: 'CI' } } },
+        checkSuite: {
+            createdAt: '2026-11-02T10:00:00Z',
+            app: { slug: 'github-actions' },
+            workflowRun: { event: 'pull_request', workflow: { id: 'CI', name: 'CI' } },
+        },
     };
     const status = { __typename: 'StatusContext' as const, targetUrl: 'https://ci.test/1', createdAt: MONDAY };
     const detail = toItemDetail(
@@ -78,7 +83,7 @@ test("a pull request's checks are told passing, failing, pending or skipped from
             ...node,
             statusCheckRollup: {
                 state: 'FAILURE',
-                contexts: { checkRunCountsByState: [], statusContextCountsByState: [] },
+                contexts: { nodes: [], checkRunCountsByState: [], statusContextCountsByState: [] },
                 contextPage: {
                     totalCount: 140,
                     nodes: [

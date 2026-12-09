@@ -53,7 +53,12 @@ fragment PullRequestStatusFields on PullRequest {
     }
     statusCheckRollup {
         state
-        contexts {
+        # GitHub counts every run of a check, older suites too; the nodes tell which runs to take back out.
+        contexts(first: 100) {
+            nodes {
+                __typename
+                ...CheckRunIdentityFields
+            }
             checkRunCountsByState {
                 state
                 count

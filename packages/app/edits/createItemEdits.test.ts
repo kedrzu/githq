@@ -413,7 +413,7 @@ describe('its branch and checks (merging D16)', () => {
                     baseRef: { target: null, rules: { nodes: [] }, branchProtectionRule: null },
                     statusCheckRollup: {
                         state: 'FAILURE',
-                        contexts: { checkRunCountsByState: [], statusContextCountsByState: [] },
+                        contexts: { nodes: [], checkRunCountsByState: [], statusContextCountsByState: [] },
                         contextPage: { nodes: contexts },
                     },
                 },
@@ -433,8 +433,12 @@ describe('its branch and checks (merging D16)', () => {
             completedAt: null,
             isRequired: false,
             checkSuite: {
+                createdAt: '2026-11-02T10:00:00Z',
                 app: { slug: runId === null ? 'other' : 'github-actions' },
-                workflowRun: runId === null ? null : { databaseId: runId, workflow: { name: 'ci' } },
+                workflowRun:
+                    runId === null
+                        ? null
+                        : { databaseId: runId, event: 'pull_request', workflow: { id: 'ci', name: 'ci' } },
             },
         };
     }

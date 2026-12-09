@@ -1,4 +1,9 @@
-import type { CheckRunState, StatusState } from '@githq/github/generated.gen.js';
+import type {
+    CheckConclusionState,
+    CheckRunState,
+    CheckStatusState,
+    StatusState,
+} from '@githq/github/generated.gen.js';
 import { assertNever } from '@nzyme/utils/assertNever.js';
 
 import type { ItemCheckState } from './ItemDetailTypes.js';
@@ -33,6 +38,19 @@ export function classifyCheckRun(state: CheckRunState): ItemCheckState {
         default:
             return assertNever(state);
     }
+}
+
+/**
+ * How a check run with this status and conclusion stands: one that has not completed is pending, a completed one is told
+ * by its conclusion.
+ *
+ * @__NO_SIDE_EFFECTS__
+ */
+export function classifyCheckRunProgress(
+    status: CheckStatusState,
+    conclusion: CheckConclusionState | null,
+): ItemCheckState {
+    return status !== 'COMPLETED' || conclusion === null ? 'pending' : classifyCheckRun(conclusion);
 }
 
 /**

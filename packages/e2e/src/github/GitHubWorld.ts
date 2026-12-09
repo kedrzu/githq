@@ -3371,6 +3371,7 @@ export class GitHubWorld {
             statusCheckRollup: {
                 state: failingChecks > 0 ? 'FAILURE' : 'SUCCESS',
                 contexts: {
+                    nodes: [],
                     checkRunCountsByState: [
                         { state: 'SUCCESS', count: CHECK_COUNT - failingChecks },
                         { state: 'FAILURE', count: failingChecks },
@@ -3989,7 +3990,7 @@ function toHeadChecks(repository: WorldRepository, pullRequest: WorldPullRequest
         detailsUrl: null,
         startedAt: finishedAt,
         completedAt: finishedAt,
-        checkSuite: { workflowRun: null },
+        checkSuite: { createdAt: finishedAt, app: { slug: 'other' }, workflowRun: null },
     }));
     return { totalCount: actions.length + nodes.length, nodes: [...actions, ...nodes] };
 }
@@ -4225,7 +4226,11 @@ function toFailedCheckRun(repository: WorldRepository, runId: number) {
         startedAt: null,
         completedAt: null,
         isRequired: false,
-        checkSuite: { app: { slug: 'github-actions' }, workflowRun: { databaseId: runId, workflow: { name: 'ci' } } },
+        checkSuite: {
+            createdAt: '2026-11-02T10:00:00Z',
+            app: { slug: 'github-actions' },
+            workflowRun: { databaseId: runId, event: 'pull_request', workflow: { id: 'W_ci', name: 'ci' } },
+        },
     };
 }
 
@@ -4242,7 +4247,7 @@ function toFailedCheckOutsideActions(name: string) {
         startedAt: null,
         completedAt: null,
         isRequired: false,
-        checkSuite: { app: { slug: 'other' }, workflowRun: null },
+        checkSuite: { createdAt: '2026-11-02T10:00:00Z', app: { slug: 'other' }, workflowRun: null },
     };
 }
 

@@ -38,7 +38,11 @@ export function sampleCheckRun(name: string, conclusion: CheckConclusionState | 
         detailsUrl: 'https://github.com/acme/web/actions/runs/123/job/456',
         startedAt: new Date(EPOCH).toISOString(),
         completedAt: conclusion === null ? null : new Date(EPOCH + 134_000).toISOString(),
-        checkSuite: { workflowRun: { workflow: { name: workflow } } },
+        checkSuite: {
+            createdAt: '2026-11-02T10:00:00Z',
+            app: { slug: 'github-actions' },
+            workflowRun: { event: 'pull_request', workflow: { id: workflow, name: workflow } },
+        },
     };
     return check;
 }
