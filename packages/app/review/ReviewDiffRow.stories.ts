@@ -5,6 +5,7 @@ import { shallowRef } from 'vue';
 
 import { createThreadRowSample, sampleThread } from '@/testing/sampleThreads.js';
 import { withSubmoduleHistory } from '@/testing/withSubmoduleHistory.js';
+import type { TypographyMetrics } from '@/typography/typographyCatalog.js';
 import { PHONE_TYPOGRAPHY } from '@/typography/TypographyStore.js';
 
 import {
@@ -172,6 +173,26 @@ export const UnifiedMarked: Story = {
     loaders: [loadTokens],
     render: (_args, { loaded }) =>
         renderRows(fileRows(FILE, { kind: 'lines', rows: lines('unified', loaded.syntax) }), { getMarks: findMarks }),
+};
+
+/** D47 in a line tight for its characters (16/20, which the typography settings allow): each ring stays in its line. */
+export const SplitMarkedTight: Story = {
+    loaders: [loadTokens],
+    render: (_args, { loaded }) =>
+        renderRows(fileRows(FILE, { kind: 'lines', rows: lines('split', loaded.syntax) }), {
+            getMarks: findMarks,
+            code: { size: 16, lineHeight: 20 },
+        }),
+};
+
+/** Unified in the tightest line the settings allow at the default size, 12/15. */
+export const UnifiedMarkedTight: Story = {
+    loaders: [loadTokens],
+    render: (_args, { loaded }) =>
+        renderRows(fileRows(FILE, { kind: 'lines', rows: lines('unified', loaded.syntax) }), {
+            getMarks: findMarks,
+            code: { size: 12, lineHeight: 15 },
+        }),
 };
 
 /** A line with more matches than find keeps: only the first ones are marked (`MAX_MATCHES_PER_LINE`). */
@@ -886,6 +907,8 @@ interface RenderRowsOptions {
     readonly onGutter?: GutterHandler;
     /** Find's matches on each row. */
     readonly getMarks?: (row: ReviewRow) => RowMarks | null;
+    /** The Code role's size and line height, as the shell sets them on the page; the phone's by default. */
+    readonly code?: TypographyMetrics;
 }
 
 type GutterHandler = (event: MouseEvent, side: DiffLineSide, line: number) => void;
@@ -902,6 +925,7 @@ function renderRows(
         towardGap,
         onGutter,
         getMarks = () => null,
+        code = PHONE_TYPOGRAPHY.code,
     }: RenderRowsOptions = {},
 ) {
     return {
@@ -918,8 +942,9 @@ function renderRows(
             isCurrent,
             onGutter,
             getMarks,
+            code,
         }),
-        template: `<div style="width: 1000px"><ReviewDiffRow v-for="row in rows" :key="row.key" :row="row" :github-url="githubUrl" ${CODE_PROPS} :commented="commented" :layout="layout" :pushed="pushed" :current="isCurrent(row)" :cursor="row.key === cursorKey" :toward-gap="towardGap" :submodule="row.kind === 'submodule' ? submodule : null" :marks="getMarks(row)" @gutter="onGutter" /></div>`,
+        template: `<div :style="{ width: '1000px', '--font-size-code': code.size + 'px', '--line-height-code': code.lineHeight + 'px' }"><ReviewDiffRow v-for="row in rows" :key="row.key" :row="row" :github-url="githubUrl" :code-size="code.size" :code-line-height="code.lineHeight" :commented="commented" :layout="layout" :pushed="pushed" :current="isCurrent(row)" :cursor="row.key === cursorKey" :toward-gap="towardGap" :submodule="row.kind === 'submodule' ? submodule : null" :marks="getMarks(row)" @gutter="onGutter" /></div>`,
     };
 
     function isCurrent(row: ReviewRow) {

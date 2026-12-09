@@ -28,12 +28,14 @@ const {
     SplitColoured,
     SplitCommented,
     SplitMarked,
+    SplitMarkedTight,
     TallerCode,
     ThreadReplying,
     Unified,
     UnifiedColoured,
     UnifiedCommented,
     UnifiedMarked,
+    UnifiedMarkedTight,
     Wide,
 } = composeStories(stories);
 /** The stories draw in the Code line height the styles fall back to. */
@@ -271,28 +273,49 @@ test.each([
             getComputedStyle(document.querySelector('[tid="code-comment"]')!).color,
         );
         expect(getCode('RETRY_DELAY_MS').querySelector('mark')).toBeNull();
-        // Every ring is whole: no row, its own or a neighbour, cuts it (D47).
-        for (const mark of marks) {
-            const style = getComputedStyle(mark);
-            expect(style.outlineWidth, mark.textContent ?? '').toBe('1px');
-            // Room between the glyphs and the ring, and nothing drawn but the ring.
-            expect(style.paddingLeft, mark.textContent ?? '').toBe('2px');
-            expect(style.paddingRight, mark.textContent ?? '').toBe('2px');
-            expect(style.boxShadow, mark.textContent ?? '').toBe('none');
-            const reach = Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth);
-            const ring = mark.getBoundingClientRect();
-            const row = mark.closest('[data-cursor-key]')!.getBoundingClientRect();
-            expect(ring.top - reach, mark.textContent ?? '').toBeGreaterThanOrEqual(row.top);
-            expect(ring.bottom + reach, mark.textContent ?? '').toBeLessThanOrEqual(row.bottom);
-            expect(ring.left - reach, mark.textContent ?? '').toBeGreaterThanOrEqual(row.left);
-            expect(ring.right + reach, mark.textContent ?? '').toBeLessThanOrEqual(row.right);
-        }
+        expectRingsInsideRows(marks);
         // The current match's ring is $color-find-match-outline (#f2cc60), unlike the others'.
         const currentRing = getComputedStyle(current[0]!).outlineColor;
         expect(currentRing).toBe('rgb(242, 204, 96)');
         expect(getComputedStyle(inString).outlineColor).not.toBe(currentRing);
     },
 );
+
+test.each([
+    ['split at 16/20', SplitMarkedTight],
+    ['unified at 12/15', UnifiedMarkedTight],
+])("find's rings stay whole inside their rows in a line tight for its characters, %s", async (_layout, Marked) => {
+    await Marked.run();
+
+    const marks = [...document.querySelectorAll('code mark')];
+    expect(marks.length).toBeGreaterThan(2);
+    // The ring is pulled in here, so the check below measures a ring that would stick out without it.
+    expect(Number.parseFloat(getComputedStyle(marks[0]!).outlineOffset)).toBeLessThan(0);
+    expectRingsInsideRows(marks);
+});
+
+/**
+ * Every ring is whole: no row, its own or a neighbour, cuts it (D47); 2 px between the glyphs and the ring at its
+ * sides, and nothing drawn but the ring.
+ */
+function expectRingsInsideRows(marks: readonly Element[]) {
+    for (const mark of marks) {
+        const style = getComputedStyle(mark);
+        expect(style.outlineWidth, mark.textContent ?? '').toBe('1px');
+        expect(style.boxShadow, mark.textContent ?? '').toBe('none');
+        const offset = Number.parseFloat(style.outlineOffset);
+        const reach = offset + Number.parseFloat(style.outlineWidth);
+        const ring = mark.getBoundingClientRect();
+        const row = mark.closest('[data-cursor-key]')!.getBoundingClientRect();
+        expect(ring.top - reach, mark.textContent ?? '').toBeGreaterThanOrEqual(row.top);
+        expect(ring.bottom + reach, mark.textContent ?? '').toBeLessThanOrEqual(row.bottom);
+        expect(ring.left - reach, mark.textContent ?? '').toBeGreaterThanOrEqual(row.left);
+        expect(ring.right + reach, mark.textContent ?? '').toBeLessThanOrEqual(row.right);
+        // The ring's inner edge is `offset` from the box, the glyphs the padding.
+        expect(Number.parseFloat(style.paddingLeft) + offset, mark.textContent ?? '').toBe(2);
+        expect(Number.parseFloat(style.paddingRight) + offset, mark.textContent ?? '').toBe(2);
+    }
+}
 
 function readCode() {
     const codes = [...document.querySelectorAll('code')];

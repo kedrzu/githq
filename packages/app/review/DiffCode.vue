@@ -67,17 +67,33 @@ const stretches = computed(() =>
   white-space: pre-wrap;
 }
 
-// A 1 px ring with a little room from the word, inside its line (D47): the outline is drawn outside the box and the side
-// room is padding taken back by an equal negative margin, so no line changes width (D7); the fill stays under the word.
-// Without `box-decoration-break: clone`: a wrapped mark's fragments would get the padding but not the margin.
+// The tallest font box of a Code font for its size: JetBrains Mono's and its fallback's (ascent + descent); the other
+// fonts the typography settings offer, and the system monospace ones, are shorter.
+$diff-code-font-box: 1.32;
+// How far the ring, drawn 1 px outside a box as tall as the font's, would reach past its line on each side: none at the
+// default 12/20, 1 px at the compact 12/18, more where the settings make the line tighter (16/20, 12/15). The box is at
+// most 1 px taller than the ratio gives (the browser rounds the ascent and the descent to whole pixels), and the offset
+// is drawn in whole pixels, so the inset is rounded up to one.
+$diff-code-ring-inset: round(
+  up,
+  max(0px, (#{$font-size-code} * #{$diff-code-font-box} + 1px + 2px - #{$line-height-code}) / 2),
+  1px
+);
+
+// A 1 px ring with a little room from the word, whole inside its line at any code size (D47): the outline is drawn
+// outside the box, pulled in by the inset where the line is tighter than the font; the side room is padding taken back
+// by an equal negative margin, so no line changes width (D7), and it grows by the inset so 2 px stay between the glyphs
+// and the ring. The fill stays under the word. Without `box-decoration-break: clone`: a wrapped mark's fragments would
+// get the padding but not the margin.
 .diffCode_mark {
-  padding-inline: 2px;
-  margin-inline: -2px;
+  padding-inline: calc(2px + #{$diff-code-ring-inset});
+  margin-inline: calc(-2px - #{$diff-code-ring-inset});
   color: inherit;
   background: $color-find-match;
   background-clip: content-box;
   border-radius: 3px;
   outline: 1px solid $color-find-match-ring;
+  outline-offset: calc(-1 * #{$diff-code-ring-inset});
 }
 
 .diffCode_mark_current {
