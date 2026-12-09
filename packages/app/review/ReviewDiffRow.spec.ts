@@ -275,6 +275,10 @@ test.each([
         for (const mark of marks) {
             const style = getComputedStyle(mark);
             expect(style.outlineWidth, mark.textContent ?? '').toBe('1px');
+            // Room between the glyphs and the ring, and nothing drawn but the ring.
+            expect(style.paddingLeft, mark.textContent ?? '').toBe('2px');
+            expect(style.paddingRight, mark.textContent ?? '').toBe('2px');
+            expect(style.boxShadow, mark.textContent ?? '').toBe('none');
             const reach = Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth);
             const ring = mark.getBoundingClientRect();
             const row = mark.closest('[data-cursor-key]')!.getBoundingClientRect();
