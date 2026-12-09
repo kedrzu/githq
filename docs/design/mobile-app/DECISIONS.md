@@ -295,7 +295,7 @@ on a phone GitHub's form is more often filled on another device, so every value 
 **The App Review demo account of [D6](#d6) is the GitHub account `githq-review`. Its repositories, issues, pull
 requests and project are made by `packages/app/scripts/appReviewDemo.ts`, which creates only what is missing; its token
 is `APP_REVIEW_GITHUB_TOKEN` in the secret store under `GITHQ_ENV=review`.** (2026-12-08: the account's name the
-owner's; the script and the token's environment built with the app, not yet confirmed by the owner)
+owner's; the script and the token's environment built with the app, confirmed by the owner 2026-12-09)
 
 **Why.** A reviewer who signs in to an empty account sees nothing to judge the app by. A script that only adds what is
 missing can be re-run safely and finishes an interrupted run. The token is a credential for a real account, so it lives in an environment of its own rather than in
