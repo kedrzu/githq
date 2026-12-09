@@ -312,11 +312,11 @@ carries over from version to version.
   the keywords, the support URL (`https://githq.dev/docs`), the marketing URL (`https://githq.dev`), the screenshots
   (6.9" iPhone at least), the copyright.
 - **Pricing and Availability:** free, the countries.
-- **App Compliance → Digital Services Act:** the EU's trader status, without which the app is not offered in the 27 EU
-  countries. githq is free, has no ads, purchases or paid tier, so it is distributed as **not a trader**:
-  the app stays available in the EU and no contact details are shown. A trader's name, address, phone and
-  email would be shown on the EU store page. Answering "not distributing in the EU" takes the app out of the EU. Change
-  it to trader if githq ever earns money.
+- **App Compliance → Digital Services Act:** the EU's trader status; an app whose developer never answered is not
+  offered in the 27 EU countries. githq is free, has no ads, purchases or paid tier, so the answer is the second
+  option, "I'm not a trader under the DSA or I don't plan to distribute in the EU": the app stays available in the EU
+  and no contact details are shown. A trader's address, phone and email would be shown on the EU store page. Change it
+  to trader if githq ever earns money.
 - **App Privacy:** the privacy policy URL, `https://githq.dev/docs/how-it-works/privacy-and-permissions`, and the data
   collection answers, which follow that page: the token and the cache stay on the phone, and the app talks to GitHub.
   Sign-ins, token renewals and sign-outs are counted anonymously unless turned off, so declare **Usage Data → Product
