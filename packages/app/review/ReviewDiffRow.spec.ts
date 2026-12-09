@@ -287,6 +287,10 @@ test.each([
             expect(ring.left - reach, mark.textContent ?? '').toBeGreaterThanOrEqual(row.left);
             expect(ring.right + reach, mark.textContent ?? '').toBeLessThanOrEqual(row.right);
         }
+        // The current match's ring is $color-find-match-outline (#f2cc60), unlike the others'.
+        const currentRing = getComputedStyle(current[0]!).outlineColor;
+        expect(currentRing).toBe('rgb(242, 204, 96)');
+        expect(getComputedStyle(inString).outlineColor).not.toBe(currentRing);
     },
 );
 
