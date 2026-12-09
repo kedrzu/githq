@@ -313,8 +313,8 @@ carries over from version to version.
   (6.9" iPhone at least), the copyright.
 - **Pricing and Availability:** free, the countries.
 - **App Compliance → Digital Services Act:** the EU's trader status, without which the app is not offered in the 27 EU
-  countries. githq is free, has no ads, purchases or paid tier, so it is distributed as **not a trader** (owner,
-  2026-12-09): the app stays available in the EU and no contact details are shown. A trader's name, address, phone and
+  countries. githq is free, has no ads, purchases or paid tier, so it is distributed as **not a trader**:
+  the app stays available in the EU and no contact details are shown. A trader's name, address, phone and
   email would be shown on the EU store page. Answering "not distributing in the EU" takes the app out of the EU. Change
   it to trader if githq ever earns money.
 - **App Privacy:** the privacy policy URL, `https://githq.dev/docs/how-it-works/privacy-and-permissions`, and the data
