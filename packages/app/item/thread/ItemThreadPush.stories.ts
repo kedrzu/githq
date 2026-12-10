@@ -13,6 +13,8 @@ import ItemThreadPush from './ItemThreadPush.vue';
 const IN_PANEL = 512;
 /** The widest the thread stretches: the one-column panel at its widest. */
 const WIDEST = 1300;
+/** A thread narrower than this has no rail and its badge at the cards' edge (`$comment-card-narrow`). */
+const NARROW_BELOW = 480;
 
 const [SIX_COMMITS, THREE_COMMITS] = buildThread({ detail: F5_PULL_REQUEST_DETAIL }).filter(
     (entry): entry is ThreadPush => entry.kind === 'push',
@@ -21,13 +23,17 @@ const [SIX_COMMITS, THREE_COMMITS] = buildThread({ detail: F5_PULL_REQUEST_DETAI
 const meta = {
     component: ItemThreadPush,
     args: { push: THREE_COMMITS!, now: SAMPLE_NOW },
-    // On an item view's background, as wide as the thread (or `parameters.width`), with the rail behind the badge.
+    // On an item view's background, as wide as the thread and its container (`ItemThread`) or `parameters.width`, with
+    // the rail behind the badge, which a thread narrower than a card's gutter has none of.
     render: (args, { parameters }) => ({
         components: { ItemThreadPush },
-        setup: () => ({ args, width: parameters.width ?? IN_PANEL }),
+        setup: () => {
+            const width = parameters.width ?? IN_PANEL;
+            return { args, width, rail: width >= NARROW_BELOW };
+        },
         template: `
-          <div :style="{ position: 'relative', width: width + 'px', padding: '20px 0', background: '#11161c' }" tid="frame">
-            <div style="position: absolute; inset: 0 auto 0 55px; width: 2px; background: #2f353d" />
+          <div :style="{ position: 'relative', width: width + 'px', padding: '20px 0', background: '#11161c', containerType: 'inline-size' }" tid="frame">
+            <div v-if="rail" style="position: absolute; inset: 0 auto 0 55px; width: 2px; background: #2f353d" />
             <div style="position: relative"><ItemThreadPush v-bind="args" /></div>
           </div>`,
     }),

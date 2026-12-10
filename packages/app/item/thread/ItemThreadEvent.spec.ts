@@ -4,7 +4,8 @@ import { page } from 'vitest/browser';
 
 import * as stories from './ItemThreadEvent.stories.js';
 
-const { NoPerson, IssueThread, OneKindMerged, IssueEvents, TheirOwnReviewRequest, Wide } = composeStories(stories);
+const { NoPerson, IssueThread, OneKindMerged, IssueEvents, OnAPhone, TheirOwnReviewRequest, Wide } =
+    composeStories(stories);
 
 test("a line no person made shows no avatar: a workflow's Status change names no one, failed checks name CI", async () => {
     await NoPerson.run();
@@ -48,7 +49,7 @@ test('an issue closed as a duplicate of one GitHub does not name says it is a du
     await expect.element(page.getByText(/^closed this as\sa\sduplicate$/u)).toBeVisible();
 });
 
-test("at the thread's widest the time follows what was done, 6px after it, and the line pins nothing to its far edge", async () => {
+test("at the thread's widest the time follows what was done, a space after it, and the line pins nothing to its far edge", async () => {
     await Wide.run();
 
     const times = [...document.querySelectorAll('time')];
@@ -60,7 +61,32 @@ test("at the thread's widest the time follows what was done, 6px after it, and t
             throw new Error('The time is not in a line after what was done.');
         }
 
-        expect(time.getBoundingClientRect().left - what.right).toBeCloseTo(6, 0);
+        // A space after it, on the same line: the line is one sentence.
+        expect(time.getBoundingClientRect().left - what.right).toBeGreaterThan(0);
+        expect(time.getBoundingClientRect().left - what.right).toBeLessThan(6);
+        expect(time.getBoundingClientRect().top).toBeCloseTo(what.top, 0);
         expect(time.getBoundingClientRect().right).toBeLessThan(line.right - 300);
     }
+});
+
+test("on a phone a long title change wraps back to the line's start, the old title struck through, the badge at the cards' edge", async () => {
+    await OnAPhone.run();
+    const frame = page.getByTestId('frame').element().getBoundingClientRect();
+
+    const from = page.getByRole('deletion').element();
+    expect(from.textContent).toMatch(/^\[HLD-807\]/u);
+
+    const line = from.closest('p');
+    const avatar = line?.querySelector('[data-initials], img')?.getBoundingClientRect();
+    if (!line || !avatar) {
+        throw new Error('The title change is not a line with an avatar.');
+    }
+
+    // Its wrapped lines start where the avatar does, not under what was done.
+    const starts = [...from.getClientRects()].map(rect => rect.left);
+    expect(starts.length).toBeGreaterThan(1);
+    expect(Math.min(...starts)).toBeCloseTo(avatar.left, 0);
+
+    const badge = line.previousElementSibling?.getBoundingClientRect();
+    expect(badge && badge.left - frame.left).toBeCloseTo(2, 0);
 });

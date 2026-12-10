@@ -1,4 +1,4 @@
-<!-- One line of events on an item's thread (`Activity / Event`, item-activity F13): a badge on the rail with the first event's icon, then who — their avatar and login — and what they did, each part joined with "and" (labels as the lists' chips, issues, pull requests and commits as links in accent), wrapping under itself, and the time of the newest right after them. An item links to where the app opens it (a plain click opens it there, one with a modifier is the browser's); a commit, to GitHub in a new tab, marked ↗ on a phone (mobile D11). A line no person made shows no avatar: a project workflow's Status change names no one, a pull request's failed checks name "CI" where a person's login would be (F5, F13). The line is a row stop of the reading cursor (`events:<id>`): the cursor on it tints it as code review's cursor line (`Activity / Event · current`) and makes it `aria-current`. -->
+<!-- One line of events on an item's thread (`Activity / Event`, item-activity F13): a badge on the rail with the first event's icon, then who — their avatar and login — and what they did, each part joined with "and" (labels as the lists' chips, issues, pull requests and commits as links in accent; a title change's old title struck through, the new one bright), and the time of the newest right after them, all one sentence that wraps back to its start (mobile-event-rows MB281). In a thread narrower than a card's gutter the badge sits at the cards' edge (`Activity / Event · no gutter`). An item links to where the app opens it (a plain click opens it there, one with a modifier is the browser's); a commit, to GitHub in a new tab, marked ↗ on a phone (mobile D11). A line no person made shows no avatar: a project workflow's Status change names no one, a pull request's failed checks name "CI" where a person's login would be (F5, F13). The line is a row stop of the reading cursor (`events:<id>`): the cursor on it tints it as code review's cursor line (`Activity / Event · current`) and makes it `aria-current`. -->
 <script lang="ts" setup>
 import type { TranslationResult, TranslationSimple, TranslationWithParams } from '@nzyme/i18n-core';
 import { assertNever } from '@nzyme/utils/assertNever.js';
@@ -202,7 +202,10 @@ function renderEvent(event: SingleThreadEvent, after: boolean): VNodeChild[] {
         : sayWith(l.forcePushedBranch, { branch });
     }
     case 'renamed':
-      return sayWith(l.renamed, { from: event.from, to: event.to });
+      return sayWith(l.renamed, {
+        from: h('del', { class: css.itemThreadEvent_from }, event.from),
+        to: h('span', { class: css.itemThreadEvent_to }, event.to),
+      });
     case 'milestoned':
     case 'demilestoned':
       return sayWith(l[event.kind], { milestone: event.milestone });
@@ -490,14 +493,12 @@ function getEventLook(event: SingleThreadEvent): EventLook {
           :src="actor.avatarUrl"
           decorative
         />
-        <span :class="css.itemThreadEvent_who">{{ actor.login }}</span>
+        <span :class="css.itemThreadEvent_who">{{ actor.login }}</span>{{ ' ' }}
       </template>
-      <span
-        v-else-if="entry.kind === 'checksFailed'"
-        :class="css.itemThreadEvent_who"
-        >{{ t(l.ci) }}</span
-      >
-      <span :class="css.itemThreadEvent_what"><What /></span>
+      <template v-else-if="entry.kind === 'checksFailed'">
+        <span :class="css.itemThreadEvent_who">{{ t(l.ci) }}</span>{{ ' ' }}
+      </template>
+      <span><What /></span>{{ ' ' }}
       <time
         :class="css.itemThreadEvent_when"
         :datetime="entry.updatedAt"
@@ -543,33 +544,35 @@ function getEventLook(event: SingleThreadEvent): EventLook {
   color: $color-purple;
 }
 
-// Level with the badge's centre on the first line; what was done wraps under itself.
+// One sentence, level with the badge's centre on the first line: a long one wraps back to the line's start, not under
+// what was done (mobile-event-rows MB281).
 .itemThreadEvent_line {
-  display: flex;
   flex: 1;
-  gap: $spacing-6;
-  align-items: flex-start;
   min-width: 0;
   padding-top: $spacing-4;
   margin: 0;
   font-size: $font-size-sm;
   line-height: 1.45;
+  color: $color-fg-2;
+  overflow-wrap: anywhere;
 }
 
+// Inline in the sentence; the negative margin keeps the 20 px avatar from making the first line taller than the rest.
 .itemThreadEvent_avatar {
-  flex: none;
+  margin: -2px $spacing-6 0 0;
 }
 
 .itemThreadEvent_who {
-  flex: none;
   font-weight: $font-weight-medium;
   color: $color-fg;
 }
 
-.itemThreadEvent_what {
-  min-width: 0;
-  color: $color-fg-2;
-  overflow-wrap: anywhere;
+.itemThreadEvent_from {
+  color: $color-fg-dim;
+}
+
+.itemThreadEvent_to {
+  color: $color-fg;
 }
 
 .itemThreadEvent_labels {

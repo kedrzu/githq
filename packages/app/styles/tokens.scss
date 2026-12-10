@@ -792,11 +792,17 @@ $row-surface-inset: $spacing-2 $spacing-8;
 }
 
 // A line on the item's thread's rail with a badge on it (`ItemThreadEvent`, `ItemThreadPush`, `ItemThreadMissing`): the
-// row, the badge's 28px centred on the rail, and the badge, whose fill hides the rail running behind it.
+// row, the badge's 28px centred on the rail, and the badge, whose fill hides the rail running behind it. In a thread
+// narrower than a card's gutter (`ItemThread`'s container), the badge sits at the cards' edge (`Activity / Event · no
+// gutter`).
 @mixin item-thread-badge-row {
     display: flex;
     gap: $spacing-12;
     padding: $spacing-4 0 $spacing-4 ($item-thread-rail-offset + $item-thread-rail-width * 0.5 - 14px);
+
+    @container (width < #{$comment-card-narrow}) {
+        padding-left: $spacing-2;
+    }
 }
 
 @mixin item-thread-badge {
