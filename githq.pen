@@ -546767,7 +546767,150 @@
                             0,
                             4,
                             2
-                          ]
+                          ],
+                          "descendants": {
+                            "PdWCI": {
+                              "type": "frame",
+                              "id": "uWr7k",
+                              "name": "Sentence",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "padding": [
+                                4,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "id": "pHWgL",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Row 1"
+                                },
+                                {
+                                  "id": "vBEfi",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Row 2",
+                                  "enabled": false,
+                                  "descendants": {
+                                    "Qh2F4": {
+                                      "enabled": false
+                                    },
+                                    "R7pwl5": {
+                                      "enabled": false
+                                    },
+                                    "UgZYq": {
+                                      "content": "continues"
+                                    },
+                                    "Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "syDzk": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "wq43g",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Row 3",
+                                  "enabled": false,
+                                  "descendants": {
+                                    "Qh2F4": {
+                                      "enabled": false
+                                    },
+                                    "R7pwl5": {
+                                      "enabled": false
+                                    },
+                                    "UgZYq": {
+                                      "content": "continues"
+                                    },
+                                    "Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "syDzk": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "YRpQG",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Row 4",
+                                  "enabled": false,
+                                  "descendants": {
+                                    "Qh2F4": {
+                                      "enabled": false
+                                    },
+                                    "R7pwl5": {
+                                      "enabled": false
+                                    },
+                                    "UgZYq": {
+                                      "content": "continues"
+                                    },
+                                    "Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "syDzk": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "ufLHd",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Row 5",
+                                  "enabled": false,
+                                  "descendants": {
+                                    "Qh2F4": {
+                                      "enabled": false
+                                    },
+                                    "R7pwl5": {
+                                      "enabled": false
+                                    },
+                                    "UgZYq": {
+                                      "content": "continues"
+                                    },
+                                    "Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "syDzk": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "SGjFB",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Row 6",
+                                  "enabled": false,
+                                  "descendants": {
+                                    "Qh2F4": {
+                                      "enabled": false
+                                    },
+                                    "R7pwl5": {
+                                      "enabled": false
+                                    },
+                                    "UgZYq": {
+                                      "content": "continues"
+                                    },
+                                    "Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "syDzk": {
+                                      "enabled": false
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         },
                         {
                           "id": "S8sSel",
@@ -546795,7 +546938,63 @@
                             0,
                             4,
                             2
-                          ]
+                          ],
+                          "descendants": {
+                            "kfCpT": {
+                              "type": "frame",
+                              "id": "B1oOa",
+                              "name": "Sentence",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "padding": [
+                                4,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "id": "FOl1M",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Row 1",
+                                  "descendants": {
+                                    "UgZYq": {
+                                      "content": "pushed 3 commits"
+                                    },
+                                    "Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "syDzk": {
+                                      "content": "1d"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "u1VqA",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Row 2",
+                                  "enabled": false,
+                                  "descendants": {
+                                    "Qh2F4": {
+                                      "enabled": false
+                                    },
+                                    "R7pwl5": {
+                                      "enabled": false
+                                    },
+                                    "UgZYq": {
+                                      "content": "continues"
+                                    },
+                                    "Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "syDzk": {
+                                      "enabled": false
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         },
                         {
                           "id": "UActV",
@@ -546852,6 +547051,382 @@
                             0,
                             4,
                             2
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WvvzD",
+                          "name": "Activity / Event line",
+                          "reusable": true,
+                          "gap": 4,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "Qh2F4",
+                              "type": "ref",
+                              "ref": "of5Pp",
+                              "name": "Avatar"
+                            },
+                            {
+                              "type": "text",
+                              "id": "R7pwl5",
+                              "name": "Who",
+                              "fill": "$fg",
+                              "content": "mlaine",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 12.5,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UgZYq",
+                              "name": "What",
+                              "fill": "$fg-2",
+                              "content": "added",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PrBOl",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Old",
+                              "enabled": false,
+                              "layout": "vertical",
+                              "gap": -9.5,
+                              "padding": [
+                                0,
+                                0,
+                                8.5,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pNcOx",
+                                  "name": "Old text",
+                                  "fill": "$fg-dim",
+                                  "content": "old title",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "Wm2lH",
+                                  "name": "Strike",
+                                  "fill": "$fg-dim",
+                                  "width": "fill_container",
+                                  "height": 1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "kQ8Wd",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Mid",
+                              "enabled": false,
+                              "fill": "$fg-2",
+                              "content": "to",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "QG4i7",
+                              "x": 0,
+                              "y": 0,
+                              "name": "New",
+                              "enabled": false,
+                              "fill": "$fg",
+                              "content": "new title",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "id": "Dunjp",
+                              "type": "ref",
+                              "ref": "CIGtY",
+                              "name": "Label",
+                              "descendants": {
+                                "nzkCm": {
+                                  "fill": "#7B87F7"
+                                },
+                                "PssNv": {
+                                  "content": "storage"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "kUSoa",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Ref",
+                              "enabled": false,
+                              "fill": "$accent",
+                              "content": "#15",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 12.5,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "X52vWw",
+                              "x": 0,
+                              "y": 0,
+                              "name": "More",
+                              "enabled": false,
+                              "fill": "$fg-2",
+                              "content": "and requested a review from sofiab",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "syDzk",
+                              "name": "When",
+                              "fill": "$fg-dim",
+                              "content": "3d",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cFiBa",
+                          "name": "Activity / Event · stacked",
+                          "reusable": true,
+                          "width": 358,
+                          "gap": 12,
+                          "padding": [
+                            4,
+                            0,
+                            4,
+                            2
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "LHE5b",
+                              "name": "Badge",
+                              "width": 28,
+                              "height": 28,
+                              "fill": "$bg-3",
+                              "cornerRadius": 14,
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "gAFPv",
+                                  "name": "Icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "tag",
+                                  "library": "lucide",
+                                  "fill": "$fg-2"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sEdiu",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "padding": [
+                                4,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "id": "D9vtBU",
+                                  "type": "ref",
+                                  "ref": "WvvzD",
+                                  "name": "Head",
+                                  "descendants": {
+                                    "UgZYq": {
+                                      "enabled": false
+                                    },
+                                    "Dunjp": {
+                                      "enabled": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JboQI",
+                                  "name": "Sentence",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "id": "jFwAu",
+                                      "type": "ref",
+                                      "ref": "WvvzD",
+                                      "name": "Row 1",
+                                      "descendants": {
+                                        "Qh2F4": {
+                                          "enabled": false
+                                        },
+                                        "R7pwl5": {
+                                          "enabled": false
+                                        },
+                                        "Dunjp": {
+                                          "enabled": false
+                                        },
+                                        "syDzk": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "M9LJhF",
+                                      "type": "ref",
+                                      "ref": "WvvzD",
+                                      "name": "Row 2",
+                                      "enabled": false,
+                                      "descendants": {
+                                        "Qh2F4": {
+                                          "enabled": false
+                                        },
+                                        "R7pwl5": {
+                                          "enabled": false
+                                        },
+                                        "UgZYq": {
+                                          "content": "continues"
+                                        },
+                                        "Dunjp": {
+                                          "enabled": false
+                                        },
+                                        "syDzk": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "pizLl",
+                                      "type": "ref",
+                                      "ref": "WvvzD",
+                                      "name": "Row 3",
+                                      "enabled": false,
+                                      "descendants": {
+                                        "Qh2F4": {
+                                          "enabled": false
+                                        },
+                                        "R7pwl5": {
+                                          "enabled": false
+                                        },
+                                        "UgZYq": {
+                                          "content": "continues"
+                                        },
+                                        "Dunjp": {
+                                          "enabled": false
+                                        },
+                                        "syDzk": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "IPyws",
+                                      "type": "ref",
+                                      "ref": "WvvzD",
+                                      "name": "Row 4",
+                                      "enabled": false,
+                                      "descendants": {
+                                        "Qh2F4": {
+                                          "enabled": false
+                                        },
+                                        "R7pwl5": {
+                                          "enabled": false
+                                        },
+                                        "UgZYq": {
+                                          "content": "continues"
+                                        },
+                                        "Dunjp": {
+                                          "enabled": false
+                                        },
+                                        "syDzk": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "W5VLi",
+                                      "type": "ref",
+                                      "ref": "WvvzD",
+                                      "name": "Row 5",
+                                      "enabled": false,
+                                      "descendants": {
+                                        "Qh2F4": {
+                                          "enabled": false
+                                        },
+                                        "R7pwl5": {
+                                          "enabled": false
+                                        },
+                                        "UgZYq": {
+                                          "content": "continues"
+                                        },
+                                        "Dunjp": {
+                                          "enabled": false
+                                        },
+                                        "syDzk": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "QPTfR",
+                                      "type": "ref",
+                                      "ref": "WvvzD",
+                                      "name": "Row 6",
+                                      "enabled": false,
+                                      "descendants": {
+                                        "Qh2F4": {
+                                          "enabled": false
+                                        },
+                                        "R7pwl5": {
+                                          "enabled": false
+                                        },
+                                        "UgZYq": {
+                                          "content": "continues"
+                                        },
+                                        "Dunjp": {
+                                          "enabled": false
+                                        },
+                                        "syDzk": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
                           ]
                         }
                       ]
@@ -547166,31 +547741,61 @@
                                       "icon": "git-commit-horizontal",
                                       "fill": "$fg-2"
                                     },
-                                    "smi7i": {
-                                      "fill": "#C9A26B",
+                                    "pHWgL": {
                                       "enabled": true
                                     },
-                                    "smi7i/zeZzP": {
+                                    "pHWgL/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#C9A26B"
+                                    },
+                                    "pHWgL/Qh2F4/zeZzP": {
                                       "content": "ML"
                                     },
-                                    "Yl9EU": {
+                                    "pHWgL/R7pwl5": {
+                                      "enabled": true,
                                       "content": "mlaine"
                                     },
-                                    "xlFny": {
+                                    "pHWgL/UgZYq": {
+                                      "enabled": true,
                                       "content": "referenced this in commit"
                                     },
-                                    "uSG4o": {
+                                    "pHWgL/PrBOl": {
                                       "enabled": false
                                     },
-                                    "tDaJo": {
+                                    "pHWgL/kQ8Wd": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/QG4i7": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/kUSoa": {
                                       "enabled": true,
                                       "content": "a3f91c2"
                                     },
-                                    "LHum1": {
-                                      "content": ""
+                                    "pHWgL/X52vWw": {
+                                      "enabled": false
                                     },
-                                    "K9lUQx": {
+                                    "pHWgL/syDzk": {
+                                      "enabled": true,
                                       "content": "40m"
+                                    },
+                                    "vBEfi": {
+                                      "enabled": false
+                                    },
+                                    "wq43g": {
+                                      "enabled": false
+                                    },
+                                    "YRpQG": {
+                                      "enabled": false
+                                    },
+                                    "ufLHd": {
+                                      "enabled": false
+                                    },
+                                    "SGjFB": {
+                                      "enabled": false
                                     }
                                   }
                                 },
@@ -547257,30 +547862,60 @@
                                       "icon": "circle-check",
                                       "fill": "$purple"
                                     },
-                                    "smi7i": {
-                                      "fill": "#C9A26B",
+                                    "pHWgL": {
                                       "enabled": true
                                     },
-                                    "smi7i/zeZzP": {
+                                    "pHWgL/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#C9A26B"
+                                    },
+                                    "pHWgL/Qh2F4/zeZzP": {
                                       "content": "ML"
                                     },
-                                    "Yl9EU": {
+                                    "pHWgL/R7pwl5": {
+                                      "enabled": true,
                                       "content": "mlaine"
                                     },
-                                    "xlFny": {
+                                    "pHWgL/UgZYq": {
+                                      "enabled": true,
                                       "content": "closed this as completed"
                                     },
-                                    "uSG4o": {
+                                    "pHWgL/PrBOl": {
                                       "enabled": false
                                     },
-                                    "tDaJo": {
+                                    "pHWgL/kQ8Wd": {
                                       "enabled": false
                                     },
-                                    "LHum1": {
-                                      "content": ""
+                                    "pHWgL/QG4i7": {
+                                      "enabled": false
                                     },
-                                    "K9lUQx": {
+                                    "pHWgL/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/kUSoa": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/X52vWw": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/syDzk": {
+                                      "enabled": true,
                                       "content": "5m"
+                                    },
+                                    "vBEfi": {
+                                      "enabled": false
+                                    },
+                                    "wq43g": {
+                                      "enabled": false
+                                    },
+                                    "YRpQG": {
+                                      "enabled": false
+                                    },
+                                    "ufLHd": {
+                                      "enabled": false
+                                    },
+                                    "SGjFB": {
+                                      "enabled": false
                                     }
                                   }
                                 },
@@ -547296,30 +547931,60 @@
                                       "icon": "lock",
                                       "fill": "$fg-2"
                                     },
-                                    "smi7i": {
-                                      "fill": "#7FB3D5",
+                                    "pHWgL": {
                                       "enabled": true
                                     },
-                                    "smi7i/zeZzP": {
+                                    "pHWgL/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#7FB3D5"
+                                    },
+                                    "pHWgL/Qh2F4/zeZzP": {
                                       "content": "DK"
                                     },
-                                    "Yl9EU": {
+                                    "pHWgL/R7pwl5": {
+                                      "enabled": true,
                                       "content": "dkim"
                                     },
-                                    "xlFny": {
+                                    "pHWgL/UgZYq": {
+                                      "enabled": true,
                                       "content": "locked this conversation"
                                     },
-                                    "uSG4o": {
+                                    "pHWgL/PrBOl": {
                                       "enabled": false
                                     },
-                                    "tDaJo": {
+                                    "pHWgL/kQ8Wd": {
                                       "enabled": false
                                     },
-                                    "LHum1": {
-                                      "content": ""
+                                    "pHWgL/QG4i7": {
+                                      "enabled": false
                                     },
-                                    "K9lUQx": {
+                                    "pHWgL/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/kUSoa": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/X52vWw": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/syDzk": {
+                                      "enabled": true,
                                       "content": "5m"
+                                    },
+                                    "vBEfi": {
+                                      "enabled": false
+                                    },
+                                    "wq43g": {
+                                      "enabled": false
+                                    },
+                                    "YRpQG": {
+                                      "enabled": false
+                                    },
+                                    "ufLHd": {
+                                      "enabled": false
+                                    },
+                                    "SGjFB": {
+                                      "enabled": false
                                     }
                                   }
                                 }
@@ -547408,21 +548073,48 @@
                                   "name": "Push · 1 commit",
                                   "width": "fill_container",
                                   "descendants": {
-                                    "MOex8": {
-                                      "fill": "#C9A26B",
+                                    "FOl1M": {
                                       "enabled": true
                                     },
-                                    "MOex8/zeZzP": {
+                                    "FOl1M/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#C9A26B"
+                                    },
+                                    "FOl1M/Qh2F4/zeZzP": {
                                       "content": "ML"
                                     },
-                                    "Xzpuh": {
+                                    "FOl1M/R7pwl5": {
+                                      "enabled": true,
                                       "content": "mlaine"
                                     },
-                                    "B34xq": {
+                                    "FOl1M/UgZYq": {
+                                      "enabled": true,
                                       "content": "pushed 1 commit"
                                     },
-                                    "Umt2E": {
+                                    "FOl1M/PrBOl": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/kQ8Wd": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/QG4i7": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/kUSoa": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/X52vWw": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/syDzk": {
+                                      "enabled": true,
                                       "content": "20m"
+                                    },
+                                    "u1VqA": {
+                                      "enabled": false
                                     },
                                     "b1Q2dt/M39SI": {
                                       "content": "Convert the series start at creation"
@@ -547453,27 +548145,60 @@
                                       "icon": "eye",
                                       "fill": "$fg-2"
                                     },
-                                    "smi7i": {
-                                      "fill": "#C9A26B",
+                                    "pHWgL": {
                                       "enabled": true
                                     },
-                                    "smi7i/zeZzP": {
+                                    "pHWgL/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#C9A26B"
+                                    },
+                                    "pHWgL/Qh2F4/zeZzP": {
                                       "content": "ML"
                                     },
-                                    "Yl9EU": {
+                                    "pHWgL/R7pwl5": {
+                                      "enabled": true,
                                       "content": "mlaine"
                                     },
-                                    "xlFny": {
-                                      "content": "requested a review from"
+                                    "pHWgL/UgZYq": {
+                                      "enabled": true,
+                                      "content": "requested a review from dkim"
                                     },
-                                    "uSG4o": {
+                                    "pHWgL/PrBOl": {
                                       "enabled": false
                                     },
-                                    "LHum1": {
-                                      "content": "dkim"
+                                    "pHWgL/kQ8Wd": {
+                                      "enabled": false
                                     },
-                                    "K9lUQx": {
+                                    "pHWgL/QG4i7": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/kUSoa": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/X52vWw": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/syDzk": {
+                                      "enabled": true,
                                       "content": "20m"
+                                    },
+                                    "vBEfi": {
+                                      "enabled": false
+                                    },
+                                    "wq43g": {
+                                      "enabled": false
+                                    },
+                                    "YRpQG": {
+                                      "enabled": false
+                                    },
+                                    "ufLHd": {
+                                      "enabled": false
+                                    },
+                                    "SGjFB": {
+                                      "enabled": false
                                     }
                                   }
                                 },
@@ -547514,30 +548239,60 @@
                                       "icon": "git-merge",
                                       "fill": "$purple"
                                     },
-                                    "smi7i": {
-                                      "fill": "#C9A26B",
+                                    "pHWgL": {
                                       "enabled": true
                                     },
-                                    "smi7i/zeZzP": {
+                                    "pHWgL/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#C9A26B"
+                                    },
+                                    "pHWgL/Qh2F4/zeZzP": {
                                       "content": "ML"
                                     },
-                                    "Yl9EU": {
+                                    "pHWgL/R7pwl5": {
+                                      "enabled": true,
                                       "content": "mlaine"
                                     },
-                                    "xlFny": {
-                                      "content": "merged"
+                                    "pHWgL/UgZYq": {
+                                      "enabled": true,
+                                      "content": "merged into main"
                                     },
-                                    "uSG4o": {
+                                    "pHWgL/PrBOl": {
                                       "enabled": false
                                     },
-                                    "tDaJo": {
+                                    "pHWgL/kQ8Wd": {
                                       "enabled": false
                                     },
-                                    "LHum1": {
-                                      "content": "into main"
+                                    "pHWgL/QG4i7": {
+                                      "enabled": false
                                     },
-                                    "K9lUQx": {
+                                    "pHWgL/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/kUSoa": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/X52vWw": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/syDzk": {
+                                      "enabled": true,
                                       "content": "2m"
+                                    },
+                                    "vBEfi": {
+                                      "enabled": false
+                                    },
+                                    "wq43g": {
+                                      "enabled": false
+                                    },
+                                    "YRpQG": {
+                                      "enabled": false
+                                    },
+                                    "ufLHd": {
+                                      "enabled": false
+                                    },
+                                    "SGjFB": {
+                                      "enabled": false
                                     }
                                   }
                                 }
@@ -547618,33 +548373,66 @@
                                       "icon": "tag",
                                       "fill": "$fg-2"
                                     },
-                                    "smi7i": {
-                                      "fill": "#C9A26B",
+                                    "pHWgL": {
                                       "enabled": true
                                     },
-                                    "smi7i/zeZzP": {
+                                    "pHWgL/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#C9A26B"
+                                    },
+                                    "pHWgL/Qh2F4/zeZzP": {
                                       "content": "ML"
                                     },
-                                    "Yl9EU": {
+                                    "pHWgL/R7pwl5": {
+                                      "enabled": true,
                                       "content": "mlaine"
                                     },
-                                    "xlFny": {
+                                    "pHWgL/UgZYq": {
+                                      "enabled": true,
                                       "content": "added"
                                     },
-                                    "uSG4o": {
+                                    "pHWgL/PrBOl": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/kQ8Wd": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/QG4i7": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/Dunjp": {
                                       "enabled": true
                                     },
-                                    "uSG4o/nzkCm": {
+                                    "pHWgL/Dunjp/nzkCm": {
                                       "fill": "#D29922"
                                     },
-                                    "uSG4o/PssNv": {
+                                    "pHWgL/Dunjp/PssNv": {
                                       "content": "calendar"
                                     },
-                                    "LHum1": {
-                                      "content": ""
+                                    "pHWgL/kUSoa": {
+                                      "enabled": false
                                     },
-                                    "K9lUQx": {
+                                    "pHWgL/X52vWw": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/syDzk": {
+                                      "enabled": true,
                                       "content": "3w"
+                                    },
+                                    "vBEfi": {
+                                      "enabled": false
+                                    },
+                                    "wq43g": {
+                                      "enabled": false
+                                    },
+                                    "YRpQG": {
+                                      "enabled": false
+                                    },
+                                    "ufLHd": {
+                                      "enabled": false
+                                    },
+                                    "SGjFB": {
+                                      "enabled": false
                                     }
                                   }
                                 },
@@ -547659,31 +548447,61 @@
                                       "icon": "link",
                                       "fill": "$fg-2"
                                     },
-                                    "smi7i": {
-                                      "fill": "#6CB6FF",
+                                    "pHWgL": {
                                       "enabled": true
                                     },
-                                    "smi7i/zeZzP": {
+                                    "pHWgL/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#6CB6FF"
+                                    },
+                                    "pHWgL/Qh2F4/zeZzP": {
                                       "content": "SB"
                                     },
-                                    "Yl9EU": {
+                                    "pHWgL/R7pwl5": {
+                                      "enabled": true,
                                       "content": "sbrandt"
                                     },
-                                    "xlFny": {
+                                    "pHWgL/UgZYq": {
+                                      "enabled": true,
                                       "content": "mentioned this in"
                                     },
-                                    "uSG4o": {
+                                    "pHWgL/PrBOl": {
                                       "enabled": false
                                     },
-                                    "tDaJo": {
+                                    "pHWgL/kQ8Wd": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/QG4i7": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "pHWgL/kUSoa": {
                                       "enabled": true,
                                       "content": "#1187"
                                     },
-                                    "LHum1": {
-                                      "content": ""
+                                    "pHWgL/X52vWw": {
+                                      "enabled": false
                                     },
-                                    "K9lUQx": {
+                                    "pHWgL/syDzk": {
+                                      "enabled": true,
                                       "content": "3w"
+                                    },
+                                    "vBEfi": {
+                                      "enabled": false
+                                    },
+                                    "wq43g": {
+                                      "enabled": false
+                                    },
+                                    "YRpQG": {
+                                      "enabled": false
+                                    },
+                                    "ufLHd": {
+                                      "enabled": false
+                                    },
+                                    "SGjFB": {
+                                      "enabled": false
                                     }
                                   }
                                 },
@@ -547785,21 +548603,48 @@
                                   "name": "Push · 2 commits",
                                   "width": "fill_container",
                                   "descendants": {
-                                    "MOex8": {
-                                      "fill": "#C9A26B",
+                                    "FOl1M": {
                                       "enabled": true
                                     },
-                                    "MOex8/zeZzP": {
+                                    "FOl1M/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#C9A26B"
+                                    },
+                                    "FOl1M/Qh2F4/zeZzP": {
                                       "content": "ML"
                                     },
-                                    "Xzpuh": {
+                                    "FOl1M/R7pwl5": {
+                                      "enabled": true,
                                       "content": "mlaine"
                                     },
-                                    "B34xq": {
+                                    "FOl1M/UgZYq": {
+                                      "enabled": true,
                                       "content": "pushed 2 commits"
                                     },
-                                    "Umt2E": {
+                                    "FOl1M/PrBOl": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/kQ8Wd": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/QG4i7": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/kUSoa": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/X52vWw": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/syDzk": {
+                                      "enabled": true,
                                       "content": "40m"
+                                    },
+                                    "u1VqA": {
+                                      "enabled": false
                                     },
                                     "b1Q2dt/M39SI": {
                                       "content": "Skip series that already ended"
@@ -548284,21 +549129,48 @@
                                   "name": "Push · 2 commits",
                                   "width": "fill_container",
                                   "descendants": {
-                                    "MOex8": {
-                                      "fill": "#C9A26B",
+                                    "FOl1M": {
                                       "enabled": true
                                     },
-                                    "MOex8/zeZzP": {
+                                    "FOl1M/Qh2F4": {
+                                      "enabled": true,
+                                      "fill": "#C9A26B"
+                                    },
+                                    "FOl1M/Qh2F4/zeZzP": {
                                       "content": "ML"
                                     },
-                                    "Xzpuh": {
+                                    "FOl1M/R7pwl5": {
+                                      "enabled": true,
                                       "content": "mlaine"
                                     },
-                                    "B34xq": {
+                                    "FOl1M/UgZYq": {
+                                      "enabled": true,
                                       "content": "pushed 2 commits"
                                     },
-                                    "Umt2E": {
+                                    "FOl1M/PrBOl": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/kQ8Wd": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/QG4i7": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/Dunjp": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/kUSoa": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/X52vWw": {
+                                      "enabled": false
+                                    },
+                                    "FOl1M/syDzk": {
+                                      "enabled": true,
                                       "content": "40m"
+                                    },
+                                    "u1VqA": {
+                                      "enabled": false
                                     },
                                     "b1Q2dt/M39SI": {
                                       "content": "Skip series that already ended"
@@ -580875,6 +581747,1379 @@
                                   "ref": "D7Os7W",
                                   "name": "Command line",
                                   "width": "fill_container"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RS1gt",
+                  "name": "Variants · How an event reads on a phone",
+                  "fill": "#D299221A",
+                  "stroke": "#D29922",
+                  "strokeWidth": 2,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "padding": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JM6t9",
+                      "name": "Variants title",
+                      "fill": "$fg",
+                      "content": "Variants · How an event reads on a phone",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "l9GRDD",
+                      "name": "Row · Variants",
+                      "gap": 40,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "yIDhM",
+                          "name": "Slot · MB281 · Variant A · One flowing sentence",
+                          "layout": "vertical",
+                          "gap": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "z7YR2",
+                              "name": "Caption",
+                              "width": 390,
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "B5hb6L",
+                                  "name": "Caption title",
+                                  "fill": "$fg",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "MB281 · Variant A · One flowing sentence",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "aFknZ",
+                                  "name": "Caption note",
+                                  "fill": "$fg-2",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Recommended. The event reads as one sentence: the avatar and the login start it, what was done follows in $fg-2 and the time in $fg-dim right after the last word. Wrapped lines go back to the line's left edge, right of the badge. A title change strikes the old title through in $fg-dim and shows the new one in $fg. The long commit subject still runs past the edge: the commit row doesn't wrap and is left for its own round.",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "t4CFL1",
+                              "name": "MB281 · Variant A · One flowing sentence",
+                              "clip": true,
+                              "width": 390,
+                              "height": 844,
+                              "fill": "$bg",
+                              "cornerRadius": 24,
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "id": "KuXSI",
+                                  "type": "ref",
+                                  "ref": "BpXu0",
+                                  "name": "Status strip",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "PT1Iz",
+                                  "type": "ref",
+                                  "ref": "mVWVs",
+                                  "name": "Top bar",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "a3kCD": {
+                                      "enabled": false
+                                    },
+                                    "oHtoi": {
+                                      "enabled": true
+                                    },
+                                    "oHtoi/ioLYI": {
+                                      "content": "My work"
+                                    },
+                                    "LaOVG": {
+                                      "enabled": false
+                                    },
+                                    "f6G1s": {
+                                      "enabled": true
+                                    },
+                                    "f6G1s/LG7b7": {
+                                      "icon": "chevron-up"
+                                    },
+                                    "yCsSA/LG7b7": {
+                                      "icon": "chevron-down"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "tTkuf",
+                                  "name": "Pane",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": "$bg",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "id": "tl2OV",
+                                      "type": "ref",
+                                      "ref": "S2bNY",
+                                      "name": "Thread",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "e3KrbL": {
+                                          "type": "frame",
+                                          "id": "f6xXqC",
+                                          "name": "Feed",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 8,
+                                          "children": [
+                                            {
+                                              "type": "rectangle",
+                                              "id": "PRoMZ",
+                                              "layoutPosition": "absolute",
+                                              "x": 15,
+                                              "y": 20,
+                                              "name": "Rail line",
+                                              "fill": "$border",
+                                              "width": 2,
+                                              "height": 533
+                                            },
+                                            {
+                                              "id": "Da1kJ",
+                                              "type": "ref",
+                                              "ref": "k6csA",
+                                              "name": "Comment · mlaine",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "AMSoi": {
+                                                  "fill": "#C9A26B",
+                                                  "enabled": true
+                                                },
+                                                "AMSoi/zeZzP": {
+                                                  "content": "ML"
+                                                },
+                                                "my8kv": {
+                                                  "content": "mlaine"
+                                                },
+                                                "bCJbH": {
+                                                  "content": "1w"
+                                                },
+                                                "BujgM": {
+                                                  "content": "The warning has to sit in the ISI on every page that shows the dosing, not only on the landing page."
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "d4i5a",
+                                              "type": "ref",
+                                              "ref": "W3NY8",
+                                              "name": "Event · kedrzu",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "zBUpf": {
+                                                  "icon": "pencil",
+                                                  "fill": "$fg-2"
+                                                },
+                                                "pHWgL": {
+                                                  "enabled": true
+                                                },
+                                                "pHWgL/Qh2F4": {
+                                                  "enabled": true,
+                                                  "fill": "#7FB3D5"
+                                                },
+                                                "pHWgL/Qh2F4/zeZzP": {
+                                                  "content": "KE"
+                                                },
+                                                "pHWgL/R7pwl5": {
+                                                  "enabled": true,
+                                                  "content": "kedrzu"
+                                                },
+                                                "pHWgL/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "changed the title from"
+                                                },
+                                                "pHWgL/PrBOl": {
+                                                  "enabled": true
+                                                },
+                                                "pHWgL/pNcOx": {
+                                                  "content": "[HLD-807] [GLP-1"
+                                                },
+                                                "pHWgL/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi": {
+                                                  "enabled": true
+                                                },
+                                                "vBEfi/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/PrBOl": {
+                                                  "enabled": true
+                                                },
+                                                "vBEfi/pNcOx": {
+                                                  "content": "landing page] Add the FDA's GLP-1 vision-loss"
+                                                },
+                                                "vBEfi/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g": {
+                                                  "enabled": true
+                                                },
+                                                "wq43g/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g/PrBOl": {
+                                                  "enabled": true
+                                                },
+                                                "wq43g/pNcOx": {
+                                                  "content": "(NAION) warning to the app's Important Safety"
+                                                },
+                                                "wq43g/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG": {
+                                                  "enabled": true
+                                                },
+                                                "YRpQG/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG/PrBOl": {
+                                                  "enabled": true
+                                                },
+                                                "YRpQG/pNcOx": {
+                                                  "content": "Information"
+                                                },
+                                                "YRpQG/kQ8Wd": {
+                                                  "enabled": true,
+                                                  "content": "to"
+                                                },
+                                                "YRpQG/QG4i7": {
+                                                  "enabled": true,
+                                                  "content": "[DEV-807] Add the FDA's GLP-1"
+                                                },
+                                                "YRpQG/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd": {
+                                                  "enabled": true
+                                                },
+                                                "ufLHd/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd/QG4i7": {
+                                                  "enabled": true,
+                                                  "content": "vision-loss (NAION) warning to the app's Important"
+                                                },
+                                                "ufLHd/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB": {
+                                                  "enabled": true
+                                                },
+                                                "SGjFB/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB/QG4i7": {
+                                                  "enabled": true,
+                                                  "content": "Safety Information [GLP-1 landing page]"
+                                                },
+                                                "SGjFB/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB/syDzk": {
+                                                  "enabled": true,
+                                                  "content": "6d"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "zH7vO",
+                                              "type": "ref",
+                                              "ref": "dsBwi",
+                                              "name": "Push · 1 commit",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "FOl1M": {
+                                                  "enabled": true
+                                                },
+                                                "FOl1M/Qh2F4": {
+                                                  "enabled": true,
+                                                  "fill": "#E0823D"
+                                                },
+                                                "FOl1M/Qh2F4/zeZzP": {
+                                                  "content": "FR"
+                                                },
+                                                "FOl1M/R7pwl5": {
+                                                  "enabled": true,
+                                                  "content": "Frank"
+                                                },
+                                                "FOl1M/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "pushed 1 commit"
+                                                },
+                                                "FOl1M/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/syDzk": {
+                                                  "enabled": true,
+                                                  "content": "5d"
+                                                },
+                                                "u1VqA": {
+                                                  "enabled": false
+                                                },
+                                                "b1Q2dt/M39SI": {
+                                                  "content": "Add the FDA's GLP-1 vision-loss (NAION) warning to the Important Safety Information"
+                                                },
+                                                "b1Q2dt/GhMha": {
+                                                  "icon": "circle-check",
+                                                  "fill": "$green"
+                                                },
+                                                "b1Q2dt/X0yIB0": {
+                                                  "content": "9d1e4b7"
+                                                },
+                                                "UPp5m": {
+                                                  "enabled": false
+                                                },
+                                                "ddvDC": {
+                                                  "enabled": false
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "d52K7",
+                                              "type": "ref",
+                                              "ref": "W3NY8",
+                                              "name": "Event · Chartistic",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "zBUpf": {
+                                                  "icon": "eye",
+                                                  "fill": "$fg-2"
+                                                },
+                                                "pHWgL": {
+                                                  "enabled": true
+                                                },
+                                                "pHWgL/Qh2F4": {
+                                                  "enabled": true,
+                                                  "fill": "#B083F0"
+                                                },
+                                                "pHWgL/Qh2F4/zeZzP": {
+                                                  "content": "CH"
+                                                },
+                                                "pHWgL/R7pwl5": {
+                                                  "enabled": true,
+                                                  "content": "Chartistic"
+                                                },
+                                                "pHWgL/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "marked this pull request as ready for"
+                                                },
+                                                "pHWgL/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi": {
+                                                  "enabled": true
+                                                },
+                                                "vBEfi/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "review and asked"
+                                                },
+                                                "vBEfi/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/QG4i7": {
+                                                  "enabled": true,
+                                                  "content": "kedrzu"
+                                                },
+                                                "vBEfi/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "vBEfi/X52vWw": {
+                                                  "enabled": true,
+                                                  "content": "for a review"
+                                                },
+                                                "vBEfi/syDzk": {
+                                                  "enabled": true,
+                                                  "content": "1w"
+                                                },
+                                                "wq43g": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB": {
+                                                  "enabled": false
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "TPlfk",
+                                              "type": "ref",
+                                              "ref": "W3NY8",
+                                              "name": "Event · mlaine",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "zBUpf": {
+                                                  "icon": "tag",
+                                                  "fill": "$fg-2"
+                                                },
+                                                "pHWgL": {
+                                                  "enabled": true
+                                                },
+                                                "pHWgL/Qh2F4": {
+                                                  "enabled": true,
+                                                  "fill": "#C9A26B"
+                                                },
+                                                "pHWgL/Qh2F4/zeZzP": {
+                                                  "content": "ML"
+                                                },
+                                                "pHWgL/R7pwl5": {
+                                                  "enabled": true,
+                                                  "content": "mlaine"
+                                                },
+                                                "pHWgL/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "added"
+                                                },
+                                                "pHWgL/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/Dunjp": {
+                                                  "enabled": true
+                                                },
+                                                "pHWgL/Dunjp/nzkCm": {
+                                                  "fill": "#E5534B"
+                                                },
+                                                "pHWgL/Dunjp/PssNv": {
+                                                  "content": "bug"
+                                                },
+                                                "pHWgL/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "pHWgL/syDzk": {
+                                                  "enabled": true,
+                                                  "content": "2h"
+                                                },
+                                                "vBEfi": {
+                                                  "enabled": false
+                                                },
+                                                "wq43g": {
+                                                  "enabled": false
+                                                },
+                                                "YRpQG": {
+                                                  "enabled": false
+                                                },
+                                                "ufLHd": {
+                                                  "enabled": false
+                                                },
+                                                "SGjFB": {
+                                                  "enabled": false
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "oBPaq",
+                                              "type": "ref",
+                                              "ref": "k6csA",
+                                              "name": "Comment · kedrzu",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "AMSoi": {
+                                                  "fill": "#7FB3D5",
+                                                  "enabled": true
+                                                },
+                                                "AMSoi/zeZzP": {
+                                                  "content": "KE"
+                                                },
+                                                "my8kv": {
+                                                  "content": "kedrzu"
+                                                },
+                                                "bCJbH": {
+                                                  "content": "1h"
+                                                },
+                                                "BujgM": {
+                                                  "content": "Moved it into the shared ISI block, so the app and the landing page show the same text."
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l0ZvTi",
+                          "name": "Slot · MB282 · Variant B · Who on top, what below",
+                          "layout": "vertical",
+                          "gap": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qtU3n",
+                              "name": "Caption",
+                              "width": 390,
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "d3I2q",
+                                  "name": "Caption title",
+                                  "fill": "$fg",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "MB282 · Variant B · Who on top, what below",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yYcNT",
+                                  "name": "Caption note",
+                                  "fill": "$fg-2",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "The avatar, login and time on the first line; what was done on its own lines below, the full width of the line column. Every event takes at least two lines, the one-word ones too. The long commit subject still runs past the edge: the commit row doesn't wrap and is left for its own round.",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "CXhvP",
+                              "name": "MB282 · Variant B · Who on top, what below",
+                              "clip": true,
+                              "width": 390,
+                              "height": 844,
+                              "fill": "$bg",
+                              "cornerRadius": 24,
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "id": "ABWQz",
+                                  "type": "ref",
+                                  "ref": "BpXu0",
+                                  "name": "Status strip",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "lw0Z7",
+                                  "type": "ref",
+                                  "ref": "mVWVs",
+                                  "name": "Top bar",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "a3kCD": {
+                                      "enabled": false
+                                    },
+                                    "oHtoi": {
+                                      "enabled": true
+                                    },
+                                    "oHtoi/ioLYI": {
+                                      "content": "My work"
+                                    },
+                                    "LaOVG": {
+                                      "enabled": false
+                                    },
+                                    "f6G1s": {
+                                      "enabled": true
+                                    },
+                                    "f6G1s/LG7b7": {
+                                      "icon": "chevron-up"
+                                    },
+                                    "yCsSA/LG7b7": {
+                                      "icon": "chevron-down"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "akrHp",
+                                  "name": "Pane",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": "$bg",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "id": "Gn28Z",
+                                      "type": "ref",
+                                      "ref": "S2bNY",
+                                      "name": "Thread",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "e3KrbL": {
+                                          "type": "frame",
+                                          "id": "FRKOM",
+                                          "name": "Feed",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 8,
+                                          "children": [
+                                            {
+                                              "type": "rectangle",
+                                              "id": "k9khEp",
+                                              "layoutPosition": "absolute",
+                                              "x": 15,
+                                              "y": 20,
+                                              "name": "Rail line",
+                                              "fill": "$border",
+                                              "width": 2,
+                                              "height": 589
+                                            },
+                                            {
+                                              "id": "D2lrHQ",
+                                              "type": "ref",
+                                              "ref": "k6csA",
+                                              "name": "Comment · mlaine",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "AMSoi": {
+                                                  "fill": "#C9A26B",
+                                                  "enabled": true
+                                                },
+                                                "AMSoi/zeZzP": {
+                                                  "content": "ML"
+                                                },
+                                                "my8kv": {
+                                                  "content": "mlaine"
+                                                },
+                                                "bCJbH": {
+                                                  "content": "1w"
+                                                },
+                                                "BujgM": {
+                                                  "content": "The warning has to sit in the ISI on every page that shows the dosing, not only on the landing page."
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "a8xs0t",
+                                              "type": "ref",
+                                              "ref": "cFiBa",
+                                              "name": "Event · kedrzu",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "gAFPv": {
+                                                  "icon": "pencil"
+                                                },
+                                                "D9vtBU/Qh2F4": {
+                                                  "fill": "#7FB3D5"
+                                                },
+                                                "D9vtBU/Qh2F4/zeZzP": {
+                                                  "content": "KE"
+                                                },
+                                                "D9vtBU/R7pwl5": {
+                                                  "content": "kedrzu"
+                                                },
+                                                "D9vtBU/syDzk": {
+                                                  "content": "6d"
+                                                },
+                                                "jFwAu": {
+                                                  "enabled": true
+                                                },
+                                                "jFwAu/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "changed the title from"
+                                                },
+                                                "jFwAu/PrBOl": {
+                                                  "enabled": true
+                                                },
+                                                "jFwAu/pNcOx": {
+                                                  "content": "[HLD-807] [GLP-1 landing"
+                                                },
+                                                "jFwAu/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF": {
+                                                  "enabled": true
+                                                },
+                                                "M9LJhF/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/PrBOl": {
+                                                  "enabled": true
+                                                },
+                                                "M9LJhF/pNcOx": {
+                                                  "content": "page] Add the FDA's GLP-1 vision-loss (NAION)"
+                                                },
+                                                "M9LJhF/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl": {
+                                                  "enabled": true
+                                                },
+                                                "pizLl/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl/PrBOl": {
+                                                  "enabled": true
+                                                },
+                                                "pizLl/pNcOx": {
+                                                  "content": "warning to the app's Important Safety Information"
+                                                },
+                                                "pizLl/kQ8Wd": {
+                                                  "enabled": true,
+                                                  "content": "to"
+                                                },
+                                                "pizLl/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws": {
+                                                  "enabled": true
+                                                },
+                                                "IPyws/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws/QG4i7": {
+                                                  "enabled": true,
+                                                  "content": "[DEV-807] Add the FDA's GLP-1 vision-loss (NAION)"
+                                                },
+                                                "IPyws/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi": {
+                                                  "enabled": true
+                                                },
+                                                "W5VLi/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi/QG4i7": {
+                                                  "enabled": true,
+                                                  "content": "warning to the app's Important Safety Information"
+                                                },
+                                                "W5VLi/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR": {
+                                                  "enabled": true
+                                                },
+                                                "QPTfR/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR/UgZYq": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR/QG4i7": {
+                                                  "enabled": true,
+                                                  "content": "[GLP-1 landing page]"
+                                                },
+                                                "QPTfR/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR/syDzk": {
+                                                  "enabled": false
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "kOYSp",
+                                              "type": "ref",
+                                              "ref": "dsBwi",
+                                              "name": "Push · 1 commit",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "FOl1M": {
+                                                  "enabled": true
+                                                },
+                                                "FOl1M/Qh2F4": {
+                                                  "enabled": true,
+                                                  "fill": "#E0823D"
+                                                },
+                                                "FOl1M/Qh2F4/zeZzP": {
+                                                  "content": "FR"
+                                                },
+                                                "FOl1M/R7pwl5": {
+                                                  "enabled": true,
+                                                  "content": "Frank"
+                                                },
+                                                "FOl1M/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "pushed 1 commit"
+                                                },
+                                                "FOl1M/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "FOl1M/syDzk": {
+                                                  "enabled": true,
+                                                  "content": "5d"
+                                                },
+                                                "u1VqA": {
+                                                  "enabled": false
+                                                },
+                                                "b1Q2dt/M39SI": {
+                                                  "content": "Add the FDA's GLP-1 vision-loss (NAION) warning to the Important Safety Information"
+                                                },
+                                                "b1Q2dt/GhMha": {
+                                                  "icon": "circle-check",
+                                                  "fill": "$green"
+                                                },
+                                                "b1Q2dt/X0yIB0": {
+                                                  "content": "9d1e4b7"
+                                                },
+                                                "UPp5m": {
+                                                  "enabled": false
+                                                },
+                                                "ddvDC": {
+                                                  "enabled": false
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "d3UEj7",
+                                              "type": "ref",
+                                              "ref": "cFiBa",
+                                              "name": "Event · Chartistic",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "gAFPv": {
+                                                  "icon": "eye"
+                                                },
+                                                "D9vtBU/Qh2F4": {
+                                                  "fill": "#B083F0"
+                                                },
+                                                "D9vtBU/Qh2F4/zeZzP": {
+                                                  "content": "CH"
+                                                },
+                                                "D9vtBU/R7pwl5": {
+                                                  "content": "Chartistic"
+                                                },
+                                                "D9vtBU/syDzk": {
+                                                  "content": "1w"
+                                                },
+                                                "jFwAu": {
+                                                  "enabled": true
+                                                },
+                                                "jFwAu/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "marked this pull request as ready for review and"
+                                                },
+                                                "jFwAu/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF": {
+                                                  "enabled": true
+                                                },
+                                                "M9LJhF/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "asked"
+                                                },
+                                                "M9LJhF/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/QG4i7": {
+                                                  "enabled": true,
+                                                  "content": "kedrzu"
+                                                },
+                                                "M9LJhF/Dunjp": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF/X52vWw": {
+                                                  "enabled": true,
+                                                  "content": "for a review"
+                                                },
+                                                "M9LJhF/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR": {
+                                                  "enabled": false
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "jyEZI",
+                                              "type": "ref",
+                                              "ref": "cFiBa",
+                                              "name": "Event · mlaine",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "gAFPv": {
+                                                  "icon": "tag"
+                                                },
+                                                "D9vtBU/Qh2F4": {
+                                                  "fill": "#C9A26B"
+                                                },
+                                                "D9vtBU/Qh2F4/zeZzP": {
+                                                  "content": "ML"
+                                                },
+                                                "D9vtBU/R7pwl5": {
+                                                  "content": "mlaine"
+                                                },
+                                                "D9vtBU/syDzk": {
+                                                  "content": "2h"
+                                                },
+                                                "jFwAu": {
+                                                  "enabled": true
+                                                },
+                                                "jFwAu/Qh2F4": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/R7pwl5": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/UgZYq": {
+                                                  "enabled": true,
+                                                  "content": "added"
+                                                },
+                                                "jFwAu/PrBOl": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/kQ8Wd": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/QG4i7": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/Dunjp": {
+                                                  "enabled": true
+                                                },
+                                                "jFwAu/Dunjp/nzkCm": {
+                                                  "fill": "#E5534B"
+                                                },
+                                                "jFwAu/Dunjp/PssNv": {
+                                                  "content": "bug"
+                                                },
+                                                "jFwAu/kUSoa": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/X52vWw": {
+                                                  "enabled": false
+                                                },
+                                                "jFwAu/syDzk": {
+                                                  "enabled": false
+                                                },
+                                                "M9LJhF": {
+                                                  "enabled": false
+                                                },
+                                                "pizLl": {
+                                                  "enabled": false
+                                                },
+                                                "IPyws": {
+                                                  "enabled": false
+                                                },
+                                                "W5VLi": {
+                                                  "enabled": false
+                                                },
+                                                "QPTfR": {
+                                                  "enabled": false
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "a1uTf7",
+                                              "type": "ref",
+                                              "ref": "k6csA",
+                                              "name": "Comment · kedrzu",
+                                              "width": "fill_container",
+                                              "descendants": {
+                                                "AMSoi": {
+                                                  "fill": "#7FB3D5",
+                                                  "enabled": true
+                                                },
+                                                "AMSoi/zeZzP": {
+                                                  "content": "KE"
+                                                },
+                                                "my8kv": {
+                                                  "content": "kedrzu"
+                                                },
+                                                "bCJbH": {
+                                                  "content": "1h"
+                                                },
+                                                "BujgM": {
+                                                  "content": "Moved it into the shared ISI block, so the app and the landing page show the same text."
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  ]
                                 }
                               ]
                             }
