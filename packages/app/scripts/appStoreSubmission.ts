@@ -295,18 +295,36 @@ export interface DescribeFailureParams {
 
 /**
  * One line about a failed request: the request, the status and each of Apple's `errors[].detail` (its `title` where a
- * detail is missing), so that a run's log says what Apple refused and why.
+ * detail is missing), then the reasons Apple keeps under `meta.associatedErrors` — what blocks a submission, such as
+ * unpublished App Privacy answers or an unanswered compliance form — each as its `title` and `code`, so that a run's log
+ * says what Apple refused and why.
  * @__NO_SIDE_EFFECTS__
  */
 export function describeFailure({ request, status, body }: DescribeFailureParams): string {
     const errors = getField(body, 'errors');
-    const details = Array.isArray(errors)
-        ? errors.flatMap((error: unknown) => {
-              const detail = getField(error, 'detail') ?? getField(error, 'title');
-              return typeof detail === 'string' ? [detail] : [];
-          })
-        : [];
+    const details = Array.isArray(errors) ? errors.flatMap(describeError) : [];
     return details.length > 0 ? `${request} answered ${status}: ${details.join(' ')}` : `${request} answered ${status}`;
+}
+
+function describeError(error: unknown): string[] {
+    const detail = getField(error, 'detail') ?? getField(error, 'title');
+    const associated = getField(getField(error, 'meta'), 'associatedErrors');
+    const reasons =
+        associated && typeof associated === 'object'
+            ? Object.values(associated).flatMap((list: unknown) =>
+                  Array.isArray(list) ? list.flatMap(describeReason) : [],
+              )
+            : [];
+    return [...(typeof detail === 'string' ? [detail] : []), ...reasons];
+}
+
+function describeReason(reason: unknown): string[] {
+    const title = getField(reason, 'title') ?? getField(reason, 'detail');
+    const code = getField(reason, 'code');
+    if (typeof title !== 'string') {
+        return [];
+    }
+    return [typeof code === 'string' ? `[${title} (${code})]` : `[${title}]`];
 }
 
 function encodePart(value: object) {
