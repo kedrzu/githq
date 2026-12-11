@@ -58,12 +58,13 @@ async function showMore() {
       <p :class="css.itemThreadPush_line">
         <Avatar
           v-if="push.actor"
+          :class="css.itemThreadPush_avatar"
           :name="push.actor.login"
           :src="push.actor.avatarUrl"
           decorative
         />
-        <span :class="css.itemThreadPush_who">{{ who }}</span>
-        <span :class="css.itemThreadPush_what">{{ t(l.pushed, { count: push.commits.length }) }}</span>
+        <span :class="css.itemThreadPush_who">{{ who }}</span>{{ ' ' }}
+        <span>{{ t(l.pushed, { count: push.commits.length }) }}</span>{{ ' ' }}
         <time
           :class="css.itemThreadPush_when"
           :datetime="push.updatedAt"
@@ -141,14 +142,20 @@ async function showMore() {
   min-width: 0;
 }
 
+// One sentence, as an event's (`ItemThreadEvent`): a long one wraps back to the line's start, level with the badge's
+// centre on the first line.
 .itemThreadPush_line {
-  display: flex;
-  gap: $spacing-6;
-  align-items: center;
   align-self: stretch;
-  min-height: 28px;
+  padding-top: $spacing-4;
   margin: 0;
   font-size: $font-size-sm;
+  line-height: 1.45;
+  color: $color-fg-2;
+  overflow-wrap: anywhere;
+}
+
+.itemThreadPush_avatar {
+  margin: -2px $spacing-6 0 0;
 }
 
 .itemThreadPush_who {
@@ -156,13 +163,7 @@ async function showMore() {
   color: $color-fg;
 }
 
-.itemThreadPush_what {
-  min-width: 0;
-  color: $color-fg-2;
-}
-
 .itemThreadPush_when {
-  flex: none;
   font-size: $font-size-xs;
   color: $color-fg-dim;
 }

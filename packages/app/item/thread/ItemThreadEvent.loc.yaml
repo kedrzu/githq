@@ -15,7 +15,7 @@ unassigned:
 selfUnassigned:
   en: removed their assignment
 renamed:
-  en: changed the title from “{from}” to “{to}”
+  en: changed the title from {from} to {to}
 labeled:
   en: added {labels}
 unlabeled:

@@ -241,6 +241,16 @@ export const THEIR_OWN_REVIEW_REQUEST: readonly ThreadEvent[] = spaced([
     { kind: 'reviewRequestRemoved', reviewer: { kind: 'user', user: MLAINE } },
 ]);
 
+/** A title change whose titles are each longer than a phone's line (mobile-event-rows MB281), then a short event. */
+export const LONG_TITLE_CHANGE: readonly ThreadEvent[] = spaced([
+    {
+        kind: 'renamed',
+        from: "[HLD-807] [GLP-1 landing page] Add the FDA's GLP-1 vision-loss (NAION) warning to the app's Important Safety Information",
+        to: "[DEV-807] Add the FDA's GLP-1 vision-loss (NAION) warning to the app's Important Safety Information [GLP-1 landing page]",
+    },
+    { kind: 'labeled', label: STORAGE },
+]);
+
 /** Every event a pull request's thread shows (F13, left), one person's each well apart, so none share a line. */
 export const EVERY_PULL_REQUEST_EVENT: readonly ThreadEvent[] = spaced([
     { kind: 'forcePushed', beforeOid: '91ac0de', afterOid: 'e81f0a3' },

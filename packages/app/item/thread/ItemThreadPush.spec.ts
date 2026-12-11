@@ -35,7 +35,10 @@ test('at the thread\'s widest the time follows "pushed 3 commits" and each commi
         throw new Error('The head has no time after what was pushed.');
     }
 
-    expect(time.getBoundingClientRect().left - what.right).toBeCloseTo(6, 0);
+    // A space after it, on the same line: the line is one sentence.
+    expect(time.getBoundingClientRect().left - what.right).toBeGreaterThan(0);
+    expect(time.getBoundingClientRect().left - what.right).toBeLessThan(6);
+    expect(time.getBoundingClientRect().top).toBeCloseTo(what.top, 0);
     expect(time.getBoundingClientRect().right).toBeLessThan(frame.right - 300);
 
     const hashes = page.getByRole('link', { name: /^[0-9a-f]{7}$/u }).elements();
