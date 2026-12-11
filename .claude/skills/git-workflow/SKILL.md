@@ -142,7 +142,7 @@ A conflict is yours to resolve (the `git` plugin's `fix-conflicts` skill). Read 
 and why (`git log` and `git diff` from `git merge-base HEAD origin/main` to each side), then write what
 one author doing both changes would have written — never keep one side blindly. Generated files are
 regenerated, not hand-merged: `bun.lock` with `bun install`, `*.loc.ts` and tsconfigs with
-`bun run codegen`. A `githq.pen` conflict follows the `design` skill: the merge driver leaves a report;
+`bun run codegen`. A `githq.pen` conflict follows the `ui-design` skill: the merge driver leaves a report;
 never take a whole side. Bring it
 to the owner only when the two sides made contradictory product or design decisions. Then the full
 `verify`, and commit the merge.

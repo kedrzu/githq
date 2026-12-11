@@ -1,5 +1,5 @@
 ---
-name: design
+name: ui-design
 description: >-
     githq's design in Pen: `githq.pen`, its layout, screen codes, Direction D and the brand, the design logs. Use
     before changing githq.pen, starting a design round, building from a design log or resolving a githq.pen merge

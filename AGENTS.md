@@ -24,7 +24,7 @@ Linear-grade ergonomics with GitHub as the only backend. Positioning: `docs/desi
   `nuxt dev` never server-renders. See `docs/decisions/prerendered-landing-and-signed-in-hint.md`.
 - Designs live in `docs/design/<slug>/`; the main one is `githq/` (start at `README.md`).
 - Design first: everything a user sees is drawn in `githq.pen` and accepted by the owner before any of it is planned
-  or built. Never build a screen, state or section and draw it afterwards (`design` skill).
+  or built. Never build a screen, state or section and draw it afterwards (`ui-design` skill).
 
 ## Commands
 
