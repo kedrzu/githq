@@ -74,7 +74,7 @@ export const Filtered: Story = {
 
 /** Args of {@link Levels}. */
 interface LevelsArgs {
-    /** The filter under the rows, the last row the best match (a phone's command menu). */
+    /** The filter under the rows (a phone's command menu). */
     fromBelow: boolean;
     /** The list leaves the page while the other level shows, mounting again on the way back (a form level). */
     remount: boolean;

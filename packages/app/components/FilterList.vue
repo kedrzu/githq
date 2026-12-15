@@ -1,4 +1,4 @@
-<!-- A keyboard-first list to pick from, inline (reka-ui's `Listbox`): an optional filter field on top — type to narrow, ↑/↓ to move (wrapping at the ends), Enter to pick — rows in groups under their headings, a quiet line under them, and a footer of keyboard hints; a bar between the filter and the rows when the caller gives one (the command menu's tabs). Only a mouse or pen highlights the row it hovers: a finger scrolling the list moves neither the highlight nor, as it lifts, the scroll. The rows are the caller's (its slot draws each); with a filter the best match is highlighted as the rows change, the highlight staying as the pointer leaves the list, and Enter typed before the highlight caught up picks it; coming back to a list, the caller can have it shown as it was left (`readView`, `pendingView`): the same row highlighted, the same scroll. `Picker` puts it in a popover, or on a phone in a menu at the bottom (`touch`: rows a finger's height, and the list, not the filter, takes the focus, so no on-screen keyboard comes until the filter is tapped); the command menu and the new issue's choosers show it in place. Or rising from below (`fromBelow`, a phone's command menu, mobile D16): the filter under the rows, nothing focusing it until it is tapped — the list holds the focus, the highlighted row its active descendant — the row nearest the filter highlighted as the rows change; ↑/↓ follow the screen, and a key typed while the list holds the focus goes into the filter, focusing it. -->
+<!-- A keyboard-first list to pick from, inline (reka-ui's `Listbox`): an optional filter field on top — type to narrow, ↑/↓ to move (wrapping at the ends), Enter to pick — rows in groups under their headings, a quiet line under them, and a footer of keyboard hints; a bar between the filter and the rows when the caller gives one (the command menu's tabs). Only a mouse or pen highlights the row it hovers: a finger scrolling the list moves neither the highlight nor, as it lifts, the scroll. The rows are the caller's (its slot draws each); with a filter the best match is highlighted as the rows change, the highlight staying as the pointer leaves the list, and Enter typed before the highlight caught up picks it; coming back to a list, the caller can have it shown as it was left (`readView`, `pendingView`): the same row highlighted, the same scroll. `Picker` puts it in a popover, or on a phone in a menu at the bottom (`touch`: rows a finger's height, and the list, not the filter, takes the focus, so no on-screen keyboard comes until the filter is tapped); the command menu and the new issue's choosers show it in place. Or rising from below (`fromBelow`, a phone's command menu, mobile D54): the filter under the rows, which read top-down as anywhere else, and a row tapped never takes the focus from the filter, so the on-screen keyboard stays up. -->
 <script lang="ts" setup generic="TRow extends FilterListRow">
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { ListboxContent, ListboxFilter, ListboxGroup, ListboxGroupLabel, ListboxItem, ListboxRoot } from 'reka-ui';
@@ -80,9 +80,8 @@ const props = withDefaults(
      */
     size?: 'lg' | 'md' | 'sm' | 'touch';
     /**
-     * The filter under the rows, which the caller orders nearest-first from the bottom (a phone's command menu): the
-     * last row is highlighted as the rows change, and the list, not the filter, takes the focus, so no on-screen
-     * keyboard comes until the filter is tapped.
+     * The filter under the rows (a phone's command menu, its field on the on-screen keyboard): a row tapped leaves the
+     * focus in the filter, so the keyboard stays up.
      */
     fromBelow?: boolean;
   }>(),
@@ -153,12 +152,11 @@ let viewFrame: number | undefined;
 
 const rows = computed(() => props.groups.flatMap(group => group.rows));
 /** The list, not the filter, takes the focus as it shows, so that no on-screen keyboard comes before a tap. */
-const listHoldsFocus = computed(() => props.fromBelow || props.size === 'touch');
+const listHoldsFocus = computed(() => props.size === 'touch');
 /** Read out as the highlighted row while the list, not the filter, holds the focus. */
 const activeDescendant = computed(() => (listHoldsFocus.value ? rootRef.value?.highlightedElement?.id : undefined));
 
-// The best match is the one Enter picks: the first row, or from below the last, nearest the filter. A view to come back
-// to takes its place.
+// The best match is the one Enter picks: the first row. A view to come back to takes its place.
 watch(
   [() => (props.filterable ? rows.value.map(row => row.value).join('\n') : null), pendingView],
   ([values, view], previous) => {
@@ -181,7 +179,7 @@ watch(
 
     cancelView();
     highlightCurrent = false;
-    void nextTick(highlightBest);
+    void nextTick(() => rootRef.value?.highlightFirstItem());
   },
   { immediate: true },
 );
@@ -190,16 +188,10 @@ watch(
 watch(() => props.groups, measureScrollbar, { flush: 'post' });
 
 onMounted(() => {
-  // Without a filter the list takes the keys at once: ↓ highlights the first row. From below or on a phone it holds the
-  // focus too, so that no on-screen keyboard comes up before the filter is tapped.
+  // Without a filter the list takes the keys at once: ↓ highlights the first row. On a phone's menu at the bottom it
+  // holds the focus too, so that no on-screen keyboard comes up before the filter is tapped.
   if (!props.filterable || listHoldsFocus.value) {
     void nextTick(() => getListbox()?.focus());
-  }
-
-  // reka-ui highlights the first row once its list has mounted, a few ticks on; from below, the last one after it,
-  // unless a view is being shown.
-  if (props.fromBelow && viewFrame === undefined) {
-    setTimeout(highlightLast);
   }
 
   // The list resizing (the dialog, the window, its cap reached) can make it start or stop scrolling.
@@ -234,7 +226,7 @@ function showView(view: FilterListView) {
   viewFrame = undefined;
   const row = rows.value.find(candidate => candidate.value === view.highlighted && !candidate.disabled);
   if (!row) {
-    highlightBest();
+    rootRef.value?.highlightFirstItem();
     return;
   }
 
@@ -273,24 +265,11 @@ function measureScrollbar() {
   overlayScrollbar.value = scrolls && list.offsetWidth - list.clientWidth - borders <= 0;
 }
 
-function highlightBest() {
-  if (props.fromBelow) {
-    // After reka-ui's own highlight of the first row, which the filter's input asks for a tick on.
-    void nextTick(highlightLast);
-  } else {
-    rootRef.value?.highlightFirstItem();
-  }
-}
-
-function highlightLast() {
-  const last = rows.value.findLast(row => !row.disabled);
-  if (last) {
-    rootRef.value?.highlightItem(last.value);
-  }
-}
-
-/** The list's own focus would highlight its first row: from below the highlight stays where it was put. */
-function onEntryFocus(event: Event) {
+/**
+ * From below, a row pressed leaves the focus in the filter: the field stays the keyboard's, which would go down as the
+ * focus left it (a row, with `tabindex="-1"`, takes the focus on a press). The press still picks the row.
+ */
+function keepFilterFocus(event: MouseEvent) {
   if (props.fromBelow) {
     event.preventDefault();
   }
@@ -336,7 +315,7 @@ function onEnter(event: KeyboardEvent) {
   }
 
   const enabled = rows.value.filter(row => !row.disabled);
-  const best = props.fromBelow ? enabled.at(-1) : enabled[0];
+  const best = enabled[0];
   const target = highlightCurrent ? enabled.find(row => row.value === highlighted.value) : best;
   if (target) {
     event.preventDefault();
@@ -347,7 +326,7 @@ function onEnter(event: KeyboardEvent) {
 
 /**
  * ↑ on the first enabled row goes to the last, ↓ on the last to the first (reka-ui's list stops at the ends). Anywhere
- * else the list moves the highlight itself — except while a filter is shown and the list holds the focus (`fromBelow`),
+ * else the list moves the highlight itself — except while a filter is shown and the list holds the focus (`touch`),
  * where reka-ui moves nothing, so the move is made here. Taken before the list sees it, so one key never moves twice.
  */
 function onArrow(event: KeyboardEvent) {
@@ -420,7 +399,6 @@ function onListKeydown(event: KeyboardEvent) {
     highlight-on-hover
     @pointermove.capture="onTouchPointer"
     @pointerleave.capture="onTouchPointer"
-    @entry-focus="onEntryFocus"
     @highlight="onHighlight"
     @leave="onLeave"
     @keydown="onKeydown"
@@ -455,6 +433,7 @@ function onListKeydown(event: KeyboardEvent) {
       ref="list"
       :class="css.filterList_scroll"
       @keydown.capture="onArrow"
+      @mousedown="keepFilterFocus"
     >
       <ListboxContent
         :id="listId"
@@ -764,12 +743,12 @@ $scrollbar-reserve: 8px;
   }
 }
 
-// From below (a phone's command menu): the filter's line at the bottom, under the rows, which are a thumb's height and
-// read at a phone's size (MB223); the filter's text as large as keeps iOS from zooming into it.
+// From below (a phone's command menu): the filter's line at the bottom, under the rows, taller than a row (mobile D54);
+// the rows a thumb's height and read at a phone's size (MB223); the filter's text as large as keeps iOS from zooming.
 .filterList_fromBelow {
   .filterList_input {
     order: 1;
-    min-height: $touch-target-size;
+    min-height: $phone-command-field-height;
     padding-block: $spacing-4;
     border-top: 1px solid $color-border;
     border-bottom: none;

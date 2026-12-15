@@ -2,6 +2,7 @@ import type { Resolved } from '@nzyme/ioc/Injectable.js';
 import { defineService } from '@nzyme/ioc/Service.js';
 import { computed, shallowRef } from 'vue';
 
+import { PhoneLayout } from '@/shell/PhoneLayout.js';
 import { isActivatableTarget } from '@/utils/isActivatableTarget.js';
 import { isEditableTarget } from '@/utils/isEditableTarget.js';
 import { isLayerOpen } from '@/utils/isLayerOpen.js';
@@ -46,7 +47,10 @@ export type CommandContextPart = 'subject' | 'repository';
 export type CommandRegistry = Resolved<typeof CommandRegistry>;
 export const CommandRegistry = defineService({
     name: 'CommandRegistry',
-    setup() {
+    deps: {
+        phone: PhoneLayout,
+    },
+    setup({ phone }) {
         const sourcesRef = shallowRef<readonly CommandSource[]>([]);
         const menuRef = shallowRef<CommandMenuRequest | null>(null);
         const helpRef = shallowRef(false);
@@ -187,6 +191,7 @@ export const CommandRegistry = defineService({
 
         /** Opens the menu, or moves the open one to the action's level: a fresh request each time, which the menu watches. */
         function openMenu(commandId: string | null = null) {
+            holdKeyboard();
             helpRef.value = false;
             menuRef.value = { commandId, parts: null };
         }
@@ -206,8 +211,19 @@ export const CommandRegistry = defineService({
 
         /** Opens the menu at the top with the place's parts first (mobile D17). */
         function openParts(parts: () => CommandParts) {
+            holdKeyboard();
             helpRef.value = false;
             menuRef.value = { commandId: null, parts };
+        }
+
+        /**
+         * On a phone the menu opens with its field focused and the keyboard up (mobile D54): a tap that opens it raises
+         * the keyboard at once ({@link PhoneLayout.holdKeyboard}). The menu already open keeps the focus in its field.
+         */
+        function holdKeyboard() {
+            if (menuRef.value === null) {
+                phone.holdKeyboard();
+            }
         }
 
         function closeMenu() {

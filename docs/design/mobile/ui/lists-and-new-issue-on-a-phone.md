@@ -17,8 +17,8 @@ Build on it; don't redraw it as variants.
 
 - **No bottom tab bar.** A command line floats over the bottom of every screen; on a list it is one wide button with ⌘
   and a chip naming the part you are in — a repository's section, My work's group, a project's saved view — with its
-  count. Tapping it opens the command menu with the place's parts nearest the thumb.
-- **The command menu rises from below**, input at the bottom, no keyboard until the input is tapped. Changing a
+  count. Tapping it opens the command menu with the place's parts first.
+- **The command menu rises from below** with the keyboard up, input at the bottom on the keyboard. Changing a
   property — on an item, or on a row swiped to the left — opens it straight at that property's choices.
 - **The ⌘ button leaves inside a task** — creating an issue is one — and comes back at rest.
 - **Top-right on a list:** the list's options (filter, sort, group) and New issue.

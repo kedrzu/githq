@@ -18,8 +18,8 @@ Build on it; don't redraw it as variants.
 - **No bottom tab bar.** A command line floats over the bottom of every screen. On a list it is one wide button with ⌘
   and a chip naming the part you are in (My work's group, a repository's section, a project's view) with its count. On
   an item it is the comment box and ⌘, side by side.
-- **The command menu rises from below**, input at the bottom, the first results nearest the thumb, no keyboard until
-  the input is tapped. On an item it starts from that item and its actions.
+- **The command menu rises from below** with the keyboard up, input at the bottom on the keyboard, the results read
+  from the top. On an item it starts from that item and its actions.
 - **The ⌘ button leaves inside a task** — writing a reply, picking a value, creating an issue — and comes back when the
   screen is at rest; a draft stays in the comment box.
 - **Top-left:** on a list it opens the places as a panel from the left; on an item it is back, with the name of the

@@ -1,4 +1,4 @@
-<!-- The rows under a place tapped open in the phone's places panel (`Sidebar`, mobile D53): a repository's sections or a project's saved views, each a link a finger's height with its icon, dimmer than a place's, and its tab's count, indented as "my work"'s groups with a thin line running down from the place's icon; the one shown filled and `aria-current`. A saved view GitHub answers has a cloud before its name (K6), one changed on this device a dot after it (D13); one leaving for github.com (`external`, mobile D21) is marked ↗ instead of a count. -->
+<!-- The rows under a place tapped open in the phone's places panel (`Sidebar`, mobile D53): a repository's sections or a project's saved views, each a link a finger's height with its icon, dimmer than a place's, and its tab's count, indented as "my work"'s groups; the one shown filled and `aria-current`. A saved view GitHub answers has a cloud before its name (K6), one changed on this device a dot after it (D13); one leaving for github.com (`external`, mobile D21) is marked ↗ instead of a count. -->
 <script lang="ts" setup>
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
 import { ArrowUpRight, Cloud } from 'lucide-vue-next';
@@ -73,27 +73,13 @@ const t = useTranslate();
 </template>
 
 <style lang="scss" module="css">
-// The line runs down from the centre of the place's 18px icon, over the rows' fill.
 .subRows {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: $spacing-2;
   padding: $spacing-2 0 0;
   margin: 0;
   list-style: none;
-
-  &::before {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 17px;
-    z-index: 1;
-    width: 1px;
-    pointer-events: none;
-    content: '';
-    background: $color-border;
-  }
 }
 
 // A finger's height, the text a phone's, indented as "my work"'s groups (mobile MB26).

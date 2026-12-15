@@ -1,4 +1,4 @@
-<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and → enters what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), to it as it was left — the text, the row, the scroll; at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. ⌘K closes it at the top and starts it over from a level or a tab. Where the screen offers pickers as tabs (`tabs`: a review's Files ⌘P and Stack ⌘J), a row of tabs sits under the field — "All" (the menu's top, ⌘K), then each, with its icon and key — at the top and on a tab, not inside a level: Tab and ⇧Tab cycle them keeping the text typed (Tab does nothing else, in a level or with no tabs; a form keeps its own Tab), a tab's key switches to it — from inside a level too — and closes the menu when it is the tab shown, picking a tab's line at the top switches to it with the field empty (← comes back to the top as it was), ← or ⌫ in an empty field on a tab goes to "All", and Esc on a tab closes the menu; a tab is its action's picker, its crumb not drawn, and the top does not look through its options. A picker may start on one of its options (`highlighted`, the place shown) when entered with nothing typed. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, or closes it when it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D16) it rises from below as a sheet, its field at the bottom — ⌘, the chip (opened from the command line on a list, that line's own: the part shown, `PhonePartChip`), "Do or find…", × — with no keyboard until the field is tapped (the list holds the focus; a hardware keyboard's keys still type into the field): the groups stack upwards, the first nearest the field, each read downwards, and once something is typed the whole list runs upwards, the best match nearest the field; ↑/↓ follow the screen, and the row nearest the field is highlighted. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows, the tabs (a finger's height, right over the field) or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
+<!-- The command menu (⌘K, E1–E4): one list mixing the actions of what is opened or selected — named by the chip at the left of the field, taken out with ⌫ — the screen's, its repository's and the app's, and places to go and items from the local copy (instant, nothing asked of GitHub). With nothing typed at the top it lists what is in context, "Recent" — up to five projects, repositories and items opened lately, newest first, not the screen shown or the item opened (`navigation.recent`) — and "Go to", which ends with "Repositories" and "Projects", each with its count, whose levels list the tracked ones alphabetically; the tracked repositories, the projects and the app's actions — but what the app offers now (`proposed`, D36) — are otherwise found by typing. At most 600px tall on a desktop, its rows scrolling. Typing finds them, and what lies deeper directly, shown with its whole way there (E4: "in prog" → "Set Status → In progress"). ↑/↓ move, Enter runs — or opens a picker, or a level with nothing to run — and → enters what the line holds, a level of rows or a picker, the way there drawn as crumbs after the chip (hidden inside a place or a repository, which it is not about), a level the chip or a crumb already names not named again. ← or ⌫ in an empty field steps back one level (← only there), to it as it was left — the text, the row, the scroll; at the top ⌫ takes out the subject, then the repository (the screen's repository, whose actions sit under its name, shows as the chip when there is no subject) — kept by the caller (`CommandRegistry`), so the actions that start from them, "Run workflow" and New issue, then start from neither; Esc steps back one level, or closes. ⌘K closes it at the top and starts it over from a level or a tab. Where the screen offers pickers as tabs (`tabs`: a review's Files ⌘P and Stack ⌘J), a row of tabs sits under the field — "All" (the menu's top, ⌘K), then each, with its icon and key — at the top and on a tab, not inside a level: Tab and ⇧Tab cycle them keeping the text typed (Tab does nothing else, in a level or with no tabs; a form keeps its own Tab), a tab's key switches to it — from inside a level too — and closes the menu when it is the tab shown, picking a tab's line at the top switches to it with the field empty (← comes back to the top as it was), ← or ⌫ in an empty field on a tab goes to "All", and Esc on a tab closes the menu; a tab is its action's picker, its crumb not drawn, and the top does not look through its options. A picker may start on one of its options (`highlighted`, the place shown) when entered with nothing typed. A command's key that can't be typing runs while it is open (commands D15): one with a level of its own moves the menu to it, or closes it when it is the level shown, and any other closes the menu and runs. Opened from the phone's command line on a list (`parts`), the top lists the place's parts first under the place's name (mobile D17) — a repository's sections, a project's saved views, My work and its groups, the same rows the menu has elsewhere, then left out there — each with its count, a dot when changed on this device (D49), ↗ when it leaves for github.com (D21) and a check on the one shown; typing finds them where it always does. On a phone (`PhoneLayout.active`, mobile D54) it rises from below as a sheet over the on-screen keyboard, its field at the bottom, right on the keyboard — ⌘, the crumbs (none when opened from the command line on a list, whose own chip says which part is shown), "Do or find…", a round × — focused as it opens, so the keyboard comes up with it, and kept focused as rows are tapped; the list reads top-down as on the computer, the first row highlighted and in view. Inside a level (a picker, MB40) the field finds only what the level holds: a magnifier in it, and over the rows the way back, what the actions act on and the level's title. Its rows and field are at a phone's sizes. No keys are shown there, on the rows, the tabs (a finger's height, right over the field) or in a footer (D52); while it is open the command line steps aside (D18, the sheet's). -->
 <script lang="ts">
 /** The most options a submenu draws: one may offer every item of the local copy; typing finds the rest. */
 export const SUBMENU_LIMIT = 100;
@@ -50,7 +50,6 @@ import Kbd from '@/components/Kbd.vue';
 import MatchedText from '@/components/MatchedText.vue';
 import { APP_LANGUAGE } from '@/i18n/AppLanguageContext.js';
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
-import PhonePartChip from '@/shell/PhonePartChip.vue';
 import type { Item } from '@/store/ItemTypes.js';
 
 import { buildCommandMenu, resolveMenuPath } from './buildCommandMenu.js';
@@ -207,8 +206,11 @@ const chip = computed(() => {
 
   return repository.value ? { icon: BookMarked, label: repository.value } : null;
 });
-/** On a phone, opened from the command line on a list: that line's chip, the part shown, at the top level. */
-const partChip = computed(() => (phoneLayout.active && props.request?.parts && !step.value ? phoneLayout.part : null));
+/**
+ * On a phone, opened from the command line on a list, nothing names what the top level acts on: the line itself says
+ * which part is shown (mobile D54), and the screen's repository would only repeat the top bar.
+ */
+const crumbsShown = computed(() => !(phoneLayout.active && props.request?.parts && !step.value));
 /** The action whose picker is shown; a level of rows has none. */
 const submenu = computed(() => {
   const command = step.value?.command;
@@ -280,19 +282,6 @@ const groups = computed((): FilterListGroup<Row>[] => {
       ? groupLevel(group.entries)
       : [{ key: group.key, heading: getHeading(group.key), rows: group.entries.map(toRow) }],
   );
-});
-/**
- * The groups as drawn. On a phone, from below (mobile D16): the first group nearest the field and the rest above it,
- * each read downwards as on the computer; once something is typed, the whole list upwards, the best match nearest the
- * field. The rows' order in the page is the screen's, so ↑ goes up it.
- */
-const shownGroups = computed((): FilterListGroup<Row>[] => {
-  if (!phoneLayout.active) {
-    return groups.value;
-  }
-
-  const upwards = groups.value.toReversed();
-  return query.value === '' ? upwards : upwards.map(group => ({ ...group, rows: group.rows.toReversed() }));
 });
 const rows = computed(() => groups.value.flatMap(group => group.rows));
 const highlightedRow = computed(() => rows.value.find(row => row.value === highlighted.value) ?? null);
@@ -693,15 +682,10 @@ function switchTab(id: string | null) {
   pendingView.value = query.value === '' ? readStartView() : null;
 }
 
-/**
- * A tab's line picked at the top: the tab with the field empty, the top left for it as a level is. The field keeps the
- * keys after a click too, but on a phone, where it would bring up the keyboard.
- */
+/** A tab's line picked at the top: the tab with the field empty, the top left for it as a level is. The field keeps the keys after a click too. */
 function chooseTab(id: string) {
   enterLevel([id]);
-  if (!phoneLayout.active) {
-    filterList.value?.focusFilter();
-  }
+  filterList.value?.focusFilter();
 }
 
 /** Tab and ⇧Tab: the next tab or the one before, round from the last to "All". */
@@ -713,8 +697,7 @@ function cycleTab(by: 1 | -1) {
 
 /** The option a picker just entered starts on (`CommandOptions.highlighted`, the place shown), read once it is entered. */
 function readStartView(): FilterListView | null {
-  // On a phone the sheet keeps its own rule, the row nearest the field: a start in the middle would be off its thumb.
-  const value = phoneLayout.active ? undefined : submenuOptions.value?.highlighted;
+  const value = submenuOptions.value?.highlighted;
   return value === undefined ? null : { highlighted: `option:${value}`, scrollTop: null };
 }
 
@@ -791,10 +774,14 @@ function onFilterKeydown(event: KeyboardEvent) {
   }
 }
 
-/** On a phone the field is not focused as the menu opens, which would bring up the keyboard (mobile D16): the list takes the focus. */
+/**
+ * On a phone the field takes the focus as the menu opens (mobile D54) — from the keyboard holder a tap focused
+ * (`PhoneLayout.holdKeyboard`), so the on-screen keyboard is up — not the first button before it (a level's back).
+ */
 function onOpenAutoFocus(event: Event) {
   if (phoneLayout.active && !form.value) {
     event.preventDefault();
+    filterList.value?.focusFilter();
   }
 }
 
@@ -840,7 +827,7 @@ function onEscape(event: KeyboardEvent) {
       v-model:pending-view="pendingView"
       :model-value="null"
       :label="step ? step.title : t(l.title)"
-      :groups="shownGroups"
+      :groups="groups"
       :placeholder="placeholder"
       :message="message"
       :message-heading="submenuOptions?.heading"
@@ -881,12 +868,8 @@ function onEscape(event: KeyboardEvent) {
             :class="css.commandMenu_key"
             aria-hidden="true"
           />
-          <PhonePartChip
-            v-if="partChip"
-            :part="partChip"
-          />
           <CommandCrumbs
-            v-else
+            v-if="crumbsShown"
             :crumbs="crumbs"
           />
         </template>
@@ -900,6 +883,7 @@ function onEscape(event: KeyboardEvent) {
         #afterFilter
       >
         <IconButton
+          :class="css.commandMenu_close"
           :icon="X"
           :label="t(l.close)"
           @click="open = false"
@@ -1051,6 +1035,30 @@ function onEscape(event: KeyboardEvent) {
   width: 20px;
   height: 20px;
   color: $color-accent;
+}
+
+// × at the end of a phone's field: a filled circle, plainly a button, in a finger's target.
+.commandMenu_close {
+  --icon-button-width: #{$touch-target-size};
+  --icon-button-height: #{$touch-target-size};
+  --icon-button-glyph-size: 18px;
+  --icon-button-color: #{$color-fg};
+  --icon-button-hover-color: #{$color-fg};
+  --icon-button-background: none;
+  --icon-button-hover-background: none;
+
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    position: absolute;
+    inset: 6px;
+    z-index: -1;
+    content: '';
+    background: $color-bg-3;
+    border: 1px solid $color-border-2;
+    border-radius: 50%;
+  }
 }
 
 // A level's field on a phone finds only what the level holds (MB40).

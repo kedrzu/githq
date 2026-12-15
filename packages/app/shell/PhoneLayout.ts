@@ -4,6 +4,8 @@ import { shallowRef } from 'vue';
 
 import type { CommandParts } from '@/commands/CommandTypes.js';
 
+import { createKeyboardHolder } from './createKeyboardHolder.js';
+
 /**
  * The window width below which the app takes its phone layout (mobile D5). The desktop's sidebar, list and item panel
  * stop fitting below about 650 px; phones in portrait are 375–430 px, tablets in portrait and phones in landscape from
@@ -28,7 +30,8 @@ export interface PhonePart {
  * (mobile D19), the part the list screen shows, for the command line's chip (mobile D17), whether a task is open
  * (mobile D18: the command menu, a sheet from below), while which the command line steps aside, and whether the list
  * is selecting several items, with how many are selected (mobile D28: its rows checkboxes, the top bar and the command
- * line's chip counting them). Resizing only changes
+ * line's chip counting them), and the field holding the on-screen keyboard between a tap and the command menu's field
+ * (mobile D54). Resizing only changes
  * `active`; whether an address is handed off to github.com is decided by the route guard when it is navigated to. The
  * desktop app never takes the phone layout (mobile D6; its window is wider anyway).
  */
@@ -43,6 +46,7 @@ export const PhoneLayout = defineService({
         const tasksRef = shallowRef(0);
         const selectingRef = shallowRef(false);
         const selectedCountRef = shallowRef(0);
+        const keyboard = createKeyboardHolder(() => activeRef.value);
 
         query?.addEventListener('change', event => {
             activeRef.value = event.matches;
@@ -82,6 +86,8 @@ export const PhoneLayout = defineService({
             openTask,
             setSelecting,
             setSelectedCount,
+            setKeyboardHolder: keyboard.setKeyboardHolder,
+            holdKeyboard: keyboard.holdKeyboard,
         };
 
         function setPlacesOpen(open: boolean) {

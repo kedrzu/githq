@@ -333,16 +333,23 @@ $phone-swipe-tile-width: 76px;
 // keeps its content below it.
 $phone-status-bar-room: env(safe-area-inset-top, 0px);
 // What the home indicator takes at a phone screen's bottom, where the browser gives its inset: a sheet rising from below
-// keeps its content above it.
-$phone-home-indicator-room: env(safe-area-inset-bottom, 0px);
-// The command line floating over a phone screen's bottom (mobile D17), its gap to the screen's edges, and the room it
-// takes there — what the screens' scroll leaves at its end and the toasts sit above. The home indicator's inset where
-// the browser gives one.
+// keeps its content above it. A test simulates a phone's inset through `--phone-safe-area-bottom` on the root.
+$phone-home-indicator-room: var(--phone-safe-area-bottom, env(safe-area-inset-bottom, 0px));
+// The command line floating over a phone screen's bottom (mobile D17, D54), its gap to what scrolls above it, and the
+// room it takes there — what the screens' scroll leaves at its end and the toasts sit above. On a phone with a home
+// indicator it sits lower and narrower, its rounded ends following the screen's corners: its bottom 14 px into the
+// indicator's inset (20 px on a 34 px one) and its sides up to 12 px further in (24 px). Both numbers were tuned on an
+// iPhone; without an inset it keeps the gap all round.
 $phone-command-line-height: 48px;
 $phone-command-line-gap: $phone-edge-inset;
+$phone-command-line-bottom: max(#{$phone-command-line-gap}, #{$phone-home-indicator-room} - 14px);
+$phone-command-line-side: calc(#{$phone-command-line-gap} + min(#{$phone-home-indicator-room}, 12px));
 $phone-command-line-room: calc(
-    #{$phone-command-line-height + $phone-command-line-gap * 2} + #{$phone-home-indicator-room}
+    #{$phone-command-line-height} + #{$phone-command-line-bottom} + #{$phone-command-line-gap}
 );
+// The command menu's field line on a phone (mobile D54), at the sheet's bottom on the keyboard: taller than a finger's
+// target, so the field reads as the menu's own.
+$phone-command-field-height: 56px;
 // The command line's shadow, lifting it off the list scrolling under it.
 $shadow-phone-command-line: 0 8px 24px rgb(0 0 0 / 50%);
 

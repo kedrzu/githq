@@ -660,27 +660,27 @@ export const PartsOfProject: Story = { args: { subject: 'none', parts: 'project'
 export const PartsOfMyWork: Story = { args: { subject: 'none', parts: 'myWork' } };
 
 /**
- * Mobile D16, MB223: on a phone the menu rises from below over a project's view — its saved views right above the
- * field, "This view" above them, the places above that; the field at the bottom with ⌘, the command line's chip (the view, dotted as changed here), "Do or find…" and ×, not focused,
- * so no keyboard comes; no keys on the rows nor a footer of them.
+ * Mobile D54, MB223: on a phone the menu rises from below over a project's view — its saved views at the top, read
+ * down as on the computer; the field at the bottom with ⌘, "Do or find…" and a round ×, focused, so the keyboard comes
+ * up with it; no chip (the command line names the view); no keys on the rows nor a footer of them.
  */
 export const PhonePartsOfProject: Story = {
     args: { subject: 'none', parts: 'project' },
     decorators: [withPhoneLayout(true)],
 };
 
-/** Mobile D17, MB39: on a phone over a repository's Issues — its sections nearest the thumb, the Issues chip in the field. */
+/** Mobile D17, D54, MB39: on a phone over a repository's Issues — its sections at the top, nothing before the field but ⌘. */
 export const PhonePartsOfRepository: Story = {
     args: { ...PartsOfRepository.args },
     decorators: [withPhoneLayout(true)],
 };
 
-/** Mobile MB38: on a phone over an open item — its actions nearest the thumb, the item's chip in the field. */
+/** Mobile MB38: on a phone over an open item — its actions at the top, the item's chip in the field. */
 export const PhoneOnOpenItem: Story = { decorators: [withPhoneLayout(true)] };
 
 /**
- * Mobile MB40: a picker from below — over it the way back, the item and "Set status"; the statuses read downwards above
- * a field that finds only them, a magnifier in it.
+ * Mobile MB40: a picker from below — over it the way back, the item and "Set status"; the statuses read downwards from
+ * the first project's above a field that finds only them, a magnifier in it.
  */
 export const PhoneStatusInTwoProjects: Story = {
     args: { startCommandId: 'item.status' },
@@ -688,8 +688,8 @@ export const PhoneStatusInTwoProjects: Story = {
 };
 
 /**
- * Mobile MB41: typed on a phone (a hardware keyboard here; the on-screen one is not drawn) — the whole list upwards, the
- * best match nearest the field and highlighted.
+ * Mobile MB41: typed on a phone (a hardware keyboard here; the on-screen one is not drawn) — the best match at the top
+ * and highlighted, as on the computer.
  */
 export const PhoneTyping: Story = {
     args: { subject: 'none' },

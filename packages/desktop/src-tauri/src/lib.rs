@@ -60,6 +60,9 @@ pub fn run() {
     // The sign-in sheet's one command is answered by the plugin's Swift side (`plugin:auth-session|start`).
     #[cfg(target_os = "ios")]
     let builder = builder.plugin(tauri_plugin_auth_session::init());
+    // The web view without the bar over the keyboard and without scrolling the page as a whole (mobile D54).
+    #[cfg(target_os = "ios")]
+    let builder = builder.plugin(tauri_plugin_web_view_keyboard::init());
 
     builder
         // Each one is also listed in `build.rs` and allowed for the window in `capabilities/desktop.json`, and those

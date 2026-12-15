@@ -59,11 +59,13 @@ function readParam(value: LocationQueryValue | LocationQueryValue[] | undefined)
 </template>
 
 <style lang="scss" module="css">
+// The window's height, scrolling within itself: the iOS app's web view doesn't scroll the page (mobile D54).
 .authCallbackPage {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100%;
+  height: 100%;
+  overflow-y: auto;
   font-size: $font-size-md;
   color: $color-fg-dim;
 }
