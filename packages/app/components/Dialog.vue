@@ -16,7 +16,7 @@ import {
 import { computed, onScopeDispose, ref, watch } from 'vue';
 
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
-import { useVisualViewport } from '@/shell/useVisualViewport.js';
+import { usePhoneSheetOnKeyboard } from '@/shell/usePhoneSheetOnKeyboard.js';
 
 import * as l from './Dialog.loc.js';
 import IconButton from './IconButton.vue';
@@ -74,23 +74,17 @@ const open = defineModel<boolean>('open', { default: false });
 const width = defineModel<number>('width', { default: 560 });
 const t = useTranslate();
 const phoneLayout = useService(PhoneLayout);
-const viewport = useVisualViewport();
+const onKeyboard = usePhoneSheetOnKeyboard({ active: () => props.edge === 'bottom' });
 let closeTask: (() => void) | null = null;
 // Whether the portal is in the page. It comes as the dialog opens and leaves as it closes — a phone's sheet only once its
 // content has: reka's `Presence` keeps it until it has slid out, and the title unmounting with it says it is gone.
 const inPage = ref(open.value);
 const sheet = computed(() => props.edge === 'left' || props.edge === 'bottom');
-/** A sheet from below while the on-screen keyboard is up: it sits on the keyboard. */
-const overKeyboard = computed(() => props.edge === 'bottom' && viewport.bottomInset > 0);
 const contentStyle = computed(() => ({
   width: props.edge === 'bottom' || props.edge === 'full' ? undefined : `${width.value}px`,
   '--dialog-max-height': props.maxHeight != null ? `${props.maxHeight}px` : undefined,
-  // A sheet from below follows what the keyboard leaves of the window (`useVisualViewport`): its bottom on the
-  // keyboard's top, no taller than the room under the top bar. The window's layout viewport, which `position: fixed`
-  // follows, stays the window's while the keyboard is up.
-  ...(props.edge === 'bottom'
-    ? { bottom: `${viewport.bottomInset}px`, '--dialog-sheet-room': `${viewport.height}px` }
-    : undefined),
+  // A sheet from below sits on the on-screen keyboard while it is up.
+  ...onKeyboard.style,
 }));
 
 // A sheet from below or a screen of its own is a task: the phone's command line leaves while it is open (mobile D18).
@@ -152,7 +146,7 @@ function leavePage() {
           bare && (fitContent ? css.dialog_fit : css.dialog_bare),
           centered && css.dialog_centered,
           edge && css[`dialog_${edge}`],
-          overKeyboard && css.dialog_bottom_keyboard,
+          onKeyboard.keyboard && css.dialog_bottom_keyboard,
         ]"
         :style="contentStyle"
         v-bind="description ? {} : NO_DESCRIPTION"
@@ -312,8 +306,7 @@ function leavePage() {
   bottom: 0;
   left: 0;
   max-width: none;
-  max-height: calc(var(--dialog-sheet-room, 100dvh) - #{$phone-top-bar-height} - #{$phone-status-bar-room});
-  padding-bottom: $phone-home-indicator-room;
+  @include phone-sheet-on-keyboard;
   border-width: 1px 0 0;
   border-radius: $radius-xl $radius-xl 0 0;
   transform: none;
