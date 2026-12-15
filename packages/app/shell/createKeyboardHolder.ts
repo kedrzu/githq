@@ -14,6 +14,8 @@ export interface KeyboardHolder {
  * The phone's keyboard holder, for `PhoneLayout` (and its fixed stand-in in stories). It takes the focus only from
  * `holdKeyboard`: a dialog it opened gives the focus back to it as it closes (reka's return to the trigger), which would
  * keep the keyboard up with nothing to type into, so it lets go of any other focus at once.
+ *
+ * @__NO_SIDE_EFFECTS__
  */
 export function createKeyboardHolder(isActive: () => boolean): KeyboardHolder {
     let holder: HTMLElement | null = null;
