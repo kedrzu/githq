@@ -70,10 +70,12 @@ const tokenLink = computed(() => ({ path: TOKEN_SIGN_IN_PATH, query: props.retur
 </template>
 
 <style lang="scss" module="css">
+// The window's height, scrolling within itself: the iOS app's web view doesn't scroll the page (mobile D54).
 .mobileSignIn {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
+  overflow-y: auto;
   padding-top: $phone-status-bar-room;
   background: $color-bg;
 }

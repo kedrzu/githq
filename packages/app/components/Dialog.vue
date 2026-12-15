@@ -1,4 +1,4 @@
-<!-- A modal window over a dimmed app (reka-ui's `Dialog`): focus moves in and stays there, Escape or the close button closes it and focus goes back where it was. Hanging from near the window's top, centred, or a sheet along its left edge (the phone's places panel) or rising from its bottom (a phone's list options, its command menu), or the whole screen (a phone's new issue form, mobile D42) — a phone's task, while which the command line steps aside (mobile D18, `PhoneLayout.openTask`). Titled for screen readers always; the title can be visually hidden where the content speaks for itself (quick capture). Its height can be capped below the window's (the command menu, `maxHeight`). A phone's sheet (`left`, `bottom`) slides in from its edge and back out, 200 ms, with animations on; a tap on it while it slides out does nothing. It is put in the page as it opens, so the one opened last is on top, and leaves it once closed (a sheet once it has slid out). -->
+<!-- A modal window over a dimmed app (reka-ui's `Dialog`): focus moves in and stays there, Escape or the close button closes it and focus goes back where it was. Hanging from near the window's top, centred, or a sheet along its left edge (the phone's places panel) or rising from its bottom (a phone's list options, its command menu) — sitting on the on-screen keyboard while it is up, no taller than what the keyboard leaves under the top bar —, or the whole screen (a phone's new issue form, mobile D42) — a phone's task, while which the command line steps aside (mobile D18, `PhoneLayout.openTask`). Titled for screen readers always; the title can be visually hidden where the content speaks for itself (quick capture). Its height can be capped below the window's (the command menu, `maxHeight`). A phone's sheet (`left`, `bottom`) slides in from its edge and back out, 200 ms, with animations on; a tap on it while it slides out does nothing. It is put in the page as it opens, so the one opened last is on top, and leaves it once closed (a sheet once it has slid out). -->
 <script lang="ts" setup>
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -16,6 +16,7 @@ import {
 import { computed, onScopeDispose, ref, watch } from 'vue';
 
 import { PhoneLayout } from '@/shell/PhoneLayout.js';
+import { usePhoneSheetOnKeyboard } from '@/shell/usePhoneSheetOnKeyboard.js';
 
 import * as l from './Dialog.loc.js';
 import IconButton from './IconButton.vue';
@@ -73,6 +74,7 @@ const open = defineModel<boolean>('open', { default: false });
 const width = defineModel<number>('width', { default: 560 });
 const t = useTranslate();
 const phoneLayout = useService(PhoneLayout);
+const onKeyboard = usePhoneSheetOnKeyboard({ active: () => props.edge === 'bottom' });
 let closeTask: (() => void) | null = null;
 // Whether the portal is in the page. It comes as the dialog opens and leaves as it closes — a phone's sheet only once its
 // content has: reka's `Presence` keeps it until it has slid out, and the title unmounting with it says it is gone.
@@ -81,6 +83,8 @@ const sheet = computed(() => props.edge === 'left' || props.edge === 'bottom');
 const contentStyle = computed(() => ({
   width: props.edge === 'bottom' || props.edge === 'full' ? undefined : `${width.value}px`,
   '--dialog-max-height': props.maxHeight != null ? `${props.maxHeight}px` : undefined,
+  // A sheet from below sits on the on-screen keyboard while it is up.
+  ...onKeyboard.style,
 }));
 
 // A sheet from below or a screen of its own is a task: the phone's command line leaves while it is open (mobile D18).
@@ -142,6 +146,7 @@ function leavePage() {
           bare && (fitContent ? css.dialog_fit : css.dialog_bare),
           centered && css.dialog_centered,
           edge && css[`dialog_${edge}`],
+          onKeyboard.keyboard && css.dialog_bottom_keyboard,
         ]"
         :style="contentStyle"
         v-bind="description ? {} : NO_DESCRIPTION"
@@ -287,6 +292,8 @@ function leavePage() {
   max-width: calc(100vw - #{$phone-places-room});
   max-height: none;
   padding-top: $phone-status-bar-room;
+  // Its foot (the places panel's account) clear of the home indicator and the screen's rounded corners.
+  padding-bottom: $phone-home-indicator-room;
   border-width: 0 1px 0 0;
   border-radius: 0;
   transform: none;
@@ -299,12 +306,16 @@ function leavePage() {
   bottom: 0;
   left: 0;
   max-width: none;
-  max-height: calc(100vh - #{$phone-top-bar-height} - #{$phone-status-bar-room});
-  padding-bottom: $phone-home-indicator-room;
+  @include phone-sheet-on-keyboard;
   border-width: 1px 0 0;
   border-radius: $radius-xl $radius-xl 0 0;
   transform: none;
   --motion-sheet-from: 0 100%;
+}
+
+// On the keyboard, which covers the home indicator: what it pins to its bottom sits right on the keyboard.
+.dialog_bottom_keyboard {
+  padding-bottom: 0;
 }
 
 // A phone's sheet slides from fully off its edge and back out (`docs/decisions/motion-as-opt-in-css.md`).

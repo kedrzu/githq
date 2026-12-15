@@ -55,3 +55,28 @@ test('a screen drawing its own top bar gets none from the shell', async () => {
     await expect.element(page.getByRole('button', { name: 'Open places' })).not.toBeInTheDocument();
     await expect.element(page.getByRole('button', { name: 'Leave a comment…' })).toBeVisible();
 });
+
+test.each([
+    { inset: '0px', bottom: 12, side: 12 },
+    { inset: '34px', bottom: 20, side: 24 },
+])(
+    'mobile D54: with a home indicator of $inset the command line sits $bottom px from the bottom, $side px from the sides',
+    async ({ inset, bottom, side }) => {
+        const root = document.documentElement.style;
+        root.setProperty('--phone-safe-area-bottom', inset);
+        try {
+            await Phone.run();
+
+            const line = page
+                .getByRole('button', { name: /Do or find/u })
+                .element()
+                .getBoundingClientRect();
+            const shell = page.getByRole('main').element().parentElement?.getBoundingClientRect();
+            expect(shell && shell.bottom - line.bottom).toBe(bottom);
+            expect(shell && line.left - shell.left).toBe(side);
+            expect(shell && shell.right - line.right).toBe(side);
+        } finally {
+            root.removeProperty('--phone-safe-area-bottom');
+        }
+    },
+);

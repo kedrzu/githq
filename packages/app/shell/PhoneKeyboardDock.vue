@@ -5,6 +5,7 @@ import { onWindowEvent } from '@nzyme/vue-utils/onWindowEvent.js';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 
 import { PhoneLayout } from './PhoneLayout.js';
+import { usePhoneSheetOnKeyboard } from './usePhoneSheetOnKeyboard.js';
 import { useVisualViewport } from './useVisualViewport.js';
 
 const emit = defineEmits<{
@@ -22,6 +23,7 @@ const cover = defineModel<number>('cover', { default: 0 });
 
 const phoneLayout = useService(PhoneLayout);
 const viewport = useVisualViewport();
+const onKeyboard = usePhoneSheetOnKeyboard();
 const rootRef = useTemplateRef<HTMLElement>('root');
 const height = ref(0);
 const closeTask = phoneLayout.openTask();
@@ -73,8 +75,8 @@ onWindowEvent(
   <Teleport to="body">
     <div
       ref="root"
-      :class="[css.phoneKeyboardDock, viewport.bottomInset > 0 && css.phoneKeyboardDock_keyboard]"
-      :style="{ bottom: `${viewport.bottomInset}px`, '--phone-keyboard-dock-room': `${viewport.height}px` }"
+      :class="[css.phoneKeyboardDock, onKeyboard.keyboard && css.phoneKeyboardDock_keyboard]"
+      :style="onKeyboard.style"
     >
       <slot />
     </div>
@@ -90,9 +92,7 @@ onWindowEvent(
   z-index: 5;
   display: flex;
   flex-direction: column;
-  max-height: calc(var(--phone-keyboard-dock-room) - #{$phone-top-bar-height} - #{$phone-status-bar-room});
-  // With the keyboard down, clear of the home indicator.
-  padding-bottom: $phone-home-indicator-room;
+  @include phone-sheet-on-keyboard;
   background: $color-bg-2;
 }
 

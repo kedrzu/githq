@@ -61,3 +61,17 @@ test('the account at its foot opens the account menu', async () => {
     await expect.element(page.getByRole('menuitem', { name: /Settings/u })).toBeVisible();
     await expect.element(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
 });
+
+test('mobile D54: on a phone with a home indicator the account at its foot ends above it, clear of the corners', async () => {
+    const root = document.documentElement.style;
+    root.setProperty('--phone-safe-area-bottom', '34px');
+    try {
+        await InMyWork.run();
+
+        const account = panel().getByRole('button', { name: /^Account:/u });
+        await expect.element(account).toBeVisible();
+        expect(account.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight - 34);
+    } finally {
+        root.removeProperty('--phone-safe-area-bottom');
+    }
+});

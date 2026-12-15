@@ -530749,11 +530749,83 @@
                           ]
                         },
                         {
+                          "type": "frame",
+                          "id": "HGzpP",
+                          "name": "Row globe and dictation",
+                          "width": "fill_container",
+                          "height": 30,
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "DJkRs",
+                              "name": "Globe",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "globe",
+                              "library": "lucide",
+                              "fill": "$fg"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "nr7g4",
+                              "name": "Dictation",
+                              "width": 22,
+                              "height": 22,
+                              "icon": "mic",
+                              "library": "lucide",
+                              "fill": "$fg"
+                            }
+                          ]
+                        },
+                        {
                           "id": "fAy5a",
                           "type": "ref",
                           "ref": "n6xuXi",
                           "name": "Home indicator",
                           "width": "fill_container"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pJR4S",
+                      "name": "Phone / Close button · filled",
+                      "reusable": true,
+                      "width": 44,
+                      "height": 44,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JO9NA",
+                          "name": "Circle",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "$bg-3",
+                          "cornerRadius": 16,
+                          "stroke": "$border-2",
+                          "strokeWidth": 1,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "I0SCLt",
+                              "name": "Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "x",
+                              "library": "lucide",
+                              "fill": "$fg"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -533295,6 +533367,12 @@
                         "top": 1
                       },
                       "layout": "vertical",
+                      "padding": [
+                        0,
+                        0,
+                        34,
+                        0
+                      ],
                       "children": [
                         {
                           "type": "frame",
@@ -533399,7 +533477,10 @@
                           "type": "ref",
                           "ref": "n6xuXi",
                           "name": "Home indicator",
-                          "width": "fill_container"
+                          "width": 390,
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 82
                         }
                       ]
                     },
@@ -534072,15 +534153,10 @@
                           "height": 1
                         },
                         {
-                          "id": "APSUW",
+                          "id": "t3Adxy",
                           "type": "ref",
-                          "ref": "G5xXSH",
-                          "name": "Close",
-                          "descendants": {
-                            "LG7b7": {
-                              "icon": "x"
-                            }
-                          }
+                          "ref": "pJR4S",
+                          "name": "Close"
                         }
                       ]
                     },
@@ -534166,15 +534242,10 @@
                           "height": 1
                         },
                         {
-                          "id": "qdp7J",
+                          "id": "D0nWI",
                           "type": "ref",
-                          "ref": "G5xXSH",
-                          "name": "Close",
-                          "descendants": {
-                            "LG7b7": {
-                              "icon": "x"
-                            }
-                          }
+                          "ref": "pJR4S",
+                          "name": "Close"
                         }
                       ]
                     },
@@ -534186,7 +534257,7 @@
                       "name": "Phone / Place row · sub-row",
                       "descendants": {
                         "qAyJ9": {
-                          "enabled": true
+                          "enabled": false
                         }
                       }
                     },
@@ -534714,6 +534785,14 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "id": "FsntW",
+                      "type": "ref",
+                      "reusable": true,
+                      "ref": "i6jhQ",
+                      "name": "Phone / Command result · highlighted",
+                      "fill": "$sel"
                     }
                   ]
                 },
@@ -535124,235 +535203,12 @@
                           "height": "fill_container",
                           "layout": "vertical",
                           "padding": [
-                            0,
-                            0,
                             4,
+                            0,
+                            0,
                             0
                           ],
-                          "justifyContent": "end",
                           "children": [
-                            {
-                              "id": "GcEeK",
-                              "type": "ref",
-                              "ref": "ikYkr",
-                              "name": "Section Go to",
-                              "width": "fill_container",
-                              "descendants": {
-                                "CYCl2": {
-                                  "content": "Go to"
-                                }
-                              }
-                            },
-                            {
-                              "id": "yWDGO",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "mlaine/tasklet",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "book-marked"
-                                },
-                                "bZUUX": {
-                                  "content": "mlaine/tasklet"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "content": "18"
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "pgWPi",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Platform Q4",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "square-kanban"
-                                },
-                                "bZUUX": {
-                                  "content": "Platform Q4"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "content": "128"
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "i4J21V",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "My work",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "inbox"
-                                },
-                                "bZUUX": {
-                                  "content": "My work"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "content": "13"
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "kTzzd",
-                              "type": "ref",
-                              "ref": "ikYkr",
-                              "name": "Section fitloop/webapp",
-                              "width": "fill_container",
-                              "descendants": {
-                                "CYCl2": {
-                                  "content": "fitloop/webapp"
-                                }
-                              }
-                            },
-                            {
-                              "id": "IEA9m",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Actions",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "workflow"
-                                },
-                                "bZUUX": {
-                                  "content": "Actions"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "enabled": false
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                },
-                                "o4aWX": {
-                                  "enabled": true
-                                }
-                              }
-                            },
-                            {
-                              "id": "BQVmJ",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Commits",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "git-commit-horizontal"
-                                },
-                                "bZUUX": {
-                                  "content": "Commits"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "enabled": false
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                },
-                                "o4aWX": {
-                                  "enabled": true
-                                }
-                              }
-                            },
-                            {
-                              "id": "e74Q99",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Pull requests",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "git-pull-request"
-                                },
-                                "bZUUX": {
-                                  "content": "Pull requests"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "content": "18"
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "Z6XVm",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Issues",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "circle-dot"
-                                },
-                                "bZUUX": {
-                                  "content": "Issues"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "content": "142"
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "DoZPP",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "New issue",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "plus"
-                                },
-                                "bZUUX": {
-                                  "content": "New issue"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "enabled": false
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
                             {
                               "id": "Y9hYdq",
                               "type": "ref",
@@ -535366,17 +535222,101 @@
                               }
                             },
                             {
-                              "id": "A1O6Mo",
+                              "id": "lYkTj",
                               "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Close issue",
+                              "ref": "FsntW",
+                              "name": "Status",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
-                                  "icon": "circle-check"
+                                  "icon": "circle-dot"
                                 },
                                 "bZUUX": {
-                                  "content": "Close issue"
+                                  "content": "Status"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "In progress"
+                                }
+                              }
+                            },
+                            {
+                              "id": "TsqLb",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Assignees",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "user"
+                                },
+                                "bZUUX": {
+                                  "content": "Assignees"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "mlaine"
+                                }
+                              }
+                            },
+                            {
+                              "id": "LVERx",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Labels",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "tag"
+                                },
+                                "bZUUX": {
+                                  "content": "Labels"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "bug, calendar"
+                                }
+                              }
+                            },
+                            {
+                              "id": "dkJ9G",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Milestone",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "milestone"
+                                },
+                                "bZUUX": {
+                                  "content": "Milestone"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "v4.2"
+                                }
+                              }
+                            },
+                            {
+                              "id": "ZfPVU",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Copy link",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "link"
+                                },
+                                "bZUUX": {
+                                  "content": "Copy link"
                                 },
                                 "tPamw": {
                                   "enabled": false
@@ -535417,17 +535357,17 @@
                               }
                             },
                             {
-                              "id": "ZfPVU",
+                              "id": "A1O6Mo",
                               "type": "ref",
                               "ref": "i6jhQ",
-                              "name": "Copy link",
+                              "name": "Close issue",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
-                                  "icon": "link"
+                                  "icon": "circle-check"
                                 },
                                 "bZUUX": {
-                                  "content": "Copy link"
+                                  "content": "Close issue"
                                 },
                                 "tPamw": {
                                   "enabled": false
@@ -535441,86 +535381,224 @@
                               }
                             },
                             {
-                              "id": "dkJ9G",
+                              "id": "kTzzd",
+                              "type": "ref",
+                              "ref": "ikYkr",
+                              "name": "Section fitloop/webapp",
+                              "width": "fill_container",
+                              "descendants": {
+                                "CYCl2": {
+                                  "content": "fitloop/webapp"
+                                }
+                              }
+                            },
+                            {
+                              "id": "DoZPP",
                               "type": "ref",
                               "ref": "i6jhQ",
-                              "name": "Milestone",
+                              "name": "New issue",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
-                                  "icon": "milestone"
+                                  "icon": "plus"
                                 },
                                 "bZUUX": {
-                                  "content": "Milestone"
+                                  "content": "New issue"
                                 },
                                 "tPamw": {
                                   "enabled": false
                                 },
                                 "s255dF": {
-                                  "content": "v4.2"
-                                }
-                              }
-                            },
-                            {
-                              "id": "LVERx",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Labels",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "tag"
-                                },
-                                "bZUUX": {
-                                  "content": "Labels"
-                                },
-                                "tPamw": {
                                   "enabled": false
                                 },
-                                "s255dF": {
-                                  "content": "bug, calendar"
-                                }
-                              }
-                            },
-                            {
-                              "id": "TsqLb",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Assignees",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "user"
-                                },
-                                "bZUUX": {
-                                  "content": "Assignees"
-                                },
-                                "tPamw": {
+                                "wuwm0": {
                                   "enabled": false
-                                },
-                                "s255dF": {
-                                  "content": "mlaine"
                                 }
                               }
                             },
                             {
-                              "id": "IDOyF",
+                              "id": "Z6XVm",
                               "type": "ref",
                               "ref": "i6jhQ",
-                              "name": "Status",
+                              "name": "Issues",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
                                   "icon": "circle-dot"
                                 },
                                 "bZUUX": {
-                                  "content": "Status"
+                                  "content": "Issues"
                                 },
                                 "tPamw": {
                                   "enabled": false
                                 },
                                 "s255dF": {
-                                  "content": "In progress"
+                                  "content": "142"
+                                },
+                                "wuwm0": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "e74Q99",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Pull requests",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "git-pull-request"
+                                },
+                                "bZUUX": {
+                                  "content": "Pull requests"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "18"
+                                },
+                                "wuwm0": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "BQVmJ",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Commits",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "git-commit-horizontal"
+                                },
+                                "bZUUX": {
+                                  "content": "Commits"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "enabled": false
+                                },
+                                "wuwm0": {
+                                  "enabled": false
+                                },
+                                "o4aWX": {
+                                  "enabled": true
+                                }
+                              }
+                            },
+                            {
+                              "id": "IEA9m",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Actions",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "workflow"
+                                },
+                                "bZUUX": {
+                                  "content": "Actions"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "enabled": false
+                                },
+                                "wuwm0": {
+                                  "enabled": false
+                                },
+                                "o4aWX": {
+                                  "enabled": true
+                                }
+                              }
+                            },
+                            {
+                              "id": "GcEeK",
+                              "type": "ref",
+                              "ref": "ikYkr",
+                              "name": "Section Go to",
+                              "width": "fill_container",
+                              "descendants": {
+                                "CYCl2": {
+                                  "content": "Go to"
+                                }
+                              }
+                            },
+                            {
+                              "id": "i4J21V",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "My work",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "inbox"
+                                },
+                                "bZUUX": {
+                                  "content": "My work"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "13"
+                                },
+                                "wuwm0": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "pgWPi",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Platform Q4",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "square-kanban"
+                                },
+                                "bZUUX": {
+                                  "content": "Platform Q4"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "128"
+                                },
+                                "wuwm0": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "yWDGO",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "mlaine/tasklet",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "book-marked"
+                                },
+                                "bZUUX": {
+                                  "content": "mlaine/tasklet"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "18"
+                                },
+                                "wuwm0": {
+                                  "enabled": false
                                 }
                               }
                             }
@@ -535587,32 +535665,30 @@
                           "height": "fill_container",
                           "layout": "vertical",
                           "padding": [
-                            0,
-                            0,
                             4,
+                            0,
+                            0,
                             0
                           ],
-                          "justifyContent": "end",
                           "children": [
                             {
-                              "id": "MmFPD",
+                              "id": "WWJGD",
                               "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Fix Windows paths in the config loader",
+                              "ref": "FsntW",
+                              "name": "Pull requests in fitloop/webapp",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
                                   "icon": "git-pull-request"
                                 },
                                 "bZUUX": {
-                                  "content": "Fix Windows paths in the config loader"
+                                  "content": "Pull requests in fitloop/webapp"
                                 },
                                 "tPamw": {
-                                  "enabled": true,
-                                  "content": "#19021"
+                                  "enabled": false
                                 },
                                 "s255dF": {
-                                  "enabled": false
+                                  "content": "18"
                                 },
                                 "wuwm0": {
                                   "enabled": false
@@ -535644,23 +535720,24 @@
                               }
                             },
                             {
-                              "id": "z1b6Hb",
+                              "id": "MmFPD",
                               "type": "ref",
                               "ref": "i6jhQ",
-                              "name": "Pull requests in fitloop/webapp",
+                              "name": "Fix Windows paths in the config loader",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
                                   "icon": "git-pull-request"
                                 },
                                 "bZUUX": {
-                                  "content": "Pull requests in fitloop/webapp"
+                                  "content": "Fix Windows paths in the config loader"
                                 },
                                 "tPamw": {
-                                  "enabled": false
+                                  "enabled": true,
+                                  "content": "#19021"
                                 },
                                 "s255dF": {
-                                  "content": "18"
+                                  "enabled": false
                                 },
                                 "wuwm0": {
                                   "enabled": false
@@ -536086,9 +536163,7 @@
                       "layout": "vertical",
                       "padding": [
                         20,
-                        12,
-                        0,
-                        12
+                        24
                       ],
                       "children": [
                         {
@@ -536103,7 +536178,10 @@
                           "type": "ref",
                           "ref": "n6xuXi",
                           "name": "Home indicator",
-                          "width": "fill_container"
+                          "width": 390,
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 64
                         }
                       ]
                     },
@@ -536135,9 +536213,7 @@
                       "layout": "vertical",
                       "padding": [
                         20,
-                        12,
-                        0,
-                        12
+                        24
                       ],
                       "children": [
                         {
@@ -536199,7 +536275,10 @@
                           "type": "ref",
                           "ref": "n6xuXi",
                           "name": "Home indicator",
-                          "width": "fill_container"
+                          "width": 390,
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 64
                         }
                       ]
                     },
@@ -536243,175 +536322,12 @@
                           "height": "fill_container",
                           "layout": "vertical",
                           "padding": [
-                            0,
-                            0,
                             4,
+                            0,
+                            0,
                             0
                           ],
-                          "justifyContent": "end",
                           "children": [
-                            {
-                              "id": "uxnG9",
-                              "type": "ref",
-                              "ref": "ikYkr",
-                              "name": "Section Go to",
-                              "width": "fill_container",
-                              "descendants": {
-                                "CYCl2": {
-                                  "content": "Go to"
-                                }
-                              }
-                            },
-                            {
-                              "id": "pddw3",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "My work",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "inbox"
-                                },
-                                "bZUUX": {
-                                  "content": "My work"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "content": "13"
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "KdLNy",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Platform Q4",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "square-kanban"
-                                },
-                                "bZUUX": {
-                                  "content": "Platform Q4"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "content": "128"
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "JgvuA",
-                              "type": "ref",
-                              "ref": "ikYkr",
-                              "name": "Section This list · Issues",
-                              "width": "fill_container",
-                              "descendants": {
-                                "CYCl2": {
-                                  "content": "This list · Issues"
-                                }
-                              }
-                            },
-                            {
-                              "id": "y5AfkM",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Filter…",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "list-filter"
-                                },
-                                "bZUUX": {
-                                  "content": "Filter"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "mZrl9",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Sort and group…",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "arrow-down-wide-narrow"
-                                },
-                                "bZUUX": {
-                                  "content": "Sort and group"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "A5SOK",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Copy link",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "link"
-                                },
-                                "bZUUX": {
-                                  "content": "Copy link"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "enabled": false
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
-                            {
-                              "id": "fnxpg",
-                              "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "New issue",
-                              "width": "fill_container",
-                              "descendants": {
-                                "JVDhZ": {
-                                  "icon": "plus"
-                                },
-                                "bZUUX": {
-                                  "content": "New issue"
-                                },
-                                "tPamw": {
-                                  "enabled": false
-                                },
-                                "s255dF": {
-                                  "enabled": false
-                                },
-                                "wuwm0": {
-                                  "enabled": false
-                                }
-                              }
-                            },
                             {
                               "id": "pMCKu",
                               "type": "ref",
@@ -536425,29 +536341,53 @@
                               }
                             },
                             {
-                              "id": "kiBCL",
+                              "id": "zjCBM",
                               "type": "ref",
-                              "ref": "i6jhQ",
-                              "name": "Actions",
+                              "ref": "FsntW",
+                              "name": "Issues",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
-                                  "icon": "workflow"
+                                  "icon": "circle-dot"
                                 },
                                 "bZUUX": {
-                                  "content": "Actions"
+                                  "content": "Issues"
                                 },
                                 "tPamw": {
                                   "enabled": false
                                 },
                                 "s255dF": {
-                                  "enabled": false
+                                  "content": "142"
                                 },
                                 "wuwm0": {
                                   "enabled": false
                                 },
-                                "o4aWX": {
+                                "W8GPO": {
                                   "enabled": true
+                                }
+                              }
+                            },
+                            {
+                              "id": "MiWsY",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Pull requests",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "git-pull-request"
+                                },
+                                "bZUUX": {
+                                  "content": "Pull requests"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "18"
+                                },
+                                "wuwm0": {
+                                  "enabled": false
                                 }
                               }
                             },
@@ -536479,23 +536419,62 @@
                               }
                             },
                             {
-                              "id": "MiWsY",
+                              "id": "kiBCL",
                               "type": "ref",
                               "ref": "i6jhQ",
-                              "name": "Pull requests",
+                              "name": "Actions",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
-                                  "icon": "git-pull-request"
+                                  "icon": "workflow"
                                 },
                                 "bZUUX": {
-                                  "content": "Pull requests"
+                                  "content": "Actions"
                                 },
                                 "tPamw": {
                                   "enabled": false
                                 },
                                 "s255dF": {
-                                  "content": "18"
+                                  "enabled": false
+                                },
+                                "wuwm0": {
+                                  "enabled": false
+                                },
+                                "o4aWX": {
+                                  "enabled": true
+                                }
+                              }
+                            },
+                            {
+                              "id": "JgvuA",
+                              "type": "ref",
+                              "ref": "ikYkr",
+                              "name": "Section This list · Issues",
+                              "width": "fill_container",
+                              "descendants": {
+                                "CYCl2": {
+                                  "content": "This list · Issues"
+                                }
+                              }
+                            },
+                            {
+                              "id": "fnxpg",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "New issue",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "plus"
+                                },
+                                "bZUUX": {
+                                  "content": "New issue"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "enabled": false
                                 },
                                 "wuwm0": {
                                   "enabled": false
@@ -536503,29 +536482,128 @@
                               }
                             },
                             {
-                              "id": "gFy1t",
+                              "id": "A5SOK",
                               "type": "ref",
                               "ref": "i6jhQ",
-                              "name": "Issues",
+                              "name": "Copy link",
                               "width": "fill_container",
                               "descendants": {
                                 "JVDhZ": {
-                                  "icon": "circle-dot"
+                                  "icon": "link"
                                 },
                                 "bZUUX": {
-                                  "content": "Issues"
+                                  "content": "Copy link"
                                 },
                                 "tPamw": {
                                   "enabled": false
                                 },
                                 "s255dF": {
-                                  "content": "142"
+                                  "enabled": false
                                 },
                                 "wuwm0": {
                                   "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "mZrl9",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Sort and group…",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "arrow-down-wide-narrow"
                                 },
-                                "W8GPO": {
-                                  "enabled": true
+                                "bZUUX": {
+                                  "content": "Sort and group"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "y5AfkM",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Filter…",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "list-filter"
+                                },
+                                "bZUUX": {
+                                  "content": "Filter"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "uxnG9",
+                              "type": "ref",
+                              "ref": "ikYkr",
+                              "name": "Section Go to",
+                              "width": "fill_container",
+                              "descendants": {
+                                "CYCl2": {
+                                  "content": "Go to"
+                                }
+                              }
+                            },
+                            {
+                              "id": "KdLNy",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "Platform Q4",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "square-kanban"
+                                },
+                                "bZUUX": {
+                                  "content": "Platform Q4"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "128"
+                                },
+                                "wuwm0": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "pddw3",
+                              "type": "ref",
+                              "ref": "i6jhQ",
+                              "name": "My work",
+                              "width": "fill_container",
+                              "descendants": {
+                                "JVDhZ": {
+                                  "icon": "inbox"
+                                },
+                                "bZUUX": {
+                                  "content": "My work"
+                                },
+                                "tPamw": {
+                                  "enabled": false
+                                },
+                                "s255dF": {
+                                  "content": "13"
+                                },
+                                "wuwm0": {
+                                  "enabled": false
                                 }
                               }
                             }
@@ -536538,6 +536616,9 @@
                           "name": "Input",
                           "width": "fill_container",
                           "descendants": {
+                            "l7jqhq": {
+                              "enabled": false
+                            },
                             "G1CkY": {
                               "content": "webapp"
                             }
@@ -536559,35 +536640,42 @@
                       "ref": "V06xmv",
                       "name": "Phone / Command sheet / Project · views nearest",
                       "descendants": {
-                        "KdLNy/JVDhZ": {
-                          "icon": "book-marked"
-                        },
-                        "KdLNy/bZUUX": {
-                          "content": "fitloop/webapp"
-                        },
-                        "KdLNy/s255dF": {
-                          "content": "142"
-                        },
-                        "JgvuA/CYCl2": {
-                          "content": "This view · Current sprint"
-                        },
                         "pMCKu/CYCl2": {
                           "content": "Platform Q4 · views"
                         },
-                        "kiBCL/JVDhZ": {
-                          "icon": "list"
+                        "zjCBM/JVDhZ": {
+                          "icon": "repeat"
                         },
-                        "kiBCL/bZUUX": {
-                          "content": "Backlog"
+                        "zjCBM/bZUUX": {
+                          "content": "Current sprint"
                         },
-                        "kiBCL/s255dF": {
+                        "zjCBM/bIuoM": {
+                          "enabled": true
+                        },
+                        "zjCBM/s255dF": {
                           "enabled": true,
-                          "content": "61"
+                          "content": "34"
                         },
-                        "kiBCL/o4aWX": {
+                        "zjCBM/o4aWX": {
                           "enabled": false
                         },
-                        "kiBCL/W8GPO": {
+                        "zjCBM/W8GPO": {
+                          "enabled": true
+                        },
+                        "MiWsY/JVDhZ": {
+                          "icon": "users"
+                        },
+                        "MiWsY/bZUUX": {
+                          "content": "By assignee"
+                        },
+                        "MiWsY/s255dF": {
+                          "enabled": true,
+                          "content": "128"
+                        },
+                        "MiWsY/o4aWX": {
+                          "enabled": false
+                        },
+                        "MiWsY/W8GPO": {
                           "enabled": false
                         },
                         "xoRLV/JVDhZ": {
@@ -536606,40 +536694,33 @@
                         "xoRLV/W8GPO": {
                           "enabled": false
                         },
-                        "MiWsY/JVDhZ": {
-                          "icon": "users"
+                        "kiBCL/JVDhZ": {
+                          "icon": "list"
                         },
-                        "MiWsY/bZUUX": {
-                          "content": "By assignee"
+                        "kiBCL/bZUUX": {
+                          "content": "Backlog"
                         },
-                        "MiWsY/s255dF": {
+                        "kiBCL/s255dF": {
                           "enabled": true,
-                          "content": "128"
+                          "content": "61"
                         },
-                        "MiWsY/o4aWX": {
+                        "kiBCL/o4aWX": {
                           "enabled": false
                         },
-                        "MiWsY/W8GPO": {
+                        "kiBCL/W8GPO": {
                           "enabled": false
                         },
-                        "gFy1t/JVDhZ": {
-                          "icon": "repeat"
+                        "JgvuA/CYCl2": {
+                          "content": "This view · Current sprint"
                         },
-                        "gFy1t/bZUUX": {
-                          "content": "Current sprint"
+                        "KdLNy/JVDhZ": {
+                          "icon": "book-marked"
                         },
-                        "gFy1t/bIuoM": {
-                          "enabled": true
+                        "KdLNy/bZUUX": {
+                          "content": "fitloop/webapp"
                         },
-                        "gFy1t/s255dF": {
-                          "enabled": true,
-                          "content": "34"
-                        },
-                        "gFy1t/o4aWX": {
-                          "enabled": false
-                        },
-                        "gFy1t/W8GPO": {
-                          "enabled": true
+                        "KdLNy/s255dF": {
+                          "content": "142"
                         },
                         "R9SxoV/G1CkY": {
                           "content": "Platform Q4"
@@ -537385,6 +537466,37 @@
                         },
                         "z2R1IA/iwsfr": {
                           "content": "Find in the stack…"
+                        }
+                      }
+                    },
+                    {
+                      "id": "qUSrw",
+                      "type": "ref",
+                      "reusable": true,
+                      "ref": "RGShR",
+                      "name": "Phone / Command line dock · in a browser",
+                      "padding": [
+                        20,
+                        12,
+                        0,
+                        12
+                      ],
+                      "descendants": {
+                        "J1tNF6": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "wCPnZ",
+                      "type": "ref",
+                      "reusable": true,
+                      "ref": "V06xmv",
+                      "name": "Phone / Command sheet / List · over the keyboard",
+                      "height": "fill_container",
+                      "descendants": {
+                        "K3yY3": {
+                          "enabled": false
                         }
                       }
                     }
@@ -553371,7 +553483,7 @@
                     {
                       "type": "frame",
                       "id": "OfTE8",
-                      "name": "Slot · MB38 · Rises from below, no keyboard · Over an item",
+                      "name": "Slot · MB38 · Rises from below · Over an item",
                       "layout": "vertical",
                       "gap": 14,
                       "children": [
@@ -553390,7 +553502,7 @@
                               "fill": "$fg",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "MB38 · Rises from below, no keyboard · Over an item",
+                              "content": "MB38 · Rises from below · Over an item",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "500"
@@ -553402,7 +553514,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "The item's actions first, which here means nearest the thumb, then the repository's and the app's further up. The input opens the keyboard only when tapped.",
+                              "content": "The item's actions first, at the top and highlighted, then the repository's and the app's below. The field sits at the bottom; the keyboard comes up with it (MB282).",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -553413,7 +553525,7 @@
                         {
                           "type": "frame",
                           "id": "sr7OE",
-                          "name": "MB38 · Rises from below, no keyboard · Over an item",
+                          "name": "MB38 · Rises from below · Over an item",
                           "clip": true,
                           "width": 390,
                           "height": 844,
@@ -553529,7 +553641,7 @@
                     {
                       "type": "frame",
                       "id": "XKlUc",
-                      "name": "Slot · MB39 · Rises from below, no keyboard · Over a list",
+                      "name": "Slot · MB39 · Rises from below · Over a list",
                       "layout": "vertical",
                       "gap": 14,
                       "children": [
@@ -553548,7 +553660,7 @@
                               "fill": "$fg",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "MB39 · Rises from below, no keyboard · Over a list",
+                              "content": "MB39 · Rises from below · Over a list",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "500"
@@ -553560,7 +553672,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "It opens in place, the input where the line was, with this place's parts nearest the thumb: Issues to Pull requests is two taps. Then the list's own actions and the app's further up.",
+                              "content": "It opens in place, the field where the line was, the list read from the top: this place's parts first, Issues highlighted, then the list's own actions and the app's. No chip at the top level. The keyboard comes up with it (MB282).",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -553571,7 +553683,7 @@
                         {
                           "type": "frame",
                           "id": "JzE3o",
-                          "name": "MB39 · Rises from below, no keyboard · Over a list",
+                          "name": "MB39 · Rises from below · Over a list",
                           "clip": true,
                           "width": 390,
                           "height": 844,
@@ -553674,6 +553786,175 @@
                                   "type": "ref",
                                   "ref": "V06xmv",
                                   "name": "Sheet",
+                                  "width": "fill_container"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pTWOR",
+                      "name": "Slot · MB282 · The command menu over the keyboard",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "bQnBa",
+                          "name": "Caption",
+                          "width": 390,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QvgXA",
+                              "name": "Caption title",
+                              "fill": "$fg",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "MB282 · The command menu over the keyboard",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "e5277g",
+                              "name": "Caption note",
+                              "fill": "$fg-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The menu always opens with the field focused and the keyboard up. The field sits right on the keyboard; the sheet starts under the top bar and its list, read from the top, scrolls inside it.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kzNTj",
+                          "name": "MB282 · The command menu over the keyboard",
+                          "clip": true,
+                          "width": 390,
+                          "height": 844,
+                          "fill": "$bg",
+                          "cornerRadius": 24,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "QGRJW",
+                              "type": "ref",
+                              "ref": "BpXu0",
+                              "name": "Status strip",
+                              "width": "fill_container"
+                            },
+                            {
+                              "id": "KNzA4",
+                              "type": "ref",
+                              "ref": "mVWVs",
+                              "name": "Top bar",
+                              "width": "fill_container",
+                              "descendants": {
+                                "LaOVG": {
+                                  "content": "fitloop/webapp"
+                                },
+                                "f6G1s": {
+                                  "enabled": true
+                                },
+                                "f6G1s/LG7b7": {
+                                  "icon": "sliders-horizontal"
+                                },
+                                "yCsSA/LG7b7": {
+                                  "icon": "plus"
+                                }
+                              }
+                            },
+                            {
+                              "id": "V6I6z",
+                              "type": "ref",
+                              "ref": "AMaDW",
+                              "name": "Pane",
+                              "width": "fill_container",
+                              "height": "fill_container"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "L4Td7b",
+                              "layoutPosition": "absolute",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Holder",
+                              "width": 390,
+                              "height": 844,
+                              "layout": "vertical",
+                              "justifyContent": "end",
+                              "children": [
+                                {
+                                  "id": "p9rgo",
+                                  "type": "ref",
+                                  "ref": "RGShR",
+                                  "name": "Command line",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "s3BoH2/YDESO": {
+                                      "content": "Issues"
+                                    },
+                                    "s3BoH2/c0AlY1": {
+                                      "content": "142"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "Gl9WZ",
+                              "layoutPosition": "absolute",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Scrim",
+                              "fill": "#00000099",
+                              "width": 390,
+                              "height": 844
+                            },
+                            {
+                              "type": "frame",
+                              "id": "VbzNF",
+                              "layoutPosition": "absolute",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Holder",
+                              "width": 390,
+                              "height": 844,
+                              "layout": "vertical",
+                              "padding": [
+                                95,
+                                0,
+                                0,
+                                0
+                              ],
+                              "justifyContent": "end",
+                              "children": [
+                                {
+                                  "id": "JfhQr",
+                                  "type": "ref",
+                                  "ref": "wCPnZ",
+                                  "name": "Sheet",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "ND95q",
+                                  "type": "ref",
+                                  "ref": "qEkWs",
+                                  "name": "Keyboard",
                                   "width": "fill_container"
                                 }
                               ]
@@ -554683,7 +554964,7 @@
                     {
                       "type": "frame",
                       "id": "HHXjn",
-                      "name": "Slot · MB40 · Rises from below, no keyboard · An action's choices",
+                      "name": "Slot · MB40 · Rises from below · An action's choices",
                       "layout": "vertical",
                       "gap": 14,
                       "children": [
@@ -554702,7 +554983,7 @@
                               "fill": "$fg",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "MB40 · Rises from below, no keyboard · An action's choices",
+                              "content": "MB40 · Rises from below · An action's choices",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "500"
@@ -554725,7 +555006,7 @@
                         {
                           "type": "frame",
                           "id": "wFBJ5",
-                          "name": "MB40 · Rises from below, no keyboard · An action's choices",
+                          "name": "MB40 · Rises from below · An action's choices",
                           "clip": true,
                           "width": 390,
                           "height": 844,
@@ -554841,7 +555122,7 @@
                     {
                       "type": "frame",
                       "id": "Lajzp",
-                      "name": "Slot · MB41 · Rises from below, no keyboard · Typing",
+                      "name": "Slot · MB41 · Rises from below · Typing",
                       "layout": "vertical",
                       "gap": 14,
                       "children": [
@@ -554860,7 +555141,7 @@
                               "fill": "$fg",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "MB41 · Rises from below, no keyboard · Typing",
+                              "content": "MB41 · Rises from below · Typing",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "500"
@@ -554872,7 +555153,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Tapping the input raises the keyboard under it; the best match sits right above the input.",
+                              "content": "The best match sits at the top, highlighted; the field stays at the bottom, on the keyboard.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -554883,7 +555164,7 @@
                         {
                           "type": "frame",
                           "id": "rZvRY",
-                          "name": "MB41 · Rises from below, no keyboard · Typing",
+                          "name": "MB41 · Rises from below · Typing",
                           "clip": true,
                           "width": 390,
                           "height": 844,
@@ -559040,9 +559321,9 @@
                               "justifyContent": "end",
                               "children": [
                                 {
-                                  "id": "LSK2h",
+                                  "id": "PuIzF",
                                   "type": "ref",
-                                  "ref": "RGShR",
+                                  "ref": "qUSrw",
                                   "name": "Command line",
                                   "width": "fill_container",
                                   "descendants": {
@@ -559051,9 +559332,6 @@
                                     },
                                     "s3BoH2/c0AlY1": {
                                       "content": "142"
-                                    },
-                                    "J1tNF6": {
-                                      "enabled": false
                                     }
                                   }
                                 }

@@ -293,8 +293,8 @@ test("on a phone, the command line on a list opens the menu with the place's par
     await expect.element(page.getByRole('button', { name: /Issues\s*12/u })).toBeVisible();
 
     await userEvent.click(page.getByRole('button', { name: /Do or find/u }));
-    // From below: the first group is the last in the page, nearest the field (mobile D16).
-    const parts = page.getByRole('listbox', { name: 'Command menu' }).getByRole('group').last();
+    // The first group, at the top (mobile D54).
+    const parts = page.getByRole('listbox', { name: 'Command menu' }).getByRole('group').first();
     await expect.element(parts).toHaveTextContent(new RegExp(`^${WEB}`, 'u'));
     const rows = parts.getByRole('option');
     await expect.element(rows.nth(0)).toHaveAccessibleName('Issues 12 current');
@@ -308,7 +308,7 @@ test("on a phone, the command line on a list opens the menu with the place's par
     await expect.element(page.getByRole('button', { name: /Pull requests\s*3/u })).toBeVisible();
 });
 
-test('on a phone, the command menu rises from below with its field unfocused, its first group nearest the field; the command line steps aside until it closes', async () => {
+test('mobile D54: on a phone, the command menu rises from below with its field focused, its first group at the top; the command line steps aside until it closes, and nothing keeps the keyboard then', async () => {
     const { router } = await open('phone');
     await router.push('/acme/web/issues');
     const line = page.getByRole('button', { name: /Do or find/u });
@@ -316,26 +316,42 @@ test('on a phone, the command menu rises from below with its field unfocused, it
 
     const menu = page.getByRole('listbox', { name: 'Command menu' });
     const field = page.getByRole('textbox', { name: 'Do or find…' });
-    await expect.element(menu).toHaveFocus();
-    await expect.element(field).not.toHaveFocus();
+    await expect.element(field).toHaveFocus();
     // Hidden, so no longer a button anyone can reach.
     await expect.element(line).not.toBeInTheDocument();
 
-    // The place's parts sit right above the field, the row nearest it highlighted; ↑ goes up the screen.
-    const parts = menu.getByRole('group').last();
+    // The place's parts at the top, above the field, the first row highlighted; ↓ goes down the screen.
+    const parts = menu.getByRole('group').first();
     await expect.element(parts).toHaveTextContent(new RegExp(`^${WEB}`, 'u'));
     expect(parts.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
         field.element().getBoundingClientRect().top,
     );
     const rows = parts.getByRole('option');
-    await expect.element(rows.nth(3)).toHaveAttribute('data-highlighted');
-    await userEvent.keyboard('{ArrowUp}');
-    await expect.element(rows.nth(2)).toHaveAttribute('data-highlighted');
+    await expect.element(rows.nth(0)).toHaveAttribute('data-highlighted');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(rows.nth(1)).toHaveAttribute('data-highlighted');
 
     await userEvent.click(rows.nth(1));
     await expect.poll(() => router.currentRoute.value.path).toBe('/acme/web/pulls');
     await expect.element(menu).not.toBeInTheDocument();
     await expect.element(line).toBeVisible();
+    // The field that held the keyboard for the tap lets go of the focus the menu gives back to it.
+    expect(document.activeElement?.tagName).not.toBe('INPUT');
+});
+
+test('on a phone, the command menu closing gives the focus back to what had it, not to the field that held the keyboard', async () => {
+    const { router } = await open('phone');
+    await router.push('/acme/web/issues');
+    const section = page.getByRole('button', { name: /Issues\s*12/u });
+    await expect.element(section).toBeVisible();
+    section.element().focus();
+
+    await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
+    await expect.element(page.getByRole('textbox', { name: 'Do or find…' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(page.getByRole('listbox', { name: 'Command menu' })).not.toBeInTheDocument();
+    await expect.element(section).toHaveFocus();
 });
 
 test("on a computer the open place's row is the current one, with nothing under it", async () => {

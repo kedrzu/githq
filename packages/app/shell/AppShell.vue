@@ -1,4 +1,4 @@
-<!-- The signed-in app's frame (D1 screen of Direction D): the sidebar (expanded or the rail, toggled also with ⌘B; a screen that forces the rail leaves what the user keeps as it is), the screen in the middle, an opened item's panel at the right — the expanded sidebar and the panel resized by dragging their edge, the expanded sidebar's tracked projects and repositories reordered by dragging them (`move`, D44) — the panel as wide as the window allows, leaving the screen its minimum, and whether the window holds the panel at all, at its minimum beside the screen at its own (`panelFits`) — their widths remembered in this browser — and the status bar along the bottom with a segment under each — the allowance under the sidebar — or how far the download of everything tracked is —, how fresh the list is under the screen, how fresh the item is under its panel. In the macOS desktop app the rail is wider, to hold the window controls over the sidebar, except in full screen, where macOS hides them. In the phone layout (`phone`, mobile D5) the screen fills the window, with no sidebar, panel, splitter nor status bar, and items open on their page (`panelFits` off): over it the phone's top bar with the places button, unless the screen draws its own (`ownTopBar`, a list's or an item's), each top bar with the strip under it while offline or paused (mobile D12, `PhoneShellContext`); the command line floating over its bottom (`commandLine`), the screen's scroll ending with room for it, hidden while a task is open (`PhoneLayout.taskOpen`, mobile D18: the command menu, a sheet from below); and the places panel from the left (`PlacesPanel`), open while `PhoneLayout` says, which the screen's list and item never mount under. -->
+<!-- The signed-in app's frame (D1 screen of Direction D): the sidebar (expanded or the rail, toggled also with ⌘B; a screen that forces the rail leaves what the user keeps as it is), the screen in the middle, an opened item's panel at the right — the expanded sidebar and the panel resized by dragging their edge, the expanded sidebar's tracked projects and repositories reordered by dragging them (`move`, D44) — the panel as wide as the window allows, leaving the screen its minimum, and whether the window holds the panel at all, at its minimum beside the screen at its own (`panelFits`) — their widths remembered in this browser — and the status bar along the bottom with a segment under each — the allowance under the sidebar — or how far the download of everything tracked is —, how fresh the list is under the screen, how fresh the item is under its panel. In the macOS desktop app the rail is wider, to hold the window controls over the sidebar, except in full screen, where macOS hides them. In the phone layout (`phone`, mobile D5) the screen fills the window, with no sidebar, panel, splitter nor status bar, and items open on their page (`panelFits` off): over it the phone's top bar with the places button, unless the screen draws its own (`ownTopBar`, a list's or an item's), each top bar with the strip under it while offline or paused (mobile D12, `PhoneShellContext`); the command line floating over its bottom (`commandLine`), the screen's scroll ending with room for it, lower and narrower on a phone with a home indicator, following its corners (mobile D54), hidden while a task is open (`PhoneLayout.taskOpen`, mobile D18: the command menu, a sheet from below); an unseen field holding the on-screen keyboard between a tap and the command menu's field it opens (`PhoneLayout.holdKeyboard`, mobile D54); and the places panel from the left (`PlacesPanel`), open while `PhoneLayout` says, which the screen's list and item never mount under. -->
 <script lang="ts" setup>
 import type { GitHubRateLimit } from '@githq/github/GitHubRateLimit.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -7,6 +7,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next';
 import { SplitterGroup, SplitterPanel } from 'reka-ui';
 import { provideContext } from '@nzyme/vue-utils/context.js';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 
 import type { Viewer } from '@/auth/AuthStore.js';
 import { bindCommand } from '@/commands/bindCommand.js';
@@ -197,6 +198,11 @@ async function restoreWidths() {
 // A new minimum or maximum lays the panels out anew as well.
 watch([rail, sidebarRailWidth, screenMinSize, panelMaxWidth], restoreWidths);
 
+/** The phone's keyboard holder in the page, or out of it (`PhoneLayout.holdKeyboard`). */
+function registerKeyboardHolder(element: Element | ComponentPublicInstance | null) {
+  phoneLayout.setKeyboardHolder(element instanceof HTMLElement ? element : null);
+}
+
 // The panels' widths now, in pixels but the screen's: `[sidebar, screen, panel?]`. The rail's is not the sidebar's.
 function onLayout(sizes: number[]) {
   const [sidebar, , panel] = sizes;
@@ -251,6 +257,15 @@ function onLayout(sizes: number[]) {
       @update:open="phoneLayout.setPlacesOpen"
       @sign-out="emit('signOut')"
       @show-failure="emit('showFailure')"
+    />
+    <!-- Holds the on-screen keyboard between a tap and the command menu's field it opens (mobile D54): unseen, unread, out of the tab order. -->
+    <input
+      :ref="registerKeyboardHolder"
+      :class="css.appShell_keyboardHolder"
+      type="text"
+      aria-hidden="true"
+      tabindex="-1"
+      autocomplete="off"
     />
   </div>
   <div
@@ -413,10 +428,24 @@ function onLayout(sizes: number[]) {
 
 .appShell_commandLine {
   position: absolute;
-  right: $phone-command-line-gap;
-  bottom: calc(#{$phone-command-line-gap} + #{$phone-home-indicator-room});
-  left: $phone-command-line-gap;
+  right: $phone-command-line-side;
+  bottom: $phone-command-line-bottom;
+  left: $phone-command-line-side;
   z-index: 5;
+}
+
+// Inside the window, where iOS doesn't scroll to bring it into view, and at the text size iOS doesn't zoom into.
+.appShell_keyboardHolder {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  font-size: $font-size-phone-input;
+  pointer-events: none;
+  border: none;
+  opacity: 0;
 }
 
 .appShell_surfaces {

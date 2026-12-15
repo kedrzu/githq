@@ -67,8 +67,8 @@ function getContainedLabel(hotkey: string) {
 
 .toaster_aboveCommandLine {
   bottom: calc(#{$phone-command-line-room} + #{$spacing-8});
-  left: $phone-command-line-gap;
-  right: $phone-command-line-gap;
+  left: $phone-command-line-side;
+  right: $phone-command-line-side;
   width: auto;
   max-width: none;
 }

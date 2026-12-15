@@ -72,8 +72,8 @@ The navigation, and two paths through the app, are drawn in `githq.pen`, frame `
 
 **Getting around** ([its brief](ui/navigate-on-a-phone.md)). There is no tab bar. A command line floats over the bottom
 of every screen: on a list one wide button that opens the command menu and names the part of the place you are in; on
-an item the comment box beside it ([why no tab bar](DECISIONS.md#d17)). The command menu rises from below, its first
-results nearest the thumb ([how it opens](DECISIONS.md#d16)). The top-left corner opens the places as a panel on a
+an item the comment box beside it ([why no tab bar](DECISIONS.md#d17)). The command menu rises from below with the
+keyboard up, its field on the keyboard and its results read from the top ([how it opens](DECISIONS.md#d54)). The top-left corner opens the places as a panel on a
 list, and goes back, naming the list, on an item ([the panel](DECISIONS.md#d19), [back](DECISIONS.md#d20)); the
 top-right holds the list's options and New issue ([the corner](DECISIONS.md#d14)).
 

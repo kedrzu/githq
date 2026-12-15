@@ -94,12 +94,7 @@ test.each([
     const fruit27 = page.getByRole('option', { name: 'Fruit 27' });
 
     // Fruit 27 highlighted with the list scrolled to its end, past where highlighting the row from the top scrolls it.
-    if (fromBelow) {
-        await expect.element(page.getByRole('option', { name: 'Fruit 30' })).toHaveAttribute('data-highlighted');
-    } else {
-        await userEvent.keyboard('{ArrowUp}');
-    }
-    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}');
     await expect.element(fruit27).toHaveAttribute('data-highlighted');
     const listbox = page.getByRole('listbox', { name: 'Fruit' });
     getElement(listbox).scrollTop = getElement(listbox).scrollHeight;
@@ -118,7 +113,7 @@ test.each([
         await userEvent.keyboard('{Backspace}');
     }
 
-    // Past reka-ui's own highlight of the first row, and from below of the last.
+    // Past reka-ui's own highlight of the first row.
     await expect.element(fruit27).toHaveAttribute('data-highlighted');
     await settle();
     await expect.element(fruit27).toHaveAttribute('data-highlighted');
@@ -129,11 +124,22 @@ test.each([
 
     // Typing goes back to the best match.
     await userEvent.keyboard('2');
-    const best = fromBelow ? page.getByRole('option').last() : page.getByRole('option').first();
+    const best = page.getByRole('option').first();
     await expect.element(best).toHaveAttribute('data-highlighted');
     await settle();
     await expect.element(best).toHaveAttribute('data-highlighted');
     await expect.element(fruit27).not.toHaveAttribute('data-highlighted');
+});
+
+test('mobile D54: from below, a row pressed is picked and the focus stays in the filter, keeping the keyboard up', async () => {
+    await Levels.run({ args: { ...Levels.args, fromBelow: true } });
+    const filter = page.getByRole('textbox', { name: 'Filter fruit…' });
+    await expect.element(filter).toHaveFocus();
+
+    await userEvent.click(page.getByRole('option', { name: 'Fruit 3', exact: true }));
+
+    await expect.element(page.getByTestId('picked')).toHaveTextContent('Picked: fruit-3');
+    await expect.element(filter).toHaveFocus();
 });
 
 function getElement(locator: Locator) {

@@ -23,6 +23,14 @@ The iPhone app is the desktop app's Tauri project (`packages/desktop/src-tauri`)
   which the sheet catches itself only because githq.dev is an associated domain of the app: the entitlement
   `webcredentials:githq.dev` (`githq_iOS.entitlements`, also in `project.yml`) and githq.dev's
   `apple-app-site-association` naming `36227N57ZP.dev.githq.mobile`. The page does the rest (`mobile/PhoneSignIn.ts`).
+- **The web view and the keyboard:** a plugin of our own, `src-tauri/plugins/web-view-keyboard`, a Swift package
+  (`ios/`) registered for iOS only, sets the web view up as it loads: the page itself never scrolls or bounces
+  (`isScrollEnabled` and `bounces` off on the web view's scroll view), and the bar of ∧ ∨ ✓ over the keyboard is
+  hidden. So every screen scrolls inside a container of its own, as `MobileSignIn`, `TokenSignIn`,
+  `OrganizationAppScreen` and `AuthCallbackPage` do; a screen that relies on the page scrolling can't be scrolled on
+  the iPhone. Hiding the bar relies on WebKit's private `WKContentView`: its class is swapped at run time for a
+  subclass whose `inputAccessoryView` is `nil`. App Store review may object to that, and a WebKit update may rename the
+  class, in which case the bar silently comes back.
 - **The Xcode project:** `src-tauri/gen/apple`, written by `tauri ios init` and committed. Its `project.yml` is
   XcodeGen's source of `githq.xcodeproj`: after changing it, run `xcodegen generate` in that folder. iPhone only
   (`TARGETED_DEVICE_FAMILY` 1), portrait only.

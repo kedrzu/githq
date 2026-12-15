@@ -1,11 +1,12 @@
 import { shallowRef, toValue } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
 
+import { createKeyboardHolder } from '@/shell/createKeyboardHolder.js';
 import type { PhoneLayout, PhonePart } from '@/shell/PhoneLayout.js';
 
 /**
  * A `PhoneLayout` on or off whatever the window's width, for a spec or story: they run in a frame narrower than the
- * phone's width, where the real one is always on. The places panel, the part, the tasks open and the selecting still change as the app sets them; a ref
+ * phone's width, where the real one is always on. The places panel, the part, the tasks open, the selecting and the keyboard holder still work as the app sets them; a ref
  * for `active` stands for the window crossing the phone's width.
  */
 export function createFixedPhoneLayout(active: MaybeRefOrGetter<boolean>): PhoneLayout {
@@ -14,6 +15,7 @@ export function createFixedPhoneLayout(active: MaybeRefOrGetter<boolean>): Phone
     const tasks = shallowRef(0);
     const selecting = shallowRef(false);
     const selectedCount = shallowRef(0);
+    const keyboard = createKeyboardHolder(() => toValue(active));
     return {
         get active() {
             return toValue(active);
@@ -55,5 +57,7 @@ export function createFixedPhoneLayout(active: MaybeRefOrGetter<boolean>): Phone
                 }
             };
         },
+        setKeyboardHolder: keyboard.setKeyboardHolder,
+        holdKeyboard: keyboard.holdKeyboard,
     };
 }

@@ -28,8 +28,10 @@ const {
     FormCantRun,
     RunWorkflowInRepository,
     RunWorkflowRepositories,
+    PartsOfRepository,
     PhonePartsOfRepository,
     PhonePartsOfProject,
+    PhoneOnOpenItem,
     PhoneStatusInTwoProjects,
     PhoneTyping,
     Tabs,
@@ -933,18 +935,25 @@ test("W46, W36: a level's rows sit under their headings, wherever they were give
     await expect.element(page.getByText('Enter picks another workflow')).toBeInTheDocument();
 });
 
-test('on a phone ↓ on the line nearest the field wraps to the top, and ↑ walks back down the screen to it', async () => {
+test('mobile D54: on a phone the menu reads top-down as on the computer, from its top, the first line highlighted', async () => {
+    await PartsOfRepository.run();
+    const headings = getHeadings();
+    const first = page.getByRole('option').first().element().textContent;
     await PhonePartsOfRepository.run();
 
-    const lines = page.getByRole('listbox', { name: 'Command menu' }).getByRole('option');
+    const menu = page.getByRole('listbox', { name: 'Command menu' });
+    expect(getHeadings()).toEqual(headings);
+    const lines = menu.getByRole('option');
+    await expect.element(lines.first()).toHaveTextContent(first ?? '');
+    await expect.element(lines.first()).toHaveAttribute('data-highlighted');
+    expect(menu.element().scrollTop).toBe(0);
+    await userEvent.keyboard('{ArrowUp}');
     await expect.element(lines.last()).toHaveAttribute('data-highlighted');
     await userEvent.keyboard('{ArrowDown}');
     await expect.element(lines.first()).toHaveAttribute('data-highlighted');
-    await userEvent.keyboard('{ArrowUp}');
-    await expect.element(lines.last()).toHaveAttribute('data-highlighted');
 });
 
-test('on a phone keys typed reach the field, focusing it; the best match sits nearest it, the one the computer lists first, and Enter runs it', async () => {
+test('mobile D54: on a phone typed, the best match is first and highlighted, the one the computer lists first, and Enter runs it', async () => {
     await Typing.run();
     await userEvent.keyboard('plat');
     const best = page.getByRole('option').first().element().textContent;
@@ -953,21 +962,52 @@ test('on a phone keys typed reach the field, focusing it; the best match sits ne
     const field = page.getByRole('textbox', { name: 'Do or find…' });
     await expect.element(field).toHaveFocus();
     await expect.element(field).toHaveValue('plat');
-    const nearest = page.getByRole('option').last();
-    await expect.element(nearest).toHaveTextContent(best ?? '');
-    await expect.element(nearest).toHaveAttribute('data-highlighted');
+    const first = page.getByRole('option').first();
+    await expect.element(first).toHaveTextContent(best ?? '');
+    await expect.element(first).toHaveAttribute('data-highlighted');
 
     await userEvent.keyboard('{Enter}');
     await expect.element(page.getByTestId('went')).toHaveTextContent('/orgs/skyline-labs/projects/4');
 });
 
-test("on a phone opened from a list's command line, the field carries that line's chip: the part, its count, its dot", async () => {
+test("mobile D54: on a phone opened from a list's command line, the field is focused and carries no chip, only ⌘", async () => {
     await PhonePartsOfProject.run();
 
-    const line = page.getByRole('textbox', { name: 'Do or find…' }).element().parentElement;
-    expect(line?.textContent).toMatch(/^Current sprint\s*34/u);
-    const dot = line?.querySelector('[role="img"]');
-    expect(dot?.getAttribute('aria-label')).toMatch(/^changed on\sthis\sdevice$/u);
+    const field = page.getByRole('textbox', { name: 'Do or find…' });
+    await expect.element(field).toHaveFocus();
+    expect(field.element().parentElement?.textContent?.trim()).toBe('');
+});
+
+test('mobile D54: with the keyboard up the sheet sits on it, its field right on it, its top under the top bar', async () => {
+    const keyboard = 300;
+    const viewport = Object.assign(new EventTarget(), { height: window.innerHeight - keyboard, offsetTop: 0 });
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+    try {
+        await PhonePartsOfRepository.run();
+        viewport.dispatchEvent(new Event('resize'));
+
+        const sheet = page.getByRole('dialog', { name: 'Command menu' });
+        await expect.poll(() => sheet.element().getBoundingClientRect().bottom).toBe(window.innerHeight - keyboard);
+        expect(getComputedStyle(sheet.element()).paddingBottom).toBe('0px');
+        const field = page.getByRole('textbox', { name: 'Do or find…' }).element().parentElement;
+        expect(field?.getBoundingClientRect().bottom).toBeCloseTo(window.innerHeight - keyboard, 0);
+        // Under the phone's top bar, 48px.
+        expect(sheet.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(48);
+    } finally {
+        // The window's own, from its prototype.
+        Reflect.deleteProperty(window, 'visualViewport');
+    }
+});
+
+test('mobile D54: on a phone a line tapped that enters a level leaves the focus in the field', async () => {
+    await PhoneOnOpenItem.run();
+    await expect.element(page.getByRole('textbox', { name: 'Do or find…' })).toHaveFocus();
+
+    // The item's first action, Assign, opens its picker.
+    await userEvent.click(page.getByRole('option').first());
+
+    await expect.element(page.getByRole('listbox', { name: 'Assign' })).toBeInTheDocument();
+    await expect.element(page.getByRole('dialog').getByRole('textbox')).toHaveFocus();
 });
 
 test("on a phone a picker's field finds only its values, under the way back and the level's title; back returns to the top", async () => {
@@ -975,10 +1015,10 @@ test("on a phone a picker's field finds only its values, under the way back and 
 
     const statuses = page.getByRole('listbox', { name: 'Set status' });
     await expect.element(statuses).toBeInTheDocument();
-    // The first project's statuses nearest the field, read downwards.
-    const nearest = statuses.getByRole('group').last();
-    await expect.element(nearest).toHaveAccessibleName('Platform Q4');
-    await expect.element(nearest.getByRole('option').first()).toHaveAccessibleName(/^Todo/u);
+    // The first project's statuses at the top, read downwards.
+    const first = statuses.getByRole('group').first();
+    await expect.element(first).toHaveAccessibleName('Platform Q4');
+    await expect.element(first.getByRole('option').first()).toHaveAccessibleName(/^Todo/u);
     await expect.element(page.getByText('Set status', { exact: true })).toBeInTheDocument();
     await expect.element(page.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
 
@@ -1144,3 +1184,12 @@ test("on the stack's last pull request the Stack tab starts on the one before it
         .element(page.getByRole('option', { name: /Key templates and ids inside logged errors/u }))
         .toHaveAttribute('data-highlighted');
 });
+
+/** The menu's group headings, top to bottom. */
+function getHeadings() {
+    return page
+        .getByRole('listbox', { name: 'Command menu' })
+        .getByRole('group')
+        .elements()
+        .map(group => group.firstElementChild?.textContent?.trim());
+}

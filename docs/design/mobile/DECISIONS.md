@@ -218,6 +218,8 @@ own measures. The hybrid app of [D8](#d8) gets the difference back.
 
 ## D16
 
+> Superseded in part by [D54](#d54) (2026-12-15): the menu opens with the keyboard up and reads top-down.
+
 **The open command menu rises from below, with its input at the bottom and no keyboard until the input is tapped; the
 first results are the nearest to the thumb.** (2026-11-06, owner, picked from the drawings: `MB38`–`MB40`; `MB41`,
 typing, belongs to the same variant)
@@ -232,6 +234,9 @@ typing, and the keyboard would take half the screen.
 - Full screen with the keyboard up (MB44–MB45) — about four actions fit above the keyboard.
 
 ## D17
+
+> Superseded in part by [D54](#d54) (2026-12-15): the open menu's field no longer carries the line's chip; the line
+> sits lower on a phone with a home indicator.
 
 **There is no bottom tab bar. A command line floats over the bottom of every screen: on a list one wide button with ⌘
 and a chip saying which part this is and how many; on an item the comment box and ⌘, two floating buttons side by
@@ -737,3 +742,25 @@ Expanding in place is no drill: the places stay in view and the panel takes no s
 
 - A place's parts in the command line's menu only (D21's "nowhere else", [history](history/RETIRED.md#d21)) — the
   parts would be reachable only through the command line, with nothing in the panel saying they exist.
+
+## D54
+
+**The command menu opens with its field focused and the keyboard up, from the command line or anywhere else, and reads
+top-down as on the computer: the first group at the top, the first row highlighted, typed results with the best match
+first; the field stays at the bottom, right on the keyboard, and the sheet fits between the top bar and the keyboard.
+Its field carries no chip when opened from a list's command line (the line keeps it), and its × is a round filled
+button. On a phone with a home indicator the command line sits lower and narrower, its rounded ends following the
+screen's corners; the places panel's foot clears the indicator; an expanded place's rows have no guide line. In the iOS
+app the keyboard's ∧ ∨ ✓ bar is hidden and the page itself never scrolls.** (2026-12-15, owner, from using the iPhone
+app: "kliknięcie w ten kafelek Command menu powinno od razu focusować wyszukiwanie", "żeby to menu było widoczne od
+góry"; drawn in `MB38`, `MB39`, `MB41`, `MB282`, `MB270`, `MB78`)
+
+**Why.** On the device most openings went on to typing, and a tap to raise the keyboard after the menu opened was one
+tap too many. With the keyboard always up the thumb no longer reaches for the row nearest the field, so the upward
+order of [D16](#d16) only made a long list open scrolled to its end; and a sheet sized to the window ran under the
+status bar while the keyboard took half of it.
+
+**Rejected.**
+
+- Keeping the upward order and only fitting the sheet above the keyboard — the list would still open at its end.
+- Removing the chip from the command line too — it is the only place on a list's screen naming the part shown.
