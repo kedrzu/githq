@@ -28,8 +28,8 @@ test('mobile D5, D19, D20: on a phone the places panel leads to a repository, an
     await places.getByRole('link', { name: /^Issues/u }).click();
     await expect(places).toHaveCount(0);
     await expect(page).toHaveURL(`/${SAMPLE_REPOSITORY}/issues`);
-    // The command line names the part of the place shown.
-    await expect(page.getByRole('button', { name: /Issues.*Do or find…/u })).toBeVisible();
+    // The command line names no part (mobile D55).
+    await expect(page.getByRole('button', { name: /^Do or find…$/u })).toBeVisible();
 
     // An item opens on its page, the whole screen; back names the list and returns to it by the history.
     const repository = new RepositoryScreenHarness(page);

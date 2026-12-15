@@ -21,7 +21,6 @@ import type { ReviewFile } from '@/review/ReviewFiles.js';
 import { useGoToFileCommand } from '@/review/useGoToFileCommand.js';
 import type { RepositoryMetadata } from '@/repos/RepositoryTypes.js';
 import { Browser } from '@/services/Browser.js';
-import { PhoneLayout } from '@/shell/PhoneLayout.js';
 import type { Item, ItemRepository } from '@/store/ItemTypes.js';
 import { createSignedInBrowser } from '@/testing/createSignedInBrowser.js';
 import { D1_ISSUE, D1_ISSUE_DETAIL } from '@/testing/sampleItemDetails.js';
@@ -290,7 +289,6 @@ const Harness = defineComponent({
         }
 
         const registry = useService(CommandRegistry);
-        const phoneLayout = useService(PhoneLayout);
         const editCommands = useEditCommands();
         const asked = ref('Nothing asked');
         const went = ref('Nowhere');
