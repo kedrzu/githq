@@ -339,6 +339,21 @@ test('mobile D54: on a phone, the command menu rises from below with its field f
     expect(document.activeElement?.tagName).not.toBe('INPUT');
 });
 
+test('on a phone, the command menu closing gives the focus back to what had it, not to the field that held the keyboard', async () => {
+    const { router } = await open('phone');
+    await router.push('/acme/web/issues');
+    const section = page.getByRole('button', { name: /Issues\s*12/u });
+    await expect.element(section).toBeVisible();
+    section.element().focus();
+
+    await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
+    await expect.element(page.getByRole('textbox', { name: 'Do or find…' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(page.getByRole('listbox', { name: 'Command menu' })).not.toBeInTheDocument();
+    await expect.element(section).toHaveFocus();
+});
+
 test("on a computer the open place's row is the current one, with nothing under it", async () => {
     const { router } = await open();
     await router.push('/acme/web/issues');
