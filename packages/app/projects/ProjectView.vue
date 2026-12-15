@@ -283,7 +283,7 @@ const draftable = computed(
       groupingField.value?.kind === 'singleSelect' ||
       groupingField.value?.kind === 'iteration'),
 );
-/** How many the view lists, for the phone's command line; `null` while they arrive or it can't be read. */
+/** How many the view lists, for its row in the phone command line's menu; `null` while they arrive or it can't be read. */
 const phoneCount = computed(() =>
   props.arriving || props.groups === null || unreadable.value ? null : shownCount.value,
 );
@@ -374,17 +374,8 @@ useCommands(() => [
   ),
 ]);
 
-// On a phone the command line names the tab shown with how many the view lists, left out while they arrive, with a dot
-// when it was changed on this device (mobile D17, D49); its menu lists the saved views first.
-usePhonePart(() => {
-  const current = props.tabs.find(tab => tab.current);
-  return {
-    label: current?.name ?? props.project.title,
-    count: phoneCount.value,
-    changed: current?.modified ?? false,
-    parts: getPhoneParts,
-  };
-});
+// On a phone the command line's menu lists the saved views first (mobile D17).
+usePhonePart(() => ({ parts: getPhoneParts }));
 
 /**
  * The saved views, as the menu's level under the project offers them (`viewCommands`), each with how many it lists,

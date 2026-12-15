@@ -290,9 +290,11 @@ test("on a phone, an item's comment pill grows into its composer docked at the b
 test("on a phone, the command line on a list opens the menu with the place's parts first; Pull requests switches the section", async () => {
     const { router } = await open('phone');
     await router.push('/acme/web/issues');
-    await expect.element(page.getByRole('button', { name: /Issues\s*12/u })).toBeVisible();
+    // The line names no part (mobile D55): the menu says which is shown.
+    const line = page.getByRole('button', { name: /Do or find/u });
+    await expect.element(line).toHaveTextContent(/^Do or find…$/u);
 
-    await userEvent.click(page.getByRole('button', { name: /Do or find/u }));
+    await userEvent.click(line);
     // The first group, at the top (mobile D54).
     const parts = page.getByRole('listbox', { name: 'Command menu' }).getByRole('group').first();
     await expect.element(parts).toHaveTextContent(new RegExp(`^${WEB}`, 'u'));
@@ -305,7 +307,6 @@ test("on a phone, the command line on a list opens the menu with the place's par
 
     await userEvent.click(rows.nth(1));
     await expect.poll(() => router.currentRoute.value.path).toBe('/acme/web/pulls');
-    await expect.element(page.getByRole('button', { name: /Pull requests\s*3/u })).toBeVisible();
 });
 
 test('mobile D54: on a phone, the command menu rises from below with its field focused, its first group at the top; the command line steps aside until it closes, and nothing keeps the keyboard then', async () => {
@@ -342,16 +343,16 @@ test('mobile D54: on a phone, the command menu rises from below with its field f
 test('on a phone, the command menu closing gives the focus back to what had it, not to the field that held the keyboard', async () => {
     const { router } = await open('phone');
     await router.push('/acme/web/issues');
-    const section = page.getByRole('button', { name: /Issues\s*12/u });
-    await expect.element(section).toBeVisible();
-    section.element().focus();
+    const places = page.getByRole('button', { name: 'Open places' }).first();
+    await expect.element(places).toBeVisible();
+    places.element().focus();
 
     await userEvent.keyboard('{ControlOrMeta>}k{/ControlOrMeta}');
     await expect.element(page.getByRole('textbox', { name: 'Do or find…' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
 
     await expect.element(page.getByRole('listbox', { name: 'Command menu' })).not.toBeInTheDocument();
-    await expect.element(section).toHaveFocus();
+    await expect.element(places).toHaveFocus();
 });
 
 test("on a computer the open place's row is the current one, with nothing under it", async () => {

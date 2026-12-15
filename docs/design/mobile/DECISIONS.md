@@ -745,6 +745,9 @@ Expanding in place is no drill: the places stay in view and the panel takes no s
 
 ## D54
 
+> Superseded in part by [D55](#d55) (2026-12-15): the line names no part either, and the sheet runs on under the
+> keyboard.
+
 **The command menu opens with its field focused and the keyboard up, from the command line or anywhere else, and reads
 top-down as on the computer: the first group at the top, the first row highlighted, typed results with the best match
 first; the field stays at the bottom, right on the keyboard, and the sheet fits between the top bar and the keyboard.
@@ -764,3 +767,22 @@ status bar while the keyboard took half of it.
 
 - Keeping the upward order and only fitting the sheet above the keyboard — the list would still open at its end.
 - Removing the chip from the command line too — it is the only place on a list's screen naming the part shown.
+
+## D55
+
+**The command line names no part: on a list it is ⌘ and "Do or find…", a chip only counting a selection. With the
+keyboard up, the command menu's sheet and the composer's dock run on to the screen's bottom under the keyboard, their
+content padded onto its top, and in the iOS app the page never moves to reveal a focused field.** (2026-12-15, owner,
+from the iPhone app after [D54](#d54): "nie wywaliłeś tego chipa, który pokazuje się w przycisku Command Menu", "cały
+input chowa mi się pod klawiaturę", "rogi są czarne"; drawn in `MB78`, `MB282`)
+
+**Why.** The owner did not want the part named on the line either; the menu opened from it lists the parts and checks
+the one shown. On the iPhone WebKit panned the whole page to the focused field, the top bar slid under the status bar
+and the sheet, measured against the panned page, kept the home indicator's room under the field; past the page's end
+the keyboard's rounded corners showed the window's black.
+
+**Rejected.**
+
+- Keeping the chip on the line ([D54](#d54)) — the owner's call.
+- Making a field the page focuses raise the keyboard natively — the tap already does, through the field the shell
+  holds for it; the simulator's missing keyboard was its own hardware keyboard setting.

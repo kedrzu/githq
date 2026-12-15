@@ -257,13 +257,8 @@ const groups = computed((): ListGroup<Item>[] => {
   }
 });
 
-// On a phone the command line names the list with its count, once every group shown is in, and its menu lists My work and
-// its groups first, each with its count once in (mobile D17).
-usePhonePart(() => ({
-  label: title.value,
-  count: arrived.value ? countOf(props.work.counts) : null,
-  parts: getPhoneParts,
-}));
+// On a phone the command line's menu lists My work and its groups first, each with its count once in (mobile D17).
+usePhonePart(() => ({ parts: getPhoneParts }));
 
 // `1`–`3` switch the filters, in the order of their tabs; the command menu offers them too.
 useCommands(() =>

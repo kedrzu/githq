@@ -978,7 +978,7 @@ test("mobile D54: on a phone opened from a list's command line, the field is foc
     expect(field.element().parentElement?.textContent?.trim()).toBe('');
 });
 
-test('mobile D54: with the keyboard up the sheet sits on it, its field right on it, its top under the top bar', async () => {
+test('mobile D54: with the keyboard up the sheet runs on under it, its field right on it, its top under the top bar', async () => {
     const keyboard = 300;
     const viewport = Object.assign(new EventTarget(), { height: window.innerHeight - keyboard, offsetTop: 0 });
     Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
@@ -987,14 +987,34 @@ test('mobile D54: with the keyboard up the sheet sits on it, its field right on 
         viewport.dispatchEvent(new Event('resize'));
 
         const sheet = page.getByRole('dialog', { name: 'Command menu' });
-        await expect.poll(() => sheet.element().getBoundingClientRect().bottom).toBe(window.innerHeight - keyboard);
-        expect(getComputedStyle(sheet.element()).paddingBottom).toBe('0px');
+        // On the window's bottom, its background under the keyboard's rounded corners (mobile D55).
+        await expect.poll(() => getComputedStyle(sheet.element()).paddingBottom).toBe(`${keyboard}px`);
+        expect(sheet.element().getBoundingClientRect().bottom).toBe(window.innerHeight);
         const field = page.getByRole('textbox', { name: 'Do or find…' }).element().parentElement;
         expect(field?.getBoundingClientRect().bottom).toBeCloseTo(window.innerHeight - keyboard, 0);
         // Under the phone's top bar, 48px.
         expect(sheet.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(48);
     } finally {
         // The window's own, from its prototype.
+        Reflect.deleteProperty(window, 'visualViewport');
+    }
+});
+
+test('mobile D55: with the page panned to the field (Safari), the field still sits on the keyboard', async () => {
+    const keyboard = 300;
+    const pan = 120;
+    const viewport = Object.assign(new EventTarget(), { height: window.innerHeight - keyboard, offsetTop: pan });
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+    try {
+        await PhonePartsOfRepository.run();
+        viewport.dispatchEvent(new Event('resize'));
+
+        const sheet = page.getByRole('dialog', { name: 'Command menu' });
+        await expect.poll(() => getComputedStyle(sheet.element()).paddingBottom).toBe(`${keyboard - pan}px`);
+        const field = page.getByRole('textbox', { name: 'Do or find…' }).element().parentElement;
+        // The keyboard's top, in the page: what is seen ends `pan` lower than the window's top plus its height.
+        expect(field?.getBoundingClientRect().bottom).toBeCloseTo(pan + window.innerHeight - keyboard, 0);
+    } finally {
         Reflect.deleteProperty(window, 'visualViewport');
     }
 });

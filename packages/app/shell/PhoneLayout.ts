@@ -13,21 +13,16 @@ import { createKeyboardHolder } from './createKeyboardHolder.js';
  */
 export const PHONE_MAX_WIDTH = 640;
 
-/** What a list screen puts in the phone's command line: the part of the place it shows, with its count (mobile D17). */
+/** What a list screen gives the phone's command line: the place's parts, which its menu lists first (mobile D17). */
 export interface PhonePart {
-    readonly label: string;
-    /** `null` while still arriving, or for a part that has none. */
-    readonly count: number | null;
-    /** A project view changed on this device (mobile D49): the chip carries a dot. */
-    readonly changed?: boolean;
-    /** The place's parts, which the command line's menu lists first; read only as the menu draws. */
-    readonly parts?: () => CommandParts;
+    /** Read only as the menu draws. */
+    readonly parts: () => CommandParts;
 }
 
 /**
  * Whether the app is in its phone layout — the window narrower than {@link PHONE_MAX_WIDTH}, whatever the device
  * (mobile D5) — and what that layout carries between the screens and the shell: whether the places panel is open
- * (mobile D19), the part the list screen shows, for the command line's chip (mobile D17), whether a task is open
+ * (mobile D19), the place's parts the list screen shows, for the command line's menu (mobile D17), whether a task is open
  * (mobile D18: the command menu, a sheet from below), while which the command line steps aside, and whether the list
  * is selecting several items, with how many are selected (mobile D28: its rows checkboxes, the top bar and the command
  * line's chip counting them), and the field holding the on-screen keyboard between a tap and the command menu's field
@@ -65,7 +60,7 @@ export const PhoneLayout = defineService({
             get placesOpen() {
                 return placesOpenRef.value;
             },
-            /** The part the list screen on view shows, for the command line; `null` off a list. Reactive. */
+            /** The parts of the place the list screen on view shows, for the command line's menu; `null` off a list. Reactive. */
             get part() {
                 return partRef.value;
             },

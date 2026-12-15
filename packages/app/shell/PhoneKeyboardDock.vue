@@ -1,4 +1,4 @@
-<!-- What a phone pins above its on-screen keyboard while a task is open (mobile D18, D51: an item's composer grown from the command line's pill): the screen's width, its bottom on the keyboard's top — the visual viewport's (`useVisualViewport`), which the keyboard shrinks while the window stays the same, so CSS alone can't follow it in Safari — and no taller than what the keyboard leaves under the top bar. Over the screen, out of its layout (on the page's body); while it is there the command line steps aside (`PhoneLayout.openTask`). A press outside it closes it (`close`): not one while a menu or a sheet stands over it, which closes that first. How much of the window's bottom it covers, the keyboard included, is reported (`cover`), so the screen's scroll can end above it. -->
+<!-- What a phone pins above its on-screen keyboard while a task is open (mobile D18, D51: an item's composer grown from the command line's pill): the screen's width, on the window's bottom with its content padded onto the keyboard's top — the visual viewport's (`usePhoneSheetOnKeyboard`), which the keyboard shrinks while the window stays the same, so CSS alone can't follow it in Safari — its background running on under the keyboard's rounded corners, and no taller than what the keyboard leaves under the top bar. Over the screen, out of its layout (on the page's body); while it is there the command line steps aside (`PhoneLayout.openTask`). A press outside it closes it (`close`): not one while a menu or a sheet stands over it, which closes that first. How much of the window's bottom it covers, the keyboard included, is reported (`cover`), so the screen's scroll can end above it. -->
 <script lang="ts" setup>
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { onWindowEvent } from '@nzyme/vue-utils/onWindowEvent.js';
@@ -6,7 +6,6 @@ import { onBeforeUnmount, onMounted, ref, useTemplateRef, watchEffect } from 'vu
 
 import { PhoneLayout } from './PhoneLayout.js';
 import { usePhoneSheetOnKeyboard } from './usePhoneSheetOnKeyboard.js';
-import { useVisualViewport } from './useVisualViewport.js';
 
 const emit = defineEmits<{
   /** A press outside it. */
@@ -22,15 +21,15 @@ defineSlots<{
 const cover = defineModel<number>('cover', { default: 0 });
 
 const phoneLayout = useService(PhoneLayout);
-const viewport = useVisualViewport();
 const onKeyboard = usePhoneSheetOnKeyboard();
 const rootRef = useTemplateRef<HTMLElement>('root');
 const height = ref(0);
 const closeTask = phoneLayout.openTask();
 let observer: ResizeObserver | undefined;
 
+// Its height runs on under the keyboard, which it pads its content above.
 watchEffect(() => {
-  cover.value = height.value + viewport.bottomInset;
+  cover.value = height.value;
 });
 
 onMounted(() => {
@@ -75,7 +74,7 @@ onWindowEvent(
   <Teleport to="body">
     <div
       ref="root"
-      :class="[css.phoneKeyboardDock, onKeyboard.keyboard && css.phoneKeyboardDock_keyboard]"
+      :class="css.phoneKeyboardDock"
       :style="onKeyboard.style"
     >
       <slot />
@@ -94,9 +93,5 @@ onWindowEvent(
   flex-direction: column;
   @include phone-sheet-on-keyboard;
   background: $color-bg-2;
-}
-
-.phoneKeyboardDock_keyboard {
-  padding-bottom: 0;
 }
 </style>

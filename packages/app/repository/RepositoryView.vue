@@ -329,19 +329,9 @@ const commitsUrl = computed(() => `${githubUrl.value}/commits`);
 /** A group of the list is collapsed (`ListView`). */
 const someCollapsed = ref(false);
 
-// On a phone the command line names the section with its open items while tracked (mobile D17); Commits and Workflows,
-// which a phone hands off to GitHub, none.
-// Its menu lists the sections first (mobile D17): Issues and Pull requests with their open items, Commits and Workflows marked
-// as leaving for github.com, where the route guard hands a phone off (D21).
-usePhonePart(() =>
-  itemSection.value
-    ? {
-        label: t(l[itemSection.value]),
-        count: props.tracked ? props.openCounts[itemSection.value] : null,
-        parts: getPhoneParts,
-      }
-    : null,
-);
+// On a phone the command line's menu lists the sections first (mobile D17): Issues and Pull requests with their open
+// items, Commits and Workflows marked as leaving for github.com, where the route guard hands a phone off (D21).
+usePhonePart(() => (itemSection.value ? { parts: getPhoneParts } : null));
 
 // `1`–`4` go to the sections, `[` and `]` step through them as the tabs show them, wrapping around (CH82); in ⌘K the
 // steps would only stand between the sections.

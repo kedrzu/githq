@@ -536078,7 +536078,10 @@
                         {
                           "type": "frame",
                           "id": "I8SGfR",
+                          "x": 47,
+                          "y": 15,
                           "name": "Where",
+                          "enabled": false,
                           "fill": "$bg-2",
                           "cornerRadius": 8,
                           "stroke": "$border-2",
@@ -537494,6 +537497,12 @@
                       "ref": "V06xmv",
                       "name": "Phone / Command sheet / List · over the keyboard",
                       "height": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        291,
+                        0
+                      ],
                       "descendants": {
                         "K3yY3": {
                           "enabled": false
@@ -553828,7 +553837,7 @@
                               "fill": "$fg-2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "The menu always opens with the field focused and the keyboard up. The field sits right on the keyboard; the sheet starts under the top bar and its list, read from the top, scrolls inside it.",
+                              "content": "The menu always opens with the field focused and the keyboard up. The field sits right on the keyboard and the sheet runs on under it to the screen's bottom; the sheet starts under the top bar and its list, read from the top, scrolls inside it.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -553955,7 +553964,10 @@
                                   "type": "ref",
                                   "ref": "qEkWs",
                                   "name": "Keyboard",
-                                  "width": "fill_container"
+                                  "width": "fill_container(390)",
+                                  "layoutPosition": "absolute",
+                                  "x": 0,
+                                  "y": 553
                                 }
                               ]
                             }
@@ -562515,6 +562527,9 @@
                                       "name": "Command line",
                                       "width": "fill_container",
                                       "descendants": {
+                                        "s3BoH2/I8SGfR": {
+                                          "enabled": true
+                                        },
                                         "s3BoH2/YDESO": {
                                           "content": "3 selected"
                                         },
@@ -562856,6 +562871,9 @@
                                       "name": "Command line",
                                       "width": "fill_container",
                                       "descendants": {
+                                        "s3BoH2/I8SGfR": {
+                                          "enabled": true
+                                        },
                                         "s3BoH2/YDESO": {
                                           "content": "3 selected"
                                         },
@@ -563271,6 +563289,9 @@
                                       "name": "Command line",
                                       "width": "fill_container",
                                       "descendants": {
+                                        "s3BoH2/I8SGfR": {
+                                          "enabled": true
+                                        },
                                         "s3BoH2/YDESO": {
                                           "content": "3 selected"
                                         },
@@ -581137,6 +581158,9 @@
                                       "name": "Command line",
                                       "width": "fill_container",
                                       "descendants": {
+                                        "s3BoH2/I8SGfR": {
+                                          "enabled": true
+                                        },
                                         "s3BoH2/YDESO": {
                                           "content": "1 selected"
                                         },

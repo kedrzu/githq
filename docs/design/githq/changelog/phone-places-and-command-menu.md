@@ -41,3 +41,21 @@ The entries are ticked because the same PR builds them.
 - [x] MB38 (`OfTE8`, `sr7OE`), MB39 (`XKlUc`, `JzE3o`), MB40 (`HHXjn`, `wFBJ5`), MB41 (`Lajzp`, `rZvRY`): titles
   "Rises from below, no keyboard · …" → "Rises from below · …"; captions of MB38 (`zvXh6`), MB39 (`C5ey3`), MB41
   (`bb8rC`) rewritten for the top-down order and the keyboard.
+
+## Round 2 · agent brief
+
+Asked (`.context/phone-command-menu-keyboard-brief.md`, not committed; decision
+`docs/design/mobile/DECISIONS.md#d55`): the command line names no part, a chip only counting a selection; with the
+keyboard up the command menu's sheet runs on under the keyboard to the screen's bottom, the field on the keyboard's
+top. Changed: one component's chip, the selecting instances keeping it, the over-the-keyboard sheet and MB282.
+
+The entries are ticked because the same PR builds them.
+
+- [x] `Phone / Command line` (`MNfd1`): its part chip `Where` (`I8SGfR`) hidden. Reaches every list's command line
+  (MB78, MB80–MB83 and the rest).
+- [x] The selecting command lines (`y2oZp`, `xpeEL`, `t5zS4I`, `h9BDOc`): `s3BoH2/I8SGfR` shown again, keeping
+  "3 selected" / "1 selected".
+- [x] `Phone / Command sheet / List · over the keyboard` (`wCPnZ`): bottom padding 0 → 291 (the keyboard's height), so
+  the `$bg-2` sheet runs to the screen's bottom with the field ending on the keyboard's top.
+- [x] MB282 (`kzNTj`): the sheet (`JfhQr`) fills down to the screen's bottom; `Keyboard` (`ND95q`) in-flow → absolute
+  at y 553, drawn over the sheet. Caption (`e5277g`) mentions the sheet running on under the keyboard.

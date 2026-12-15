@@ -9,17 +9,20 @@ import type { PhonePart } from './PhoneLayout.js';
 import { PhoneLayout } from './PhoneLayout.js';
 import { usePhonePart } from './usePhonePart.js';
 
+const ISSUES: PhonePart = { parts: () => ({ heading: 'acme/web', rows: [] }) };
+const MY_WORK: PhonePart = { parts: () => ({ heading: 'My work', rows: [] }) };
+
 test('the next list puts its part in before the last one goes, and the last one going leaves it there', async () => {
     const { phone, shown } = mount(true);
-    expect(phone.part).toEqual({ label: 'Issues', count: 142 });
+    expect(phone.part).toBe(ISSUES);
 
     shown.value = 'both';
     await nextTick();
-    expect(phone.part).toEqual({ label: 'My work', count: 12 });
+    expect(phone.part).toBe(MY_WORK);
 
     shown.value = 'myWork';
     await nextTick();
-    expect(phone.part).toEqual({ label: 'My work', count: 12 });
+    expect(phone.part).toBe(MY_WORK);
 
     shown.value = 'none';
     await nextTick();
@@ -36,8 +39,8 @@ function mount(active: boolean) {
     const phone = createFixedPhoneLayout(active);
     container.set(PhoneLayout, phone);
     const shown = shallowRef<'both' | 'issues' | 'myWork' | 'none'>('issues');
-    const Issues = list({ label: 'Issues', count: 142 });
-    const MyWork = list({ label: 'My work', count: 12 });
+    const Issues = list(ISSUES);
+    const MyWork = list(MY_WORK);
 
     const host = document.createElement('div');
     document.body.append(host);
@@ -62,7 +65,7 @@ function list(part: PhonePart) {
     return defineComponent({
         setup() {
             usePhonePart(() => part);
-            return () => h('div', part.label);
+            return () => h('div');
         },
     });
 }
