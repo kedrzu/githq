@@ -1039,9 +1039,8 @@ function onEscape(event: KeyboardEvent) {
 
 // × at the end of a phone's field: a filled circle, plainly a button, in a finger's target.
 .commandMenu_close {
-  --icon-button-width: #{$touch-target-size};
-  --icon-button-height: #{$touch-target-size};
-  --icon-button-glyph-size: 18px;
+  @include touch-icon-buttons(18px);
+
   --icon-button-color: #{$color-fg};
   --icon-button-hover-color: #{$color-fg};
   --icon-button-background: none;
