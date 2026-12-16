@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 /** An item's own property with a picker, by its label. */
@@ -217,6 +218,16 @@ export class ItemViewHarness {
     /** The thread's entry right after `entry`. */
     entryAfter(entry: Locator): Locator {
         return entry.locator('xpath=following-sibling::li[1]');
+    }
+
+    /**
+     * "Open full screen", returning once the page has taken the panel's place (only the page has "Back to the panel").
+     * The panel stays on screen until the page is ready: text typed meanwhile can go into the panel's comment box just
+     * as it is replaced, and is lost (#302).
+     */
+    async openFullScreen(): Promise<void> {
+        await this.fullScreenButton.click();
+        await expect(this.backToPanelButton).toBeVisible();
     }
 
     /** Picks `action` ("Edit", "Delete") from the ⋯ menu of the comment holding `text`. */
