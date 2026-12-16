@@ -1,6 +1,6 @@
 # Package Update Notes
 
-Last updated: 2026-12-09
+Last updated: 2026-12-16
 
 Read by every dependency update of this repository (`/dev:update-packages`, scheduled weekly by
 `.claude/schedules/update-packages.md`). The `nzyme` submodule keeps its own notebook in
@@ -53,6 +53,19 @@ reached through `^` ranges on the old version beside the new one. Seen with `vue
 `bun install`, remove the overrides, `bun install` again. The lockfile keeps the single copy.
 Compare the lockfile's keys before and after any bump
 (`grep -oE '^    "[^"]+": \["[^"]+"' bun.lock | sort`) to spot such leftovers.
+
+Seen again on 2026-12-16, each collapsed the same way: `@graphql-codegen/typescript-operations` 7.0.5
+nested `@graphql-codegen/visitor-plugin-common` 8.0.5 beside the hoisted 8.0.4, and `vue-router` 5.7.1
+hoisted `nostics` 1.4.0 and nested 1.3.0 under `@nuxt/kit`. Overriding a package as widely shared as
+`tslib` reshuffles which dependents nest it instead of collapsing it; leave such a split alone.
+
+### `vue-tsc` pins `@vue/language-core` exactly
+
+`vue-tsc` depends on its own `@vue/language-core` version exactly, while `@storybook/vue3` and
+`unplugin-dts` take it through `^3` ranges. A `vue-tsc` bump therefore nests the new
+`@vue/language-core` under `vue-tsc` and leaves the hoisted copy on the old one. Collapse it as above
+(an override pinning the new `@vue/language-core`, install, remove, install); the separate copies under
+`vue-component-meta` and `typescript-vue-plugin` are pinned by those packages and stay.
 
 ### `@floating-ui/vue` moves with `reka-ui`
 
