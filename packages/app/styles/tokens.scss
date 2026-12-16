@@ -634,13 +634,17 @@ $motion-slide-distance: 4px;
     border-radius: $radius-lg;
 }
 
-// A phone's panel along the window's bottom sitting on the on-screen keyboard (`usePhoneSheetOnKeyboard`, which sets
-// `--phone-keyboard-room` and the bottom inline): no taller than what the keyboard leaves under the top bar, and with the
-// keyboard down clear of the home indicator. The panel drops that padding by a modifier of its own while the keyboard
-// is up (the composable's `keyboard`), as the keyboard covers the indicator.
+// A phone's panel on the window's bottom sitting on the on-screen keyboard (`usePhoneSheetOnKeyboard`, which sets
+// `--phone-keyboard-inset` and `--phone-keyboard-room` inline): its content padded up onto the keyboard while it is up,
+// clear of the home indicator while it is down, its background running on to the window's bottom under the keyboard's
+// rounded corners; its top no higher than the top bar's bottom.
 @mixin phone-sheet-on-keyboard {
-    max-height: calc(var(--phone-keyboard-room) - #{$phone-top-bar-height} - #{$phone-status-bar-room});
-    padding-bottom: $phone-home-indicator-room;
+    bottom: 0;
+    max-height: calc(
+        var(--phone-keyboard-room, 100vh) + var(--phone-keyboard-inset, 0px) - #{$phone-top-bar-height} -
+            #{$phone-status-bar-room}
+    );
+    padding-bottom: max(#{$phone-home-indicator-room}, var(--phone-keyboard-inset, 0px));
 }
 
 // A row of a list: the whole row is the hit area, rows touch with no gap between them, and what

@@ -21,8 +21,6 @@ import type { ReviewFile } from '@/review/ReviewFiles.js';
 import { useGoToFileCommand } from '@/review/useGoToFileCommand.js';
 import type { RepositoryMetadata } from '@/repos/RepositoryTypes.js';
 import { Browser } from '@/services/Browser.js';
-import { PhoneLayout } from '@/shell/PhoneLayout.js';
-import type { PhonePart } from '@/shell/PhoneLayout.js';
 import type { Item, ItemRepository } from '@/store/ItemTypes.js';
 import { createSignedInBrowser } from '@/testing/createSignedInBrowser.js';
 import { D1_ISSUE, D1_ISSUE_DETAIL } from '@/testing/sampleItemDetails.js';
@@ -291,7 +289,6 @@ const Harness = defineComponent({
         }
 
         const registry = useService(CommandRegistry);
-        const phoneLayout = useService(PhoneLayout);
         const editCommands = useEditCommands();
         const asked = ref('Nothing asked');
         const went = ref('Nowhere');
@@ -404,8 +401,6 @@ const Harness = defineComponent({
                 t,
             );
             useCommands(() => shown.registered);
-            // What the list's screen gives the command line, whose chip the menu shows on a phone.
-            phoneLayout.setPart(PHONE_PARTS[parts]);
             registry.openParts(() => shown.parts);
         } else if (props.startOpen) {
             registry.openMenu(props.startCommandId);
@@ -740,13 +735,6 @@ export const PhoneRecent: Story = {
 
 /** The list a phone's command line is on, for its parts. */
 type PhonePlace = 'repository' | 'project' | 'myWork';
-
-/** The part each list shows, as its screen gives it to the command line. */
-const PHONE_PARTS: Readonly<Record<PhonePlace, PhonePart>> = {
-    repository: { label: 'Issues', count: 142 },
-    project: { label: 'Current sprint', count: 34, changed: true },
-    myWork: { label: 'Assigned to me', count: 7 },
-};
 
 /** The parts of a place as its screen gives them, and what the screen registers of them (a repository's sections). */
 function createParts(place: PhonePlace, go: (path: string) => void, t: Translator): StoryParts {

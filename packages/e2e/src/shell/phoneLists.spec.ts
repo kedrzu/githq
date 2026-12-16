@@ -41,8 +41,8 @@ test("mobile D17, D36: on a phone the command line opens the place's parts, and 
     await sheet.getByRole('button', { name: 'Done' }).click();
     await expect(sheet).toHaveCount(0);
 
-    // The command line's chip opens the repository's parts first: Pull requests switches the section.
-    await page.getByRole('button', { name: /Issues.*Do or find…/u }).click();
+    // The command line opens the repository's parts first: Pull requests switches the section.
+    await page.getByRole('button', { name: /^Do or find…$/u }).click();
     await page
         .getByRole('option', { name: /^Pull requests/u })
         .first()

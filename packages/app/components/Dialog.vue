@@ -1,4 +1,4 @@
-<!-- A modal window over a dimmed app (reka-ui's `Dialog`): focus moves in and stays there, Escape or the close button closes it and focus goes back where it was. Hanging from near the window's top, centred, or a sheet along its left edge (the phone's places panel) or rising from its bottom (a phone's list options, its command menu) — sitting on the on-screen keyboard while it is up, no taller than what the keyboard leaves under the top bar —, or the whole screen (a phone's new issue form, mobile D42) — a phone's task, while which the command line steps aside (mobile D18, `PhoneLayout.openTask`). Titled for screen readers always; the title can be visually hidden where the content speaks for itself (quick capture). Its height can be capped below the window's (the command menu, `maxHeight`). A phone's sheet (`left`, `bottom`) slides in from its edge and back out, 200 ms, with animations on; a tap on it while it slides out does nothing. It is put in the page as it opens, so the one opened last is on top, and leaves it once closed (a sheet once it has slid out). -->
+<!-- A modal window over a dimmed app (reka-ui's `Dialog`): focus moves in and stays there, Escape or the close button closes it and focus goes back where it was. Hanging from near the window's top, centred, or a sheet along its left edge (the phone's places panel) or rising from its bottom (a phone's list options, its command menu) — sitting on the on-screen keyboard while it is up (on the window's bottom, its content padded onto the keyboard, its background running on under the keyboard's rounded corners), no taller than what the keyboard leaves under the top bar —, or the whole screen (a phone's new issue form, mobile D42) — a phone's task, while which the command line steps aside (mobile D18, `PhoneLayout.openTask`). Titled for screen readers always; the title can be visually hidden where the content speaks for itself (quick capture). Its height can be capped below the window's (the command menu, `maxHeight`). A phone's sheet (`left`, `bottom`) slides in from its edge and back out, 200 ms, with animations on; a tap on it while it slides out does nothing. It is put in the page as it opens, so the one opened last is on top, and leaves it once closed (a sheet once it has slid out). -->
 <script lang="ts" setup>
 import { useService } from '@nzyme/vue-ioc/useService.js';
 import { useTranslate } from '@nzyme/vue-i18n/useTranslate.js';
@@ -146,7 +146,6 @@ function leavePage() {
           bare && (fitContent ? css.dialog_fit : css.dialog_bare),
           centered && css.dialog_centered,
           edge && css[`dialog_${edge}`],
-          onKeyboard.keyboard && css.dialog_bottom_keyboard,
         ]"
         :style="contentStyle"
         v-bind="description ? {} : NO_DESCRIPTION"
@@ -303,7 +302,6 @@ function leavePage() {
 .dialog_bottom {
   top: auto;
   right: 0;
-  bottom: 0;
   left: 0;
   max-width: none;
   @include phone-sheet-on-keyboard;
@@ -311,11 +309,6 @@ function leavePage() {
   border-radius: $radius-xl $radius-xl 0 0;
   transform: none;
   --motion-sheet-from: 0 100%;
-}
-
-// On the keyboard, which covers the home indicator: what it pins to its bottom sits right on the keyboard.
-.dialog_bottom_keyboard {
-  padding-bottom: 0;
 }
 
 // A phone's sheet slides from fully off its edge and back out (`docs/decisions/motion-as-opt-in-css.md`).

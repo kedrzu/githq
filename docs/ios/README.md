@@ -25,7 +25,7 @@ The iPhone app is the desktop app's Tauri project (`packages/desktop/src-tauri`)
   `apple-app-site-association` naming `36227N57ZP.dev.githq.mobile`. The page does the rest (`mobile/PhoneSignIn.ts`).
 - **The web view and the keyboard:** a plugin of our own, `src-tauri/plugins/web-view-keyboard`, a Swift package
   (`ios/`) registered for iOS only, sets the web view up as it loads: the page itself never scrolls or bounces
-  (`isScrollEnabled` and `bounces` off on the web view's scroll view), and the bar of ∧ ∨ ✓ over the keyboard is
+  (`isScrollEnabled` and `bounces` off on the web view's scroll view, and its offset held at zero: WebKit pans the page to a focused field whatever `isScrollEnabled` says, so a field on the keyboard is kept there by the page itself, `usePhoneSheetOnKeyboard`), and the bar of ∧ ∨ ✓ over the keyboard is
   hidden. So every screen scrolls inside a container of its own, as `MobileSignIn`, `TokenSignIn`,
   `OrganizationAppScreen` and `AuthCallbackPage` do; a screen that relies on the page scrolling can't be scrolled on
   the iPhone. Hiding the bar relies on WebKit's private `WKContentView`: its class is swapped at run time for a
