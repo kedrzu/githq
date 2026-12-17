@@ -50,8 +50,7 @@ async function openItem(page: Page, github: Parameters<typeof openMyWork>[1], ar
     const item = new ItemViewHarness(page);
     await myWork.row(ISSUE).click();
     if (arrangement === 'page') {
-        await item.fullScreenButton.click();
-        // The panel's comment box goes as the page comes: typing waits for the page's.
+        await item.openFullScreen();
         await expect(page).toHaveURL('/acme/web/issues/12');
     }
 
