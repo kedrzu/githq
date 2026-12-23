@@ -1,6 +1,6 @@
 # Package Update Notes
 
-Last updated: 2026-12-16
+Last updated: 2026-12-23
 
 Read by every dependency update of this repository (`/dev:update-packages`, scheduled weekly by
 `.claude/schedules/update-packages.md`). The `nzyme` submodule keeps its own notebook in
@@ -30,8 +30,9 @@ also declares can move here only as far as nzyme lets it:
   ours installs a second copy beside it. Held until nzyme moves.
 - **An nzyme range that excludes the new major** (`vite` `^7`, `vitest` and
   `@vitest/browser-playwright` `^4`) — the same: a second copy. nzyme's notebook says why the range
-  holds (its Known Issues on nuxt 4.5+ / vite 8 and vitest 5).
-- **An nzyme range that allows the new version** (`vue-router`, `sass`, `vue-tsc`, `playwright`,
+  holds (its Known Issues on nuxt 4.5+ / vite 8 and vitest 5). `sass` 2 is the same case:
+  `@nzyme/vue` declares `^1`, so ours follows the 1.x line only.
+- **An nzyme range that allows the new version** (`vue-router`, `sass` 1.x, `vue-tsc`, `playwright`,
   `@vitejs/plugin-vue`) — move ours freely; one copy serves both.
 
 ### Root `overrides`
@@ -58,6 +59,19 @@ Seen again on 2026-12-16, each collapsed the same way: `@graphql-codegen/typescr
 nested `@graphql-codegen/visitor-plugin-common` 8.0.5 beside the hoisted 8.0.4, and `vue-router` 5.7.1
 hoisted `nostics` 1.4.0 and nested 1.3.0 under `@nuxt/kit`. Overriding a package as widely shared as
 `tslib` reshuffles which dependents nest it instead of collapsing it; leave such a split alone.
+Babel 7 is another: `@vitejs/plugin-vue-jsx` 5.1.8 moved `@babel/core` 7 to 7.29.21 and left some of its
+helpers on 7.29.17. An override is global and would also hit the Babel 8 tree nzyme uses, so it stays.
+
+### `@vitejs/plugin-vue` and `@vitejs/plugin-vue-jsx` move together
+
+Both pin `@rolldown/pluginutils` exactly, to the same version when released together (6.1.2 and 5.1.8).
+Moving one alone nests a second copy under the other.
+
+### `packages/app/.storybook/storybook.lock` is committed
+
+Storybook 11.1 and later write it when a Storybook command runs, and its header asks for it to be
+committed. Without it every worktree would create an untracked one. Never edit it by hand (it carries a
+checksum); when a Storybook command changes it, commit the change with the bump.
 
 ### `vue-tsc` pins `@vue/language-core` exactly
 
@@ -105,7 +119,8 @@ newer version fixes it. One `###` per package and attempted version.
   exited with code 1`.
 - **Status**: incompatible
 - **Notes**: `graphql` is only the codegen's dev dependency here, so nothing else needs 17;
-  GraphQL Codegen 8 peers `graphql ^16 || ^17` and runs on 16.14.2. Retry when GitHub's schema
+  GraphQL Codegen 8 peers `graphql ^16 || ^17` and runs on 16.15.0; the 16.x line keeps moving, so
+  check it for updates (`bun outdated` shows only 17). Retry when GitHub's schema
   (`bun --cwd packages/github schema`) no longer has such fields, or a graphql release makes the
   check optional. nzyme's `packages/linear` pins graphql 17.1.0 separately, which installs its own copy.
 
