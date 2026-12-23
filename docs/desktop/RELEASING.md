@@ -317,10 +317,15 @@ carries over from version to version.
   option, "I'm not a trader under the DSA or I don't plan to distribute in the EU": the app stays available in the EU
   and no contact details are shown. A trader's address, phone and email would be shown on the EU store page. Change it
   to trader if githq ever earns money.
+- **App Compliance → Security Assessment** and **→ AI Generated or Synthetic Content:** both concern China mainland
+  only (end-to-end encrypted messaging or AI-generated content needs an assessment there). githq has neither, so both
+  are **No**; the app stays available in China. Unanswered, they block every submission
+  (`STATE_ERROR.PPM.compliance.form…NEW_APP_SUBMISSION_BLOCK`).
 - **App Privacy:** the privacy policy URL, `https://githq.dev/docs/how-it-works/privacy-and-permissions`, and the data
   collection answers, which follow that page: the token and the cache stay on the phone, and the app talks to GitHub.
   Sign-ins, token renewals and sign-outs are counted anonymously unless turned off, so declare **Usage Data → Product
-  Interaction**: not linked to the user, not used for tracking, for Analytics.
+  Interaction**: not linked to the user, not used for tracking, for Analytics. Then **Publish**: saved but unpublished
+  answers block the submission (`STATE_ERROR.APP_DATA_USAGES_REQUIRED`).
 - **App Review Information:** a contact, and the reviewer's sign-in (mobile [D6](../design/mobile-app/DECISIONS.md#d6)):
   GitHub's own sign-in page would stop a reviewer, so the notes tell them to tap "Sign in with a token" under the main
   sign-in and give the demo account's token, `APP_REVIEW_GITHUB_TOKEN` in the secret store under `GITHQ_ENV=review`
