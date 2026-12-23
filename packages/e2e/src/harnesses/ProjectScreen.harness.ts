@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 /**
  * Playwright harness for a tracked project's view (`ProjectView.vue`, on `/users|orgs/<owner>/projects/<n>`): the
@@ -95,6 +96,16 @@ export class ProjectScreenHarness {
     /** The row or card titled `title`, in any group. */
     row(title: string): Locator {
         return this.root.getByRole('listitem').filter({ hasText: title });
+    }
+
+    /**
+     * Drags a board's `card` onto the column `column`, once the card no longer slides from an earlier change: the
+     * browser picks what is dragged only when the drag starts, at the point pressed, where another card may stand by
+     * then. Playwright's own wait for a stable element can pass before the slide's first frame.
+     */
+    async dragCard(card: Locator, column: string): Promise<void> {
+        await expect.poll(() => card.evaluate(element => element.getAnimations().length)).toBe(0);
+        await card.dragTo(this.group(column));
     }
 
     /** Writes a draft issue at the end of the group `name`: "New draft in …", its title, Enter. */
