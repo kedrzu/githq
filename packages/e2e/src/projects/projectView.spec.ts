@@ -186,11 +186,11 @@ test('on the board, ⇧→ and a drag set the Status on GitHub; one GitHub refus
         .poll(() => sample.world.stateOf(sample.setupIssue).projects)
         .toEqual({ [SAMPLE_PROJECT]: 'In Progress' });
 
-    await project.row('Remember the sidebar width').dragTo(project.group('Done'));
+    await project.dragCard(project.row('Remember the sidebar width'), 'Done');
     await expect(project.rows('Done')).toHaveText([/Remember the sidebar width/, /Ship the onboarding tour/]);
     await expect.poll(() => sample.world.stateOf(sample.widthIssue).projects).toEqual({ [SAMPLE_PROJECT]: 'Done' });
 
-    await project.row('Ship the onboarding tour').dragTo(project.group('In Progress'));
+    await project.dragCard(project.row('Ship the onboarding tour'), 'In Progress');
     const toast = shell.toasts.filter({ hasText: "Status of acme/web#13 wasn't set" });
     await expect(toast).toContainText('GitHub refused it: Resource not accessible by integration. It was undone.');
     await expect(project.rows('Done')).toHaveText([/Remember the sidebar width/, /Ship the onboarding tour/]);
@@ -237,7 +237,7 @@ test('on the board, a stack spread over columns has a card in each ("2 of 5") an
     }
 
     // Dragged to "Done", the Todo share takes both its pull requests there, joining the one already in it.
-    await todoShare.dragTo(screen.group('Done'));
+    await screen.dragCard(todoShare, 'Done');
     await expect(screen.rows('Done').filter({ hasText: '3 of 5' })).toContainText('Read stacks');
     await expect(screen.rows('Todo')).toHaveCount(3);
     await expect(screen.row('Merge a stack')).toHaveCount(0);
