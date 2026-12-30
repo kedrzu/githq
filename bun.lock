@@ -1004,20 +1004,20 @@
       "name": "@githq/app",
       "dependencies": {
         "@floating-ui/vue": "1.1.11",
-        "@fontsource/atkinson-hyperlegible-next": "5.3.1",
+        "@fontsource/atkinson-hyperlegible-next": "6.0.0",
         "@fontsource/commit-mono": "5.3.1",
-        "@fontsource/fira-code": "5.3.1",
+        "@fontsource/fira-code": "6.0.0",
         "@fontsource/geist": "5.3.1",
-        "@fontsource/geist-mono": "5.3.1",
-        "@fontsource/ibm-plex-mono": "5.3.2",
-        "@fontsource/ibm-plex-sans": "5.3.1",
-        "@fontsource/inter": "5.3.2",
-        "@fontsource/jetbrains-mono": "5.3.1",
-        "@fontsource/literata": "5.3.1",
+        "@fontsource/geist-mono": "6.0.1",
+        "@fontsource/ibm-plex-mono": "6.0.1",
+        "@fontsource/ibm-plex-sans": "6.0.1",
+        "@fontsource/inter": "6.0.1",
+        "@fontsource/jetbrains-mono": "6.0.1",
+        "@fontsource/literata": "6.0.2",
         "@fontsource/monaspace-argon": "5.3.1",
         "@fontsource/monaspace-neon": "5.3.1",
         "@fontsource/monaspace-xenon": "5.3.1",
-        "@fontsource/source-sans-3": "5.3.2",
+        "@fontsource/source-sans-3": "6.0.1",
         "@githq/github": "workspace:*",
         "@leeoniya/ufuzzy": "1.0.19",
         "@nuxt/image": "2.2.1",
@@ -1103,8 +1103,8 @@
       "name": "@githq/docs",
       "dependencies": {
         "@fontsource/geist": "5.3.1",
-        "@fontsource/inter": "5.3.2",
-        "@fontsource/jetbrains-mono": "5.3.1",
+        "@fontsource/inter": "6.0.1",
+        "@fontsource/jetbrains-mono": "6.0.1",
         "@githq/github": "workspace:*",
         "lucide-vue-next": "1.0.0",
         "vitepress": "1.6.4",
@@ -1675,25 +1675,25 @@
 
     "@floating-ui/vue": ["@floating-ui/vue@1.1.11", "", { "dependencies": { "@floating-ui/dom": "^1.7.6", "@floating-ui/utils": "^0.2.11", "vue-demi": ">=0.13.0" } }, "sha512-HzHKCNVxnGS35r9fCHBc3+uCnjw9IWIlCPL683cGgM9Kgj2BiAl8x1mS7vtvP6F9S/e/q4O6MApwSHj8hNLGfw=="],
 
-    "@fontsource/atkinson-hyperlegible-next": ["@fontsource/atkinson-hyperlegible-next@5.3.1", "", {}, "sha512-1rns40sm/+KEdu4BfW71d5UTU/+VzuilnIyPSs/kWNl0hzJs43MPhzD9FlUopzNWK+zLOILcYFauymy8tLJN/A=="],
+    "@fontsource/atkinson-hyperlegible-next": ["@fontsource/atkinson-hyperlegible-next@6.0.0", "", {}, "sha512-8/LbQ+4CdxylbHtc16k/XmhUJg03ocktROUukB3yvCSZhtDPOAY1ZBP6diJ0NICBGJGI/g3eo/X4iRyTq+4VLg=="],
 
     "@fontsource/commit-mono": ["@fontsource/commit-mono@5.3.1", "", {}, "sha512-NKZnGWGsKk3mm53dTQLOCbIPMc2jzSWSvViMzW1YzzAFTBRWUNcS0WaFKU3oq6vq0WnSO86U4SSxNof2ZW7zCQ=="],
 
-    "@fontsource/fira-code": ["@fontsource/fira-code@5.3.1", "", {}, "sha512-8wNl/W7XnXCLCK7NP53+Va3MMfiyrynTX9Zqx08U3GRYmVpZgXM5lCFdFM/9cfsHJ/b8tIpSVzKnch502O7cBQ=="],
+    "@fontsource/fira-code": ["@fontsource/fira-code@6.0.0", "", {}, "sha512-M+pzb7bq4KASXRbFUkd5wDbDZmgiHwfGIh/+A8GYO+eh36FQ+SYM5rf2pd4m4rvkPYrwZ2jF0wo9TfdG34Kbig=="],
 
     "@fontsource/geist": ["@fontsource/geist@5.3.1", "", {}, "sha512-6qMzazwZ7/0dEGlaMOdLrTa79YpWIEs/OLQ7OOD2K2dSnAguZj08gcVa6/6rviX7Gp+OLMaUYRpA8xnW37A0+w=="],
 
-    "@fontsource/geist-mono": ["@fontsource/geist-mono@5.3.1", "", {}, "sha512-Zln23k+Zpo++dJfjTYZ0rJ9fBmWoNBP2b2F60kkeViwTzx1J0EmpEvSMpP4IBrpxJvNTnp3AVCCjgZA4hffS5g=="],
+    "@fontsource/geist-mono": ["@fontsource/geist-mono@6.0.1", "", {}, "sha512-WUNAb8cVE25AV5xVRjdBUjre57rjDun0PlblCTf/3b6AuTUuOJmouJVKVmMy6Rk7eedYPpVwW0onJ6PZ1PVvuQ=="],
 
-    "@fontsource/ibm-plex-mono": ["@fontsource/ibm-plex-mono@5.3.2", "", {}, "sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w=="],
+    "@fontsource/ibm-plex-mono": ["@fontsource/ibm-plex-mono@6.0.1", "", {}, "sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w=="],
 
-    "@fontsource/ibm-plex-sans": ["@fontsource/ibm-plex-sans@5.3.1", "", {}, "sha512-hoPG0UApEs3Ih291ylTaf0nRsX8XJOC6xixDJrjyycEUtsNaEG7u4d2YSljBtxfeMtyBJYITGZXq2ssa1J4nQA=="],
+    "@fontsource/ibm-plex-sans": ["@fontsource/ibm-plex-sans@6.0.1", "", {}, "sha512-wTPzf1m8ZlElMjLSAC3MC7pG/uc08PmPVh7GOzvPD7JnzCbquYXCs+UBBN5eFHd603awNg5doO+W9ketYUh6pQ=="],
 
-    "@fontsource/inter": ["@fontsource/inter@5.3.2", "", {}, "sha512-I+pXQo1WKffhFiryhbijhnUhoTYAy5WXaAXrRWe7VzMFEKUyQEnSrbNB3IogsYpw1rD0RUNm5SzrV5CCuBMQ7w=="],
+    "@fontsource/inter": ["@fontsource/inter@6.0.1", "", {}, "sha512-OEfXjNhEHDwkhyLHPWjk3ru0vV65JPP8eL5ga9n28bENQk7YPkkSOzcHwOkuFECruvrKhT1j0a7ezGOVhdIGwg=="],
 
-    "@fontsource/jetbrains-mono": ["@fontsource/jetbrains-mono@5.3.1", "", {}, "sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ=="],
+    "@fontsource/jetbrains-mono": ["@fontsource/jetbrains-mono@6.0.1", "", {}, "sha512-MDLianKJH5ftjBiobI6ZkzSiAbdjudgtSSw2EcNQcktx0mAYdhfcVa1fQIE91Fd0Ii9BU7kYCO1LlPbAZr6PKQ=="],
 
-    "@fontsource/literata": ["@fontsource/literata@5.3.1", "", {}, "sha512-qcxAcxa/JMLbPHHGTV759HD3peVXKTB4pnfxnegSz1BbJwFs448zv8ek46nb5xHE349Ms1W0/L2ZmB8dz4OFag=="],
+    "@fontsource/literata": ["@fontsource/literata@6.0.2", "", {}, "sha512-SEORsT6bYoLb99kmMj5tN4PWbfYbYGTOoxmQVjPih765rvyNs64FalLtS98YJ65GH4NKSKXq4FzZb6xC4BhOeg=="],
 
     "@fontsource/monaspace-argon": ["@fontsource/monaspace-argon@5.3.1", "", {}, "sha512-i0xs5ymN4c3EGiEEyZ7gIehGkEQcJWRgXJx5aCin8EC109fI2kPKY5+/bojWFlvyysLCrempafhGCKMdTss5iQ=="],
 
@@ -1701,7 +1701,7 @@
 
     "@fontsource/monaspace-xenon": ["@fontsource/monaspace-xenon@5.3.1", "", {}, "sha512-grNbwfmNctqlJSvuiUmPhjmFSlLUM6eu9C/M66vUsQExnvAu+eazmmcWG+YVw4uEnx9fIGPMkJARf5PGuWnkdg=="],
 
-    "@fontsource/source-sans-3": ["@fontsource/source-sans-3@5.3.2", "", {}, "sha512-outzgu8IAX3zQ/YI5IxjDQ1Ibg7ksY/2lsqF2IoLWcy7awDHm6SuPVJCoqpLak8RIQbWvzqJqcx0b9tY8PSQKg=="],
+    "@fontsource/source-sans-3": ["@fontsource/source-sans-3@6.0.1", "", {}, "sha512-JYDlnwS4eKy1WsbeoRCUgb9eVQF80rf/pGojEVNzzavxFklydgY7liFrEUWye1DhnYk6GYHQR3ysdwyuI9hZFQ=="],
 
     "@formatjs/fast-memoize": ["@formatjs/fast-memoize@3.1.8", "", {}, "sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA=="],
 
