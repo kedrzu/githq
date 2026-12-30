@@ -423,12 +423,15 @@ test('R on a code thread clicked opens its reply editor; the reply goes as code 
 
     await expect(thread).toContainText('Home is the fallback now.');
     await expect(field).toBeHidden();
-    expect(writes).toEqual([
-        {
-            name: 'AddPullRequestReviewThreadReply',
-            variables: { pullRequestReviewThreadId: 'T_open', body: 'Home is the fallback now.' },
-        },
-    ]);
+    // The reply shows before GitHub gets it.
+    await expect
+        .poll(() => writes)
+        .toEqual([
+            {
+                name: 'AddPullRequestReviewThreadReply',
+                variables: { pullRequestReviewThreadId: 'T_open', body: 'Home is the fallback now.' },
+            },
+        ]);
 
     // The keys are the thread's again: D opens code review, whose thread holds the reply.
     await expect(thread).toBeFocused();
