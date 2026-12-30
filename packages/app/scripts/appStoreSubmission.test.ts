@@ -224,6 +224,34 @@ describe('describeFailure', () => {
         );
     });
 
+    test("names each of the reasons Apple keeps under the error's associated errors", () => {
+        const body = {
+            errors: [
+                {
+                    status: '409',
+                    detail: 'This resource cannot be reviewed, please check associated errors to see why.',
+                    meta: {
+                        associatedErrors: {
+                            '/v1/appInfos/1': [{ code: 'STATE_ERROR.PPM.BLOCK', title: 'App submission blocked' }],
+                            '/v1/appDataUsages/': [
+                                {
+                                    code: 'STATE_ERROR.APP_DATA_USAGES_REQUIRED',
+                                    title: "Answers to what data your app collects and how it's used are needed.",
+                                },
+                            ],
+                        },
+                    },
+                },
+            ],
+        };
+
+        expect(describeFailure({ request: 'POST /v1/reviewSubmissionItems', status: 409, body: body })).toBe(
+            'POST /v1/reviewSubmissionItems answered 409: This resource cannot be reviewed, please check associated errors to see why. ' +
+                '[App submission blocked (STATE_ERROR.PPM.BLOCK)] ' +
+                "[Answers to what data your app collects and how it's used are needed. (STATE_ERROR.APP_DATA_USAGES_REQUIRED)]",
+        );
+    });
+
     test('names the status when the body says nothing', () => {
         expect(describeFailure({ request: 'GET /v1/apps', status: 502, body: null })).toBe('GET /v1/apps answered 502');
     });
